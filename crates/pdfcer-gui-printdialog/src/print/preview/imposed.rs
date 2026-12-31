@@ -5,7 +5,7 @@
 //! the layout's.
 
 use egui::{Color32, Rect, TextureId, Ui};
-use pdfcer_gui_base::imposition::{self as base, Cell, ImposedSheet};
+use pdfcer_gui_printlayout::imposition::{self as base, Cell, ImposedSheet};
 use pdfcer_render::tiny_skia::Pixmap;
 
 use super::Inputs;

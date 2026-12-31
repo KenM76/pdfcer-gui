@@ -445,7 +445,7 @@ did not earn.
 the rectangle is derived from the geometry plus a margin that contains the
 stroke and any arrowheads, so a wider pen needs a bigger box. That is the
 engine's own ⚠ and it is disclosed in the command's tooltip
-(`text::commands::markupstyle::format_line_width`) rather than here, because
+(`pdfcer_gui_commandtext::text::markupstyle::format_line_width`) rather than here, because
 a ribbon band has no room for a sentence and the hover is the surface that
 does.
 

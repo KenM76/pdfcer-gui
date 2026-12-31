@@ -45,7 +45,7 @@ asserting only *"the move committed"* would pass on the defect.
 ### `fn anchor_region`
 
 Mirrors `canvas::overlay::anchor_region`. Two copies of a name is exactly
-what `text::commands`' rule warns about, and it is unavoidable across a
+what `pdfcer_gui_commandtext::text`' rule warns about, and it is unavoidable across a
 process boundary: the harness reads the application's trace and cannot link
 against it. The mitigation is that a rename breaks this check loudly on its
 next run, which is what `ui-rect`'s `declared` returning `None` produces —

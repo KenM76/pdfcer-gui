@@ -25,8 +25,8 @@
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
 use crate::app::state::Status;
+use pdfcer_gui_base::subactions::PageAction;
 
 /// Whether this file owns `id`.
 #[must_use]
@@ -58,7 +58,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // `Action`, and it has to: the operator is being asked TWO questions,
         // and the second one is not a choice — it is whether he has understood
         // that a smaller sheet CROPS his drawing rather than shrinking it. See
-        // `pdfcer_gui_pages::dialogs::page_size`, whose header carries the measurement.
+        // `pdfcer_gui_pagedialogs::dialogs::page_size`, whose header carries the measurement.
         //
         // The operand list is resolved by the same `page_operands` every
         // other arm calls, and it is resolved BEFORE `app.dialogs` is borrowed
@@ -178,7 +178,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // Note which selection is NOT read here.
         // `pdfcer_gui_panels::PanelsState::selected_pages` is the **page**
         // selection; `selection.any` and `doc.selection` are the **object**
-        // one. `pdfcer_gui_pages::select`'s header carries the table of
+        // one. `pdfcer_gui_pagescope::pageselection`'s header carries the table of
         // how they differ, and the consequence at this site is that no
         // `pages.*` command is gated on `selection.any` and none should be:
         // with nothing picked these act on the current page, which is a
@@ -199,7 +199,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
             // radio and the markup tools: one arm, one mapping, rather than
             // two arms that can come to disagree about which way round the
             // signs go. `-90` is anticlockwise, which is what `rotate-ccw`
-            // draws and what `pdfcer_gui_textedit::text::commands::pages_rotate_left`
+            // draws and what `pdfcer_gui_commandtext::text::pages_rotate_left`
             // promises.
             let delta = if id == "pages.rotate_left" { -90 } else { 90 };
             if let Some(pages) = app.page_operands() {
@@ -245,7 +245,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         //
         // **These two refusals are traced and not yet worded**, which is a
         // gap rather than a decision: the surface for a worded decline is
-        // `pdfcer_gui_statusbar::decline`, and neither refusal has a variant
+        // `pdfcer_gui_decline`, and neither refusal has a variant
         // there. They carry *distinct* reason tokens so that closing the gap
         // is a mapping rather than an investigation — `at-the-edge` wants a
         // sentence naming the boundary, `nothing-to-move` one naming the

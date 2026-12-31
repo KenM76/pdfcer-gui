@@ -46,7 +46,7 @@ impl PdfcerApp {
             self.dialogs.open_remove_metadata(&self.status);
             return;
         }
-        if id == crate::app::rc4::COMMAND {
+        if id == pdfcer_gui_privacy::rc4::COMMAND {
             actions.push(crate::app::actions::Action::ToggleRc4Append);
             return;
         }

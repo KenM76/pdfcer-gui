@@ -161,7 +161,7 @@ Because the five functions were being written to **the wrong slot**, and
 nothing in the type system could say so. `app::dispatch::text` and
 `pdfcer_gui_textedit::textstyle` both called `crate::app::actions::record_note`,
 which the status bar renders under **`⚑ About your last edit:`** — and
-`pdfcer_gui_statusbar::decline`'s own header forbids exactly that for a decline:
+`pdfcer_gui_decline`'s own header forbids exactly that for a decline:
 
 > *"an operator who reads 'About your last edit' after a gesture that did
 > nothing has been told a small lie confidently."*

@@ -145,7 +145,7 @@ The one-line version, so a reader here is not sent away for nothing:
 **A selection is a range on one page.** Acrobat's crosses pages; this one
 does not, and it is a cost decision rather than a taste one.
 
-`crate::find`'s header carries the measurement: a whole-document extraction
+`pdfcer_gui_find`'s header carries the measurement: a whole-document extraction
 is 331–449 ms on this project's fixtures, which is why Find never searches
 on a keystroke. A cross-page selection needs a document-wide index — every
 page walked, tokenised and font-resolved — and it needs it live, because a
@@ -193,7 +193,7 @@ That also makes the highlight free to draw. The quads are stored in **canvas
 space**, which is zoom-independent, so a frame that merely paints an
 existing selection runs no extraction, builds no model and does no
 geometry — the same property `canvas::selection` relies on for its outlines
-and `crate::find::Hit::canvas` for its wash.
+and `pdfcer_gui_find::Hit::canvas` for its wash.
 
 ### 5.1 The same pass produces a THIRD output, and that is why
 
@@ -250,7 +250,7 @@ approximates one in two places and **they do not agree**:
 | `TextRun::bbox` and `Line::bbox` | `+0.75 × size` | `−0.25 × size` |
 
 There is no shared constant to inherit, so it is a choice, and it is made
-**for the search quad's numbers**: `crate::find` draws its highlights from
+**for the search quad's numbers**: `pdfcer_gui_find` draws its highlights from
 `TextMatch::quad`, and Find is the surface an operator will see next to this
 one — searching for a word and then selecting the same word must not produce
 two boxes of visibly different heights over the same glyphs. Matching the
@@ -285,7 +285,7 @@ A [`TextPosition`] is `(run index, byte offset)` **into a particular
 extraction**. An edit re-writes content streams, so run indices renumber and
 byte offsets move: a position recorded before an edit can name different
 glyphs, no glyphs, or the right glyphs in the wrong place. That is Find's
-staleness problem exactly, and `crate::find`'s header rejects the same two
+staleness problem exactly, and `pdfcer_gui_find`'s header rejects the same two
 wrong answers — re-resolving automatically (an extraction per edit) and
 drawing the old geometry anyway (*"a highlight that may be over the wrong
 text, which is the one thing rule 4 forbids outright"*).
@@ -354,7 +354,7 @@ module's header.
 ### `const GLYPH_ASCENT`
 
 `pdfcer-core`'s **search-quad** number, deliberately, where its run and line
-boxes use `0.75`. See the module header §5: `crate::find` paints
+boxes use `0.75`. See the module header §5: `pdfcer_gui_find` paints
 `TextMatch::quad`, and a selected word must not be a visibly different height
 from the same word found. There is no shared constant in core to inherit, so
 this is a decision rather than a reference.

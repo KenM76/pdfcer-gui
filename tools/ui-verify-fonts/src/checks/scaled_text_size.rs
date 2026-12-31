@@ -607,7 +607,7 @@ fn shows_wanted(
         return Ok(Some(format!(
             "★ the word restyled to {wanted:.0} pt and Properties never showed its size: no \
              `{LETTERS}` line followed, so the field reads the line's first word ({:.2} pt). \
-             `properties::text::section` must follow `fontlook::current` for a caret or a sweep. \
+             `pdfcer_gui_textprops::selected::section` must follow `fontlook::current` for a caret or a sweep. \
              Trace: {}.",
             after.size,
             session.trace_path().display()

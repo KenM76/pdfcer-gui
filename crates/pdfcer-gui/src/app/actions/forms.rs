@@ -1,17 +1,15 @@
 //! # `app::actions::forms` — the application's side of the field verbs
 //!
-//! The verbs live in `pdfcer_gui_forms::actions`, reached through a
+//! The verbs live in `pdfcer_gui_formdialogs::actions`, reached through a
 //! [`FieldDoc`] over the open document. This module supplies the [`HOST`]
 //! that handle carries — the edit funnel, the decline recorder and the undo
 //! depth check — and applies the few verbs that need more than the document.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-forms/actions.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-formdialogs/actions.md`.
 
 use crate::app::state::OpenDoc;
-pub use pdfcer_gui_forms::actions::{
-    FieldAction, FieldDoc, Host, Refused, author, delete, edit_properties, edit_widget,
-    field_names, groups, paste, radiogroup, scripts, widget,
-};
+use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_formdialogs::actions::{FieldDoc, Host, Refused};
 
 /// What every field verb runs against: the app's funnel, decline line and
 /// undo depth.
@@ -33,7 +31,7 @@ impl crate::app::unlock::Refusal for Refused {
     }
 }
 
-impl crate::app::unlock::Refusal for pdfcer_gui_forms::actions::formfonts::RepairError {
+impl crate::app::unlock::Refusal for pdfcer_gui_formdialogs::actions::formfonts::RepairError {
     fn encrypted(&self) -> bool {
         self.engine()
             .is_some_and(crate::app::unlock::Refusal::encrypted)
@@ -42,12 +40,12 @@ impl crate::app::unlock::Refusal for pdfcer_gui_forms::actions::formfonts::Repai
 
 /// Apply every form-field verb that needs the open document and nothing else.
 pub fn apply(doc: &mut OpenDoc, action: FieldAction) {
-    let Some(action) = pdfcer_gui_forms::actions::apply(&mut field_doc(doc), action) else {
+    let Some(action) = pdfcer_gui_formdialogs::actions::apply(&mut field_doc(doc), action) else {
         return;
     };
     match action {
         FieldAction::PickButtonIcon { field, widget } => {
-            pdfcer_gui_forms::actions::buttonicon::pick(&mut field_doc(doc), &field, widget);
+            pdfcer_gui_formdialogs::actions::buttonicon::pick(&mut field_doc(doc), &field, widget);
         }
         FieldAction::ReorderAnnotations { page, order } => {
             super::reorder::reorder_annotations(doc, page, &order);

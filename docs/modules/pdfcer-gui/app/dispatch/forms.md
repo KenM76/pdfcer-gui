@@ -9,7 +9,7 @@ about routing and would be unfindable among the dispatcher's other arms.
 
 Nothing is authored here, and — unusually — nothing is authored on release
 either. The placing gesture raises `Action::BeginFormField`, which opens
-`crate::dialogs::formfield`, and the field exists once the operator presses
+`pdfcer_gui_formdialogs::dialogs::formfield`, and the field exists once the operator presses
 Add. `pdfcer_gui_canvas::formfield`'s header argues why that indirection is the
 feature rather than an extra step: a stray form field is invisible on a
 printed page and swallows every keystroke aimed near it, so a mis-drag must

@@ -18,11 +18,9 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
-pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
-# files: the save-as picker the copy-writing verbs ask for a target with.
+pdfcer-gui-fontembed = { path = "../pdfcer-gui-fontembed" }
+# files: the save-as picker Export structure asks for a target with.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
-# egui-shell: the condition set rc4 publishes its condition into.
-egui-shell.workspace = true
 egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
@@ -35,7 +33,6 @@ pdfcer-model.workspace = true
 pdfcer-password-history.workspace = true
 pdfcer-edit-error.workspace = true
 pdfcer-metadata.workspace = true
-pdfcer-redact.workspace = true
 pdfcer-session.workspace = true
 
 [dev-dependencies]

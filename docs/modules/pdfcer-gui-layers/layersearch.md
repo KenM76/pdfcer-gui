@@ -47,7 +47,7 @@ result would not be explicable from the row.
 
 # Decision 2: case-insensitive, substring, literal
 
-Taken wholesale from [`crate::find::FindOptions`]'s default rather than
+Taken wholesale from [`pdfcer_gui_find::FindOptions`]'s default rather than
 decided again, because this shell has already argued it and a second
 answer in a second place is how two searches in one program come to
 behave differently:

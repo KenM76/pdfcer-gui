@@ -91,7 +91,7 @@ becomes a panic nobody can reproduce.
 It does not clear the selection, it does not take the erase preview, and it
 does not word anything. The first two belong to `actions::vector::apply`
 (which owns the four-step protocol and the preview) and the third to
-`pdfcer_gui_objects::text::deleting`. This function's whole job is *ask, then raise*.
+`pdfcer_gui_objectverbs::text::deleting`. This function's whole job is *ask, then raise*.
 
 ### `fn handles`
 

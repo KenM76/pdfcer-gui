@@ -1,7 +1,7 @@
 //! # `text::xfapreview` — the words for a dynamic XFA form
 //!
 //! The open-time sentence a dynamic form earns, and the copy of the form
-//! preview window `pdfcer_gui::dialogs::xfa_preview` draws for
+//! preview window `pdfcer_gui_formdialogs::dialogs::xfa_preview` draws for
 //! `view.form_preview`.
 
 /// The status-line sentence when a dynamic XFA form opens: the pages shown

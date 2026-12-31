@@ -1,0 +1,34 @@
+# pdfcer-gui-formdialogs: the form windows and the form-field verbs.
+#
+# Depends on forms, never the reverse: the canvas draws forms and must not
+# rebuild for a dialog.
+[package]
+name = "pdfcer-gui-formdialogs"
+description = "The pdfcer-gui crate for the form windows and the form-field verbs."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-annot.workspace = true
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-edit-error.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-session.workspace = true
+pdfcer-xfa.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

@@ -14,14 +14,14 @@ use std::sync::mpsc::{Receiver, channel};
 
 use egui::Ui;
 use pdfcer_gui_base::entry;
-use pdfcer_gui_base::printspooler::finishing::{Edge, Staple};
-use pdfcer_gui_base::printspooler::network::{self as net, NetJob, NetPrinter, NetReceipt};
+use pdfcer_gui_print::printspooler::finishing::{Edge, Staple};
+use pdfcer_gui_print::printspooler::network::{self as net, NetJob, NetPrinter, NetReceipt};
 use pdfcer_print::finishing::Fold;
 use pdfcer_print::ipp::Sides;
 
-use crate::text::print::finishing as tf;
-use crate::text::print::network as t;
-use pdfcer_gui_print::dialog::finishing::pick;
+use pdfcer_gui_print::text::print::network as t;
+use pdfcer_gui_printlayout::dialog::finishing::pick;
+use pdfcer_gui_printlayout::text::print::finishing as tf;
 
 /// Prefills the address field, for `ui-verify`.
 pub const DIAG_NETPRINT_URI: &str = "PDFCER_DIAG_NETPRINT_URI"; // ui-text-exempt: an environment variable name, never displayed
@@ -174,7 +174,7 @@ impl NetPrintDialog {
     }
 
     fn job(&self) -> Result<NetJob, String> {
-        let mut finishing = pdfcer_gui_base::printspooler::finishing::request(
+        let mut finishing = pdfcer_gui_print::printspooler::finishing::request(
             self.staple,
             self.punch,
             self.bin.as_deref(),

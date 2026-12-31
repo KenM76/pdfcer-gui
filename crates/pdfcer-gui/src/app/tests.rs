@@ -202,7 +202,7 @@ fn select_the_form_with_no_form_selected_says_why() {
         crate::text::status::InsideFormRefusal::NoContainingForm,
     );
     assert_eq!(
-        pdfcer_gui_statusbar::decline::recorded_for_test(),
+        pdfcer_gui_decline::recorded_for_test(),
         Some(expected.clone()),
         "the operator pressed something that did nothing; it owes them a reason"
     );
@@ -213,7 +213,7 @@ fn select_the_form_with_no_form_selected_says_why() {
         panic!("the fixture opened a document");
     };
     assert_eq!(
-        pdfcer_gui_statusbar::decline::live_for_test(&ctx, doc),
+        pdfcer_gui_decline::live_for_test(&ctx, doc),
         Some(expected),
         "recorded is not the same as readable — the bar draws what `live` returns"
     );
@@ -246,7 +246,7 @@ fn delete_on_a_form_interior_selection_removes_it_exactly_as_the_key_does() {
          form's content stream, and in-range-wrong-buffer is silent corruption"
     );
     assert_eq!(
-        pdfcer_gui_statusbar::decline::recorded_for_test(),
+        pdfcer_gui_decline::recorded_for_test(),
         None,
         "a command that ran owes no explanation for not running"
     );

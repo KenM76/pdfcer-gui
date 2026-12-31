@@ -3,27 +3,8 @@
 
 pub use ui_verify_core::checks::*;
 
-pub mod band_cmyk;
-pub mod bilevel_pictures;
-pub mod blend_space;
-pub mod calibrated_cmyk_setting;
-pub mod field_text_cmyk;
 pub mod graphics_pressure;
-/// File ▸ Print ▸ Ink Manager: alias and convert spot inks.
-pub mod ink_manager;
-pub mod link_cmyk;
 pub mod netprint_scripted;
-/// Output Preview says whether the page uses overprint.
-pub mod output_preview_press;
-pub mod overprint_default;
-pub mod pdfx_claim;
-pub mod pen_cmyk;
-/// The Preflight panel's report and profile files.
-pub mod preflight_files;
-/// The Preflight panel: run, jump to a finding, fix.
-pub mod preflight_panel;
-/// File ▸ Print's Fix hairlines, Flatten transparency and Convert colours.
-pub mod prepress;
 /// A stand-in preview is the text's size, and the status bar says why.
 pub mod preview_fallback;
 pub mod preview_popout;
@@ -73,10 +54,7 @@ pub mod print_saved_presets;
 /// Colour ▸ Separations printing one sheet per ink.
 pub mod print_separations;
 pub mod print_service;
-pub mod print_shop;
 pub mod print_slow_printer;
 /// Text as text sends characters in the document's own fonts.
 pub mod print_text;
 pub mod print_user_unit;
-pub mod spots_flattened;
-pub mod widget_bg_cmyk;

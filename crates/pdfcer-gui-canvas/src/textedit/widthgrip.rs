@@ -34,6 +34,14 @@ const MIN_WIDTH_PT: f64 = 18.0;
 const DEAD_PT: f64 = 0.5;
 /// egui temp-data key for the width the current drag would ask for.
 const STATE: &str = "textedit.width-grip";
+/// egui temp-data key for where on the handle the current drag was grabbed.
+const GRAB: &str = "textedit.width-grip-grab"; // ui-text-exempt: a temp-data key
+
+/// The width that keeps the edge `grab` points right of the pointer at `x`,
+/// both along the paragraph's own axis in PDF points.
+fn width_at(x: f64, grab: f64, llx: f64) -> f64 {
+    (x + grab - llx).max(MIN_WIDTH_PT)
+}
 
 /// Offer the handle and, on release, raise the re-wrap. Returns whether the
 /// handle took the pointer this frame.
@@ -72,11 +80,24 @@ pub(crate) fn offer(ui: &Ui, doc: &OpenDoc, pages: &[PageView], actions: &mut Ve
     let accent = egui_shell::theme::Theme::of(ui.ctx()).palette.accent;
     let painter = ui.painter();
 
+    let ctx = ui.ctx();
+    let along = |p: Pos2| {
+        viewer::canvas_to_pdf_space(view.map.to_page(p), sheet).map(|pdf| f64::from(pdf.x))
+    };
+    // The press is up to `REACH` off the edge; the edge keeps that offset so
+    // it does not jump to the pointer.
+    if response.drag_started()
+        && let Some(x) = ctx.input(|i| i.pointer.press_origin()).and_then(along)
+    {
+        ctx.data_mut(|d| d.insert_temp(Id::new(GRAB), urx - x));
+    }
+    let grab = ctx
+        .data(|d| d.get_temp::<f64>(Id::new(GRAB)))
+        .unwrap_or(0.0);
     let wanted = response
         .interact_pointer_pos()
-        .and_then(|p| viewer::canvas_to_pdf_space(view.map.to_page(p), sheet))
-        .map(|pdf| (f64::from(pdf.x) - llx).max(MIN_WIDTH_PT));
-    let ctx = ui.ctx();
+        .and_then(along)
+        .map(|x| width_at(x, grab, llx));
     if let Some(width) = wanted {
         ctx.data_mut(|d| d.insert_temp(Id::new(STATE), width));
     }
@@ -94,7 +115,10 @@ pub(crate) fn offer(ui: &Ui, doc: &OpenDoc, pages: &[PageView], actions: &mut Ve
         );
     }
     if response.drag_stopped() {
-        ctx.data_mut(|d| d.remove::<f64>(Id::new(STATE)));
+        ctx.data_mut(|d| {
+            d.remove::<f64>(Id::new(STATE));
+            d.remove::<f64>(Id::new(GRAB));
+        });
         if let Some(width) = width.filter(|w| (w - (urx - llx)).abs() > DEAD_PT) {
             release(ctx, actions, (draft.page, block), width, urx - llx);
         }
@@ -141,7 +165,7 @@ fn release(
 ) {
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed
-        format!("text-edit-width-dragged page={page} block={block} width={width:.2} was={was:.2}")
+        format!("text-edit-width-dragged page={page} block={block} width={width:.9} was={was:.9}")
     });
     pdfcer_gui_textedit::settle(ctx, actions);
     actions.push(Action::Text(TextAction::Reflow {
@@ -149,4 +173,27 @@ fn release(
         block,
         width: Some(width),
     }));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **Grabbing the handle beside the edge asks for no change**, and the
+    /// edge then moves by the pointer's travel.
+    #[test]
+    fn a_width_handle_grabbed_beside_the_edge_does_not_jump() {
+        let (llx, urx) = (72.0, 300.0);
+        for press in [urx - 4.5, urx, urx + 4.5] {
+            let grab = urx - press;
+            assert!((width_at(press, grab, llx) - (urx - llx)).abs() < 1e-9);
+            assert!((width_at(press + 30.0, grab, llx) - (urx - llx + 30.0)).abs() < 1e-9);
+        }
+    }
+
+    /// The narrowest column still holds.
+    #[test]
+    fn a_width_never_falls_below_the_narrowest_column() {
+        assert!((width_at(10.0, 2.0, 72.0) - MIN_WIDTH_PT).abs() < f64::EPSILON);
+    }
 }

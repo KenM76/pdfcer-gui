@@ -671,7 +671,7 @@ pub fn pick_bates_sources() -> Vec<PathBuf> {
 pub fn pick_batch_print_sources() -> Vec<PathBuf> {
     pick_pdfs_traced(
         DIAG_BATCH_PRINT_SOURCES,
-        pdfcer_gui_base::text::print::batch::pick_title(),
+        crate::text::batch_print::pick_title(),
         "print-batch-picked", // ui-text-exempt: a trace event name, never displayed
     )
 }

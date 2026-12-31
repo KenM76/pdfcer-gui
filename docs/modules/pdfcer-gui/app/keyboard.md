@@ -76,8 +76,8 @@ is a binding whose action has to defend itself.
 - The manifest keymap is what `egui_shell::menu::Shortcuts` inverts to
   draw a context menu's right-aligned chord hint, so a right-click on
   blank paper offered *Actual size — Ctrl+0*.
-- `crate::text::commands::view_zoom_actual`'s ribbon tooltip named
-  `Ctrl+0` too, and `crate::text::commands::mode_review`'s named `Ctrl+2`.
+- `pdfcer_gui_commandtext::text::view_zoom_actual`'s ribbon tooltip named
+  `Ctrl+0` too, and `pdfcer_gui_commandtext::text::mode_review`'s named `Ctrl+2`.
 - This module got there first and did neither, because nothing dispatches
   the manifest keymap: `egui-shell` deliberately does not own key
   handling (`egui_shell::ribbon`'s header: *"the application owns the
@@ -334,7 +334,7 @@ if the spelling is removed from here.
 ### `fn the_mode_chords_name_the_mode_commands`
 
 `MODES_AND_PANELS.md` Part 1 §6 specifies these three, and all three
-tooltips in `crate::text::commands` name them. This is what makes
+tooltips in `pdfcer_gui_commandtext::text` name them. This is what makes
 those three sentences true.
 
 ### `fn the_derived_chords_follow_the_keymap_rather_than_this_module`

@@ -16,9 +16,9 @@
 use crate::{annotnodes, deleting};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::{selectionidentity::ClickHit, selectionstate::SelectionState};
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// `point-delete via=markup|anchor … outcome=raised|declined`.
 pub const TRACE: &str = "point-delete"; // ui-text-exempt: diagnostic trace name

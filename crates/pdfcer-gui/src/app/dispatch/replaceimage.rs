@@ -3,7 +3,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/replaceimage.md`.
 
-use pdfcer_gui_objects::replaceable::{ID, replaceable_image};
+use pdfcer_gui_objectverbs::replaceable::{ID, replaceable_image};
 
 use crate::app::PdfcerApp;
 use crate::app::actions::{Action, VectorAction};

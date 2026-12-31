@@ -188,7 +188,7 @@ pub enum Action {
         allow_no_changes: bool,
     },
     /// Security ▸ Allow edits under RC4: flip this document's RC4
-    /// append policy. A session setting, not an edit. See `app::rc4`.
+    /// append policy. A session setting, not an edit. See `pdfcer_gui_privacy::rc4`.
     ToggleRc4Append,
     /// Security ▸ Add archive time-stamp…: pick a target, ask `server`.
     ArchiveTimestamp {
@@ -213,7 +213,7 @@ pub enum Action {
     New,
     /// **Make a new document at a chosen sheet size.**
     ///
-    /// Raised by [`crate::dialogs::new_document`] and by nothing else —
+    /// Raised by [`pdfcer_gui_pagedialogs::dialogs::new_document`] and by nothing else —
     /// `file.new_from_template` opens that dialog rather than acting, because
     /// the size is a question and a command cannot ask one.
     ///
@@ -392,7 +392,7 @@ pub enum Action {
     /// it, its undo stack is unchanged, and its tab does not acquire the
     /// unsaved marker. With Shift held at the moment of release it is a
     /// **move** — see [`Self::InsertPagesFromOpenDocument::take`], and
-    /// [`crate::app::actions::crossdoc`] §2 for why the copy is the default
+    /// [`pdfcer_gui_pagedialogs::actions::crossdoc`] §2 for why the copy is the default
     /// rather than the other way round.
     InsertPagesFromOpenDocument {
         /// The tab position of the document the pages come from.
@@ -715,7 +715,7 @@ pub enum Action {
     /// **Put the font programs a document references but does not carry into
     /// it**, as one undoable command.
     ///
-    /// Raised by `crate::dialogs::embed` and by nothing else.
+    /// Raised by `pdfcer_gui_fontembed::dialogs::embed` and by nothing else.
     ///
     /// # Why the whole request travels, donor bytes and all
     ///
@@ -740,7 +740,7 @@ pub enum Action {
     /// **Take the embedded font programs OUT of a document**, as one undoable
     /// command.
     ///
-    /// Raised by `crate::dialogs::unembed` and by nothing else.
+    /// Raised by `pdfcer_gui_fontembed::dialogs::unembed` and by nothing else.
     ///
     /// # Why it carries a request at all, when the selection is always the
     /// # same today
@@ -763,7 +763,7 @@ pub enum Action {
     /// **Place a picture on the page**: a raster through `add_image`, an SVG
     /// or EMF drawing through `add_svg_on_layer` or `add_emf_on_layer`, which keep it vector.
     ///
-    /// Raised by `crate::dialogs::insert_image`, a dropped file and a pasted
+    /// Raised by `pdfcer_gui_objectverbs::insert_image`, a dropped file and a pasted
     /// clipboard picture. The picture is the operand and travels in the
     /// action, in an `Arc` because a scan's stream is megabytes and the engine
     /// takes it by reference. The rectangle is in points, converted once by
@@ -1178,7 +1178,7 @@ pub enum Action {
     /// The operand is carried, exactly as [`Self::DeleteSelection`] carries
     /// its index list, because an action is a complete statement of intent:
     /// *which* way to step cannot be re-derived after the frame that asked.
-    /// See `pdfcer_gui_textedit::find` for what happens on the other end.
+    /// See `pdfcer_gui_find` for what happens on the other end.
     Find(crate::findrequest::FindRequest),
     /// **Everything the operator sets that is NOT part of a
     /// document** — [`super::prefs`].
@@ -1420,7 +1420,7 @@ pub enum Action {
     },
     /// **Line width, dash and opacity of selected page objects** (G143, G155).
     /// `style`'s width and dash are in **points**; the apply arm converts each
-    /// object's to its own user space. Argued in `pdfcer_gui_objects::actions::strokestyle`.
+    /// object's to its own user space. Argued in `pdfcer_gui_objectverbs::actions::strokestyle`.
     SetObjectStrokeStyle {
         page: usize,
         objects: Vec<usize>,

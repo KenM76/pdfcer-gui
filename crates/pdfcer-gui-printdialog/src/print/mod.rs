@@ -23,8 +23,8 @@
 //!   surfaced.
 
 /// **Where a rendered sheet actually carries ink** — operator request O113.
-use pdfcer_gui_base::printautopaper as autopaper;
-use pdfcer_gui_base::printink as ink;
+use pdfcer_gui_printlayout::printautopaper as autopaper;
+use pdfcer_gui_printlayout::printink as ink;
 pub(crate) mod layout;
 /// **The preview in a window of its own** — operator request O112 ask 2. Its
 /// header carries why the feature is one call and one line, and why the print
@@ -37,13 +37,13 @@ mod popout;
 mod position;
 pub(crate) mod preview;
 /// `pub(crate)` because `pdfcer_gui_prefs::prefs::printing` stores these types.
-pub(crate) use pdfcer_gui_base::printspooler as spooler;
+pub(crate) use pdfcer_gui_print::printspooler as spooler;
 pub(crate) mod tabs;
 
 /// **What the operator has actually looked at, and what may be said about the
 /// rest** — operator request O113, 2026-09-04. Its own header carries the
 /// whole argument: the count, the cache key, and the four sentences.
-use pdfcer_gui_base::printverdicts as verdicts;
+use pdfcer_gui_printlayout::printverdicts as verdicts;
 
 /// **Everything that happens the moment the operator presses Print** —
 /// the spool itself, the plan trace that precedes it, the receipt that
@@ -76,10 +76,10 @@ mod icc;
 /// **Fixed line width** — O233: every line printed at one width.
 mod lines;
 /// What the document's password allows a print.
-use pdfcer_gui_print::dialog::permission;
+use pdfcer_gui_printlayout::dialog::permission;
 /// One document's job, planned from the window's settings.
 mod plan;
-use pdfcer_gui_print::dialog::plates;
+use pdfcer_gui_printlayout::dialog::plates;
 /// The document's own `/ViewerPreferences` print settings.
 mod presets;
 /// A header or footer on the printed copy only.
@@ -91,15 +91,17 @@ mod saved;
 // `super::REGION_*` resolving from `tabs` and `position`; the three named
 // explicitly are the ones only this file and `tabs` reach, so
 // `check-region-names` can see their use.
-use pdfcer_gui_base::printregions::*;
-use pdfcer_gui_base::printregions::{REGION_PROPERTIES, REGION_RESOLUTION, REGION_TAB_PREFIX};
+use pdfcer_gui_printlayout::printregions::*;
+use pdfcer_gui_printlayout::printregions::{
+    REGION_PROPERTIES, REGION_RESOLUTION, REGION_TAB_PREFIX,
+};
 
 /// Why the window is closing, and what that does to the remembered
 /// settings. Split out at O185 under R2; see the module header for why
 /// the seam is there and not somewhere cheaper.
 mod dismissal;
 /// Staple, punch and output tray, as the driver offers them.
-pub(crate) use pdfcer_gui_print::dialog::finishing;
+pub(crate) use pdfcer_gui_printlayout::dialog::finishing;
 
 // Re-exported so the footer can keep naming it `super::Dismissal`. The
 // enum is part of this module's vocabulary; only its argument lives
@@ -113,8 +115,8 @@ use crate::print::spooler::{
     PaperForm, Printer, ScaleMode, SpoolReport, Unavailable,
 };
 use crate::print::tabs::{PrintRange, PrintTab};
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print as t;
 
 /// The print dialog's live state.
 pub struct PrintDialog {
@@ -140,7 +142,7 @@ pub struct PrintDialog {
     /// Read on a change of selection, alongside [`Self::features`], and empty
     /// when the driver would not enumerate any — which is a legal answer and
     /// not a failure. An empty list means the paper control renders
-    /// [`crate::text::print::paper_not_listed`] instead of a combo, rather
+    /// [`pdfcer_gui_printlayout::text::print::paper_not_listed`] instead of a combo, rather
     /// than an empty combo: R9.
     forms: Vec<PaperForm>,
     /// The driver's own settings, once the operator has been through
@@ -1041,7 +1043,7 @@ impl PrintDialog {
                 features.max_copies,
                 features.form_source,
                 forms.len(),
-                pdfcer_gui_base::printspooler::PaperForm::largest_item(&forms),
+                pdfcer_gui_print::printspooler::PaperForm::largest_item(&forms),
             )
         });
 
@@ -1242,7 +1244,7 @@ impl PrintDialog {
                 ui.label(t::poster_positions_fixed());
             }
             PrintTab::Position if self.impose.on() => {
-                ui.label(crate::text::print::impose::impose_positions_fixed());
+                ui.label(pdfcer_gui_printlayout::text::print::impose::impose_positions_fixed());
             }
             PrintTab::Position => position::group(ui, self, job, page_sizes),
         }

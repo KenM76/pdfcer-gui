@@ -74,7 +74,7 @@ impl PdfcerApp {
                     crate::app::files::pick_form_data_source()
                 {
                     actions.push(Action::Field(
-                        crate::app::actions::forms::FieldAction::Import { path },
+                        pdfcer_gui_base::fieldaction::FieldAction::Import { path },
                     ));
                 }
             }

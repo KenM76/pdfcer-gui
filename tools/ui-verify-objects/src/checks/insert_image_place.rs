@@ -17,7 +17,7 @@ use crate::report::CheckReport;
 const INVOKE: &str = "mode.edit,edit.insert_image";
 /// The seam that answers the native picker without a human at the keyboard.
 const IMAGE_PATH_ENV: &str = "PDFCER_DIAG_IMAGE_PATH"; // ui-text-exempt: an environment variable name
-/// The button this check presses — `dialogs::insert_image::REGION_PLACE`.
+/// The button this check presses — `pdfcer_gui_objectverbs::insert_image::REGION_PLACE`.
 const PLACE_REGION: &str = "insert-image.place"; // ui-text-exempt: trace region name, never displayed
 /// The line `canvas::placing::arm` writes.
 const ARMED_EVENT: &str = "place-armed"; // ui-text-exempt: trace event name, never displayed
@@ -178,7 +178,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★ THE WINDOW DID NOT STEP ASIDE: `{ARMED_EVENT}` was traced and `{PLACE_REGION}` is \
              still declared, so the dialog is sitting over the page the operator has just been \
-             asked to point at. `dialogs::insert_image::show` must consult \
+             asked to point at. `pdfcer_gui_objectverbs::insert_image::show` must consult \
              `PlaceHandoff::hidden` and return BEFORE the window is built. Trace: {}.",
             session.trace_path().display()
         )));

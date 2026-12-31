@@ -209,7 +209,7 @@ claimants if a conflict appears.
 
 `edit.find` is registered, `Ctrl+F` is bound to it in the manifest keymap
 and parsed by `crate::app::keyboard::parse_chord`, the dispatch arm toggles
-the bar, and `crate::find::bar` is the surface. The control appears
+the bar, and `pdfcer_gui_find::bar` is the surface. The control appears
 **here** rather than on the ribbon because §6 puts it here, in the section
 headed *what deliberately does not go on the ribbon*.
 
@@ -372,7 +372,7 @@ docs for why it shows state at all, and why it writes [`FindState`]
 instead of raising an [`Action`].
 
 Drawn only with a document open (the caller has already returned
-otherwise), because `crate::find::bar` draws nothing without one: a toggle
+otherwise), because `pdfcer_gui_find::bar` draws nothing without one: a toggle
 that produced no visible bar would be the placeholder P3 forbids, and the
 registered command is gated on `doc.pages` for the same reason.
 The `egui::Memory` slot the bar's measured group widths live in.
@@ -448,20 +448,6 @@ open. The module docs carry the measured case.
 stroke. Generous rather than tight: a bar whose content is clipped by one
 point is a legibility defect, and the cost of the slack is four pixels of
 canvas that never change size.
-
-### `const ROW_HEIGHT_PTS`
-
-[`show`] allocates exactly this, so the bar's content height is a
-constant rather than a function of what there is to say — which is the
-second half of the R128 defence and the reason the disclosure draws its
-line *beside* the triangle rather than beneath it.
-
-### `const NOTES_WIDTH_FRACTION`
-
-The notes are the *least* urgent thing on this surface (`DEFECTS.md`:
-"excellent information, wrong prominence"), so on a narrow window they
-yield to the navigation controls rather than squeezing them. The full
-text is always available on hover, so nothing is lost — only deferred.
 
 ### `const REGION_FILL_DISCLOSURE`
 

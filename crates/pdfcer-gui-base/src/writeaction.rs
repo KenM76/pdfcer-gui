@@ -139,7 +139,7 @@ pub enum WriteAction {
     /// nothing, for [`Self::FormData`]'s reason.
     PurgePasswords,
     /// **Write a copy without the metadata items named.** Raised by
-    /// `pdfcer_gui::dialogs::remove_metadata`; carries the ticked ids, in
+    /// `pdfcer_gui_privacy::dialogs::remove_metadata`; carries the ticked ids, in
     /// `pdfcer_attach::doc_metadata::MetadataItemId`'s text form.
     RemoveMetadata {
         /// The ids, frozen when Remove was pressed.

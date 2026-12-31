@@ -21,9 +21,9 @@ use pdfcer_gui_base::settings::SettingsExt as _;
 use pdfcer_model::document::{DocError, Document, LoadOptions};
 
 use super::PrintDialog;
-use crate::text::print::batch as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_foundation::filename::file_name_of as name_of;
+use pdfcer_gui_printlayout::text::print::batch as t;
 
 /// The files a batch print is working through.
 pub struct Batch {
@@ -180,7 +180,7 @@ impl PrintDialog {
         }
         self.running.ensure(doc, self.scope);
         if let Some(why) = self.running.error() {
-            return Err(crate::text::print::running::refused(why));
+            return Err(pdfcer_gui_printlayout::text::print::running::refused(why));
         }
         self.commit(printer, doc, &job, &plan.page_sizes)
             .map(|report| report.pages)

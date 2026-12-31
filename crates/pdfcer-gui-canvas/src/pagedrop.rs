@@ -12,7 +12,7 @@ use eframe::egui::{self, Pos2, Rect};
 use crate::strip::DrawnPage;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_pages::actions::PageAction;
+use pdfcer_gui_base::subactions::PageAction;
 use pdfcer_gui_pages::ops;
 
 /// How thick the insertion caret is drawn.

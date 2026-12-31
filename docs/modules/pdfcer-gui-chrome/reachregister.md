@@ -101,7 +101,7 @@ An arm whose id is in NO registry is reachable by nothing:
 code, and can never run, because dispatch begins at a registered command's
 token and there is no token to begin at. Four such arms existed at once —
 `view.zoom_in`, `view.zoom_out`, `view.next_page`, `view.prev_page` — with
-no catalog entry, no manifest item, no [`crate::text::commands`] copy and
+no catalog entry, no manifest item, no [`pdfcer_gui_commandtext::text`] copy and
 no `RIBBON_IA.md` row between them.
 
 ⚠ **The check above cannot see them, and that is the point of this second
@@ -133,7 +133,7 @@ specification, and the arms were the redundant half.
 Registering the four instead is a **ribbon** decision and the operator's,
 and it is recorded here so it can be made rather than inherited. It would be
 four `catalog::all` entries in the `view.` token block, four
-[`crate::text::commands`] pairs, a `RIBBON_IA.md` row each and a place to
+[`pdfcer_gui_commandtext::text`] pairs, a `RIBBON_IA.md` row each and a place to
 draw them — View ▸ Zoom for the step pair, which currently draws Actual size,
 Fit page, Fit width, Region and Selection and conspicuously not these two.
 Page navigation would need a group that does not exist, against §6's

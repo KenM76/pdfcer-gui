@@ -22,8 +22,8 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/moving/refusal.md`.
 
+use pdfcer_gui_base::objectprovider::{PartKind, RunMoveBlock};
 use pdfcer_gui_base::subactions::CanvasDecline;
-use pdfcer_gui_objects::provider::{PartKind, RunMoveBlock};
 
 /// Why a move drag committed nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,7 +50,7 @@ pub enum Refusal {
     /// whole point: something *is* selected, the operator can see its outline,
     /// and answering "nothing selected" would be a flat contradiction of what
     /// is on screen. This is the refusal that has an explanation to give, and
-    /// `pdfcer_gui_statusbar::decline` gives it.
+    /// `pdfcer_gui_decline` gives it.
     ///
     ///
     /// It said: *"[`pdfcer_vector::FormLeaf::is_editable`] is `false` for

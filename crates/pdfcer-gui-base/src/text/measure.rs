@@ -58,7 +58,7 @@ pub fn vertex_removed(corners: usize, previous: &str, current: &str) -> String {
 ///
 /// # A `Copy` enum rather than a `String`, and the reason is structural
 ///
-/// `pdfcer_gui::app::status::decline::Declined` is `Copy` and its `line()` returns
+/// `pdfcer_gui_decline::Declined` is `Copy` and its `line()` returns
 /// `&'static str`. Both properties are load-bearing there — see that type — and
 /// carrying the engine's own `Display` prose would break the second and would
 /// also violate `check-ui-strings.sh`' exclusion 3, which says in as many words

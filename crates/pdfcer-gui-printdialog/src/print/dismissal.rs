@@ -35,7 +35,7 @@ use super::PrintDialog;
 ///
 /// *Keep and close* is then a **fourth, positively-chosen** route, which G4
 /// never contemplated and does not govern. See
-/// [`crate::text::print::keep_and_close`].
+/// [`pdfcer_gui_printlayout::text::print::keep_and_close`].
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 // `pub(crate)` rather than `pub(super)`, so that `super`'s
 // re-export can hand the same visibility on. A `pub(super)` here would stop at

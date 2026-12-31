@@ -1,6 +1,5 @@
-# pdfcer-gui-ocrdialog: the scan windows. File > Straighten scans, Enlarge
-# scans, Recognise text, Remove OCR text and Manage OCR models, the run's
-# outcome log, and the page-scope radios they share. `pdfcer-gui` re-exports each at its old
+# pdfcer-gui-ocrdialog: the OCR windows. File > Recognise text, Remove
+# OCR text and Manage OCR models. `pdfcer-gui` re-exports each at its old
 # `dialogs::` path and keeps the slots, wiring and the edits the runs queue.
 #
 # Depends on base, never on `pdfcer-gui`. A crate apart from `pdfcer-gui-ocr`
@@ -8,7 +7,7 @@
 # `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-ocrdialog"
-description = "The pdfcer-gui scan windows: Straighten scans, Enlarge scans, Recognise text, Remove OCR text, Manage OCR models and the page-scope radios."
+description = "The pdfcer-gui OCR windows: Recognise text, Remove OCR text and Manage OCR models."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -22,6 +21,7 @@ model-download = ["pdfcer-gui-base/model-download"]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }
 # files: the add-on pickers the OCR models window installs from.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
@@ -30,11 +30,11 @@ egui-shell.workspace = true
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-model.workspace = true
 pdfcer-ocr.workspace = true
-pdfcer-text.workspace = true
 pdfcer-attach.workspace = true
 pdfcer-edit-error.workspace = true
 pdfcer-session.workspace = true
-pdfcer-vector.workspace = true
 
+# `ocr-vl`: the reading tests ask the engine about the vision model, which
+# answers only when that engine is built in.
 [dev-dependencies]
-pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures", "ocr-vl"] }

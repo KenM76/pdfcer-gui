@@ -326,7 +326,7 @@ mod tests {
     // reproduce.
     use crate::targetstub::StubTargets;
     use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
-    use pdfcer_gui_objects::provider::TargetId;
+    use pdfcer_gui_base::objectprovider::TargetId;
 
     /// A rect from its top-left corner and size, in canvas units.
     fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {

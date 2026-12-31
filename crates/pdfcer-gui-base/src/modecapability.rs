@@ -259,7 +259,7 @@ pub const WIDER_THAN_THEIR_ITEM: [&str; 1] = [
 /// surface**. Pushing the chord through blind therefore obliges the dispatcher
 /// to word every refusal it can now meet: both mode gates in
 /// `pdfcer_gui_clipverbs::clipboard` call
-/// `pdfcer_gui_statusbar::decline::record_mode_refusal`, which draws in the `⊗` slot
+/// `pdfcer_gui_decline::record_mode_refusal`, which draws in the `⊗` slot
 /// that means *this did not happen*. Without that half the escape would trade
 /// a defect for a quieter one.
 ///

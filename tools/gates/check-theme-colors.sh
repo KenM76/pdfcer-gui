@@ -74,16 +74,8 @@ set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 
 THEME_DIR="crates/egui-shell/src/theme"
-# Both crates are scanned. Scoping this to `pdfcer-gui` alone would have
-# left the reusable shell — the crate that OWNS the palette and draws the
-# ribbon, dock and tab labels D2 was about — as the one place a raw
-# colour could hide.
-# Every source root of the shell stack. `pdfcer-gui-base` holds no
-# `Color32` today; it is listed because a root that is absent from this array
-# is not reported as unscanned — the gate simply finds nothing there and
-# passes.
-SRC_ROOTS=("crates/egui-shell/src" "crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-prefs/src"
-           "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-touch/src" "crates/pdfcer-gui-readmode/src" "crates/pdfcer-gui-filedialog/src" "crates/pdfcer-gui-print/src" "crates/pdfcer-gui-printdialog/src" "crates/pdfcer-gui-signdialog/src" "crates/pdfcer-gui-optimize/src" "crates/pdfcer-gui-ocrdialog/src" "crates/pdfcer-gui-redact/src" "crates/pdfcer-gui-funnel/src" "crates/pdfcer-gui-forms/src" "crates/pdfcer-gui-properties/src" "crates/pdfcer-gui-textedit/src" "crates/pdfcer-gui-measure/src" "crates/pdfcer-gui-pages/src" "crates/pdfcer-gui-attachments/src" "crates/pdfcer-gui-layers/src" "crates/pdfcer-gui-treedrop/src" "crates/pdfcer-gui-bookmarks/src" "crates/pdfcer-gui-docprops/src" "crates/pdfcer-gui-files/src" "crates/pdfcer-gui-compare/src" "crates/pdfcer-gui-tags/src" "crates/pdfcer-gui-xcut/src" "crates/pdfcer-gui-chrome/src" "crates/pdfcer-gui-icons/src" "crates/pdfcer-gui-canvas/src" "crates/pdfcer-gui-panels/src" "crates/pdfcer-gui-statusbar/src" "crates/pdfcer-gui-settings/src" "crates/pdfcer-gui-outward/src" "crates/pdfcer-gui-shelldialogs/src" "crates/pdfcer-gui-siblings/src" "crates/pdfcer-gui-moves/src" "crates/pdfcer-gui-objects/src" "crates/pdfcer-gui-export/src" "crates/pdfcer-gui-annots/src" "crates/pdfcer-gui-bands/src" "crates/pdfcer-gui-clipverbs/src" "crates/pdfcer-gui-formatverbs/src" "crates/pdfcer-align/src" "crates/pdfcer-gui-align/src")
+# shellcheck source=workspace.sh
+. tools/gates/workspace.sh
 
 # `from_gray` and the named constants (`Color32::RED`) count too: a
 # literal grey is exactly as invisible to a restyle as a literal blue.
@@ -118,6 +110,19 @@ scan() {
           recent[0] = $0
         }
       '
+}
+
+# Every product crate: `egui-shell`, which owns the palette, and all of its
+# users. Self-tests pass `--root`.
+source_roots() {
+    workspace_crates "$@" || return 1
+    SRC_ROOTS=("${WORKSPACE_CRATES[@]}")
+}
+
+scan_all() {
+    # Every offender in every source root.
+    local root
+    for root in "${SRC_ROOTS[@]}"; do scan "$root"; done
 }
 
 # ---------------------------------------------------------------------------
@@ -169,6 +174,14 @@ RS
         printf '%s\n' "$found" | sed 's/^/  /'
         fails=1
     fi
+    mkdir -p "$tmp/ws/crates/old/src" "$tmp/ws/crates/added/src"
+    printf '[workspace]\nmembers = ["crates/old", "crates/added"]\n' > "$tmp/ws/Cargo.toml"
+    : > "$tmp/ws/crates/old/src/lib.rs"
+    cp "$tmp/src/planted.rs" "$tmp/ws/crates/added/src/lib.rs"
+    if ! source_roots --root "$tmp/ws" || ! scan_all | grep -q 'crates/added/src/lib.rs:2:'; then
+        echo "theme-colors self-test: FAIL — a newly added member crate is not scanned"
+        fails=1
+    fi
     [ "$fails" -ne 0 ] && exit 1
     echo "theme-colors self-test: the gate catches its own planted violation."
     exit 0
@@ -184,33 +197,13 @@ if [ ! -d "$THEME_DIR" ]; then
     exit 2
 fi
 
-present=()
-for root in "${SRC_ROOTS[@]}"; do
-    [ -d "$root" ] && present+=("$root")
-done
-if [ ${#present[@]} -eq 0 ]; then
-    echo "theme-colors: SKIPPED — none of the source roots exist: ${SRC_ROOTS[*]}"
-    exit 2
-fi
-if [ ${#present[@]} -ne ${#SRC_ROOTS[@]} ]; then
-    # Deliberately a SKIP, not a pass. A partial checkout that silently
-    # checked half the tree is precisely the failure §4.1 is about.
-    echo "theme-colors: SKIPPED — only ${#present[@]} of ${#SRC_ROOTS[@]} source roots exist."
-    echo "  present: ${present[*]}"
-    echo "  A verdict over part of the tree would read as a verdict over all of it."
-    exit 2
-fi
+source_roots || exit 1
 
-offenders=""
-for root in "${present[@]}"; do
-    out=$(scan "$root")
-    [ -n "$out" ] && offenders="${offenders}${out}"$'\n'
-done
-offenders=$(printf '%s' "$offenders" | grep -c . >/dev/null 2>&1 && printf '%s' "$offenders" || printf '%s' "$offenders")
+offenders=$(scan_all)
 
 if printf '%s' "$offenders" | grep -q .; then
     echo "theme-colors: FAIL — raw colours outside $THEME_DIR:"
-    printf '%s' "$offenders" | grep . | sed 's/^/  /'
+    printf '%s\n' "$offenders" | grep . | sed 's/^/  /'
     cat <<'EOF'
 
 Every colour this application draws belongs to a named role in

@@ -1,7 +1,7 @@
-//! Insert Image and Stamp, run by `pdfcer_gui_objects::actions::picture`.
+//! Insert Image and Stamp, run by `pdfcer_gui_objectverbs::actions::picture`.
 
 use pdfcer_gui_base::picture::Picture;
-use pdfcer_gui_objects::actions::picture;
+use pdfcer_gui_objectverbs::actions::picture;
 use pdfcer_import::image_author::ImageFit;
 use pdfcer_model::page_tree::Rect;
 

@@ -5,10 +5,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/objring.md`.
 
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, TargetId};
 use pdfcer_gui_base::pick::{PickClass, PickFilter};
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_forms::tabnav;
-use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// O204 decision 3: the object ring stays on its page.
 const CROSS_PAGES: bool = false;

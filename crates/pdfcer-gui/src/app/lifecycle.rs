@@ -385,7 +385,7 @@ impl PdfcerApp {
         // epoch test that catches an edit would happily declare them current —
         // it is nonsense, and it would put highlights on whatever happens to
         // be at those coordinates in the new file. The query and the operator's
-        // options survive; see `crate::find::FindState::forget_document`.
+        // options survive; see `pdfcer_gui_find::FindState::forget_document`.
         self.find.forget_document();
         self.restore_last_view();
 
@@ -587,7 +587,7 @@ impl PdfcerApp {
             format!("open {kind}")
         });
         if let Status::Open(d) = &self.status {
-            crate::app::actions::pages::trace_labels(d, "open");
+            pdfcer_gui_pagedialogs::actions::trace_labels(d, "open");
         }
     }
 

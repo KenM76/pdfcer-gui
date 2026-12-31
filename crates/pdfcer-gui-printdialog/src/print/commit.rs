@@ -20,8 +20,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-printdialog/print/commit.md`.
 
 use crate::print::spooler::{self, Job, PageBitmap, SettingsSource, SpoolReport};
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print as t;
 
 use super::{PrintDialog, US_LETTER_PORTRAIT_PT, autopaper, permission, verdicts};
 
@@ -31,7 +31,7 @@ impl PrintDialog {
     pub(super) fn commit_notes(outcome: Result<&SpoolReport, &String>) -> Option<Vec<String>> {
         let report = outcome.ok()?;
         if let Some(sent) = &report.direct {
-            let mut notes = vec![crate::text::print::direct::sent(
+            let mut notes = vec![pdfcer_gui_printlayout::text::print::direct::sent(
                 &sent.uri,
                 sent.receipt.job_id,
                 &sent.receipt.ignored,
@@ -69,14 +69,14 @@ impl PrintDialog {
             notes.push(t::route::patched(report.tally.patches));
         }
         if report.plates.pages > 0 {
-            notes.push(crate::text::print::colour::plates_sent(
+            notes.push(pdfcer_gui_printlayout::text::print::colour::plates_sent(
                 report.plates.pages,
                 report.plates.plates,
                 &report.plates.inks,
             ));
         }
         if report.plates.refused > 0 {
-            notes.push(crate::text::print::colour::plates_refused(
+            notes.push(pdfcer_gui_printlayout::text::print::colour::plates_refused(
                 report.plates.refused,
             ));
         }
@@ -304,12 +304,30 @@ impl PrintDialog {
     }
 }
 
-/// The render options a print job — and its preview — are drawn with.
+/// Where on the sheet, and how large on the page, the engine's picture of a
+/// tile is: `(sheet origin, page extent)`, physical points. `drawn` is the
+/// rectangle it rasterised, the tile's source grown outward to whole pixels.
+fn tile_picture(
+    page: &pdfcer_model::page_tree::Page,
+    tile: &pdfcer_gui_print::postertile::Tile,
+    drawn: pdfcer_model::page_tree::Rect,
+) -> ((f64, f64), (f64, f64)) {
+    let u = page.user_unit;
+    let (x0, y0, x1, y1) = pdfcer_gui_base::rasterregion::PageFrame::of(page).canvas_box_of(drawn);
+    let origin = (
+        tile.content_pt.x + (x0 * u - tile.source_pt.x) * tile.tile_scale,
+        tile.content_pt.y + (y0 * u - tile.source_pt.y) * tile.tile_scale,
+    );
+    (origin, ((x1 - x0) * u, (y1 - y0) * u))
+}
+
+/// One poster sheet: the tile's part of the page, on its own or composed under
+/// the cut marks and label when the sheet has a band for them.
 fn render_tile(
     view: &pdfcer_render::DocumentView<'_>,
     page: &pdfcer_model::page_tree::Page,
     plan: &spooler::PagePlan,
-    tile: &pdfcer_gui_base::poster::Tile,
+    tile: &pdfcer_gui_print::postertile::Tile,
     options: &pdfcer_render::RenderOptions,
     name: &str,
 ) -> Result<PageBitmap, String> {
@@ -323,6 +341,9 @@ fn render_tile(
         pdfcer_render::render_page_region(view, page, plan.render_scale as f32, region, options)
             .map_err(|e| e.to_string())?;
     trace_ink(&rendered.diagnostics);
+    let drawn =
+        pdfcer_gui_base::rasterregion::rasterised_region(page, plan.render_scale as f32, region);
+    let (origin, extent) = tile_picture(page, tile, drawn);
     if !tile.has_band() {
         return Ok(PageBitmap {
             width: rendered.pixmap.width(),
@@ -330,19 +351,20 @@ fn render_tile(
             rgba: rendered.pixmap.data().to_vec(),
             placement: spooler::Placement {
                 scale: tile.tile_scale,
-                offset_x_pt: tile.content_pt.x,
-                offset_y_pt: tile.content_pt.y,
+                offset_x_pt: origin.0,
+                offset_y_pt: origin.1,
                 clipped: false,
             },
-            page_pt: (s.width, s.height),
+            page_pt: extent,
             metafile: None,
             image_reason: None,
             tally: spooler::VectorTally::default(),
         });
     }
     let label = tile.labels.then(|| tile.label(name));
-    let sheet = pdfcer_gui_base::poster::compose(
+    let sheet = pdfcer_gui_printlayout::poster::compose(
         &rendered.pixmap,
+        origin,
         tile,
         plan.render_scale / tile.tile_scale,
         label.as_deref(),
@@ -425,6 +447,94 @@ mod tests {
         assert_eq!(doc.hidden_layers().len(), 1);
         // Paper takes letters filled from their outlines, not the screen's cache.
         assert_eq!(options.glyph_raster, pdfcer_render::GlyphRaster::Exact);
+    }
+
+    /// The square's left and top edges on the sheet, in device pixels, as the
+    /// sheet bitmap shows them. The first dark sample across the middle of the
+    /// square, less the fraction of the pixel before it that is inked.
+    fn edges(sheet: &PageBitmap, px_per_pt: f64) -> (f64, f64) {
+        let dark = |x: u32, y: u32| {
+            1.0 - f64::from(sheet.rgba[((y * sheet.width + x) * 4) as usize]) / 255.0
+        };
+        let first = |line: Vec<f64>| {
+            let at = line.iter().position(|d| *d > 0.98).expect("the square");
+            at as f64 - if at > 0 { line[at - 1] } else { 0.0 }
+        };
+        let (dx, dy) = (
+            sheet.placement.offset_x_pt * px_per_pt,
+            sheet.placement.offset_y_pt * px_per_pt,
+        );
+        // Pixels of the sheet per bitmap pixel: 1 when the blit is a copy.
+        let sx = sheet.page_pt.0 * sheet.placement.scale * px_per_pt / f64::from(sheet.width);
+        let sy = sheet.page_pt.1 * sheet.placement.scale * px_per_pt / f64::from(sheet.height);
+        let (mx, my) = (sheet.width / 2, sheet.height / 2);
+        (
+            dx + sx * first((0..sheet.width).map(|x| dark(x, my)).collect()),
+            dy + sy * first((0..sheet.height).map(|y| dark(mx, y)).collect()),
+        )
+    }
+
+    /// **A poster sheet puts the drawing where the tile says**, though the
+    /// tile's part of the page starts part-way through a pixel.
+    #[test]
+    fn a_poster_sheet_puts_the_drawing_where_the_tile_says() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/closed-square.pdf");
+        let document = pdfcer_model::document::Document::load(&path).expect("the fixture loads");
+        let pages = pdfcer_model::page_tree::pages(&document).expect("a page tree");
+        let session = pdfcer_core::edit::EditSession::new(document);
+        let view = session.view();
+        // 5 px per page point, so the tile starts 0.8 of a pixel in, both ways.
+        let (render_scale, tile_scale) = (5.0, 2.0);
+        let area = |x, y, width, height| pdfcer_print::imposition::Rect {
+            x,
+            y,
+            width,
+            height,
+        };
+        for band_pt in [(0.0, 0.0), (40.0, 40.0)] {
+            let tile = pdfcer_gui_print::postertile::Tile {
+                row: 0,
+                column: 0,
+                rows: 1,
+                columns: 1,
+                source_pt: area(60.16, 70.16, 240.0, 140.0),
+                content_pt: area(40.0, 40.0, 480.0, 280.0),
+                trim_pt: area(40.0, 40.0, 480.0, 280.0),
+                tile_scale,
+                band_pt,
+                cut_marks: false,
+                labels: false,
+                marks: [None, None],
+                label_rect: None,
+            };
+            let plan = spooler::PagePlan {
+                index: 0,
+                placement: spooler::Placement {
+                    scale: tile_scale,
+                    offset_x_pt: 40.0,
+                    offset_y_pt: 40.0,
+                    clipped: false,
+                },
+                render_scale,
+                tile: Some(tile),
+            };
+            let options = pdfcer_render::RenderOptions::default();
+            let sheet = render_tile(&view, &pages[0], &plan, &tile, &options, "square.pdf")
+                .expect("the tile renders");
+            let px_per_pt = render_scale / tile_scale;
+            // The stroke's outer edge is 99 points in from the page's corner.
+            let wanted = |source: f64| (40.0 + (99.0 - source) * tile_scale) * px_per_pt;
+            let (left, top) = edges(&sheet, px_per_pt);
+            // A composed sheet is placed to the nearest whole pixel.
+            let slack = if tile.has_band() { 0.25 } else { 0.05 };
+            for (seen, want) in [(left, wanted(60.16)), (top, wanted(70.16))] {
+                assert!(
+                    (seen - want).abs() < slack,
+                    "band {band_pt:?}: an edge is at {seen:.2} px, not {want:.2}"
+                );
+            }
+        }
     }
 
     /// A spool report with the given page count and settings source.

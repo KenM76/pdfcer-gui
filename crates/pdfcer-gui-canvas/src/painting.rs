@@ -134,7 +134,7 @@ pub(super) struct Frame<'a> {
     /// The pointer, in screen space, if it is over the window at all.
     pub screen_pos: Option<egui::Pos2>,
     /// The find results, for the highlight wash.
-    pub find: &'a pdfcer_gui_textedit::find::FindState,
+    pub find: &'a pdfcer_gui_find::FindState,
     /// The text sweep's own selection, if there is one.
     pub text_selection: Option<&'a pdfcer_gui_base::textselection::TextSelection>,
     /// What the measure tool would snap to under the pointer.
@@ -234,7 +234,7 @@ pub(super) fn draw(
     // edit stops the highlights by supplying an empty iterator rather than by
     // a check here. That is what keeps rule 4: this file cannot paint a mark
     // over content the search no longer describes, because it is never handed
-    // one. See `pdfcer_gui::find`'s staleness section.
+    // one. See `pdfcer_gui_find`'s staleness section.
     //
     // **Once per drawn page, each through its own map** — the one place the
     // canvas is legitimately about pages other than the one being acted on. A

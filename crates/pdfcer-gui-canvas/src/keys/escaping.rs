@@ -40,7 +40,7 @@ pub(super) fn escape_selection(
     let said = if selection.clear_annot() {
         "ClearedAnnotation"
     } else if selected_field.is_some() {
-        actions.push(pdfcer_gui_forms::actions::FieldAction::Select(None).into());
+        actions.push(pdfcer_gui_base::fieldaction::FieldAction::Select(None).into());
         pdfcer_gui_base::diag::trace(|| "form-field-selected none".to_owned());
         "ClearedField"
     } else if matches!(outcome, EscapeOutcome::ClearedSelection) {

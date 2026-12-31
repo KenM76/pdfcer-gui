@@ -14,9 +14,9 @@ use egui::Pos2;
 use crate::tool::CanvasTool;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::{PickClass, PickFilter};
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 use pdfcer_gui_textedit::sweep::decline;
 use pdfcer_gui_textedit::{Click, TextEditKind};
 

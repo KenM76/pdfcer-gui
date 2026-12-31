@@ -27,5 +27,5 @@ pub(super) const HOST: Host = Host {
     #[cfg(feature = "timestamp")]
     same_file: crate::app::files::same_file,
     #[cfg(feature = "signing")]
-    after_save: crate::app::rc4::after_save,
+    after_save: pdfcer_gui_privacy::rc4::after_save,
 };

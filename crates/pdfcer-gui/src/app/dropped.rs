@@ -15,6 +15,10 @@ use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::filedrag::Landed;
 use crate::app::state::Status;
+use pdfcer_gui_pagedialogs::{
+    dialogs::{drop_pdf, import_text},
+    text::dropped,
+};
 
 pub use pdfcer_gui_pages::import::{Dropped, classify};
 
@@ -77,7 +81,7 @@ pub fn land(app: &mut PdfcerApp, ctx: &egui::Context, landing: &Landed, actions:
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("drop-refused ext={ext}")
         });
-        crate::app::actions::record_note(0, pdfcer_gui_pages::text::dropped::not_accepted(ext));
+        crate::app::actions::record_note(0, dropped::not_accepted(ext));
     }
     documents(app, ctx, landing.at, &sorted, actions);
     pages(app, &sorted.texts, actions);
@@ -87,18 +91,12 @@ pub fn land(app: &mut PdfcerApp, ctx: &egui::Context, landing: &Landed, actions:
     if !matches!(app.status, Status::Open(_)) {
         // There is no page to put a picture on, and the remedy is not
         // guessable from "cannot insert".
-        crate::app::actions::record_note(
-            0,
-            pdfcer_gui_pages::text::dropped::image_needs_a_document().to_owned(),
-        );
+        crate::app::actions::record_note(0, dropped::image_needs_a_document().to_owned());
         return;
     }
     if landing.alt {
         if sorted.images.len() > 1 {
-            crate::app::actions::record_note(
-                0,
-                pdfcer_gui_pages::text::dropped::alt_takes_the_first(sorted.images.len()),
-            );
+            crate::app::actions::record_note(0, dropped::alt_takes_the_first(sorted.images.len()));
         }
         crate::app::dispatch::images::insert_path(&mut app.dialogs, &app.status, &sorted.images[0]);
         return;
@@ -121,14 +119,14 @@ fn documents(
         && let Status::Open(doc) = &app.status
     {
         let caps = app.capabilities();
-        let offer = crate::dialogs::drop_pdf::Offer {
+        let offer = drop_pdf::Offer {
             insert_after: caps.edit_content.then_some(doc.view.page_index),
             place_at: (caps.author_markup || caps.edit_content)
                 .then(|| pdfcer_gui_clipverbs::ospaste::target_at(&app.status, ctx, at))
                 .flatten(),
             as_content: caps.edit_content,
         };
-        if let Some(dialog) = crate::dialogs::drop_pdf::DropPdfDialog::read(only.clone(), offer) {
+        if let Some(dialog) = drop_pdf::DropPdfDialog::read(only.clone(), offer) {
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
@@ -151,10 +149,7 @@ fn pages(app: &PdfcerApp, texts: &[PathBuf], actions: &mut Vec<Action>) {
         return;
     }
     let Status::Open(doc) = &app.status else {
-        crate::app::actions::record_note(
-            0,
-            pdfcer_gui_pages::text::dropped::text_needs_a_document().to_owned(),
-        );
+        crate::app::actions::record_note(0, dropped::text_needs_a_document().to_owned());
         return;
     };
     let current = doc.view.page_index;
@@ -165,9 +160,10 @@ fn pages(app: &PdfcerApp, texts: &[PathBuf], actions: &mut Vec<Action>) {
     // Each lands directly after `current`, so pushing them last-first leaves
     // the first dropped first.
     actions.extend(
-        texts.iter().rev().map(|path| {
-            crate::dialogs::import_text::ImportTextDialog::dropped(path.clone(), current)
-        }),
+        texts
+            .iter()
+            .rev()
+            .map(|path| import_text::ImportTextDialog::dropped(path.clone(), current)),
     );
 }
 
@@ -186,9 +182,7 @@ fn place(
             // ui-text-exempt: diagnostic trace, never displayed.
             "drop-declined reason=mode-cannot-place-here".to_owned()
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(
-            crate::text::clipboard::ModeRefusal::DropPicture,
-        );
+        pdfcer_gui_decline::record_mode_refusal(crate::text::clipboard::ModeRefusal::DropPicture);
         return;
     }
     let Some((page, point, crop)) = pdfcer_gui_clipverbs::ospaste::target_at(&app.status, ctx, at)

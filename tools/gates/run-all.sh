@@ -89,6 +89,8 @@
 set -uo pipefail          # NOT -e: a failing gate must be recorded, not fatal
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=workspace.sh
+. "$HERE/workspace.sh"
 ROOT="$(cd "$HERE/../.." && pwd)"
 cd "$ROOT" || exit 1
 
@@ -124,6 +126,7 @@ echo "pdfcer-gui gates — $(date '+%Y-%m-%d %H:%M:%S') — $ROOT"
 echo ""
 
 # --- 0. the gates prove they can fail, before their verdicts are believed ---
+run "workspace crate list --self-test" python "$HERE/workspace.py" --self-test
 run "check-ui-strings --self-test"  bash "$HERE/check-ui-strings.sh" --self-test
 run "check-theme-colors --self-test" bash "$HERE/check-theme-colors.sh" --self-test
 run "check-strong-text --self-test" bash "$HERE/check-strong-text.sh" --self-test
@@ -1144,9 +1147,14 @@ elif [ "$RUN_CARGO" -eq 1 ]; then
         # R8: a capability must be removable. A build without `ocrs` is
         # compiled by nothing else, so code naming the recogniser outside its
         # `cfg` compiles in every build that is run and breaks the one that
-        # is not. Both crates are named because `-p pdfcer-gui --all-targets`
-        # does not compile base's own tests.
-        run "cargo clippy (ocrs removed)" cargo clippy -p pdfcer-gui -p pdfcer-gui-base -p pdfcer-gui-prefs -p pdfcer-gui-sign -p pdfcer-gui-ocr -p pdfcer-gui-3d -p pdfcer-gui-print -p pdfcer-gui-printdialog -p pdfcer-gui-signdialog -p pdfcer-gui-optimize -p pdfcer-gui-ocrdialog -p pdfcer-gui-redact -p pdfcer-gui-funnel -p pdfcer-gui-forms -p pdfcer-gui-properties -p pdfcer-gui-textedit -p pdfcer-gui-measure -p pdfcer-gui-pages -p pdfcer-gui-attachments -p pdfcer-gui-layers -p pdfcer-gui-treedrop -p pdfcer-gui-bookmarks -p pdfcer-gui-docprops -p pdfcer-gui-files -p pdfcer-gui-compare -p pdfcer-gui-tags -p pdfcer-gui-xcut -p pdfcer-gui-chrome -p pdfcer-gui-icons -p pdfcer-gui-canvas -p pdfcer-gui-panels -p pdfcer-gui-statusbar -p pdfcer-gui-settings -p pdfcer-gui-outward -p pdfcer-gui-shelldialogs -p pdfcer-gui-siblings -p pdfcer-gui-moves -p pdfcer-gui-objects -p pdfcer-gui-export -p pdfcer-gui-annots -p pdfcer-gui-bands -p pdfcer-gui-clipverbs -p pdfcer-gui-formatverbs -p pdfcer-gui-touch -p pdfcer-gui-readmode -p pdfcer-gui-filedialog -p pdfcer-align -p pdfcer-gui-align --no-default-features --features pdfcer-gui/jpx,pdfcer-gui/signing --all-targets -- -D warnings
+        # is not. Each crate is named because `-p pdfcer-gui --all-targets`
+        # compiles no other crate's tests; `--workspace` would add the Android
+        # launcher, which turns `ocrs` back on.
+        if workspace_crates --names --exclude "pdfcer-android=its pdfcer-gui dependency turns ocrs back on for the whole build"; then
+            run "cargo clippy (ocrs removed)" cargo clippy "${WORKSPACE_CRATES[@]/#/--package=}" --no-default-features --features pdfcer-gui/jpx,pdfcer-gui/signing --all-targets -- -D warnings
+        else
+            FAILED+=("cargo clippy (ocrs removed) (no crate list)")
+        fi
         # The Android APK takes `pdfcer-gui` with no features at all; the run
         # above keeps `signing`, so a dialog borrowing from `sign` passes it
         # and breaks only the phone build.

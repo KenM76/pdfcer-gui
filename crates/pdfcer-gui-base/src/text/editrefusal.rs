@@ -204,7 +204,7 @@ pub enum EditRefusal {
     /// # The discriminant is the engine's, and it is a DATUM rather than a
     /// second taxonomy
     ///
-    /// `pdfcer_gui::app::status::decline::record_edit_text_refusal` reads
+    /// `pdfcer_gui_decline::record_edit_text_refusal` reads
     /// `Refusal::character` off `EditError::Refused`. That is not this crate
     /// re-deriving the engine's reasoning — the category still comes from
     /// `RefusalKind` and nothing here inspects a trigger id or greps a `Display`
@@ -281,7 +281,7 @@ pub enum EditRefusal {
     /// Every other variant classifies an `EditError` the engine returned. This
     /// one is raised by `canvas::textedit::keys` from a measurement taken
     /// *before* any verb ran, and routed through
-    /// `pdfcer_gui_statusbar::decline::textedit::record_key_refused`. That is not a dead
+    /// `pdfcer_gui_decline::textedit::record_key_refused`. That is not a dead
     /// variant needing a tripwire — it has a producer, a caller and a driven
     /// check; it simply has a different producer, because it answers a question
     /// asked at a different time.

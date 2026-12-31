@@ -76,7 +76,7 @@ The old text, kept because the correction is the interesting half:
 The two sides are not commensurable at that level and this is not a scheduling
 gap: the mockup stores a **label** (`'Copy as vector'`) and the RON stores an
 **id** (`edit.copy_as_vector`), and the map between them lives in
-`crate::text::commands`, which is Rust that this script deliberately does not
+`pdfcer_gui_commandtext::text`, which is Rust that this script deliberately does not
 build (see the note on `ribbon_slice` about running on an unbuilt checkout).
 
 ★ An earlier version of this docstring claimed items *were* compared —

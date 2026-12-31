@@ -29,7 +29,7 @@ use pdfcer_render::cancel::RenderCancel;
 
 use crate::strip::PageView;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::rasterregion::{PageFrame, page_region, region_on_screen};
+use pdfcer_gui_base::rasterregion::{PageFrame, page_region, rasterised_region, region_on_screen};
 use pdfcer_gui_base::settings::SettingsExt;
 
 const KEY: &str = "ocr-ink"; // ui-text-exempt: a memory key, never displayed.
@@ -133,7 +133,7 @@ pub(super) fn paint(
         return;
     }
     let at = region_on_screen(
-        shown.region,
+        rasterised_region(page, shown.scale, shown.region),
         pdfcer_gui_base::viewer::page_extent_pts(page),
         PageFrame::of(page),
         view.map.image_rect(),

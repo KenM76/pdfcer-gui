@@ -157,7 +157,7 @@ pub fn built_in() -> Menus {
         // This also gives the command a **second reachable route**, which it
         // needed for a reason worth recording: its ribbon control is
         // `enabled_when("selection.bounds")`, so it is greyed exactly when it
-        // would decline — see `pdfcer_gui_statusbar::decline`. The menu does not change
+        // would decline — see `pdfcer_gui_decline`. The menu does not change
         // that (a menu on an object implies a selection), so the decline stays
         // reachable only by the race in which bounds evaporate between the
         // frame that drew the enabled control and the frame that applied it.

@@ -16,11 +16,11 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-find = { path = "../pdfcer-gui-find" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
-pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
-pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
@@ -32,12 +32,7 @@ pdfcer-settings.workspace = true
 pdfcer-text.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-session.workspace = true
-pdfcer-text-edit.workspace = true
 pdfcer-vector.workspace = true
-
-[features]
-# `test-fixtures` — `find`'s test constructors, for `pdfcer-gui`'s tests.
-test-fixtures = ["pdfcer-gui-base/test-fixtures"]
 
 [dev-dependencies]
 # The key tests lay text out, which needs a font when this crate is tested alone.

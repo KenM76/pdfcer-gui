@@ -1,13 +1,13 @@
 //! # `canvas::guides` — the canvas half of the guides
 //!
-//! The drag, the preview and the drawing are `pdfcer_gui_measure::guides`.
+//! The drag, the preview and the drawing are `pdfcer_gui_rulers::guides`.
 //! This half hands them what only the canvas knows: the pages the frame drew
 //! and the theme's ink at the guides' alphas.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-measure/guides.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-rulers/guides.md`.
 
 use egui::{Color32, Context, Rect, Ui};
-use pdfcer_gui_measure::guides::{self as g, DISCARD_ALPHA, GUIDE_ALPHA, Hover, Ink};
+use pdfcer_gui_rulers::guides::{self as g, DISCARD_ALPHA, GUIDE_ALPHA, Hover, Ink};
 
 use crate::rulers::CanvasGeometry;
 use crate::strip::PageView;

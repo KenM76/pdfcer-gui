@@ -7,7 +7,7 @@
 The file's own `/Subtype`, translated. An operator placed a *rectangle*
 and the file calls it `Square`; they placed an *arrow* and the file calls it
 `Line`. Showing the file's word would be correct and useless — the standing
-rule in `text::commands` is that a label is the operator's vocabulary and an
+rule in `pdfcer_gui_commandtext::text` is that a label is the operator's vocabulary and an
 id is the format's.
 
 ### `fn markup_line_style_label`
@@ -93,7 +93,7 @@ here that the mark cannot be restyled at all would be false for those.
 
 *"Fill"* rather than *"Interior"*: `/IC` is the format's word and every
 drawing application an operator has used calls it fill. The standing rule in
-`text::commands` is that a label is the operator's vocabulary and an id is
+`pdfcer_gui_commandtext::text` is that a label is the operator's vocabulary and an id is
 the format's.
 
 ### `fn markup_fill_none`

@@ -234,7 +234,7 @@ pub struct OpenDoc {
     /// A **page-set change** — delete, reorder, insert. There the stale raster
     /// is a picture of a *different sheet*, not an older revision of the same
     /// one, so showing it would be wrong rather than merely late.
-    /// `actions::pages::resync` drops it on exactly that condition, beside the
+    /// `pdfcer_gui_pagedialogs::actions::resync` drops it on exactly that condition, beside the
     /// strip cache and the selection it drops for the same reason.
     pub page_texture_epoch: u64,
     /// **The preview that outlives the gesture**, held until the page
@@ -575,7 +575,7 @@ pub struct OpenDoc {
     /// thing for the same reason: per-document **view** bookkeeping that has
     /// to span two frames, because the page it targets has not been navigated
     /// to yet on the frame the request is made. Written by
-    /// `pdfcer_gui_textedit::find::apply` during the apply phase, consumed by
+    /// `pdfcer_gui_find::apply` during the apply phase, consumed by
     /// `pdfcer_gui_canvas::show` on the first frame that is actually showing the
     /// hit's page, and abandoned if that frame never comes — the same
     /// hold/solve/drop shape `zoom::anchor_step` documents, minus the zoom.

@@ -143,7 +143,7 @@ failure: the trace channel distinguishes `reason=no-such-page` from
 The property the whole feature's affordability rests on: a text drag
 asks for this on every frame of the gesture, and an unconditional
 whole-document extraction costs a measurable fraction of a second —
-`crate::find`'s header states that cost and its `find … ms=` trace line
+`pdfcer_gui_find`'s header states that cost and its `find … ms=` trace line
 measures it. Holding the first `Ref` across the second call is the
 assertion rather than an accident of how the test is written: it is also
 the case that would panic if the validity key lived inside the `RefCell`
@@ -431,7 +431,7 @@ extraction; every call after it is a vector index. See
 
 The question *"is this page an image rather than a document"*, answered
 as a **cache read** rather than as an extraction. Read by
-[`crate::find::bar`] to decide whether to offer OCR when a search comes
+[`pdfcer_gui_find::bar`] to decide whether to offer OCR when a search comes
 back empty, and it is the whole reason that offer is affordable.
 
 # Why this is not "the search found nothing"
@@ -462,7 +462,7 @@ One extraction per `(page, edit epoch)`, shared with canvas text
 selection and `file.copy_page_text` — see [`Self::page_text`]'s cost
 section. The first caller on a page pays it and the rest are a `Cell`
 comparison, so this is affordable **as long as it is asked at a moment
-the operator caused**. `crate::find::bar` asks it only when the readout
+the operator caused**. `pdfcer_gui_find::bar` asks it only when the readout
 is already `Empty`, i.e. after a committed search has run a
 whole-document extraction — which is strictly more expensive than this
 and has just been paid. Calling it every frame the bar is open would be

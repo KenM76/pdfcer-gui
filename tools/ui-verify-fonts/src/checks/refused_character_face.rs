@@ -231,7 +231,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★★★ THE OFFER IS ON SCREEN BEFORE ANYTHING WAS REFUSED: `{OFFER_REGION}` is \
              declared at {early:?} on a freshly opened document where no edit has been \
              attempted.\n\
-             `pdfcer_gui_textedit::props::refusedchar::section` returns `false` and draws nothing —\
+             `pdfcer_gui_textprops::refusedchar::section` returns `false` and draws nothing —\
              heading included — until a refusal has been recorded and adopted, on \
              `properties::disclose`'s rule that a heading present on every frame trains an \
              operator to stop reading the region under it. A block drawn unconditionally would \
@@ -300,7 +300,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "THE REFUSAL WAS NOT CLASSIFIED: no `{CLASSIFIED_EVENT} … character=… said=…` line \
              after `{refusal_raw}`.\n\
              `EditError::Refused` carries `Refusal::character`, and \
-             `app::status::decline::textedit::missing_character` reads it — one datum the coarse \
+             `pdfcer_gui_decline::textedit::missing_character` reads it — one datum the coarse \
              `RefusalKind` structurally cannot hold. Without it every font refusal collapses back \
              into one sentence, and the operator with a two-click fix is told pdfcer cannot edit \
              their text. Trace: {}.",
@@ -346,7 +346,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★★ THE REFUSAL LEADS NOWHERE. The engine refused by name, the shell classified it \
              as `{said}` and wrote the status bar's sentence — and no `{OFFER_EVENT}` line \
-             followed, so `pdfcer_gui_textedit::props::refusedchar` never drew.\n\
+             followed, so `pdfcer_gui_textprops::refusedchar` never drew.\n\
              **That is the whole of O141.** The engine refuses by name; the refusal carries the \
              character; the face chooser has offered the fourteen standard faces since \
              `Pass 162.0`; `set_font` authors a resource the page does not carry — measured on \
@@ -354,7 +354,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              joins them, so the answer to *\"are we able to change to a different font?\"* lives \
              in the last clause of an error message.\n\
              Three candidates. (1) **`refusedchar::record` is not called** — it is one `if let` \
-             in `app::status::decline::textedit::record_edit_text_refusal`, beside the sentence \
+             in `pdfcer_gui_decline::textedit::record_edit_text_refusal`, beside the sentence \
              that DID reach the bar. (2) **The Properties panel is not on screen**: a docked pane \
              that is not in front publishes nothing, and this check raises `dock.tab.\
              {PROPERTIES_PANEL}` before it starts. (3) **The block was adopted and immediately \
@@ -878,7 +878,7 @@ fn offer_must_retire(
          edit-epoch change it did not itself cause, and the one it does cause \u{2014} the face \
          swap \u{2014} is consumed, so the retype after it must clear the block. A permanent \
          \"type it again\" under a document where the character has already gone in is the \
-         same defect class as a decline that never retires, and `app::status::decline`'s \
+         same defect class as a decline that never retires, and `pdfcer_gui_decline`'s \
          retirement rule exists to forbid exactly it. Trace: {}.",
         session.trace_path().display()
     ))

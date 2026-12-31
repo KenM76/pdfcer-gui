@@ -43,9 +43,9 @@ use pdfcer_vector::Point;
 
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, PartKind, RunMoveBlock};
 use pdfcer_gui_base::viewer;
 use pdfcer_gui_base::{selectionidentity::SelectionLevel, selectionstate::SelectionState};
-use pdfcer_gui_objects::provider::{ObjectModelProvider, PartKind, RunMoveBlock};
 
 /// A drag displacement in **PDF page space** — the frame every `move_*` verb
 /// consumes.
@@ -473,8 +473,8 @@ fn run_move(
 }
 
 /// A leaf index as the provider addresses it.
-const fn leaf_target(leaf: usize) -> pdfcer_gui_objects::provider::TargetId {
-    pdfcer_gui_objects::provider::TargetId::Leaf(leaf as u64)
+const fn leaf_target(leaf: usize) -> pdfcer_gui_base::objectprovider::TargetId {
+    pdfcer_gui_base::objectprovider::TargetId::Leaf(leaf as u64)
 }
 
 /// The entered anchor's current page-space position, or `None` if the object's
@@ -667,7 +667,7 @@ fn decline(selection: &SelectionState, reason: Refusal, actions: &mut Vec<Action
     //
     //
     // Recorded from the CANVAS, which no other decline in this application
-    // does. It is sound for the reason `status::decline`'s header gives for the
+    // does. It is sound for the reason `pdfcer_gui_decline`'s header gives for the
     // store being a thread-local at all: `eframe`'s update loop is one thread,
     // the writer and the reader are the same thread, and this changes no
     // document. And the retirement rule still holds — `retire` runs at the top

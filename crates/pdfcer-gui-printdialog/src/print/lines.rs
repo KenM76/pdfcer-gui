@@ -22,8 +22,8 @@ use egui::Ui;
 use pdfcer_gui_base::entry;
 
 use super::PrintDialog;
-use crate::text::print as t;
 use pdfcer_gui_prefs::prefs::printing::{LINE_WIDTH_MM_RANGE, LineWidthPrefs};
+use pdfcer_gui_printlayout::text::print as t;
 
 /// The published region of the fixed-line-width checkbox.
 pub(super) const REGION_LINES_FIXED: &str = "print.lines.fixed";
@@ -50,7 +50,7 @@ pub(super) fn paper_pt(prefs: LineWidthPrefs, dpi: u32) -> Option<f64> {
 }
 
 /// Draw every stroke of a render at a fixed width on paper.
-pub(super) use pdfcer_gui_base::printpreviewkey::apply_fixed_lines as apply;
+pub(super) use pdfcer_gui_printlayout::printpreviewkey::apply_fixed_lines as apply;
 
 /// The Pages tab's line-width controls: *Fixed line width*, then *Auto*, then
 /// the width itself once Auto is cleared.

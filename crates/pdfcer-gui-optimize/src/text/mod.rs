@@ -17,7 +17,3 @@ pub mod compact_streams;
 pub mod compact_target;
 /// This crate's share of the `compact_version` wording.
 pub mod compact_version;
-/// This crate's share of the `embed` wording.
-pub mod embed;
-/// This crate's share of the `unembed` wording.
-pub mod unembed;

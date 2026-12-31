@@ -59,13 +59,13 @@ use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::modecapability::Capabilities;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::opendoc::SelectedField;
 use pdfcer_gui_base::text::arrange::NudgeRefusal;
 use pdfcer_gui_base::{
     annotkind::AnnotKind, annotselection::AnnotSelection, selectionstate::SelectionState,
 };
 use pdfcer_gui_moves::move_items;
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// **The bare-arrow step, in PDF points.**
 pub(crate) const STEP_PT: f32 = 1.0;

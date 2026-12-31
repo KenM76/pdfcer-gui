@@ -4,33 +4,27 @@
 //! `MODES_AND_PANELS.md` Part 1's table gives **all three** modes.
 //! `pdfcer-gui` re-exports it at `panels::pages`; the panel's state reaches it
 //! as `&mut PagesUi` and a tile's context menu as a [`RowMenu`]. The page
-//! verbs are in [`actions`] and the windows that gather their choices in
-//! [`dialogs`].
+//! verbs and the windows that gather their choices are `pdfcer-gui-pagedialogs`.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-pages/lib.md`.
 
 #![forbid(unsafe_code)]
 
-pub(crate) use pdfcer_gui_base::{diag, pagedrag, units, viewer};
-/// Whether a page's crop box hides part of its sheet.
-pub mod pagebox;
+pub(crate) use pdfcer_gui_base::{diag, pagedrag, viewer};
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 
-pub mod actions;
-pub mod dialogs;
 /// **A drawing dropped on the thumbnails becomes pages in this one** —
 /// `OPERATOR_REQUESTS.md` O67. The panel's half of `app::filedrag`'s claim
 /// protocol; every refusal in it is a fall-through to the ordinary meaning of
 /// a drop rather than a message.
 mod drag;
+/// Where on the window a file was dropped.
+pub mod filedrag;
 pub mod import;
 /// What a page verb acts on, and what a page move means.
 pub mod ops;
 pub mod previews;
-pub use pdfcer_gui_base::pageselection as select;
-/// Where on the window a file was dropped.
-pub mod filedrag;
 #[cfg(test)]
 mod select_tests;
 /// Keeping a spinner's value alive between frames.
@@ -438,7 +432,7 @@ pub fn viewport_centre(visible: &[usize], current: usize) -> usize {
 #[derive(Default)]
 pub struct PagesUi {
     /// Which pages the operator has picked.
-    pub selection: select::PageSelection,
+    pub selection: pdfcer_gui_pagescope::pageselection::PageSelection,
     /// The pictures, and the policy that fills them.
     pub cache: thumbnails::ThumbnailCache,
     /// How large the tiles are drawn.

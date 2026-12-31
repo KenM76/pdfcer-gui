@@ -1,6 +1,6 @@
-//! Tests for `crate::select`, kept in the gui because they reach gui modules.
+//! Tests for the page selection against `crate::ops`' reorders.
 
-use crate::select::*;
+use pdfcer_gui_pagescope::pageselection::*;
 use std::collections::BTreeSet;
 
 /// A plain click picks exactly one page and navigates.

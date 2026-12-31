@@ -412,7 +412,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
             "★ TRANSPOSED. A6 PORTRAIT was chosen and the saved file's page 0 is {:.2} x {:.2}, \
              which is A6 LANDSCAPE. The size reached the document, so the verb and the write are \
              working; the orientation did not survive the trip from the radio to the rectangle. \
-             `pdfcer_gui_pages::dialogs::page_size::sheet_pt` is the one function all four \
+             `pdfcer_gui_pagedialogs::dialogs::page_size::sheet_pt` is the one function all four \
              consumers ask, so a transposition is in it or in the radio that feeds it.",
             resized.w, resized.h
         )));

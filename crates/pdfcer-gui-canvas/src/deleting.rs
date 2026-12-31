@@ -13,11 +13,11 @@
 mod route;
 pub use route::{Ask, Route, route};
 
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, PartKind};
 use pdfcer_gui_base::{
     selectionidentity::{Selection, SelectionLevel},
     selectionstate::SelectionState,
 };
-use pdfcer_gui_objects::provider::{ObjectModelProvider, PartKind};
 
 /// **The one verb a Delete on this selection reaches.**
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -331,7 +331,7 @@ pub fn action(subject: DeleteSubject) -> pdfcer_gui_base::subactions::VectorActi
 /// **Say why nothing was deleted** — on the trace always, on screen when the
 /// operator could not have known.
 pub fn decline(selection: &SelectionState, reason: Refusal, epoch: u64, model_attempted: bool) {
-    if let Some(sentence) = pdfcer_gui_objects::text::deleting::refusal(reason) {
+    if let Some(sentence) = pdfcer_gui_objectverbs::text::deleting::refusal(reason) {
         pdfcer_gui_base::editdisclosure::record_note(epoch, sentence.to_owned());
     }
     pdfcer_gui_base::diag::trace(|| {

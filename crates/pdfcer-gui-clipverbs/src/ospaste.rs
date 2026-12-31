@@ -401,13 +401,13 @@ fn refuse(id: &str, why: ModeRefusal) {
     pdfcer_gui_base::diag::trace(|| {
         format!("command-declined id={id} reason=mode-cannot-paste-here")
     });
-    pdfcer_gui_statusbar::decline::record_mode_refusal(why);
+    pdfcer_gui_decline::record_mode_refusal(why);
 }
 
 fn decline(kind: &str, why: OsPasteRefusal) {
     // ui-text-exempt: diagnostic trace, never displayed in the UI
     pdfcer_gui_base::diag::trace(|| format!("clip-paste-declined source=os kind={kind}"));
-    pdfcer_gui_statusbar::decline::record_os_paste(why);
+    pdfcer_gui_decline::record_os_paste(why);
 }
 
 /// The clipboard a unit test sees in place of the OS one.

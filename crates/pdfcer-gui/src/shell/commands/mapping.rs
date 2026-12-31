@@ -98,7 +98,7 @@ pub fn markup_command(kind: pdfcer_gui_annots::markup::MarkupKind) -> &'static s
         // The id is `markup.ink` and the LABEL is "Freehand". The
         // specification's word and the operator's word differ here, and the two
         // vocabularies are kept apart deliberately — ids are the shell's, labels
-        // are `text::commands`'. See `canvas::markup`'s header.
+        // are `pdfcer_gui_commandtext::text`'. See `canvas::markup`'s header.
         // ui-text-exempt: command ids, never displayed
         K::Ink => "markup.ink",
         // ui-text-exempt: command ids, never displayed

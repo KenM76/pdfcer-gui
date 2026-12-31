@@ -17,10 +17,6 @@ pub mod about;
 /// dialog for a push button. Its own module because it is the only row group
 /// there that carries a disclosure obligation.
 pub use pdfcer_gui_forms::buttonactionpicker as buttonaction;
-/// The Embed-fonts confirmation - everything `embed_fonts` would do to the
-/// document, computed by the verb's own planner and shown before any of it
-/// happens.
-pub use pdfcer_gui_optimize::dialogs::embed;
 /// Save a compacted copy and the rows it is built from, and Format ▸ Make
 /// pictures smaller.
 pub use pdfcer_gui_optimize::dialogs::{
@@ -55,31 +51,11 @@ pub use pdfcer_gui_base::dialoghost as host;
 pub use pdfcer_gui_export::dialogs::{
     export_dxf, export_image, export_tables, export_text, export_word, recognised,
 };
-pub use pdfcer_gui_forms::dialogs::formfield;
-/// A dynamic XFA form's computed pages, `view.form_preview`.
-pub use pdfcer_gui_forms::dialogs::xfa_preview;
 /// A path's file name, for any dialog that names a file.
 pub use pdfcer_gui_foundation::filename;
-pub use pdfcer_gui_objects::insert_image;
-/// File ▸ Straighten scans and Enlarge scans: which pages, and the run's report.
-pub use pdfcer_gui_ocrdialog::dialogs::deskew;
 /// File ▸ Recognise ▸ Manage OCR models….
 pub use pdfcer_gui_ocrdialog::dialogs::ocr_models;
 pub use pdfcer_gui_outward::launch;
-/// A PDF dropped alone on an open document: open, insert or place it.
-pub use pdfcer_gui_pages::dialogs::drop_pdf;
-/// **A text file becomes pages** — the return journey. Its header records
-/// what it needs from `pdfcer-core` that reading a PDF does not (the ability to
-/// CREATE a page, not only to copy one) and why it is a CHOOSER where its
-/// export sibling is a warning.
-pub use pdfcer_gui_pages::dialogs::import_text;
-pub use pdfcer_gui_pages::dialogs::new_document;
-/// The page-structure windows: page size, crop, insert blank pages, insert
-/// pages and where they land, labels, split, extract, Bates and its batch.
-pub use pdfcer_gui_pages::dialogs::{
-    bates, bates_batch, extract_pages, insert_blank, insert_pages, insert_where, labels, page_crop,
-    page_size, split_pages,
-};
 /// The canvas's answer to the Insert-image window.
 mod objectshost;
 /// File ▸ Recognise text: which pages, which model, and the run's outcome.
@@ -99,8 +75,6 @@ mod ocrhost;
 pub mod open;
 mod open_pages;
 mod open_region;
-/// Security ▸ Remove metadata: the description entries, ticked to remove.
-pub use pdfcer_gui_docprops::dialogs::remove_metadata;
 /// File ▸ Remove OCR text: which pages, and which recogniser's text.
 pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 /// **The question that comes before pdfcer lets go of the file** —
@@ -113,9 +87,6 @@ pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
 pub use pdfcer_gui_outward::acrobatprompt as open_in_acrobat;
 pub use pdfcer_gui_outward::trust_sites;
 pub use pdfcer_gui_outward::weblink;
-/// File ▸ Print's Fix hairlines, Flatten transparency, Convert colours, and
-/// Convert to PDF/X.
-pub use pdfcer_gui_printdialog::prepress;
 /// The question asked before a document with an open 3D viewer closes.
 pub mod close_model;
 #[cfg(feature = "3d")]
@@ -126,10 +97,8 @@ pub use pdfcer_gui_3d::model3d;
 pub use pdfcer_gui_annots::dialogs::stamp_collection;
 #[cfg(feature = "3d")]
 pub use pdfcer_gui_attachments::dialogs::model_trust;
-pub use pdfcer_gui_pages::dialogs::running;
 pub use pdfcer_gui_printdialog::printmarks;
 
-pub use pdfcer_gui_objects::placing;
 pub use pdfcer_gui_printdialog::netprint;
 pub use pdfcer_gui_printdialog::print;
 /// The census of everything drawn OUTSIDE a page boundary — the half of
@@ -164,9 +133,6 @@ pub use pdfcer_gui_signdialog::{evidence, sign};
 pub use pdfcer_gui_signdialog::{handsign, signature};
 /// The pickers and grip painter the signature windows are handed.
 pub(crate) mod signhost;
-/// The Remove-fonts confirmation - the destructive twin of `embed`, and the
-/// disclosure surface its own scaffold entry named as the thing blocking it.
-pub use pdfcer_gui_optimize::dialogs::unembed;
 /// The question `file.close` promised in its own tooltip and never asked —
 /// the confirmation that stands between an operator's afternoon of markup and
 /// `Status::Empty`.
@@ -189,6 +155,10 @@ pub use pdfcer_gui_chrome::shortcutsdialog as shortcuts;
 pub use pdfcer_gui_settings as settings;
 
 use crate::app::state::{OpenDoc, Status};
+use pdfcer_gui_pagedialogs::dialogs::{
+    bates, bates_batch, drop_pdf, extract_pages, import_text, insert_blank, insert_pages, labels,
+    new_document, page_crop, page_size, running, split_pages,
+};
 
 /// **Whether a dialog that has just drawn must be dropped out of its slot.**
 const fn retire(open: bool, answered: bool) -> bool {
@@ -217,16 +187,16 @@ pub struct DialogsState {
     /// open document held when it opened.
     remove_ocr: Option<remove_ocr::RemoveOcrDialog>,
     /// The prepress windows, at most one per kind. Document-scoped.
-    prepress: Vec<prepress::PrepressDialog>,
+    prepress: Vec<pdfcer_gui_prepress::prepress::PrepressDialog>,
     /// The Make-pictures-smaller window. Document-scoped: it names the
     /// open document's pictures by object id.
     shrink_images: Option<shrink_images::ShrinkImagesDialog>,
     /// The Straighten-scans window. Document-scoped: its run belongs to the
     /// document it was opened on, and waits while another is on screen.
-    deskew: Option<deskew::DeskewDialog>,
+    deskew: Option<pdfcer_gui_deskew::dialog::DeskewDialog>,
     /// The Remove-metadata window. Document-scoped: it lists the entries the
     /// open document held when it opened.
-    remove_metadata: Option<remove_metadata::RemoveMetadataDialog>,
+    remove_metadata: Option<pdfcer_gui_privacy::dialogs::remove_metadata::RemoveMetadataDialog>,
 
     /// The Render-diagnostics report, when one is open.
     ///
@@ -238,7 +208,7 @@ pub struct DialogsState {
     diagnostics: Option<diagnostics::DiagnosticsDialog>,
 
     /// The Form-preview window, when one is open. Document-scoped.
-    xfa_preview: Option<xfa_preview::XfaPreviewDialog>,
+    xfa_preview: Option<pdfcer_gui_formdialogs::dialogs::xfa_preview::XfaPreviewDialog>,
 
     /// The Set-scale dialog, when one is open.
     ///
@@ -317,7 +287,7 @@ pub struct DialogsState {
     /// `None` is both "closed" and "nothing placed"; `Some` is both "open" and
     /// "here is the draft", which is the one-field idiom every dialog in this
     /// struct follows.
-    form_field: Option<formfield::FormFieldDialog>,
+    form_field: Option<pdfcer_gui_formdialogs::dialogs::formfield::FormFieldDialog>,
 
     /// The Apply-redactions dialog, when one is open.
     ///
@@ -455,7 +425,7 @@ pub struct DialogsState {
     /// it holds the imported bytes — so closing the document discards them,
     /// which is the right answer rather than a loss, for [`Self::ocr`]'s reason
     /// applied to an operand instead of to a result.
-    insert_image: Option<insert_image::InsertImageDialog>,
+    insert_image: Option<pdfcer_gui_objectverbs::insert_image::InsertImageDialog>,
     /// The Insert 3D model window. Document-scoped.
     insert_model: Option<insert_model::InsertModelDialog>,
 
@@ -468,7 +438,7 @@ pub struct DialogsState {
     /// **Document-scoped**: its whole content is a plan computed against the
     /// open document's font inventory, so it describes nothing once that
     /// document is gone.
-    embed: Option<embed::EmbedDialog>,
+    embed: Option<pdfcer_gui_fontembed::dialogs::embed::EmbedDialog>,
 
     /// The compacted-copy confirmation, when one is open.
     ///
@@ -502,7 +472,7 @@ pub struct DialogsState {
     ///
     /// **Document-scoped**, for its sibling's reason: its content is a plan
     /// computed against the open document's font inventory.
-    unembed: Option<unembed::UnembedDialog>,
+    unembed: Option<pdfcer_gui_fontembed::dialogs::unembed::UnembedDialog>,
 
     /// The off-the-sheet census window, when one is open.
     ///

@@ -95,7 +95,7 @@ sentences an image export owes afterwards
 
 Two reasons, and the second is the load-bearing one.
 
-The small one is R2: [`crate::text::commands`] sits at the ceiling and
+The small one is R2: [`pdfcer_gui_commandtext::text`] sits at the ceiling and
 [`crate::text::status`] is close to it, so a feature's worth of copy had
 nowhere to go in either.
 

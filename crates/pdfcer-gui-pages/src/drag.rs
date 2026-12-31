@@ -105,7 +105,7 @@ pub(super) fn settle_drag(
     // always been — one `reorder_pages`, one undo entry, nothing copied.
     //
     // Released anywhere else, it is a **copy into this document**, and the
-    // source is left exactly as it was. `crate::app::actions::crossdoc` §2
+    // source is left exactly as it was. `pdfcer_gui_pagedialogs::actions::crossdoc` §2
     // carries the reason it is a copy rather than a move, which is that a move
     // would be two commands on two undo stacks and no single Ctrl+Z could
     // reverse it.

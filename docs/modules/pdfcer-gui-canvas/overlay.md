@@ -497,12 +497,12 @@ The whole vocabulary this module needs about Find: **where**, in canvas
 space, and **whether it is the one the view is on**. Deliberately not a
 `TextMatch`, not a page index and not a `Quad` — the projection from
 unrotated PDF user space happens once, at search time, in
-[`crate::find::Hit::canvas`], so this file is never told what a PDF is and
+[`pdfcer_gui_find::Hit::canvas`], so this file is never told what a PDF is and
 that file is never told what a `Painter` is.
 
 ### `fn draw_find_hits`
 
-`hits` comes from [`crate::find::FindState::page_highlights`], which
+`hits` comes from [`pdfcer_gui_find::FindState::page_highlights`], which
 yields **nothing at all** when the results are not current — so an edit,
 a changed query or a closed bar all stop the highlights here by supplying
 an empty iterator rather than by a check in this function. That is the

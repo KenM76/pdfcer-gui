@@ -1,0 +1,28 @@
+# pdfcer-gui-deskew: Straighten scans and Enlarge scans.
+#
+# Depends on base and pagescope, never on the OCR windows.
+[package]
+name = "pdfcer-gui-deskew"
+description = "The pdfcer-gui crate for Straighten scans and Enlarge scans."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
+pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }
+egui.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-edit-error.workspace = true
+pdfcer-ocr.workspace = true
+pdfcer-session.workspace = true
+pdfcer-text.workspace = true
+pdfcer-vector.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

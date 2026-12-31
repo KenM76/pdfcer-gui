@@ -3,9 +3,8 @@
 //! Three parts: the panel body here, the page decomposition in [`provider`],
 //! and the per-object description in [`summary`]. `pdfcer-gui` re-exports it
 //! at `panels::objects`; the tree's state reaches it as `&mut ObjectTreeUi`
-//! and a row's context menu as a [`RowMenu`]. The Insert-image window
-//! ([`insert_image`]) and its offer to point at the page ([`placing`]) live
-//! here too, asking the application for the canvas through [`host::Host`].
+//! and a row's context menu as a [`RowMenu`]. The verbs that change what it
+//! lists are `pdfcer-gui-objectverbs`, which this crate never depends on.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-objects/lib.md`.
 
@@ -15,20 +14,12 @@ pub(crate) use pdfcer_gui_base::diag;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 
-/// Row widths: shortening a label to fit, and a scrolling list's width.
-pub mod actions;
 mod disagree;
+/// Row widths: shortening a label to fit, and a scrolling list's width.
 pub mod elide;
 pub(crate) mod follow;
-pub mod host;
-pub mod insert_image;
 /// What a layer is called, on every surface that names one.
 pub mod layername;
-pub mod placing;
-/// The one picture Replace image acts on.
-pub mod replaceable;
-/// Which selected pictures Make pictures smaller acts on.
-pub mod shrinkable;
 
 mod treeui;
 pub use treeui::ObjectTreeUi;

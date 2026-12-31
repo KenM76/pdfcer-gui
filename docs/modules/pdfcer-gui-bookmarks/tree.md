@@ -17,7 +17,7 @@ exercised against a tree built here in a test.
 That is the fourth remedy in `D:/dev/rag/rust/`'s `#[non_exhaustive]`
 finding — restructure so the logic does not touch the unconstructible type —
 and it is the third time in this codebase that the constraint pushed toward
-the better shape rather than merely around it (`dialogs::insert_image`'s
+the better shape rather than merely around it (`pdfcer_gui_objectverbs::insert_image`'s
 arithmetic and `add`'s original `find_in` were the first two).
 
 ## Why depth-first, and why the order is load-bearing

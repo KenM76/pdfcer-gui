@@ -12,7 +12,7 @@ use pdfcer_core::edit::EditSession;
 use pdfcer_core::text_edit::{AddTextError, BlockEditError, EditError};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
-use pdfcer_gui_objects::actions::DrawLayer;
+use pdfcer_gui_objectverbs::actions::DrawLayer;
 
 mod addtext;
 mod blocktext;

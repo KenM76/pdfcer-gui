@@ -171,7 +171,7 @@ pub const PLANNED: &[(&str, &str)] = &[
     // exactly where it is; rescaling moves every mark on the page, and would
     // have to rescale every ce dimension group's calibration with them or start
     // printing wrong measurements. Pages ▸ Transform ships the second of those.
-    // `pdfcer_gui::app::actions::pagesize`'s header carries the measurement and the
+    // `pdfcer_gui_pagedialogs::actions::pagesize`'s header carries the measurement and the
     // argument for not building the first quietly alongside it.
     //
     // `pages.crop` is a third command again: `/CropBox` is the visible region

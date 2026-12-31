@@ -5,7 +5,7 @@
        Edit ▸ Forms group — see check-box.svg for that argument in full.
 
        Named `drop-down` rather than `choice` because that is the word on the
-       button: `text::commands::edit_form_choice` ships the label "Drop-down"
+       button: `pdfcer_gui_commandtext::text::edit_form_choice` ships the label "Drop-down"
        and the tooltip "A list of options to choose from." An icon key answers
        to what the operator reads, not to what the id spells.
 

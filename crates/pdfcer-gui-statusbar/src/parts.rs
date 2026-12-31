@@ -3,14 +3,14 @@
 use egui::{Align, Layout};
 
 use super::{
-    ROW_HEIGHT_PTS, STATUS_SLOT, decline, disclosure, filter, find_group, fit, fitting,
-    fitting_widths, notes, ocrlayer, page_box, rasterstop, readmode, selected, set_fitting_widths,
-    zoom,
+    STATUS_SLOT, disclosure, filter, find_group, fit, fitting, fitting_widths, notes, ocrlayer,
+    page_box, rasterstop, readmode, selected, set_fitting_widths, zoom,
 };
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::pick::PickFilter;
-use pdfcer_gui_textedit::find::FindState;
+use pdfcer_gui_decline::line::{NOTES_WIDTH_FRACTION, ROW_HEIGHT_PTS};
+use pdfcer_gui_find::FindState;
 
 /// The state of other owners that the bar edits or raises actions into.
 pub(super) struct Owners<'a> {
@@ -171,7 +171,7 @@ fn left_half(ui: &mut egui::Ui, doc: &OpenDoc, owners: &mut Owners<'_>) {
 /// The narrator and the edit-epoch disclosures beside it.
 fn narration(ui: &mut egui::Ui, doc: &OpenDoc) {
     // Left: the narrator, demoted behind a disclosure.
-    notes::show(ui, doc, super::NOTES_WIDTH_FRACTION, ROW_HEIGHT_PTS);
+    notes::show(ui, doc, NOTES_WIDTH_FRACTION, ROW_HEIGHT_PTS);
 
     // …and beside it, what the last fill INFERRED — which is not
     // demoted, because it is not narration.
@@ -272,7 +272,7 @@ fn standing_notes(ui: &mut egui::Ui, doc: &OpenDoc, owners: &mut Owners<'_>) {
     // may not have thought to ask yet.
     ocrlayer::show(ui, doc);
 
-    decline::show(ui, doc, owners.commands, owners.actions);
+    pdfcer_gui_decline::show(ui, doc, owners.commands, owners.actions);
 }
 
 /// The right-hand fixed controls, shedding what the width cannot afford.

@@ -11,7 +11,7 @@ round-trip halves beside them that read one back in.
 | `file.export_dxf` | out | [`crate::dialogs::export_dxf`] |
 | `file.export_image` | out | [`crate::dialogs::export_image`] |
 | `file.export_text` | out | [`crate::dialogs::export_text`] |
-| `file.import_text` | **in** | picker, then [`crate::dialogs::import_text`] |
+| `file.import_text` | **in** | picker, then [`pdfcer_gui_pagedialogs::dialogs::import_text`] |
 | `file.export_form_data` | out | a save picker, no window |
 | `file.import_form_data` | **in** | a picker, no window |
 | `file.stamp_collection` | out | [`crate::dialogs::stamp_collection`] |

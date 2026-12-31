@@ -253,7 +253,7 @@ at it.
 
 *"Position and size"* rather than *"Geometry"*: the second is the word a
 draughtsman uses for the shape of the thing, and this section changes where
-it is and how big it is. The standing rule in `text::commands` is that a
+it is and how big it is. The standing rule in `pdfcer_gui_commandtext::text` is that a
 label is the operator's vocabulary.
 
 ### `fn geometry_units_note`

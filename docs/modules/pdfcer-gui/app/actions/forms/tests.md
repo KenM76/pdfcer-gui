@@ -174,7 +174,7 @@ name is the defect this project deleted `group_is_a_field` for.
 an `is_some()` in its place would be a check that cannot fail.** Measured,
 by neutering `correctable`'s `DottedPartialName` arm and re-running: the
 `expect` passed anyway and the equality went red with `left: EditRefused`.
-[`pdfcer_gui_statusbar::decline::before_the_verb`]'s floor records
+[`pdfcer_gui_decline::before_the_verb`]'s floor records
 `Declined::EditRefused` for **any** refused vector edit unless the verb
 recorded something better — so on this route *something* is always recorded
 when the engine refuses, whatever the mapping does. The equality is the

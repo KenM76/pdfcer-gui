@@ -3,7 +3,7 @@ use crate::app::state::OpenDoc;
 use crate::app::state::open_local_fixture;
 use pdfcer_forms::formclip::{FieldPastePolicy, PasteTooltip};
 use pdfcer_gui_base::fieldaction::FieldPaste;
-use pdfcer_gui_forms::actions::paste::*;
+use pdfcer_gui_formdialogs::actions::paste::*;
 use pdfcer_model::page_tree::Rect;
 
 fn item(doc: &OpenDoc, source: &str, lly: f64, policy: FieldPastePolicy) -> FieldPaste {

@@ -1,0 +1,37 @@
+# pdfcer-gui-pagedialogs: the page windows and the page verbs.
+#
+# Depends on pages, never the reverse: the canvas and the panels draw pages and
+# must not rebuild for a dialog.
+[package]
+name = "pdfcer-gui-pagedialogs"
+description = "The pdfcer-gui crate for the page windows and the page verbs."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }
+pdfcer-gui-printlayout = { path = "../pdfcer-gui-printlayout" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-dimension.workspace = true
+pdfcer-edit-error.workspace = true
+pdfcer-fonts.workspace = true
+pdfcer-model.workspace = true
+pdfcer-pagemarks.workspace = true
+pdfcer-pageops.workspace = true
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-settings.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-vector.workspace = true

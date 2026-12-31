@@ -13,6 +13,9 @@ impl PdfcerApp {
         let host = pdfcer_gui_canvas::zoom::last_frame(ui.ctx())
             .map_or_else(|| ui.ctx().content_rect(), |f| f.viewport_rect);
         let offered = self.capabilities().edit_content;
-        crate::find::bar::show(ui, &mut self.find, &self.status, (host, offered), actions);
+        pdfcer_gui_find::bar::show(ui, &mut self.find, &self.status, (host, offered), actions);
     }
 }
+
+#[cfg(test)]
+mod tests;

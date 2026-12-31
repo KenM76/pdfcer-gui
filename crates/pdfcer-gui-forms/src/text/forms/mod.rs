@@ -16,17 +16,6 @@ pub use notes::{FieldNoteKind, field_display_notes, field_display_notes_tooltip,
 pub use redraw::{RedrawSubject, redraw_notes};
 pub use tab_order::*;
 
-/// Every word the field-authoring disclosures show.
-mod authoring;
-pub use authoring::{
-    field_appearance_not_repainted, field_foreign_appearance_replaced, field_options_reordered,
-    field_siblings_untouched, field_sort_claim_unmet, field_widget_moved, field_widgets_affected,
-    form_field_added, form_field_deleted, form_field_merged, form_field_no_options,
-    form_field_no_tooltip, form_field_renamed, form_field_tagged_document,
-    form_fields_actions_orphaned, form_fields_deleted, form_fields_partly_deleted,
-    form_widget_deleted, form_widget_deleted_last, form_widgets_deleted,
-};
-
 /// Every word the Field-groups section shows.
 pub mod groups;
 pub use groups::*;

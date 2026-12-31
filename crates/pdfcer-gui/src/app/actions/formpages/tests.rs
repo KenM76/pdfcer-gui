@@ -14,7 +14,7 @@ use pdfcer_gui_base::formpreview::ReadingChoices;
 
 use super::fill;
 use crate::app::state::OpenDoc;
-use crate::dialogs::xfa_preview::{Choices, lay_out};
+use pdfcer_gui_formdialogs::dialogs::xfa_preview::{Choices, lay_out};
 
 /// The variable naming a local copy of `dd0214.pdf`.
 const DD214: &str = "PDFCER_DD214";

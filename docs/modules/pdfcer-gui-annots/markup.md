@@ -224,7 +224,7 @@ mark*, which is Acrobat's — and the mode intersection it produces.
 
 `Rectangle`/`Ellipse`/`Arrow` rather than `/Square`/`/Circle`/`/Line`. The
 commands are `markup.rectangle`, `markup.ellipse` and `markup.arrow`, and
-`text/commands.rs` calls them Rectangle, Ellipse and Arrow to the operator.
+`pdfcer_gui_commandtext` calls them Rectangle, Ellipse and Arrow to the operator.
 A type that spelled them the specification's way would make the ribbon, the
 trace and the code disagree about the name of the same thing for no benefit;
 the mapping to the subtype lives in exactly one place, [`spec`], where the
@@ -235,7 +235,7 @@ because the operator's word and the specification's word are the same word.**
 Bluebeam, Acrobat and every drafting office say "polyline" and "polygon";
 there is no plainer name to prefer, so the rule above simply does not bite.
 `Ink` is the specification's name for what the operator calls *freehand*, and
-the **label** says Freehand (`text/commands.rs`) while the type says `Ink` —
+the **label** says Freehand (`pdfcer_gui_commandtext`) while the type says `Ink` —
 which is the same split `Rectangle`/`/Square` makes, in the other direction.
 
 ## §5 — The split between the pure rules and the wiring
@@ -428,7 +428,7 @@ Normalising here would silently flip half of all drawn arrows."*
 It is sharper in this shell than it was there, because this shell's arrow
 has **one** head rather than two. The old shell authored
 `(OpenArrow, OpenArrow)` — a double-headed line, for which a reversal is
-invisible. `text/commands.rs` already promises the operator *"drag from the
+invisible. `pdfcer_gui_commandtext` already promises the operator *"drag from the
 tail to the head"*, so the head belongs at the **end** of the drag, and with
 a single head a normalised rect would put it on the wrong end of half of all
 arrows drawn — up-and-left and up-and-right ones — with nothing in the

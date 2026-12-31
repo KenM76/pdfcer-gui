@@ -48,9 +48,9 @@ use pdfcer_vector::Point;
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::handles::Grip;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 use pdfcer_gui_base::refusals::resize::Refusal;
 
@@ -169,7 +169,7 @@ pub fn action(
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!(
-            "resize-scale sx={sx:.4} sy={sy:.4} ax={:.2} ay={:.2} objects={} leaves={}",
+            "resize-scale sx={sx:.9} sy={sy:.9} ax={:.9} ay={:.9} objects={} leaves={}",
             anchor.x,
             anchor.y,
             objects.len(),
@@ -418,8 +418,8 @@ pub fn drag(
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
-                "resize-annot-commit id={} grip={grip:?} sx={sx:.4} sy={sy:.4} \
-                 ax={:.2} ay={:.2}",
+                "resize-annot-commit id={} grip={grip:?} sx={sx:.9} sy={sy:.9} \
+                 ax={:.9} ay={:.9}",
                 annot.target.id.num, anchor.x, anchor.y
             )
         });
@@ -483,12 +483,12 @@ pub fn drag(
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
-                "resize-widget-commit field={} widget={} grip={grip:?} sx={sx:.4} sy={sy:.4}",
+                "resize-widget-commit field={} widget={} grip={grip:?} sx={sx:.9} sy={sy:.9}",
                 selected.field, selected.widget
             )
         });
         actions.push(Action::Field(
-            pdfcer_gui_forms::actions::FieldAction::EditWidget {
+            pdfcer_gui_base::fieldaction::FieldAction::EditWidget {
                 field: selected.field,
                 widget: selected.widget,
                 // **AND THE OPERATOR'S SWITCHES** —
@@ -527,8 +527,8 @@ pub fn drag(
                 // would be identical for a build that scaled about the centre,
                 // mirrored an axis, or applied the same factor to both.
                 format!(
-                    "resize-commit grip={grip:?} sx={sx:.4} sy={sy:.4} \
-                     ax={:.2} ay={:.2}",
+                    "resize-commit grip={grip:?} sx={sx:.9} sy={sy:.9} \
+                     ax={:.9} ay={:.9}",
                     anchor.x, anchor.y
                 )
             });

@@ -24,9 +24,9 @@ use pdfcer_model::page_tree::Page;
 use pdfcer_pagemarks::running_text::{RunningText, RunningTextAlign, RunningTextKind};
 use pdfcer_render::{AnnotationClass, AnnotationScope};
 
-use crate::text::print::running as t;
-use crate::text::running as tr;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print::running as t;
+use pdfcer_gui_printlayout::text::running as tr;
 
 /// The published region of the header text box.
 pub(super) const REGION_HEADER: &str = "print.running.header";

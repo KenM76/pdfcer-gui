@@ -40,7 +40,7 @@ pub enum TextAction {
     ///
     /// # Why a keystroke needs an `Action` to say something
     ///
-    /// Because of a module boundary that is worth keeping. `pdfcer_gui_statusbar::decline`
+    /// Because of a module boundary that is worth keeping. `pdfcer_gui_decline`
     /// is `pub(super)` inside `pdfcer_gui::app`, with its own note saying why:
     ///
     /// > *"a decline is written by the one dispatcher and read by the one

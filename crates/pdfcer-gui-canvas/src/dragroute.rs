@@ -66,7 +66,7 @@ pub struct Frame<'a> {
     pub page_index: usize,
     /// The decomposition, for the content branch. `None` at a rung that does
     /// not need one.
-    pub provider: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
+    pub provider: Option<&'a pdfcer_gui_base::objectprovider::ObjectModelProvider>,
     /// Whether Shift is held **this frame**.
     pub shift: bool,
 }

@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-panels/output_preview.md`.
 
-use pdfcer_gui_printdialog::proof;
+use pdfcer_gui_prepress::proof;
 pub mod warnings;
 
 use pdfcer_render::SeparationPreview;
@@ -19,7 +19,7 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_canvas::inkhover::{Hover, Tints};
 use pdfcer_gui_canvas::inkpick::Found;
-use pdfcer_gui_printdialog::text::panels::output_preview as t;
+use pdfcer_gui_prepress::text::panels::output_preview as t;
 
 /// The panel body.
 pub const REGION_BODY: &str = "panel:output-preview"; // ui-text-exempt: trace region name, never displayed

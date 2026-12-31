@@ -1,11 +1,11 @@
 //! # `app::actions::formpages` — XFA pages and fills bound to the funnel
 //!
-//! The verbs are `pdfcer_gui_forms::actions::formpages`; this binds them to
+//! The verbs are `pdfcer_gui_formdialogs::actions::formpages`; this binds them to
 //! the application's edit funnel and carries their document-level tests.
 
 use pdfcer_edit_error::EditError;
 use pdfcer_gui_base::formpreview::ReadingChoices;
-use pdfcer_gui_forms::actions::formpages::{self as verbs, UseError};
+use pdfcer_gui_formdialogs::actions::formpages::{self as verbs, UseError};
 use pdfcer_gui_funnel::Funnel;
 
 use crate::app::state::OpenDoc;

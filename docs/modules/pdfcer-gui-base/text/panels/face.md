@@ -102,7 +102,7 @@ the feature not working, on a swap that worked.
 ### `fn the_offer_promises_pdfcer_finishes_the_job_and_never_asks_for_a_retype`
 
 The block re-applies the operator's edit itself
-([`pdfcer_gui_textedit::props::refusedchar`]), so a *"type it again"*
+([`pdfcer_gui_textprops::refusedchar`]), so a *"type it again"*
 instruction is not merely unnecessary — it is **harmful**: an operator
 who follows it types the character into a document that already has it
 and gets two.
@@ -366,7 +366,7 @@ it watches `doc.edit_epoch`: the swap moves it once, and had the retype
 landed it would move again and the block would retire on the next frame. So a
 block still on screen one frame after the retype **is** the retype having
 been refused — no prose grepped, no second copy of the engine's taxonomy,
-which is precisely what `pdfcer_gui_statusbar::decline::textedit`'s header forbids and
+which is precisely what `pdfcer_gui_decline::textedit`'s header forbids and
 what a string match on *"unresolvable"* would have been.
 
 ⇒ That mechanism is the whole of the wording rule here: **a surface that

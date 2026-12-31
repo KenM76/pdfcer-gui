@@ -1,6 +1,6 @@
 //! # `text::new_document` — the copy of the sized-New dialog
 //!
-//! Every operator-facing string `pdfcer_gui::dialogs::new_document` draws. One
+//! Every operator-facing string `pdfcer_gui_pagedialogs::dialogs::new_document` draws. One
 //! function per string, per `pdfcer_gui_base::text`'s contract: the gate
 //! `tools/gates/check-ui-strings.sh` fails the build for a literal that
 //! reaches a widget from anywhere else.

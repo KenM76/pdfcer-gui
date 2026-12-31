@@ -28,8 +28,8 @@ pub(super) mod topdf;
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, channel};
 
-use pdfcer_gui_base::printspooler::network::{self as net, NetJob, NetPrinter};
-use pdfcer_gui_base::printspooler::{
+use pdfcer_gui_print::printspooler::network::{self as net, NetJob, NetPrinter};
+use pdfcer_gui_print::printspooler::{
     DIAG_DRY_RUN, DirectSent, Duplex, Orientation, ScaleMode, SettingsSource, SpoolReport,
 };
 use pdfcer_print::ipp::Sides;
@@ -38,8 +38,8 @@ use pdfcer_print::pdf_direct::FallbackReason;
 
 use super::PrintDialog;
 use crate::print::spooler::Job;
-use crate::text::print::direct as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print::direct as t;
 
 /// Ask this address instead of resolving the queue's port, for `ui-verify`.
 pub const DIAG_URI: &str = "PDFCER_DIAG_PRINT_DIRECT_URI"; // ui-text-exempt: an environment variable name, never displayed

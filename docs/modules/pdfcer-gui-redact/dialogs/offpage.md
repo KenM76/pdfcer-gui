@@ -68,7 +68,7 @@ otherwise have.
 
 ## Why the window opens even when the answer is "nothing"
 
-[`crate::dialogs::unembed`] returns `None` rather than opening over a
+[`pdfcer_gui_fontembed::dialogs::unembed`] returns `None` rather than opening over a
 document with nothing to do, and that is right for a command that *offers an
 operation*. This is not one. The operator pressed a control that asks a
 **question**, and *"nothing is drawn outside any page boundary in this

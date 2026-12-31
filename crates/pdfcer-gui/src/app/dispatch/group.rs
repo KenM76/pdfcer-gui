@@ -226,7 +226,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("command-declined id={id} reason=nothing-to-group")
             });
-            pdfcer_gui_statusbar::decline::record_group(if group {
+            pdfcer_gui_decline::record_group(if group {
                 GroupRefusal::TooFew
             } else {
                 GroupRefusal::NotADrawing

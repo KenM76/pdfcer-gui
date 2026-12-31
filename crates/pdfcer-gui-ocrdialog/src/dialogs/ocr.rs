@@ -16,7 +16,7 @@ use crate::ocr::{self, EngineId, Job, Refusal, Request};
 use crate::text::ocr as t;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
-use super::page_scope::PageScope;
+use pdfcer_gui_pagescope::page_scope::PageScope;
 
 // ---------------------------------------------------------------------------
 // Named regions

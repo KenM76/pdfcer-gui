@@ -7,7 +7,7 @@ use egui_shell::Command;
 
 use super::command;
 use crate::app::dispatch::group;
-use pdfcer_gui_textedit::text::commands as t;
+use pdfcer_gui_commandtext::text as t;
 
 /// This group's commands, in ribbon order.
 pub(super) fn band() -> Vec<Command> {

@@ -73,7 +73,7 @@ first day.
 [`crate::text::status::TextStyleRefusal`]'s reason, adopted unchanged: a
 `format!` of an `EditError` would route **diagnostic prose into the UI**,
 which `tools/gates/check-ui-strings.sh`' exclusion 3 names in as many words.
-An enum keeps `pdfcer_gui_statusbar::decline::Declined` `Copy` and keeps every
+An enum keeps `pdfcer_gui_decline::Declined` `Copy` and keeps every
 operator-visible word in this file, under **R1**.
 
 # Two of the five are unreachable today, and they are kept

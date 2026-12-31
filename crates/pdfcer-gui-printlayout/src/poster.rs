@@ -1,0 +1,313 @@
+//! # `poster` — one page across many sheets, with the marks that assemble them
+//!
+//! The tiling, the band reserved for marks and label, the mark segments, the
+//! label's box and its wording are all `pdfcer_print::imposition`'s
+//! (`plan_poster`, `PosterLayout::cut_mark_segments`, `label_rect`,
+//! `poster_tile_label`). This module flattens a layout into self-contained
+//! [`Tile`]s and **rasterises** marks and label into the sheet's bitmap
+//! ([`compose`]); drawing the glyphs is the one part the engine leaves to us.
+//!
+//! # Coordinate spaces
+//!
+//! - **page** — the source page's rotated extent, points, top-left origin,
+//!   `+y` down (`pdfcer_print::imposition::PosterTile::source_pt`'s space).
+//! - **sheet** — the printable area, points, top-left origin, `+y` down. A
+//!   [`Tile`]'s `content_pt` and `trim_pt` are here, band already included.
+//!
+//! # Contract
+//!
+//! - Every rectangle is the engine's, unmoved.
+//! - The band shrinks the area the engine tiles, so a job with marks can need
+//!   more sheets than one without. That is the cost of not printing over the
+//!   drawing.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-printlayout/poster.md`.
+
+use pdfcer_gui_print::postertile::Tile;
+use pdfcer_print::imposition::{self, ImpositionError, PosterSpec};
+use pdfcer_render::tiny_skia;
+
+/// Cut-mark stroke width, points; never thinner than one device pixel.
+const MARK_WIDTH_PT: f64 = 0.5;
+
+/// The operator's poster settings, in engine units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Options {
+    /// Magnification before tiling, `1.0` = 100 %.
+    pub tile_scale: f64,
+    /// Shared border duplicated onto neighbouring sheets, points.
+    pub overlap_pt: f64,
+    /// Draw cut marks in the band.
+    pub cut_marks: bool,
+    /// Print each sheet's position in the band.
+    pub labels: bool,
+    /// Tile only pages that do not fit a sheet at the tile scale.
+    pub large_only: bool,
+}
+
+impl Options {
+    fn spec(self) -> PosterSpec {
+        PosterSpec {
+            tile_scale: self.tile_scale,
+            overlap_pt: self.overlap_pt,
+            cut_marks: self.cut_marks,
+            labels: self.labels,
+            tile_only_large_pages: self.large_only,
+            ..PosterSpec::default()
+        }
+    }
+}
+
+/// What poster mode does with one page.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Imposed {
+    /// The page fits a sheet and "tile only large pages" is on: it prints as
+    /// an ordinary page at the tile scale.
+    Untiled,
+    /// The page is tiled.
+    Tiled {
+        /// The sheets, row-major.
+        tiles: Vec<Tile>,
+        /// The assembled poster, points.
+        poster_pt: (f64, f64),
+    },
+}
+
+/// Tile one page onto sheets whose printable area is `printable_pt`.
+pub fn impose(
+    printable_pt: (f64, f64),
+    page_pt: (f64, f64),
+    options: Options,
+) -> Result<Imposed, ImpositionError> {
+    let spec = options.spec();
+    // The whole sheet, not the sheet less the band: a page left untiled
+    // prints as an ordinary page and carries no band.
+    if !spec.tiles_page(page_pt, printable_pt) {
+        return Ok(Imposed::Untiled);
+    }
+    let layout = imposition::plan_poster(printable_pt, page_pt, &spec)?;
+    let band = layout.mark_band_pt();
+    let tiles = layout
+        .tiles
+        .iter()
+        .map(|t| {
+            let mut marks = [None; 2];
+            for (slot, mark) in marks.iter_mut().zip(layout.cut_mark_segments(t)) {
+                *slot = Some(mark);
+            }
+            Tile {
+                row: t.row,
+                column: t.column,
+                rows: layout.rows,
+                columns: layout.columns,
+                source_pt: t.source_pt,
+                content_pt: t.sheet_pt,
+                trim_pt: t.trim_pt,
+                tile_scale: options.tile_scale,
+                band_pt: band,
+                cut_marks: options.cut_marks,
+                labels: options.labels,
+                marks,
+                label_rect: layout.label_rect(t),
+            }
+        })
+        .collect();
+    Ok(Imposed::Tiled {
+        tiles,
+        poster_pt: layout.poster_pt,
+    })
+}
+
+/// The sheet's bitmap: `content` (the tile's part of the page, rendered at
+/// `px_per_pt × tile_scale`) placed with its top-left at `origin_pt` on white
+/// — sheet space, the content's own origin less what the raster was grown by to
+/// whole pixels — with the
+/// cut marks and `label` drawn in the band. Covers [`Tile::extent_pt`] at
+/// `px_per_pt` device pixels per sheet point.
+///
+/// `None` when the extent is too large for a pixmap.
+#[must_use]
+pub fn compose(
+    content: &tiny_skia::Pixmap,
+    origin_pt: (f64, f64),
+    tile: &Tile,
+    px_per_pt: f64,
+    label: Option<&str>,
+) -> Option<tiny_skia::Pixmap> {
+    let (w, h) = tile.extent_pt();
+    let px = |v: f64| (v * px_per_pt).round();
+    let mut sheet = tiny_skia::Pixmap::new(px(w).max(1.0) as u32, px(h).max(1.0) as u32)?;
+    sheet.fill(tiny_skia::Color::WHITE);
+    sheet.draw_pixmap(
+        px(origin_pt.0) as i32,
+        px(origin_pt.1) as i32,
+        content.as_ref(),
+        &tiny_skia::PixmapPaint::default(),
+        tiny_skia::Transform::identity(),
+        None,
+    );
+    let ink = crate::sheettext::ink();
+    for (x0, y0, x1, y1) in tile.mark_segments() {
+        crate::sheettext::line(
+            &mut sheet,
+            (x0 * px_per_pt, y0 * px_per_pt),
+            (x1 * px_per_pt, y1 * px_per_pt),
+            MARK_WIDTH_PT * px_per_pt,
+            &ink,
+        );
+    }
+    if let (Some((x, y, size)), Some(text)) = (tile.label_baseline(), label) {
+        crate::sheettext::draw(
+            &mut sheet,
+            text,
+            (x * px_per_pt, y * px_per_pt),
+            size * px_per_pt,
+            crate::sheettext::Face::Fixed,
+            &ink,
+        );
+    }
+    Some(sheet)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use pdfcer_print::imposition::POSTER_MARK_BAND_PT as BAND_PT;
+
+    const LETTER: (f64, f64) = (612.0, 792.0);
+
+    fn options(cut_marks: bool, labels: bool) -> Options {
+        Options {
+            tile_scale: 2.0,
+            overlap_pt: 0.0,
+            cut_marks,
+            labels,
+            large_only: false,
+        }
+    }
+
+    fn tiles(imposed: Imposed) -> Vec<Tile> {
+        match imposed {
+            Imposed::Tiled { tiles, .. } => tiles,
+            Imposed::Untiled => panic!("expected tiles"),
+        }
+    }
+
+    /// Every tile is the engine's, unmoved, with or without a band — the
+    /// band is the engine's to reserve, and reserving it twice shrinks the
+    /// drawing twice.
+    #[test]
+    fn the_tiles_are_the_engines_unmoved() {
+        for (marks, labels) in [(false, false), (true, true), (false, true)] {
+            let o = options(marks, labels);
+            let ours = tiles(impose(LETTER, LETTER, o).unwrap());
+            let engine = imposition::plan_poster(LETTER, LETTER, &o.spec()).unwrap();
+            assert_eq!(ours.len(), engine.tiles.len());
+            for (a, b) in ours.iter().zip(&engine.tiles) {
+                assert_eq!(a.content_pt, b.sheet_pt);
+                assert_eq!(a.trim_pt, b.trim_pt);
+                assert_eq!(a.source_pt, b.source_pt);
+                assert_eq!(a.label_rect, engine.label_rect(b));
+            }
+        }
+    }
+
+    /// Marks move the drawing off the top and left edges by the band, so no
+    /// mark is drawn over it.
+    #[test]
+    fn marks_move_the_drawing_clear_of_the_band() {
+        for tile in tiles(impose(LETTER, LETTER, options(true, true)).unwrap()) {
+            assert!(tile.content_pt.x >= BAND_PT - 1e-6 && tile.content_pt.y >= BAND_PT - 1e-6);
+            assert_eq!(tile.mark_segments().len(), 2);
+            assert!(tile.content_pt.right() <= LETTER.0 + 1e-6);
+            assert!(tile.content_pt.bottom() <= LETTER.1 + 1e-6);
+            for (x0, y0, x1, y1) in tile.mark_segments() {
+                let inside =
+                    |x: f64, y: f64| x > tile.content_pt.x + 1e-6 && y > tile.content_pt.y + 1e-6;
+                assert!(!inside(x0, y0) && !inside(x1, y1), "a mark on the drawing");
+            }
+        }
+    }
+
+    /// A label alone reserves only the top band.
+    #[test]
+    fn a_label_alone_reserves_only_the_top() {
+        let band = |m, l| tiles(impose(LETTER, LETTER, options(m, l)).unwrap())[0].band_pt;
+        assert_eq!(band(false, true), (0.0, BAND_PT));
+        assert_eq!(band(true, false), (BAND_PT, BAND_PT));
+    }
+
+    /// "Tile only large pages" passes a page that fits through untiled.
+    #[test]
+    fn a_page_that_fits_is_untiled_when_asked() {
+        let small = Options {
+            tile_scale: 0.5,
+            large_only: true,
+            ..options(false, false)
+        };
+        assert_eq!(impose(LETTER, LETTER, small).unwrap(), Imposed::Untiled);
+    }
+
+    /// The composed sheet has the drawing where the tile says and ink in the
+    /// band where the marks and label go.
+    #[test]
+    fn compose_places_the_content_and_inks_the_band() {
+        let tile = tiles(impose(LETTER, LETTER, options(true, true)).unwrap())[0];
+        let px_per_pt = 0.5;
+        let mut content = tiny_skia::Pixmap::new(
+            (tile.content_pt.width * px_per_pt) as u32,
+            (tile.content_pt.height * px_per_pt) as u32,
+        )
+        .unwrap();
+        content.fill(tiny_skia::Color::from_rgba8(255, 0, 0, 255));
+        let sheet = compose(
+            &content,
+            (tile.content_pt.x, tile.content_pt.y),
+            &tile,
+            px_per_pt,
+            Some(&tile.label("plan.pdf")),
+        )
+        .unwrap();
+        let at = |x: f64, y: f64| {
+            sheet
+                .pixel((x * px_per_pt) as u32, (y * px_per_pt) as u32)
+                .unwrap()
+        };
+        let red = at(tile.content_pt.x + 20.0, tile.content_pt.y + 20.0);
+        assert_eq!((red.red(), red.green()), (255, 0));
+        let dark_in_band = (0..sheet.width())
+            .flat_map(|x| (0..(BAND_PT * px_per_pt) as u32).map(move |y| (x, y)))
+            .filter(|&(x, y)| sheet.pixel(x, y).unwrap().green() < 128)
+            .count();
+        assert!(dark_in_band > 10, "no ink in the band: {dark_in_band}");
+    }
+
+    /// With marks off, the only ink in the band is the label's — so the face
+    /// loaded and its glyphs drew.
+    #[test]
+    fn the_label_draws_glyphs() {
+        let tile = tiles(impose(LETTER, LETTER, options(false, true)).unwrap())[0];
+        let px_per_pt = 2.0;
+        let content = tiny_skia::Pixmap::new(4, 4).unwrap();
+        let sheet = compose(&content, (0.0, 0.0), &tile, px_per_pt, Some("ABC")).unwrap();
+        let dark = (0..sheet.width())
+            .flat_map(|x| (0..(BAND_PT * px_per_pt) as u32).map(move |y| (x, y)))
+            .filter(|&(x, y)| sheet.pixel(x, y).unwrap().green() < 128)
+            .count();
+        assert!(dark > 30, "the label drew {dark} dark pixels");
+    }
+
+    /// The label names the sheet's place in the grid, 1-based with totals.
+    #[test]
+    fn the_label_names_row_and_column_of_the_grid() {
+        let all = tiles(impose(LETTER, LETTER, options(false, true)).unwrap());
+        let last = all.last().unwrap();
+        let text = last.label("plan.pdf");
+        assert!(text.contains("plan.pdf"), "{text}");
+        assert!(
+            text.contains(&format!("row {} of {}", last.rows, last.rows)),
+            "{text}"
+        );
+    }
+}

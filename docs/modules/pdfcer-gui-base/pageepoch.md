@@ -128,7 +128,7 @@ let a document-wide bump fail to move a recently narrowed page.
 
 ### `fn resize`
 
-Called from `actions::pages::resync`, which is the one place that knows
+Called from `pdfcer_gui_pagedialogs::actions::resync`, which is the one place that knows
 the page vector was replaced. **Growth fills with `all`**, so a newly
 inserted page reports the document-wide floor and no cache mistakes it
 for a page it has a picture of.

@@ -2,7 +2,7 @@
 //!
 //! Poster mode transforms the planned [`Job`]. The job is planned as an
 //! ordinary one at the tile scale, then every page
-//! [`pdfcer_gui_base::poster::impose`] tiles is replaced by one [`PagePlan`] per
+//! [`pdfcer_gui_printlayout::poster::impose`] tiles is replaced by one [`PagePlan`] per
 //! sheet, carrying its [`Tile`]. Everything downstream walks sheets, so the
 //! stepper, the sheet count, the commit and the spool need no second path.
 //!
@@ -22,15 +22,16 @@
 
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Stroke, Ui};
 use pdfcer_gui_base::entry;
-use pdfcer_gui_base::poster::{self as base, Imposed, Options, Tile};
+use pdfcer_gui_print::postertile::Tile;
+use pdfcer_gui_printlayout::poster::{self as base, Imposed, Options};
 
 use super::PrintDialog;
 use super::spooler::{Job, PagePlan, Placement};
-use crate::text::print as t;
 use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
 use pdfcer_gui_prefs::prefs::printing::{
     POSTER_OVERLAP_MM_RANGE, POSTER_PERCENT_RANGE, PosterPrefs,
 };
+use pdfcer_gui_printlayout::text::print as t;
 
 /// A percentage: arithmetic, and a typed `%` is the box's own unit.
 const PERCENT: entry::Kind = entry::Kind::Number(&["%"]);

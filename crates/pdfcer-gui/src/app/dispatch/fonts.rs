@@ -74,7 +74,7 @@ pub(crate) fn dispatch(id: &str, dialogs: &mut DialogsState, status: &Status, pr
         // most of what unembedding costs is invisible on the canvas — a broken
         // PDF/A claim, an invalidated signature, a renamed font, and a byte
         // saving an incremental save will not actually deliver.
-        // `dialogs::unembed` is that window and the only place those are stated
+        // `pdfcer_gui_fontembed::dialogs::unembed` is that window and the only place those are stated
         // before the press.
         //
         // => A blocker that names a SURFACE THAT DOES NOT EXIST is the reliable

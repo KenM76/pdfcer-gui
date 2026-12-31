@@ -229,7 +229,7 @@ instance of that rule there could be.
 
 The other half of `RIBBON_IA.md` §5.1's *New (blank / from template)*
 row, and a drawing program's own split: `Ctrl+N` makes a document, this one asks
-what kind. Reached from [`crate::dialogs::new_document`], which is where
+what kind. Reached from [`pdfcer_gui_pagedialogs::dialogs::new_document`], which is where
 the size, the orientation and the custom-size validation live.
 
 # It is not "New, then resize"
@@ -266,7 +266,7 @@ sibling rather than as `self.status = Status::Empty` at the call site.
   no longer open, which is the same staleness `open_path` forgets for
   the same reason.
 - **The search results**, through
-  [`crate::find::FindState::forget_document`], for a stronger version
+  [`pdfcer_gui_find::FindState::forget_document`], for a stronger version
   of that argument: a hit's page index and its page-space rectangle are
   positions in one file, and the epoch test that catches an *edit*
   cannot catch a *different document* — a freshly opened one's

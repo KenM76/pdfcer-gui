@@ -9,10 +9,10 @@
 
 use crate::app::PdfcerApp;
 use crate::app::actions::annot::AnnotAction;
-use crate::app::actions::reorder::ArrangeTo;
 use crate::app::actions::{Action, VectorAction};
 use crate::app::state::{OpenDoc, Status};
 use pdfcer_gui_base::annotkind::AnnotKind;
+use pdfcer_gui_formdialogs::actions::reorder::ArrangeTo;
 
 /// Whether `id` is one of the four Arrange commands.
 #[must_use]
@@ -106,7 +106,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp, id: &str, actions: &mut Vec<Action>)
         // Properties panel says a locked mark's *appearance* cannot be changed,
         // which is a true statement about a different control.
         //
-        // Recorded through `record_note` rather than `status::decline`, and
+        // Recorded through `record_note` rather than `pdfcer_gui_decline`, and
         // the distinction is that module's own: a decline reports *a gesture
         // just failed*, and the lock is a **standing property of the open
         // document** — true from the moment it was opened, true whether or not

@@ -295,7 +295,7 @@ impl TextStyleRefusal {
     pub fn line(&self) -> std::borrow::Cow<'static, str> {
         // Bound through a `&'static str` so only the arm that interpolates
         // carries machinery — the same shape, and for the same reason, as
-        // `pdfcer_gui::app::status::decline::Declined::line`, which this feeds. The
+        // `pdfcer_gui_decline::Declined::line`, which this feeds. The
         // bar redraws every frame; it allocates only on the frames reporting
         // the one refusal that names faces.
         let fixed: &'static str = match self {

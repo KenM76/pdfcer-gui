@@ -37,10 +37,10 @@ the ladder is added only to a commit made by an explicit press
 (`pdfcer_gui_textedit::actions::textcommit`, `workarounds: true`):
 
 - *Type "Ω" in an installed font* under a letter refused at the keystroke
-  (`pdfcer_gui_textedit::props::installedletter`), which commits the open draft with
+  (`pdfcer_gui_textprops::installedletter`), which commits the open draft with
   the letter at the caret;
 - *Make the edit this way* on a workaround offer
-  (`pdfcer_gui_textedit::props::workaround`), so a retype can set a letter its font
+  (`pdfcer_gui_textprops::workaround`), so a retype can set a letter its font
   lacks.
 
 The engine names the face it picked on the status line; nothing marks it on

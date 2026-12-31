@@ -23,7 +23,7 @@ than shrugged at**. `pdfcer-core` `Pass 252.0` shipped `place_text` and the
 crate could create a page before, only copy one"*, which is why the gap was
 two days wide and not one afternoon.
 
-⇒ [`crate::dialogs::import_text`] is the window R9 forbade drawing until
+⇒ [`pdfcer_gui_pagedialogs::dialogs::import_text`] is the window R9 forbade drawing until
 there was something behind it. **This window still says nothing about the
 round trip**, and that is now a wording decision rather than an honesty one:
 a window's job is its own act, and the pair is expressed by the two commands
@@ -79,7 +79,7 @@ remembered; `dialogs::recognised` carries both arguments. Driven by
 ## The page scope is `imageexport`'s, called rather than copied
 
 [`crate::app::actions::imageexport::PageScope`] and `resolve_pages`, which in
-turn call `pdfcer_gui_printdialog::print::tabs::parse_page_range` — the print
+turn call `pdfcer_gui_pagescope::pageselection::parse_page_range` — the print
 dialog's parser, which the OCR window and the Insert-pages window already
 share. **Five surfaces, one answer** to *"is `1,1` two exports of page one?"*
 and *"does `5-3` mean anything?"*, and an operator who learned the syntax on

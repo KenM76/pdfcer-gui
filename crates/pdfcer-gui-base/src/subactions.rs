@@ -303,12 +303,12 @@ pub enum BookmarkAction {
 pub enum FileAction {
     /// **Turn a plain text file into new pages** — `file.import_text`.
     ///
-    /// Raised by `pdfcer_gui::dialogs::import_text`'s Import button and by nothing
+    /// Raised by `pdfcer_gui_pagedialogs::dialogs::import_text`'s Import button and by nothing
     /// else. This module's header carries why the file is read here rather than
     /// in the window.
     ImportText {
         /// The text file to read. UTF-8 is assumed and a failure to decode is
-        /// reported by `pdfcer_gui_pages::actions::importtext::import`, not guessed at in the dialog.
+        /// reported by `pdfcer_gui_pagedialogs::actions::importtext::import`, not guessed at in the dialog.
         path: std::path::PathBuf,
         /// The sheet, margins, face and size the operator chose.
         ///
@@ -320,7 +320,7 @@ pub enum FileAction {
         /// carrying a page template each.
         template: Box<pdfcer_core::text_edit::PageTemplate>,
         /// Where the new pages land, in the engine's own vocabulary — the same
-        /// field `pdfcer_gui::app::actions::pages::PageAction::InsertPagesFromFile`
+        /// field `pdfcer_gui_base::subactions::PageAction::InsertPagesFromFile`
         /// carries, verbatim and for the same reason.
         position: pdfcer_pageops::InsertPosition,
     },
@@ -434,7 +434,7 @@ pub enum PageAction {
     /// **Put the operand pages on a different size of paper**, as one
     /// undoable command however many sheets it touched.
     ///
-    /// Raised by `pdfcer_gui_pages::dialogs::page_size` and by nothing else — the
+    /// Raised by `pdfcer_gui_pagedialogs::dialogs::page_size` and by nothing else — the
     /// window is the only place the two questions this verb needs answering
     /// (*which sheet, and do you understand it will crop*) can both be put.
     ///
@@ -447,7 +447,7 @@ pub enum PageAction {
     /// [`Self::RotatePages`].
     ///
     /// ⚠ And nothing drawn on the page moves either. That is the whole
-    /// subject of `pdfcer_gui::app::actions::pagesize`, which carries the
+    /// subject of `pdfcer_gui_pagedialogs::actions::pagesize`, which carries the
     /// measurement: an A1 drawing put on A4 paper is **cropped, not shrunk**.
     ///
     /// # Why a rectangle rather than a width and a height
@@ -457,7 +457,7 @@ pub enum PageAction {
     /// existing page's is not — §7.7.3.3 does not require one, and imposition
     /// output and cropped scans carry offset boxes — so the corner is a real
     /// choice, it is made once in
-    /// `pdfcer_gui::app::actions::pagesize::SheetSurvey::target_rect` against the
+    /// `pdfcer_gui_pagedialogs::actions::pagesize::SheetSurvey::target_rect` against the
     /// sheets actually picked, and it travels with the request rather than
     /// being re-derived from a survey that may no longer exist.
     SetPageSize {
@@ -610,7 +610,7 @@ pub enum PageAction {
     /// selections get two different answers:
     ///
     /// * the **page** selection follows its sheets, through
-    ///   `pdfcer_gui_pages::select::PageSelection::remap` — the
+    ///   `pdfcer_gui_pagescope::pageselection::PageSelection::remap` — the
     ///   permutation states exactly where each one went, so clearing would
     ///   throw away information the edit had in hand and make the reorder
     ///   arrows unusable twice in a row;
@@ -827,7 +827,7 @@ pub enum PrefAction {
     /// **Persist the Find bar's *Zoom* control** — `OPERATOR_REQUESTS.md`
     /// **O163**.
     ///
-    /// # Why this is not a `pdfcer_gui::find::FindRequest`
+    /// # Why this is not a `pdfcer_gui_find::FindRequest`
     ///
     /// `FindRequest`'s own doc states the rule its two variants share: *what
     /// has to go through the funnel is what needs the **document***, and both
@@ -889,7 +889,7 @@ pub enum ArrangeTo {
     /// suggests to anyone thinking of a list. Getting this backwards is a defect
     /// that looks correct in every review and is obvious the first time a mark
     /// is arranged, which is why
-    /// `pdfcer_gui_forms::actions::reorder::tests::front_is_the_end_of_the_array` exists.
+    /// `pdfcer_gui_formdialogs::actions::reorder::tests::front_is_the_end_of_the_array` exists.
     Front,
     /// One place later — over the next thing it currently sits under.
     Forward,
@@ -945,7 +945,7 @@ pub enum CanvasDecline {
     /// A part or a node was entered inside a form XObject whose kind is not a
     /// path, so no geometry verb applies.
     ///
-    /// `pdfcer_gui::app::status::decline::canvas::record_canvas` maps this to
+    /// `pdfcer_gui_decline::canvas::record_canvas` maps this to
     /// [`crate::text::status::InsideFormRefusal::NotAPath`] as a **constant**,
     /// because the canvas only ever meets that one of the two arms. The other,
     /// `NoContainingForm`, is written directly by `pdfcer_gui_formatverbs::format` from a
@@ -954,7 +954,7 @@ pub enum CanvasDecline {
     /// **A drag on one line whose position this file does not state** —
     /// O188.
     ///
-    /// `pdfcer_gui::app::status::decline::Declined::TextRunHasNoPositionOfItsOwn` carries the argument
+    /// `pdfcer_gui_decline::Declined::TextRunHasNoPositionOfItsOwn` carries the argument
     /// for why this refusal earns a sentence when most of its siblings in
     /// `canvas::moving::Refusal` do not.
     ///

@@ -11,11 +11,11 @@ A scratch copy of `fixtures/encrypted-rc4-128.pdf` (ignores `--pdf`), with
 `PDFCER_DIAG_INVOKE=pages.rotate_right`, under `--no-input` with a
 `ScriptedPointer`.
 
-1. `rc4-disclosed` (`app::rc4::on_open`, through `app::opennotes::disclose`).
+1. `rc4-disclosed` (`pdfcer_gui_privacy::rc4::on_open`, through `app::opennotes::disclose`).
 2. `rotate-pages-refused`: the invoked rotation, refused by the engine.
 3. `ui-rect status-group:decline.remedy` declared: the decline's button, drawn
    because `Declined::Rc4Refused` names `file.allow_rc4_edits`. Clicked.
-4. `rc4-append policy=preserve` (`app::rc4::toggle`).
+4. `rc4-append policy=preserve` (`pdfcer_gui_privacy::rc4::toggle`).
 5. The rail's `rail.rotate.pages.rotate_right` button gives a new
    `rotate-pages` line: the edit now lands. Not `]`: the chord is not offered
    in Read mode.

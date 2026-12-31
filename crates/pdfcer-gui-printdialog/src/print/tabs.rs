@@ -36,7 +36,7 @@ use crate::print::PrintDialog;
 use crate::print::spooler::{
     Duplex, FormSourceSupport, Job, JobResolution, Orientation, PageSubset, PaperChoice, ScaleMode,
 };
-use crate::text::print as t;
+use pdfcer_gui_printlayout::text::print as t;
 
 /// Which group of settings the dialog is showing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -151,7 +151,7 @@ impl PrintRange {
     }
 }
 
-pub(crate) use pdfcer_gui_base::pageselection::parse_page_range;
+use pdfcer_gui_pagescope::pageselection::parse_page_range;
 
 // ---------------------------------------------------------------------------
 // Tab 1 — Pages & Layout
@@ -262,7 +262,7 @@ pub(super) fn pages_layout(
     // The sentence it replaces said, correctly at the time, that paper came
     // from the printer's own Windows settings and *"pdfcer cannot change it"*.
     // `pdfcer-print` shipped `PaperSelection` on 2026-08-18 and that stopped
-    // being true. See `crate::text::print::sheet_from_driver` for why an
+    // being true. See `pdfcer_gui_printlayout::text::print::sheet_from_driver` for why an
     // expiring disclosure is a class of defect worth naming.
     //
     // It sits beside orientation because they are one decision: both are
@@ -365,7 +365,7 @@ pub(super) fn pages_layout(
     // planned against. An explicit form IS a request, and `pdfcer-print`
     // measured two drivers silently ignoring one — so that line says so, and
     // names the only check available to anybody. See
-    // `crate::text::print::paper_is_a_request`.
+    // `pdfcer_gui_printlayout::text::print::paper_is_a_request`.
     //
     // Both name the sheet the PLAN used, taken from the turned geometry, so
     // the sentence describes the rectangle the preview above it is drawing
@@ -598,7 +598,9 @@ fn scale_radios(ui: &mut Ui, dialog: &mut PrintDialog) {
     let locked = dialog.presets.scale_locked;
     ui.add_enabled_ui(!locked, |ui| scale_choices(ui, dialog))
         .response
-        .on_disabled_hover_text(crate::text::print::presets::scale_locked_tooltip());
+        .on_disabled_hover_text(
+            pdfcer_gui_printlayout::text::print::presets::scale_locked_tooltip(),
+        );
 }
 
 fn scale_choices(ui: &mut Ui, dialog: &mut PrintDialog) {

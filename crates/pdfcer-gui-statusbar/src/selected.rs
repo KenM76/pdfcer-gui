@@ -85,7 +85,7 @@ pub(super) fn show(ui: &mut Ui, doc: &OpenDoc) {
                 }
             };
             let kind = pdfcer_gui_base::text::panels::objects::object_kind_label(
-                pdfcer_gui_objects::summary::object_kind(object),
+                pdfcer_gui_base::objectsummary::object_kind(object),
             );
             // Canvas space, from the provider's own projection rather than a
             // second one built here — `bounds` is what the overlay draws the
@@ -156,8 +156,8 @@ fn with_part(
     first: pdfcer_gui_base::canvastarget::TargetId,
     line: String,
 ) -> (String, Option<&'static str>) {
+    use pdfcer_gui_base::objectprovider::PartKind;
     use pdfcer_gui_base::selectionidentity::SelectionLevel;
-    use pdfcer_gui_objects::provider::PartKind;
 
     if doc.selection.level() != SelectionLevel::Part {
         return (line, None);

@@ -22,7 +22,7 @@ restyles the **word at the caret**, not the line. The check requires:
    **and the field shows it** — a `text-style-letters size=` line after the
    note, within 0.05 pt of the typed size. That line is the size field
    following the letters at the caret or selection
-   (`properties::text::section` reading `fontlook::current`), not the run's
+   (`pdfcer_gui_textprops::selected::section` reading `fontlook::current`), not the run's
    first word;
 3. **the characters** — the re-read's `chars=` and `text_hash=` are unchanged
    (re-encoded codes draw as squares);

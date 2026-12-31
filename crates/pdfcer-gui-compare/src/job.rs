@@ -13,7 +13,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use pdfcer_core::compare::{
     CompareError, CompareOptions, CompareReport, RegionMark, Side, compare_documents,
 };
-use pdfcer_gui_base::pageselection::parse_page_range;
+use pdfcer_gui_pagescope::pageselection::parse_page_range;
 use pdfcer_model::document::Document;
 use pdfcer_render::{VisualCompareOptions, VisualCompareReport, visual_compare};
 

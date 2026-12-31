@@ -21,7 +21,7 @@ one face is what stops a missing glyph reading as a direction.
 ### `fn row_remove`
 
 `\u{00d7}` MULTIPLICATION SIGN, for
-[`crate::text::find::close`]'s reason rather than a new one:
+[`pdfcer_gui_find::text::close`]'s reason rather than a new one:
 `\u{2715}` MULTIPLICATION X is in `text::glyphs`'s absent
 row, and U+00D7 is supplied by `Ubuntu-Light`.
 

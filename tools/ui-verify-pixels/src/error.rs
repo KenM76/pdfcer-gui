@@ -98,6 +98,10 @@ impl From<std::io::Error> for Error {
 /// The harness's result alias.
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// What one phase of a drive answers: the values the next phase needs, or the
+/// failure message the check reports. An [`Error`] is still a skip.
+pub type Phase<T> = Result<std::result::Result<T, String>>;
+
 /// Shorthand for `Err(Error::new(format!(...)))`.
 #[macro_export]
 macro_rules! bail {

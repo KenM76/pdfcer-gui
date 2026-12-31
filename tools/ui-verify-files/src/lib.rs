@@ -1,4 +1,4 @@
-//! ui-verify-files — ui-verify's files checks: open, new, save, compact, export, embed, drop, recovery and load anomalies.
+//! ui-verify-files — ui-verify's files checks: open, new, save, drop, recovery and load anomalies.
 //!
 //! Contract: depends on `ui-verify-core` and on no other check family. The
 //! `ui-verify` bin registers these checks in its roster, in its order.

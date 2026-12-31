@@ -12,7 +12,7 @@ use pdfcer_session::{apply::MAX_UNDO_DEPTH, kind::CommandKind};
 /// cannot hold, so cannot fold, and puts the reason on the status line.
 pub(crate) fn within_undo_depth(commands: usize) -> Result<(), EditError> {
     if commands > MAX_UNDO_DEPTH {
-        pdfcer_gui_statusbar::decline::record_too_many_for_one_undo(commands, MAX_UNDO_DEPTH);
+        pdfcer_gui_decline::record_too_many_for_one_undo(commands, MAX_UNDO_DEPTH);
         return Err(EditError::SelectionTooLargeForOneUndo {
             targets: commands,
             limit: MAX_UNDO_DEPTH,

@@ -7,12 +7,12 @@ The thumbnail grid — `FEATURES.md`'s Phase 3 row, and one of the surfaces
 |---|---|
 | Ribbon command | `view.panel_pages` |
 | Acts on the document | [`Action::GoToPage`], and **nothing else** |
-| Owns | [`select::PageSelection`] — the operand list the ribbon's Pages tab already promises |
+| Owns | [`pdfcer_gui_pagescope::pageselection::PageSelection`] — the operand list the ribbon's Pages tab already promises |
 
-The page verbs are `actions` (see `actions.md`) and the windows that gather
-their choices are `dialogs` (page size, crop, insert blank, insert pages,
-labels, split, extract, Bates, Bates batch; designs in `dialogs/`). The dialog
-slots, open guards and dispatch stay in the app.
+The page verbs and the windows that gather their choices are
+`pdfcer-gui-pagedialogs` (designs in `docs/modules/pdfcer-gui-pagedialogs/`),
+which depends on this crate and never the reverse. The dialog slots, open
+guards and dispatch stay in the app.
 
 ## Why a page panel sits in **Review**, and not only in Edit
 
@@ -71,7 +71,7 @@ site needs no edit when the menu's contents change.
 
 ## What a click does, and what it does not
 
-[`select`] owns the rule; the summary is that a plain click navigates and
+`pdfcer_gui_pagescope::pageselection` owns the rule; the summary is that a plain click navigates and
 picks one page, Ctrl+click toggles without navigating, and Shift+click
 extends a range without navigating. **Only a plain click navigates**,
 because building a five-page set that dragged the canvas through five
@@ -103,10 +103,10 @@ than by discipline:
 | | how it is kept honest |
 |---|---|
 | the **thumbnails** | keyed on `(edit_epoch, pixels_per_point)`; [`thumbnails::ThumbnailCache::sync`] empties itself the moment the epoch moves, and the epoch moves on every edit |
-| the **page count** and the tiles | read from `doc.pages` every frame, which `crate::app::actions::pages::resync` refreshes from the session on every edit |
+| the **page count** and the tiles | read from `doc.pages` every frame, which `pdfcer_gui_pagedialogs::actions::resync` refreshes from the session on every edit |
 | the **picks**, after a delete | cleared by the apply arm — every picked sheet is gone, so there is nothing to point at |
-| the **picks**, after a reorder | **remapped**, through [`select::PageSelection::remap`]: the permutation states where each sheet went, so the arrows stay usable twice in a row |
-| the **picks**, after anything else | [`select::PageSelection::retain_below`] on the next frame, which is belt to all of the above |
+| the **picks**, after a reorder | **remapped**, through [`pdfcer_gui_pagescope::pageselection::PageSelection::remap`]: the permutation states where each sheet went, so the arrows stay usable twice in a row |
+| the **picks**, after anything else | [`pdfcer_gui_pagescope::pageselection::PageSelection::retain_below`] on the next frame, which is belt to all of the above |
 
 ## Item notes
 

@@ -154,7 +154,7 @@ the button raised `ZoomTo(1.0)`, which is the defect in one line.
 ### `fn the_mode_commands_move_the_ribbon_selector`
 
 `MODES_AND_PANELS.md` Part 1 §6 specifies `Ctrl+1`/`Ctrl+2`/`Ctrl+3`,
-and all three `crate::text::commands::mode_*` tooltips print the chord.
+and all three `pdfcer_gui_commandtext::text::mode_*` tooltips print the chord.
 Until this arm existed, all three sentences were false: the manifest
 bound the chords, nothing dispatched them, and `Ctrl+2` was in fact
 doing fit-width from `keyboard::collect`.

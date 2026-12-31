@@ -19,10 +19,10 @@ scripted pointer.
 4. The finish must read `corrected=4 folded=one`.
 
 **Falsified** against the v0.82.0 build (no item) and by folding the run as
-`CommandKind::DeskewImage` in `pdfcer_gui_ocrdialog::deskew::finish`
+`CommandKind::DeskewImage` in `pdfcer_gui_deskew::run::finish`
 (`folded=unfolded`).
 
 **What it does not prove.** The rendered pixels: the engine's own tests own
 the resampling. Lanczos, factors other than 2×, the selected-pictures scope
-and Stop are not driven; a unit test in `dialogs::deskew` walks every
+and Stop are not driven; a unit test in `pdfcer_gui_deskew::dialog` walks every
 offered factor to the engine.

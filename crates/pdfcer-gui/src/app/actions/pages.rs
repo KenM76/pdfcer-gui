@@ -1,16 +1,15 @@
 //! # `app::actions::pages` — the application's side of the page verbs
 //!
-//! The verbs live in `pdfcer_gui_pages::actions`, reached through a
+//! The verbs live in `pdfcer_gui_pagedialogs::actions`, reached through a
 //! [`PageDoc`] over the open document. This module supplies the [`HOST`] that
 //! handle carries: the edit funnel, the save picker Extract asks through, the
 //! same-file test and the pickers the page dialogs ask through.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-pages/actions.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-pagedialogs/actions.md`.
 
 use crate::app::state::OpenDoc;
-pub use pdfcer_gui_pages::actions::{
-    Host, PageAction, PageDoc, PagePolicy, Pick, Refused, SavePick, delete, resync, trace_labels,
-};
+use pdfcer_gui_base::subactions::PageAction;
+use pdfcer_gui_pagedialogs::actions::{Host, PageDoc, PagePolicy, Pick, Refused, SavePick};
 
 /// What every page verb runs against.
 pub(crate) const HOST: Host = Host {
@@ -65,7 +64,7 @@ pub(super) fn apply(
     policy: PagePolicy,
 ) {
     let selection = &mut panels.pages_mut().selection;
-    pdfcer_gui_pages::actions::apply(&mut page_doc(doc), selection, action, policy);
+    pdfcer_gui_pagedialogs::actions::apply(&mut page_doc(doc), selection, action, policy);
 }
 
 impl crate::app::unlock::Refusal for Refused {
@@ -90,12 +89,12 @@ pub(super) fn from_open_document(
         separations: app.settings.separations,
         labels: app.prefs.page_labels,
     };
-    let docs = pdfcer_gui_pages::actions::crossdoc::OpenDocs {
+    let docs = pdfcer_gui_pagedialogs::actions::crossdoc::OpenDocs {
         active_slot: app.active_slot,
         parked: &mut app.parked,
         status: &mut app.status,
     };
-    pdfcer_gui_pages::actions::crossdoc::insert_from_open_document(
+    pdfcer_gui_pagedialogs::actions::crossdoc::insert_from_open_document(
         docs,
         HOST,
         policy,

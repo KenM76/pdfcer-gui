@@ -23,7 +23,7 @@ pub mod acrobat;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
 /// Consumed by `pdfcer_gui_canvas::moving::nudge` and
-/// `pdfcer_gui_forms::actions::reorder`. One catalog for two gestures because they
+/// `pdfcer_gui_formdialogs::actions::reorder`. One catalog for two gestures because they
 /// refuse for the same three reasons in the same words; its header argues why
 /// the lock sentence is deliberately NOT the Properties panel's.
 pub mod arrange;
@@ -114,9 +114,6 @@ pub mod pagetree;
 pub mod panels;
 /// Format ▸ Nodes ▸ Continue path and Open path here: refusals and the run prompt.
 pub mod pathedit;
-/// Printing's wording — the print dialog's and Printer's marks…' — lives with
-/// its logic in `pdfcer-gui-print` and is re-exported here.
-pub use pdfcer_gui_print::text::{print, printmarks, running};
 /// The ribbon's structural strings: tab labels and questions, group
 /// captions, mode labels. Consumed by `pdfcer_gui_chrome::manifest`.
 pub mod ribbon;

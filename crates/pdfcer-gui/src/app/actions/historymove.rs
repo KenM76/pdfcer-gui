@@ -27,7 +27,7 @@ pub(crate) fn import_history(
         .max(doc.saved_epoch.saturating_add(steps));
     doc.page_epochs.bump_all();
     doc.last_edit_at = Some(std::time::Instant::now());
-    super::pages::resync(doc);
+    pdfcer_gui_pagedialogs::actions::resync(doc);
     doc.refresh_content_generation();
     Ok(report)
 }

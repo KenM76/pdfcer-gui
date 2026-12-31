@@ -37,7 +37,7 @@ so both controls stayed greyed and the way to un-grey them — press `T`, arm
 the Text tool, sweep across the words — is not guessable from anything on
 screen. The capability was there; the route was not.
 
-`pdfcer_gui_textedit::props::textobject` is the route: a **working colour control on
+`pdfcer_gui_textprops::textobject` is the route: a **working colour control on
 the clicked object**, whose operand is derived from the object's own
 `BT`…`ET` byte span rather than from any guess at geometry.
 

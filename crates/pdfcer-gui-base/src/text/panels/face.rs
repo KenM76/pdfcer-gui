@@ -114,7 +114,7 @@ pub const fn face_addable_disclosure() -> &'static str {
 // Yes. The engine refuses by name, the refusal carries the character, and this
 // chooser offers the standard fourteen; these five strings are what connects
 // the refusal to the chooser, and the surface is
-// `pdfcer_gui_textedit::props::refusedchar`.
+// `pdfcer_gui_textprops::refusedchar`.
 //
 // They live in THIS module rather than in `crate::text::textedit` because
 // the surface they belong to *is* a face chooser: it draws the same two-group

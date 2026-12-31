@@ -63,10 +63,10 @@ touched the ribbon then gets the same answer as a click.
 `app::recent::menu` is the precedent and the shape is identical: the
 picker asks, the command acts.
 
-## Why these read the registry rather than `pdfcer_gui_textedit::text::commands`
+## Why these read the registry rather than `pdfcer_gui_commandtext::text`
 
 The label and tooltip could be fetched straight from
-`pdfcer_gui_textedit::text::commands::format_font()`, which is where the registry got
+`pdfcer_gui_commandtext::text::format_font()`, which is where the registry got
 them, and it would be one source. The registry is asked instead because of
 **R8**: a command a build does not register does not exist, and a custom
 item that drew a control for one would be the one place in this shell where
@@ -146,7 +146,7 @@ against this function.
 
 ### `fn resolved`
 
-It asks the **same** questions `pdfcer_gui_textedit::props::text::section` asks,
+It asks the **same** questions `pdfcer_gui_textprops::selected::section` asks,
 in the same order: an operand resolves, and its first run pins. A control
 that used a looser test would be live at exactly the moment pressing it
 declined, which is the disagreement `selection.bounds` was invented to

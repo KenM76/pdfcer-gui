@@ -1,0 +1,32 @@
+# pdfcer-gui-prepress: the prepress windows, soft proof and the Preflight panel.
+#
+# Depends on base, never on the Print window.
+[package]
+name = "pdfcer-gui-prepress"
+description = "The pdfcer-gui crate for the prepress windows, soft proof and the Preflight panel."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
+pdfcer-gui-files = { path = "../pdfcer-gui-files" }
+pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
+pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }
+egui.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-color.workspace = true
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-edit-error.workspace = true
+pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+pdfcer-model.workspace = true
+pdfcer-preflight.workspace = true
+pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main", features = ["compose"] }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-session.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

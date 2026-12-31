@@ -202,7 +202,7 @@ impl PdfcerApp {
         // 4 — the write, and its report.
         //
         // Success is SILENT, and that is this shell's convention rather than
-        // an omission. `pdfcer_gui_statusbar::decline`'s own note on the
+        // an omission. `pdfcer_gui_decline`'s own note on the
         // save-a-copy path states it: there is deliberately no matching "it
         // worked" call, because the operator pressed a button in a window they
         // were looking at and the window closed. A sentence would narrate what
@@ -233,7 +233,7 @@ impl PdfcerApp {
                 });
                 // Recorded AFTER the adoption above, which is what makes the
                 // sentence true. See the variant's own documentation.
-                pdfcer_gui_statusbar::decline::record_settings_not_saved();
+                pdfcer_gui_decline::record_settings_not_saved();
             }
         }
 
@@ -256,7 +256,7 @@ impl PdfcerApp {
                     "prefs-save-failed reason={error}"
                 )
             });
-            pdfcer_gui_statusbar::decline::record_settings_not_saved();
+            pdfcer_gui_decline::record_settings_not_saved();
         } else {
             crate::diag::trace(|| {
                 format!(
@@ -299,7 +299,7 @@ impl PdfcerApp {
                     self.settings_store.kind, self.settings_store.path,
                 )
             });
-            pdfcer_gui_statusbar::decline::record_settings_not_saved();
+            pdfcer_gui_decline::record_settings_not_saved();
         }
     }
 

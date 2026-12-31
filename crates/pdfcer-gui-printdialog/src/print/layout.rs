@@ -6,8 +6,8 @@ use egui::Ui;
 
 use super::{PrintDialog, preview};
 use crate::print::spooler::Job;
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print as t;
 
 /// The **narrowest** the options column may be squeezed to, in egui points.
 pub(super) const OPTIONS_COLUMN_MIN_WIDTH_PTS: f32 = 400.0;

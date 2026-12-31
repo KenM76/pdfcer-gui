@@ -45,12 +45,12 @@ pub(crate) fn dispatch(
         return;
     };
     let [node] = nodes[..] else {
-        pdfcer_gui_statusbar::decline::record_path_edit(PathEditRefusal::NotOneNode);
+        pdfcer_gui_decline::record_path_edit(PathEditRefusal::NotOneNode);
         return;
     };
     if let Err(why) = preflight(doc, page, host, node, id == OPEN) {
         crate::diag::trace(|| format!("path-end-preflight id={id} node={node} ok=false"));
-        pdfcer_gui_statusbar::decline::record_path_edit(why);
+        pdfcer_gui_decline::record_path_edit(why);
         return;
     }
     crate::diag::trace(|| format!("path-end-preflight id={id} node={node} ok=true"));
@@ -65,7 +65,7 @@ pub(crate) fn dispatch(
     }
     match node_point(doc, host, node) {
         Some(start) => pdfcer_gui_canvas::pathextend::arm(ctx, page, host, node, start),
-        None => pdfcer_gui_statusbar::decline::record_path_edit(PathEditRefusal::Stale),
+        None => pdfcer_gui_decline::record_path_edit(PathEditRefusal::Stale),
     }
 }
 

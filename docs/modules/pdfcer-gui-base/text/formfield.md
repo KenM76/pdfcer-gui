@@ -1,7 +1,7 @@
 # `text::formfield` — every string the form-field placement dialog shows
 
 One area of the catalog described in [`crate::text`]'s header, covering
-[`crate::dialogs::formfield`] — the pop-up that collects a control's details
+[`pdfcer_gui_formdialogs::dialogs::formfield`] — the pop-up that collects a control's details
 after it has been placed on the page.
 
 It sits beside [`crate::text::forms`] rather than inside it because the two

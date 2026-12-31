@@ -76,3 +76,13 @@ ui-verify-security = { path = "../ui-verify-security" }
 ui-verify-ocr = { path = "../ui-verify-ocr" }
 # The fonts checks.
 ui-verify-fonts = { path = "../ui-verify-fonts" }
+# Links, bookmarks, attachments, tags and layers checks.
+ui-verify-navigation = { path = "../ui-verify-navigation" }
+# Optimize and font embedding checks.
+ui-verify-optimize = { path = "../ui-verify-optimize" }
+# Export and text import checks.
+ui-verify-export = { path = "../ui-verify-export" }
+# Clipboard and snapshots checks.
+ui-verify-clipboard = { path = "../ui-verify-clipboard" }
+# Preflight, inks, overprint and CMYK checks.
+ui-verify-prepress = { path = "../ui-verify-prepress" }

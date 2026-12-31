@@ -168,7 +168,7 @@ fn select_form(status: &mut Status, caps: Capabilities) {
         }
         // The fact recorded is that NOTHING selected is inside a form; the
         // sibling variants state the inverse and would retire unread.
-        None => pdfcer_gui_statusbar::decline::record_inside_form(
+        None => pdfcer_gui_decline::record_inside_form(
             pdfcer_gui_base::text::status::InsideFormRefusal::NoContainingForm,
         ),
     }
@@ -230,11 +230,9 @@ fn merge_text_runs(status: &Status, caps: Capabilities, actions: &mut Vec<Action
                 target: merge.target,
                 runs: merge.runs,
             })),
-            Some(why) => {
-                pdfcer_gui_statusbar::decline::record_run_merge(RunMergeRefusal::of_vector(&why))
-            }
+            Some(why) => pdfcer_gui_decline::record_run_merge(RunMergeRefusal::of_vector(&why)),
         },
-        None => pdfcer_gui_statusbar::decline::record_run_merge(RunMergeRefusal::NeedsTwoRuns),
+        None => pdfcer_gui_decline::record_run_merge(RunMergeRefusal::NeedsTwoRuns),
     }
 }
 
@@ -252,7 +250,7 @@ fn split_text_lines(status: &Status, caps: Capabilities, actions: &mut Vec<Actio
     };
     match pdfcer_gui_canvas::runsplit::press(doc) {
         Ok(split) => actions.push(split),
-        Err(why) => pdfcer_gui_statusbar::decline::record_run_split(why),
+        Err(why) => pdfcer_gui_decline::record_run_split(why),
     }
 }
 
@@ -270,7 +268,7 @@ fn move_to_layer(status: &Status, caps: Capabilities, ctx: &egui::Context) {
     };
     match pdfcer_gui_layers::actions::layerassign::operand(doc) {
         Ok(_) => pdfcer_gui_layers::properties::open_window(ctx),
-        Err(why) => pdfcer_gui_statusbar::decline::record_layer(why),
+        Err(why) => pdfcer_gui_decline::record_layer(why),
     }
 }
 
@@ -303,7 +301,7 @@ fn unshare_form(status: &Status, caps: Capabilities, actions: &mut Vec<Action>) 
         Some(form) => actions.push(Action::XObject(XObjectAction::Unshare { page, form })),
         // Not `record_inside_form`, whose sentence says the selection IS in a
         // form.
-        None => pdfcer_gui_statusbar::decline::record_unshare(
+        None => pdfcer_gui_decline::record_unshare(
             pdfcer_gui_base::text::unshare::UnshareRefusal::NothingInAForm,
         ),
     }
@@ -393,7 +391,7 @@ fn delete_the_selection(doc: &pdfcer_gui_base::opendoc::OpenDoc, actions: &mut V
     match outcome {
         Ok(subject) => actions.push(pdfcer_gui_canvas::deleting::action(subject).into()),
         // The identical channel the key uses, epoch and all — see
-        // `pdfcer_gui_objects::text::deleting::refusal` for which refusals speak and why the
+        // `pdfcer_gui_objectverbs::text::deleting::refusal` for which refusals speak and why the
         // rest are silent on purpose. Routing an empty operand list to the
         // inside-a-form decline instead leaves a Part or Node rung with no
         // trace line at all, and the command ends up quieter than the key.

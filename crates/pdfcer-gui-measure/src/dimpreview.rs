@@ -261,6 +261,36 @@ struct UnderlayKey {
     ppp: u32,
 }
 
+/// The page-space region an underlay filling `body` asks for, and where on
+/// screen its picture goes: the engine grows the region outward to whole
+/// pixels of the page's own grid, which `body`'s screen pixels need not share.
+/// `m` maps an unrotated page to the screen.
+fn underlay_place(
+    page: &pdfcer_model::page_tree::Page,
+    m: [f32; 6],
+    ppp: f32,
+    body: Rect,
+) -> (pdfcer_model::page_tree::Rect, Rect) {
+    let region = pdfcer_model::page_tree::Rect {
+        llx: f64::from((body.min.x - m[4]) / m[0]),
+        urx: f64::from((body.max.x - m[4]) / m[0]),
+        lly: f64::from((body.max.y - m[5]) / m[3]),
+        ury: f64::from((body.min.y - m[5]) / m[3]),
+    };
+    let drawn = pdfcer_gui_base::rasterregion::rasterised_region(page, m[0] * ppp, region);
+    let at = Rect::from_two_pos(
+        to_screen(m, drawn.llx, drawn.lly),
+        to_screen(m, drawn.urx, drawn.ury),
+    );
+    (region, at)
+}
+
+/// A page point on screen, through the unrotated page map `m`.
+#[allow(clippy::cast_possible_truncation)]
+fn to_screen(m: [f32; 6], x: f64, y: f64) -> Pos2 {
+    Pos2::new(m[0] * x as f32 + m[4], m[3] * y as f32 + m[5])
+}
+
 /// Cover the committed dimension's `/Rect` with the page as it renders without
 /// that annotation. Drawn only for an unrotated page (`m` axis-aligned, y
 /// flipped); rendered once per key and cached.
@@ -293,8 +323,7 @@ fn underlay(
     let r = committed.appearance.rect;
     let ctx = painter.ctx();
     let ppp = ctx.pixels_per_point();
-    let screen = |x: f64, y: f64| Pos2::new(m[0] * x as f32 + m[4], m[3] * y as f32 + m[5]);
-    let clipped = Rect::from_two_pos(screen(r.llx, r.lly), screen(r.urx, r.ury))
+    let clipped = Rect::from_two_pos(to_screen(m, r.llx, r.lly), to_screen(m, r.urx, r.ury))
         .expand(2.0)
         .intersect(clip);
     if clipped.width() <= 0.0 || clipped.height() <= 0.0 {
@@ -320,16 +349,10 @@ fn underlay(
     };
     let memory = egui::Id::new(UNDERLAY);
     let cached = ctx.data(|d| d.get_temp::<(UnderlayKey, egui::TextureHandle)>(memory));
+    let (region, at) = underlay_place(page, m, ppp, body);
     let texture = if let Some((_, texture)) = cached.filter(|(k, _)| *k == key) {
         texture
     } else {
-        // Page space of the snapped screen rect, so the raster lands 1:1.
-        let region = pdfcer_model::page_tree::Rect {
-            llx: f64::from((body.min.x - m[4]) / m[0]),
-            urx: f64::from((body.max.x - m[4]) / m[0]),
-            lly: f64::from((body.max.y - m[5]) / m[3]),
-            ury: f64::from((body.min.y - m[5]) / m[3]),
-        };
         let options = doc.settings.render_options().with_omit_annotations([annot]);
         let rendered = match pdfcer_render::render_page_region(
             &doc.session.view(),
@@ -368,9 +391,37 @@ fn underlay(
     };
     painter.image(
         texture.id(),
-        body,
+        at,
         Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
         // NOT A THEME COLOUR: the identity tint.
         Color32::WHITE,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+
+    /// **The underlay lies on the page it covers**: a point of the engine's
+    /// raster lands where the page map puts it, though the page starts part-way
+    /// through a screen pixel.
+    #[test]
+    fn the_underlay_lies_where_the_engine_drew_it() {
+        let page = open_fixture(FOUR_PAGES).pages[0].clone();
+        let zoom = 4.0_f32;
+        let m = [zoom, 0.0, 0.0, -zoom, 11.4, 37.7 + zoom * 792.0];
+        let body = Rect::from_min_max(Pos2::new(400.0, 900.0), Pos2::new(480.0, 960.0));
+        let (region, at) = underlay_place(&page, m, 1.0, body);
+        let g = pdfcer_render::region_base_geometry(&page, zoom, region).expect("a raster");
+        for p in [body.min, body.max, body.center()] {
+            let (x, y) = ((p.x - m[4]) / m[0], (p.y - m[5]) / m[3]);
+            let (x, y) = (f64::from(x), f64::from(y));
+            let px = (g.ctm64.sx * x + g.ctm64.tx) / f64::from(g.width);
+            let py = (g.ctm64.sy * y + g.ctm64.ty) / f64::from(g.height);
+            let shown = at.min + at.size() * egui::vec2(px as f32, py as f32);
+            let off = shown.distance(p);
+            assert!(off < 0.02, "{p:?} is drawn {off:.3} px away");
+        }
+    }
 }

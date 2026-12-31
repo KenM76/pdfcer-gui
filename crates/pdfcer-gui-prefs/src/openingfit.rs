@@ -78,7 +78,7 @@ pub struct PageChrome {
     /// Rulers down the top and left gutters.
     ///
     /// The one overlay with a **measurable** cost when on: it takes
-    /// `pdfcer_gui_measure::rulers::THICKNESS_PTS` off two edges of every
+    /// `pdfcer_gui_rulers::rulers::THICKNESS_PTS` off two edges of every
     /// canvas, for every operator, on every document. That is why it ships off
     /// and why the setting's copy says what turning it on costs rather than
     /// presenting it as free.

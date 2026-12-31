@@ -3,11 +3,14 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/dialogs/open.md`.
 
 use super::{
-    DialogsState, bates, bates_batch, export_dxf, export_tables, export_text, export_word,
-    extract_pages, import_text, insert_blank, insert_pages, labels, new_document, page_crop,
-    page_size, print, printmarks, running, shortcuts, split_pages, stamp_collection,
+    DialogsState, export_dxf, export_tables, export_text, export_word, print, printmarks,
+    shortcuts, stamp_collection,
 };
 use crate::app::state::Status;
+use pdfcer_gui_pagedialogs::dialogs::{
+    bates, bates_batch, extract_pages, import_text, insert_blank, insert_pages, labels,
+    new_document, page_crop, page_size, running, split_pages,
+};
 
 impl DialogsState {
     /// Open the sized-New dialog.

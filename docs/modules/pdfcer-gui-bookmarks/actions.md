@@ -217,8 +217,8 @@ drawn — which is correct: the top level is always visible.
 
 # What happens on a refusal
 
-A sentence, through `pdfcer_gui_statusbar::decline`, recorded from **inside** the
-closure — [`pdfcer_gui_statusbar::decline::record_resize_not_rebuildable`]'s
+A sentence, through `pdfcer_gui_decline`, recorded from **inside** the
+closure — [`pdfcer_gui_decline::record_resize_not_rebuildable`]'s
 placement and its stated reason: whether the engine will refuse is not
 knowable before the call. `vector_edit`'s `Err` arm traces, and words an
 un-categorised decline naming neither this verb nor a remedy — so **a

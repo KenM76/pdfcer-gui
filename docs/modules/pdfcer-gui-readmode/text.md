@@ -123,7 +123,7 @@ A sentence that said only *"press this to leave read mode"* would require
 them to have already worked out that read mode is what they are in.
 
 Named in the same two words the command's own promise uses
-([`crate::text::commands::view_read_mode`]: *"Hide the ribbon and the panels
+([`pdfcer_gui_commandtext::text::view_read_mode`]: *"Hide the ribbon and the panels
 …"*), so the sentence that turns it off is the sentence that turned it on,
 read backwards.
 

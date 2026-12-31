@@ -354,7 +354,7 @@ fn escape_abandons_a_guide_drag_before_it_touches_the_region_zoom() {
     let mut actions = Vec::new();
     let mut text_selection = None;
     zoom::arm_region_zoom(&ctx);
-    pdfcer_gui_measure::guides::plant_drag_for_test(&ctx);
+    pdfcer_gui_rulers::guides::plant_drag_for_test(&ctx);
 
     let _ = ctx.run_ui(key(Key::Escape), |ui| {
         canvas_keys(
@@ -701,7 +701,7 @@ fn a_second_escape_retires_the_zoom_the_guide_drag_protected() {
     let mut actions = Vec::new();
     let mut text_selection = None;
     zoom::arm_region_zoom(&ctx);
-    pdfcer_gui_measure::guides::plant_drag_for_test(&ctx);
+    pdfcer_gui_rulers::guides::plant_drag_for_test(&ctx);
 
     for _ in 0..2 {
         let _ = ctx.run_ui(key(Key::Escape), |ui| {

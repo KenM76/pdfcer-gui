@@ -9,7 +9,7 @@ one command, not a second command.
 ## The one place this file deliberately repeats the ribbon
 
 [`fit_actual_size`] and [`fit_actual_size_tooltip`] say what
-`crate::text::commands::view_zoom_actual` says, in the same words. That
+`pdfcer_gui_commandtext::text::view_zoom_actual` says, in the same words. That
 is not an oversight and it is not a copy-paste that should be
 de-duplicated into a shared constant:
 
@@ -20,7 +20,7 @@ de-duplicated into a shared constant:
 - They are nevertheless two *entries*, because the ribbon's catalog is
   keyed by command id and consumed by `crate::shell::commands`, while
   this one is keyed by control and consumed by a widget. Reaching across
-  would make `text::status` depend on `text::commands`' `CommandText`
+  would make `text::status` depend on `pdfcer_gui_commandtext::text`' `CommandText`
   type for no gain, and would put the first cross-area dependency in a
   catalog whose whole organising principle is one area per consumer.
 
@@ -30,7 +30,7 @@ behind them raises `Action::ZoomTo(1.0)` (see the section of
 [`pdfcer_gui_statusbar`]'s module docs for that half), and the chord they
 name has one owner (see [`crate::app::keyboard`]'s section for this
 one). The same holds for the three mirrored fit tooltips: each is now
-word-for-word its `crate::text::commands` twin, chord included.
+word-for-word its `pdfcer_gui_commandtext::text` twin, chord included.
 
 ## Why the arrows and the minus sign are in the catalog
 
@@ -68,7 +68,7 @@ font set does carry, measured rather than assumed, is `⏴ ⏵ ⏶ ⏷ ‹ › �
 - **Never state a capability the build does not have.** The Find toggle
   `RIBBON_IA.md` §6 specifies has **no strings here**, and that is now a
   filing decision rather than an absence: the toggle exists, and its label
-  and tooltip live in [`crate::text::find`] beside the rest of the Find
+  and tooltip live in [`pdfcer_gui_find::text`] beside the rest of the Find
   surface's copy. One area per consumer is this catalog's organising
   principle, and the toggle's consumer is a control the Find module owns.
 
@@ -426,7 +426,7 @@ exactly reversible).
 
 ### `fn fit_actual_size`
 
-**Identical to `crate::text::commands::view_zoom_actual`'s label**, on
+**Identical to `pdfcer_gui_commandtext::text::view_zoom_actual`'s label**, on
 purpose — see this module's header for why a mirror repeats rather than
 paraphrases, and [`pdfcer_gui_statusbar`]'s section for why the claim it
 makes is not yet true.
@@ -441,7 +441,7 @@ omission. `crate::app::keyboard`'s section has the whole account; the
 outcome is that the manifest is the only place a chord is bound, and it
 binds this one here.
 
-Word for word `crate::text::commands::view_zoom_actual`'s tooltip,
+Word for word `pdfcer_gui_commandtext::text::view_zoom_actual`'s tooltip,
 including the chord — see this module's header on why a mirror repeats
 rather than paraphrases.
 
@@ -453,7 +453,7 @@ the first resize would be conspicuously wrong, and the tooltip is where
 the operator learns which of the two this is.
 
 **It names no chord.** `Ctrl+2` belongs to `mode.review`
-(`MODES_AND_PANELS.md` Part 1 §6, and `crate::text::commands::mode_review`
+(`MODES_AND_PANELS.md` Part 1 §6, and `pdfcer_gui_commandtext::text::mode_review`
 names it), and naming it here would claim half of a chord with another
 owner. Fit width is reached from this button, from its View ▸ Zoom control
 and from its `canvas.empty` context-menu entry; what it does not have is a
@@ -467,13 +467,13 @@ owner, the manifest keymap, and the manifest binds it to actual size. Fit
 page is reached from this button, from View ▸ Zoom and from the
 `canvas.empty` context menu.
 
-Word for word `crate::text::commands::view_zoom_fit_page`'s tooltip, which
+Word for word `pdfcer_gui_commandtext::text::view_zoom_fit_page`'s tooltip, which
 names no chord either — two mirrors of one command saying exactly the same
 thing, which is what the header requires of them.
 
 ### `fn fit_height_tooltip`
 
-Word for word `crate::text::commands::view_zoom_fit_height`'s tooltip, as
+Word for word `pdfcer_gui_commandtext::text::view_zoom_fit_height`'s tooltip, as
 this module's header requires of every status-bar mirror of a ribbon
 command — and, like its two siblings, it names no chord, because it has
 none.
@@ -684,7 +684,7 @@ corrected about twice.
 
 **It does not name the percentage.** The zoom readout is three controls to
 the right on the same bar, showing exactly the number the zoom stopped at,
-and `pdfcer_gui_statusbar::decline`'s header makes this same ruling for the
+and `pdfcer_gui_decline`'s header makes this same ruling for the
 raster-ceiling-clamped region zoom: the framing verb carries the *clamped*
 scale, so the readout states the truth on the same frame. A number repeated
 in a sentence beside the control that already shows it is a number that can

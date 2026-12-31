@@ -1,0 +1,30 @@
+# pdfcer-gui-decline: why a gesture or a command did nothing.
+#
+# Depends on the canvas and the text editor, never on the status bar, which
+# draws it.
+[package]
+name = "pdfcer-gui-decline"
+description = "The pdfcer-gui crate for why a gesture or a command did nothing."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# `recorded_for_test` and `live_for_test`, for the verb crates' and the app's tests.
+test-fixtures = ["pdfcer-gui-base/test-fixtures"]
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-annot.workspace = true
+pdfcer-metadata.workspace = true

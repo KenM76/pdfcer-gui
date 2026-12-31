@@ -36,9 +36,6 @@ mod readmode;
 /// the page selected"* into a diagnosis. See its header.
 mod selected;
 
-/// The worded decline — a command that was invoked and did not run.
-pub mod decline;
-
 /// The narrator — the render-diagnostics disclosure and its one line.
 use pdfcer_gui_shelldialogs::notes;
 
@@ -47,8 +44,9 @@ use egui::{Align, Layout, Vec2};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::Status;
 use pdfcer_gui_base::pick::PickFilter;
-use pdfcer_gui_textedit::find::FindState;
-use pdfcer_gui_textedit::text::find as t_find;
+use pdfcer_gui_decline::line::ROW_HEIGHT_PTS;
+use pdfcer_gui_find::FindState;
+use pdfcer_gui_find::text as t_find;
 
 /// The **Select** popup — what a click on the page may land on (O17).
 pub mod filter;
@@ -149,9 +147,6 @@ pub fn height_for(theme: &egui_shell::theme::Theme) -> f32 {
     control.max(ROW_HEIGHT_PTS) + FRAME_SLACK
 }
 
-/// The height of the single row every control is laid out inside.
-pub const ROW_HEIGHT_PTS: f32 = 24.0;
-
 /// The panel must be taller than the row it contains, or the bar's own
 /// content is clipped by the frame that is supposed to hold it.
 const _: () = assert!(
@@ -162,9 +157,6 @@ const _: () = assert!(
 
 /// The **floor** under the zoom readout's reserve, and only the floor.
 const ZOOM_READOUT_WIDTH_PTS: f32 = 46.0;
-
-/// The share of the bar the render-notes line may occupy before eliding.
-pub(crate) const NOTES_WIDTH_FRACTION: f32 = 0.45;
 
 // ---------------------------------------------------------------------------
 // Named regions — see `pdfcer_gui_base::diag::ui_rect` for the contract and the naming
@@ -376,7 +368,7 @@ pub mod test_support {
         // A throwaway `FindState`: these tests are about the bar's own
         // controls, and the Find toggle writes its state directly rather than
         // raising an action, so nothing they assert can reach it.
-        let mut find = pdfcer_gui_textedit::find::FindState::default();
+        let mut find = pdfcer_gui_find::FindState::default();
         let mut filter = PickFilter::default();
         let mut max_zoom = pdfcer_gui_prefs::prefs::DEFAULT_MAX_ZOOM_PERCENT;
         let _ = ctx.run_ui(input, |ui| {
@@ -414,7 +406,7 @@ pub mod test_support {
     /// it painted.
     pub fn bar_frame(ctx: &Context, status: &Status) -> Option<(f32, usize)> {
         let mut height = f32::NAN;
-        let mut find = pdfcer_gui_textedit::find::FindState::default();
+        let mut find = pdfcer_gui_find::FindState::default();
         let mut filter = PickFilter::default();
         let mut max_zoom = pdfcer_gui_prefs::prefs::DEFAULT_MAX_ZOOM_PERCENT;
         let output = ctx.run_ui(RawInput::default(), |ui| {

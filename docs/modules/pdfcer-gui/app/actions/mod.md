@@ -27,19 +27,12 @@ to name this module.
 
 ### `mod stamps`
 
-Beside [`extract`] and [`merge`] for the property all three share: they
+Beside `extract` and `merge` in `pdfcer-gui-pagedialogs` for the property all three share: they
 produce **new file bytes** and touch neither the session nor the undo log.
 Its own header carries why it is not an arm in [`export`] — the difference
 is not size, it is that this one authors a document whose *structure* means
 something to a second application. What goes IN the file lives in
 `crate::stamps`, which needs no picker to test.
-
-### `mod crossdoc`
-
-The only edit in the application that reads two documents at once, which is
-why it is a file of its own rather than a sixth member of [`pages`]. Its
-header carries the argument for the drop being a *copy* — it is about undo,
-not about caution.
 
 ### `mod document`
 
@@ -92,12 +85,6 @@ these verbs is outside `app`: `panels::bookmarks::add` and
 `panels::bookmarks::edit` both name [`bookmarks::BookmarkAction`] to build
 one.
 
-### `mod merge`
-
-Beside [`extract`] rather than in `pages`, because the two share the
-property that decides where they live: both produce **new file bytes** and
-touch neither the session nor the undo log. See its header.
-
 ### `mod dimensions`
 
 A sibling of [`annots`] and [`pages`], drawn along the same seam they are:
@@ -123,15 +110,6 @@ A sibling of [`apply`] rather than part of it, on rule R2's own reasoning:
 that file's subject is the cancel–mutate–bump–invalidate protocol, and this
 one's is *a page index is a position, not an identity*. See its header for
 the table of what each kind of page edit invalidates.
-
-### `mod pagesize`
-
-A sibling of [`pages`] rather than part of it, and the seam is a real one:
-that file's subject is the resync a **structural** edit owes, and a media
-box change adds, removes and renumbers nothing — every row of its table is
-"unchanged" for this verb. Its header carries the measured answer to the
-question every other page-size control in the world gets wrong: the paper
-changes and the drawing does not move.
 
 ### `mod reviewstate`
 

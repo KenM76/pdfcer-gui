@@ -36,7 +36,7 @@ dictionary key, a widget and their tests, and every one of those choices
 needs its argument written beside it — comfortably past the headroom.
 `tools/gates/check-file-size.sh` says in its own header that shaving prose to
 fit a threshold is the behaviour it exists to refuse, so the subject moved
-instead. The seam is the same one `text::commands::markupstyle` took: `pen`
+instead. The seam is the same one `pdfcer_gui_commandtext::text::markupstyle` took: `pen`
 is *what the pen is*, this is *what a line style is*.
 
 ## ⚠ THERE IS NO PHASE, AND NO CONTROL FOR ONE IS OFFERED

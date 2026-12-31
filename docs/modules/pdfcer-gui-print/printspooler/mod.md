@@ -65,7 +65,7 @@ value for 'this platform cannot enumerate printers at all' would collapse
 two different facts into one and send a caller looking for hardware"*
 — `list_printers`'s `#[cfg(not(windows))]` stub, in its own words.
 [`Unavailable`] carries that distinction across the
-port; see [`crate::text::print`]'s header for the three sentences it
+port; see [`pdfcer_gui_printlayout::text::print`]'s header for the three sentences it
 feeds.
 
 ## Why mirror the types rather than re-export them
@@ -94,7 +94,7 @@ Two reasons, and the second is the one that matters.
 ### `fn fmt`
 
 It reaches a `PDFCER_DIAG` trace line and
-[`crate::text::print::failed`]'s `detail` argument — which is the same
+[`pdfcer_gui_printlayout::text::print::failed`]'s `detail` argument — which is the same
 passing-through of a structured engine error that
 [`crate::text::canvas_render_failed`] does, and for the same reason:
 the engine's own sentence is the specific half.
@@ -186,15 +186,15 @@ from the caption above it.
 
 # Two variants, mapping onto two of the three sentences
 
-[`crate::text::print`]'s header sets out three ways to have no printer,
+[`pdfcer_gui_printlayout::text::print`]'s header sets out three ways to have no printer,
 deliberately said three ways. Two of them are failures and live here; the
 third is not a failure at all and therefore has no variant:
 
 | condition | represented by | sentence |
 |---|---|---|
-| pdfcer could not ask this system about printers **at all** | [`Unavailable::Spooler`] | [`crate::text::print::spooler_unavailable`] |
-| this *particular* device would not describe itself | [`Unavailable::Device`] | [`crate::text::print::device_unavailable`] |
-| the spooler answered and reported none installed | `Ok(vec![])` — **not an error** | [`crate::text::print::no_printers`] |
+| pdfcer could not ask this system about printers **at all** | [`Unavailable::Spooler`] | [`pdfcer_gui_printlayout::text::print::spooler_unavailable`] |
+| this *particular* device would not describe itself | [`Unavailable::Device`] | [`pdfcer_gui_printlayout::text::print::device_unavailable`] |
+| the spooler answered and reported none installed | `Ok(vec![])` — **not an error** | [`pdfcer_gui_printlayout::text::print::no_printers`] |
 
 The third row is the one worth stating explicitly, because collapsing it
 into the first is the exact defect `pdfcer-print` names: a machine with no
@@ -259,7 +259,7 @@ Win32 API to read and none to invent.
 
 That is a fact pdfcer cannot verify and the operator cannot see, which puts
 it squarely under rule 4 — *fuzzy, never sneaky*. The disclosure is
-[`crate::text::print::paper_is_a_request`], off-canvas, in words, beside
+[`pdfcer_gui_printlayout::text::print::paper_is_a_request`], off-canvas, in words, beside
 the control that makes the choice. It is **not** a warning icon on the
 preview and **not** a differently-styled sheet outline: the preview draws
 the sheet the job was planned for, exactly as it would draw any other, and
@@ -381,5 +381,5 @@ first, and the driver picks its paper from whichever one it is handed.
 # Errors
 
 [`Unavailable::Spooler`] carrying whatever the spooler reported — passed
-through to the operator verbatim by [`crate::text::print::failed`],
+through to the operator verbatim by [`pdfcer_gui_printlayout::text::print::failed`],
 because a structured spooler error is the specific half of that sentence.

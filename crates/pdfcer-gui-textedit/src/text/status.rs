@@ -205,7 +205,7 @@ pub fn text_style_already_without(bold: bool, italic: bool) -> String {
 /// repeated is a disclosure skipped**.
 ///
 /// ⇒ Where the structure went instead is the surface that had nothing:
-/// **the hover, before the press.** `pdfcer_gui_textedit::props::text` reads
+/// **the hover, before the press.** `pdfcer_gui_textprops::selected` reads
 /// `EditSession::preview_style_ladder`'s `passed_over` and says which faces
 /// pdfcer will pass over and which character defeats each one — in plain words
 /// (*"no 'o'"*) rather than the engine's `R-INV-1: character U+006F`. After the

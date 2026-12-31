@@ -126,6 +126,26 @@ fn wanted_scale(screen_px_per_pt: f32, base_scale: f32, print_scale: f32) -> Opt
     (scale > base_scale * WORTH_IT).then_some(scale)
 }
 
+/// Where the picture of `region` at `scale` goes on screen, with the whole
+/// page, `size` physical points, drawn at `placed`: the rectangle the engine
+/// drew, which is the region grown outward to whole pixels.
+fn picture_at(
+    page: &pdfcer_model::page_tree::Page,
+    scale: f32,
+    region: pdfcer_model::page_tree::Rect,
+    size: (f64, f64),
+    placed: Rect,
+) -> Rect {
+    use pdfcer_gui_base::rasterregion::{PageFrame, rasterised_region, region_on_screen};
+    let u = page.user_unit;
+    region_on_screen(
+        rasterised_region(page, scale, region),
+        ((size.0 / u) as f32, (size.1 / u) as f32),
+        PageFrame::of(page),
+        placed,
+    )
+}
+
 impl Frame<'_> {
     /// What renders: the stamped copy when set, else the document.
     fn source(&self) -> crate::print::running::Source<'_> {
@@ -164,13 +184,7 @@ impl Detail {
             && want.is_some()
         {
             let pdf = &frame.source().pages[frame.page];
-            let u = pdf.user_unit;
-            let at = pdfcer_gui_base::rasterregion::region_on_screen(
-                shown.region,
-                ((frame.size.0 / u) as f32, (frame.size.1 / u) as f32),
-                pdfcer_gui_base::rasterregion::PageFrame::of(pdf),
-                frame.placed,
-            );
+            let at = picture_at(pdf, shown.scale, shown.region, frame.size, frame.placed);
             painter
                 .with_clip_rect(frame.placed.intersect(frame.canvas))
                 .image(
@@ -309,7 +323,43 @@ const DETAIL_TEXTURE_ID: &str = "print-preview-detail";
 
 #[cfg(test)]
 mod tests {
-    use super::wanted_scale;
+    use super::{Rect, picture_at, wanted_scale};
+    use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+    use pdfcer_gui_base::rasterregion::PageFrame;
+
+    /// **The detail picture lies on the page it is a picture of**: each corner
+    /// of the engine's own raster lands where the page puts that point.
+    #[test]
+    fn the_detail_picture_lies_where_the_engine_drew_it() {
+        let asked = pdfcer_model::page_tree::Rect::from_corners(100.043, 200.071, 180.022, 255.018);
+        for user_unit in [1.0, 2.0] {
+            let mut page = open_fixture(FOUR_PAGES).pages[0].clone();
+            page.user_unit = user_unit;
+            let frame = PageFrame::of(&page);
+            let (w, h) = frame.extent_pts();
+            let size = (f64::from(w) * user_unit, f64::from(h) * user_unit);
+            let scale = 6.0_f32;
+            // One screen point per raster pixel, so distances read as pixels.
+            let placed = Rect::from_min_size(
+                egui::pos2(0.0, 0.0),
+                egui::vec2(size.0 as f32, size.1 as f32) * scale,
+            );
+            let at = picture_at(&page, scale, asked, size, placed);
+            let g = pdfcer_render::region_base_geometry(&page, scale, asked).expect("a raster");
+            let m = g.ctm64;
+            for (x, y) in [(101.0, 201.0), (179.0, 254.0)] {
+                let px = (m.sx * x + m.kx * y + m.tx) / f64::from(g.width);
+                let py = (m.ky * x + m.sy * y + m.ty) / f64::from(g.height);
+                let shown = at.min + at.size() * egui::vec2(px as f32, py as f32);
+                let point = pdfcer_model::page_tree::Rect::from_corners(x, y, x, y);
+                let (cx, cy, _, _) = frame.canvas_box_of(point);
+                let per_unit = user_unit * f64::from(scale);
+                let page_puts = egui::pos2((cx * per_unit) as f32, (cy * per_unit) as f32);
+                let off = shown.distance(page_puts);
+                assert!(off < 0.03, "/UserUnit {user_unit}: drawn {off:.3} px away");
+            }
+        }
+    }
 
     /// At fit the base raster is enough, and no render is asked for.
     #[test]

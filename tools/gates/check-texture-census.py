@@ -23,7 +23,7 @@ hand-written list cannot hold. This gate reads the source instead.
 
 WHAT IT CHECKS
 
-Every `ctx.load_texture(` call in the app and canvas crates must have a
+Every `ctx.load_texture(` call in every `crates/*` member must have a
 `pdfcer_gui_base::pressure::record_raster(` or `record_other(` call within
 WINDOW lines above it, in the same file.
 
@@ -64,15 +64,16 @@ EXIT
 
   0 PASS   every upload records
   1 FAIL   an upload does not, or the self-test failed
-  2 SKIP   the crate is not in this checkout
+  2 SKIP   no upload was found at all
 """
 
 import os
 import re
 import sys
+import tempfile
+from pathlib import Path
 
-SRCS = [os.path.join("crates", c, "src") for c in ("pdfcer-gui", "pdfcer-gui-canvas", "pdfcer-gui-panels", "pdfcer-gui-statusbar")]
-SRC = " and ".join(SRCS)
+from workspace import plant, source_dirs
 
 # The upload. `ctx` is the receiver everywhere in this crate; the pattern is
 # deliberately loose about the receiver name so a rename does not blind it.
@@ -108,8 +109,23 @@ def audit(lines):
     return bad
 
 
+def rust_files(root):
+    """Every `.rs` file under each product crate's `src`."""
+    return [os.path.join(d, n) for src in source_dirs(root)
+            for d, _dirs, names in os.walk(src) for n in names if n.endswith(".rs")]
+
+
 def self_test():
     ok = True
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = plant(Path(tmp), {"old": "", "added": "ctx.load_texture(ID, image, LINEAR)"})
+        found = [f for f in rust_files(root) if audit(Path(f).read_text("utf-8").split("\n"))]
+        if [Path(f).parts[-3] for f in found] != ["added"]:
+            print("  self-test FAIL: a newly added member crate is not scanned")
+            ok = False
+        else:
+            print("  self-test ok: a newly added member crate is scanned")
 
     def check(name, text, expected):
         nonlocal ok
@@ -193,20 +209,7 @@ def main():
     if "--self-test" in sys.argv[1:]:
         return self_test()
 
-    if not all(os.path.isdir(s) for s in SRCS):
-        print("check-texture-census: SKIPPED - " + SRC + " is not in this checkout")
-        return 2
-
-    files = []
-    for src in SRCS:
-        for root, _dirs, names in os.walk(src):
-            for n in names:
-                if n.endswith(".rs"):
-                    files.append(os.path.join(root, n))
-    if not files:
-        print("check-texture-census: SKIPPED - no Rust source under " + SRC)
-        return 2
-
+    files = rust_files(Path("."))
     violations = []
     uploads = 0
     for path in sorted(files):
@@ -224,7 +227,7 @@ def main():
     # repeated gate defect.
     if uploads == 0:
         print("check-texture-census: SKIPPED - no `.load_texture(` call found "
-              "under " + SRC + "; the pattern or the source root has moved")
+              "in any crate; the pattern or the source root has moved")
         return 2
 
     if violations:

@@ -11,7 +11,7 @@
 //!
 //! `view.zoom_in`, `view.zoom_out`, `view.next_page` and `view.prev_page` have
 //! no arm in this file because **no such command is registered** — no catalog
-//! entry, no manifest item, no `pdfcer_gui_textedit::text::commands` copy, no `RIBBON_IA.md`
+//! entry, no manifest item, no `pdfcer_gui_commandtext::text` copy, no `RIBBON_IA.md`
 //! row — so no token can reach one and an arm for it would be dead code
 //! wearing a design pattern.
 //!
@@ -61,7 +61,7 @@ pub(crate) fn dispatch(
         // which is the difference between a control that declines and one
         // that looks broken.
         //
-        // The outcome is now carried into `status::decline`, which decides
+        // The outcome is now carried into `pdfcer_gui_decline`, which decides
         // whether it is a decline at all (a ceiling-clamped zoom is a
         // partial grant and is not worded), which sentence it gets, and
         // how long it lives. This arm decides none of that; it routes.
@@ -84,7 +84,7 @@ pub(crate) fn dispatch(
                     app.prefs.max_zoom_percent,
                     actions,
                 );
-                pdfcer_gui_statusbar::decline::record(outcome);
+                pdfcer_gui_decline::record(outcome);
             }
         }
         // Arms; does not act. The canvas disarms it when the drag ends,

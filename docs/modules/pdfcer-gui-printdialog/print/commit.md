@@ -44,6 +44,12 @@ One poster sheet: the tile's part of the page, rendered at the plan's
 density, then — when the sheet has a band — placed on a sheet-sized
 bitmap with its cut marks and label.
 
+The engine rasterises the tile's part of the page grown outward to whole
+pixels, so `tile_picture` gives the sheet position and page extent of what it
+drew. Reporting the tile's own rectangle instead would shrink and shift the
+drawing by up to a device pixel, differently on each sheet, and the sheets would
+not meet. A composed sheet places the picture to the nearest whole pixel.
+
 ### `fn report`
 
 Built by hand rather than by printing, which is the whole reason
@@ -59,7 +65,7 @@ closes must not require putting a job on the operator's printer.
 
 `Some` is the signal to record and close; `None` is the signal to stay
 open. Asserting on the discriminant rather than on the wording, because
-the wording belongs to `crate::text::print` and a test that pinned it
+the wording belongs to `pdfcer_gui_printlayout::text::print` and a test that pinned it
 here would be a second copy of it.
 
 ### `fn a_failed_print_leaves_the_dialog_open`

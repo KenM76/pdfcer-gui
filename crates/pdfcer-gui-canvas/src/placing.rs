@@ -22,7 +22,7 @@ const CANCELLED_MEMORY_KEY: &str = "pdfcer-canvas-placing-cancelled"; // ui-text
 /// **Which window is waiting for a point.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlaceKind {
-    /// [`pdfcer_gui_objects::insert_image`] — the only numeric-position dialog in
+    /// [`pdfcer_gui_objectverbs::insert_image`] — the only numeric-position dialog in
     /// the crate, and the one the operator was looking at.
     Image,
     /// `edit.insert_link`: the box is drawn first, then
@@ -125,7 +125,7 @@ pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: e
         return;
     };
     // A degenerate rect, deliberately. The dialog reads the corner and keeps
-    // whatever size it already had — see `dialogs::insert_image::place`.
+    // whatever size it already had — see `pdfcer_gui_objectverbs::insert_image::place`.
     let rect = pdfcer_model::page_tree::Rect {
         llx: at.0,
         lly: at.1,

@@ -164,9 +164,9 @@ pub fn record_cause(cause: EncryptedRefusal) {
         )
     });
     if rc4 {
-        pdfcer_gui_statusbar::decline::record_rc4_refused();
+        pdfcer_gui_decline::record_rc4_refused();
     } else {
-        pdfcer_gui_statusbar::decline::record_password_refused();
+        pdfcer_gui_decline::record_password_refused();
     }
 }
 

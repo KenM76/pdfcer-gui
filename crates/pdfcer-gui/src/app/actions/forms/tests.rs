@@ -15,7 +15,7 @@ use super::*;
 use crate::text::status as t;
 use pdfcer_edit_error::EditError as E;
 use pdfcer_gui_base::declined::Declined;
-use pdfcer_gui_forms::actions::{adopt, correctable, field_names, rename};
+use pdfcer_gui_formdialogs::actions::{adopt, correctable, field_names, rename};
 use pdfcer_model::object::ObjId;
 
 /// The two the operator can fix are worded; the ones they cannot are not.
@@ -123,7 +123,7 @@ fn a_rename_puts_the_retargeting_sentence_in_the_disclosure_store() {
 /// funnel floor's generic shrug.**
 #[test]
 fn renaming_onto_a_name_that_is_taken_says_so() {
-    pdfcer_gui_statusbar::decline::retire();
+    pdfcer_gui_decline::retire();
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
     let before = doc.edit_epoch;
 
@@ -134,7 +134,7 @@ fn renaming_onto_a_name_that_is_taken_says_so() {
         "a refused rename may not have edited anything"
     );
     assert_eq!(
-        pdfcer_gui_statusbar::decline::recorded_for_test(),
+        pdfcer_gui_decline::recorded_for_test(),
         Some(pdfcer_gui_base::declined::Declined::FieldNameTaken),
         "the fixture holds both `Amount` and `ResetIt`, so renaming one onto the other collides.\
             `None` means the rename route still words nothing and the floor answered for it; a\
@@ -146,12 +146,12 @@ fn renaming_onto_a_name_that_is_taken_says_so() {
 /// through, which is the unusual part and needs its reason stated.**
 #[test]
 fn a_dotted_rename_is_worded_even_though_the_panel_greys_it() {
-    pdfcer_gui_statusbar::decline::retire();
+    pdfcer_gui_decline::retire();
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
     rename(&mut field_doc(&mut doc), "Amount", "A.B");
 
-    let recorded = pdfcer_gui_statusbar::decline::recorded_for_test().expect(
+    let recorded = pdfcer_gui_decline::recorded_for_test().expect(
         "`rename_field` refuses a dotted partial name unconditionally, so the `inspect_err` arm\
             must have recorded a decline on the way past",
     );
@@ -167,7 +167,7 @@ fn a_dotted_rename_is_worded_even_though_the_panel_greys_it() {
 /// **The control: adopting with an ordinary name succeeds.**
 #[test]
 fn an_unowned_widget_adopts_under_an_ordinary_name() {
-    pdfcer_gui_statusbar::decline::retire();
+    pdfcer_gui_decline::retire();
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
@@ -179,7 +179,7 @@ fn an_unowned_widget_adopts_under_an_ordinary_name() {
     );
 
     assert!(
-        pdfcer_gui_statusbar::decline::recorded_for_test().is_none(),
+        pdfcer_gui_decline::recorded_for_test().is_none(),
         "adopting an unowned widget under an undotted name must not decline. A decline here means one of `adopt_plan`'s five earlier refusals fired, and the dotted test below would then be passing for a reason that has nothing to do with the period"
     );
     assert!(
@@ -193,7 +193,7 @@ fn an_unowned_widget_adopts_under_an_ordinary_name() {
 /// can provoke it.**
 #[test]
 fn adopting_under_a_dotted_name_is_refused_and_worded() {
-    pdfcer_gui_statusbar::decline::retire();
+    pdfcer_gui_decline::retire();
     let mut doc = crate::app::state::open_local_fixture(crate::app::state::ORPHAN_WIDGET);
     let widget = only_widget(&doc);
 
@@ -204,7 +204,7 @@ fn adopting_under_a_dotted_name_is_refused_and_worded() {
         Some("Text.2".to_owned()),
     );
 
-    let recorded = pdfcer_gui_statusbar::decline::recorded_for_test()
+    let recorded = pdfcer_gui_decline::recorded_for_test()
         .expect("nothing AT ALL recorded means the verb did not refuse — `adopt_widget` authored `Text.2` — which is what an engine pin older than the 2026-09-12 guard does. It is not what a lost `correctable` arm does: the decline floor records `Declined::EditRefused` for any refused vector edit, and that case goes red on the equality below, not here");
     assert_eq!(
         recorded,
@@ -241,7 +241,7 @@ fn a_delete_puts_the_orphan_warning_in_the_disclosure_store() {
     crate::app::actions::record_edit_disclosure(None);
     let mut doc = crate::app::state::open_local_fixture("action-names-field.pdf");
 
-    pdfcer_gui_forms::actions::delete::field(&mut field_doc(&mut doc), "Amount");
+    pdfcer_gui_formdialogs::actions::delete::field(&mut field_doc(&mut doc), "Amount");
 
     let recorded = crate::app::actions::last_edit_disclosure(doc.edit_epoch)
         .expect("the delete succeeded, so a disclosure must be recorded at the bumped epoch");
@@ -292,7 +292,7 @@ mod dotted_names {
     #[test]
     fn author_words_the_engines_refusal_rather_than_pre_empting_it() {
         let src = code_only(include_str!(
-            "../../../../../pdfcer-gui-forms/src/actions/author.rs"
+            "../../../../../pdfcer-gui-formdialogs/src/actions/author.rs"
         ));
         assert!(
             src.contains("super::correctable(error)"),
@@ -374,7 +374,7 @@ fn a_default_text_field_is_authored_with_a_black_outline() {
     draft.tooltip = "Outlined field".to_owned();
     let rect = pdfcer_model::page_tree::Rect::from_corners(100.0, 100.0, 300.0, 130.0);
 
-    author::author(&mut field_doc(&mut doc), 0, rect, &draft);
+    pdfcer_gui_formdialogs::actions::author::author(&mut field_doc(&mut doc), 0, rect, &draft);
 
     let view = doc.session.view();
     let form = pdfcer_forms::forms::parse_acroform(&view).expect("the field was authored");

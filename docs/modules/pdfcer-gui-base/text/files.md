@@ -4,7 +4,7 @@ The strings [`crate::app::files`] and [`crate::app::recent`] show:
 the file dialog's own title and filter names, and everything the Recent
 control draws.
 
-## Why these are not in [`crate::text::commands`]
+## Why these are not in [`pdfcer_gui_commandtext::text`]
 
 That catalog holds one thing: the **label and tooltip of a registered
 command**, paired, because the tooltip's job is to say what the label
@@ -154,7 +154,7 @@ is one nobody reads.
 
 # Why the suggestion is never the file that was opened
 
-`crate::text::commands::file_save_copy`'s shipped tooltip promises *"The
+`pdfcer_gui_commandtext::text::file_save_copy`'s shipped tooltip promises *"The
 original is never overwritten unless you pick it"*, and a **default** is
 what makes that promise mechanical rather than aspirational: an operator
 who accepts the suggestion without reading it must not overwrite the

@@ -49,23 +49,13 @@ mod box_sizes;
 mod boxes;
 /// The other `/Info` entries: list, add, edit, remove.
 pub mod custom;
-pub mod dialogs;
 pub mod fonts;
 /// Embedding and removing font programs, through the application's funnel.
 pub mod fontverbs;
 /// One `/Info` entry written through the funnel, its key refusals worded.
 pub mod infoentry;
-/// The notes for a file opened without the password its attachments need.
-pub mod keyless;
 /// The PDF/X level the file claims.
 mod pdfx;
-/// **File ▸ Purge stored passwords** — written as a copy.
-pub mod purge_passwords;
-/// Edits to a document kept under RC4, on request only: the File command,
-/// its condition and the notes on open and after a save.
-pub mod rc4;
-/// **Remove metadata** — the chosen items stripped, written as a copy.
-pub mod remove_metadata;
 /// Security notes: the wrapper warning and the action census.
 mod security;
 /// The stamp-collection disclosure section — `OPERATOR_REQUESTS.md` **O169**.

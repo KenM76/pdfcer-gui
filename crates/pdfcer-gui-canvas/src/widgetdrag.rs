@@ -18,8 +18,8 @@ use egui::Rect;
 use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_forms::actions::FieldAction;
 
 /// The trace line a committed move writes.
 // ui-text-exempt: diagnostic trace name, never displayed

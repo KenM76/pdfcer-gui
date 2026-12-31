@@ -1,7 +1,7 @@
 //! The Android print service's refusals, reported after the Print window
 //! handed it a job (`dialogs::print::handed`).
 
-use pdfcer_gui_base::text::print as s;
+use pdfcer_gui_printlayout::text::print as s;
 
 use crate::app::actions::record_note;
 use crate::app::state::Status;

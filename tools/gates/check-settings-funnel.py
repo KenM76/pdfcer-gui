@@ -127,6 +127,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 # The report carries non-ASCII marks; a cp1252 console would raise on them.
 for _stream in (sys.stdout, sys.stderr):
@@ -136,80 +137,41 @@ for _stream in (sys.stdout, sys.stderr):
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import engine_path  # noqa: E402
+from workspace import plant, source_dirs  # noqa: E402
 
 #: The lockfile whose pinned revision is the oracle.
 LOCK = pathlib.Path("Cargo.lock")
 
-#: The shell's source tree — the population searched for consumers.
-# EVERY GUI CRATE. A settings field consumed in `pdfcer-gui-base` — `acrobat`
-# is reached with the operator's configured viewer path — must count as
-# consumed, and a root list that names only `pdfcer-gui` would not say so: it
-# would find no read and report the setting orphaned, or, for a field whose only
-# read moved out, report a clean tree as broken.
-SRCS = [
-    pathlib.Path("crates/pdfcer-gui/src"),
-    pathlib.Path("crates/pdfcer-gui-base/src"),
-    pathlib.Path("crates/pdfcer-gui-foundation/src"),
-    pathlib.Path("crates/pdfcer-gui-sign/src"),
-    pathlib.Path("crates/pdfcer-gui-ocr/src"),
-    pathlib.Path("crates/pdfcer-gui-3d/src"),
-    pathlib.Path("crates/pdfcer-gui-touch/src"),
-    pathlib.Path("crates/pdfcer-gui-readmode/src"),
-    pathlib.Path("crates/pdfcer-gui-filedialog/src"),
-    pathlib.Path("crates/pdfcer-gui-print/src"),
-    pathlib.Path("crates/pdfcer-gui-printdialog/src"),
-    pathlib.Path("crates/pdfcer-gui-signdialog/src"),
-    pathlib.Path("crates/pdfcer-gui-optimize/src"),
-    pathlib.Path("crates/pdfcer-gui-ocrdialog/src"),
-    pathlib.Path("crates/pdfcer-gui-redact/src"),
-    pathlib.Path("crates/pdfcer-gui-funnel/src"),
-    pathlib.Path("crates/pdfcer-gui-forms/src"),
-    pathlib.Path("crates/pdfcer-gui-properties/src"),
-    pathlib.Path("crates/pdfcer-gui-textedit/src"),
-    pathlib.Path("crates/pdfcer-gui-measure/src"),
-    pathlib.Path("crates/pdfcer-gui-pages/src"),
-    pathlib.Path("crates/pdfcer-gui-attachments/src"),
-    pathlib.Path("crates/pdfcer-gui-layers/src"),
-    pathlib.Path("crates/pdfcer-gui-treedrop/src"),
-    pathlib.Path("crates/pdfcer-gui-bookmarks/src"),
-    pathlib.Path("crates/pdfcer-gui-docprops/src"),
-    pathlib.Path("crates/pdfcer-gui-files/src"),
-    pathlib.Path("crates/pdfcer-gui-compare/src"),
-    pathlib.Path("crates/pdfcer-gui-tags/src"),
-    pathlib.Path("crates/pdfcer-gui-xcut/src"),
-    pathlib.Path("crates/pdfcer-gui-chrome/src"),
-    pathlib.Path("crates/pdfcer-gui-icons/src"),
-    pathlib.Path("crates/pdfcer-gui-canvas/src"),
-    pathlib.Path("crates/pdfcer-gui-panels/src"),
-    pathlib.Path("crates/pdfcer-gui-statusbar/src"),
-    pathlib.Path("crates/pdfcer-gui-settings/src"),
-    pathlib.Path("crates/pdfcer-gui-prefs/src"),
-    pathlib.Path("crates/pdfcer-gui-outward/src"),
-    pathlib.Path("crates/pdfcer-gui-shelldialogs/src"),
-    pathlib.Path("crates/pdfcer-gui-siblings/src"),
-    pathlib.Path("crates/pdfcer-gui-moves/src"),
-    pathlib.Path("crates/pdfcer-gui-objects/src"),
-    pathlib.Path("crates/pdfcer-gui-export/src"),
-    pathlib.Path("crates/pdfcer-gui-annots/src"),
-    pathlib.Path("crates/pdfcer-gui-bands/src"),
-    pathlib.Path("crates/pdfcer-gui-clipverbs/src"),
-    pathlib.Path("crates/pdfcer-gui-formatverbs/src"),
-    pathlib.Path("crates/pdfcer-align/src"),
-    pathlib.Path("crates/pdfcer-gui-align/src"),
-]
+#: The workspace whose crates are searched for consumers. Every product crate is,
+#: less NO_SETTINGS: a field read in a crate this did not search would be
+#: reported orphaned.
+ROOT = pathlib.Path(".")
+
+_NO_ENGINE = "takes no engine crate, so a same-named field there is no consumer"
+
+#: Crates that cannot name `Settings`. Fields are matched by name alone, so
+#: searching these could only make a discarded setting look honoured.
+NO_SETTINGS = {
+    "egui-shell": _NO_ENGINE,
+    "command-remote": _NO_ENGINE,
+    "native-clipboard": _NO_ENGINE,
+    "native-gl": _NO_ENGINE,
+    "native-mesh": _NO_ENGINE,
+    "native-pipe": _NO_ENGINE,
+    "native-window": _NO_ENGINE,
+    "pdfcer-remote": _NO_ENGINE,
+}
 
 
-def sources():
-    """`(path, rel)` for every `.rs` under either root.
+def sources(root=ROOT, exclude=NO_SETTINGS):
+    """`(path, rel)` for every `.rs` of every product crate.
 
     `rel` is relative to **that file's own root**, because every prefix in
     `HANDLERS_NOT_CONSUMERS` and every exemption marker is written against a
     crate-relative path. Making it relative to a single root would silently
     stop those prefixes matching.
     """
-    for src in SRCS:
-        if not src.is_dir():
-            continue
+    for src in source_dirs(root, exclude):
         for path in sorted(src.rglob("*.rs")):
             yield path, path.relative_to(src).as_posix()
 
@@ -575,7 +537,7 @@ def run(explain: bool) -> int:
         for field in orphaned:
             print(
                 f"  `Settings::{field}` has no non-comment read anywhere in "
-                f"{' or '.join(x.as_posix() for x in SRCS)} outside "
+                f"any product crate's src/ outside "
                 f"{', '.join(HANDLERS_NOT_CONSUMERS)}."
             )
         print(
@@ -699,12 +661,17 @@ def self_test() -> int:
         if m and want_field and m.group(1) != want_field:
             failures.append(f"exemption parse: {tail!r} named {m.group(1)}")
 
+    with tempfile.TemporaryDirectory() as tmp:
+        root = plant(pathlib.Path(tmp), {"old": "", "added": "let a = s.alpha;"})
+        if not any("s.alpha" in path.read_text(encoding="utf-8") for path, _ in sources(root, {})):
+            failures.append("crate list: a newly added member crate is not searched")
+
     if failures:
         for line in failures:
             print("SELF-TEST FAIL: " + line)
         return 1
-    print("SELF-TEST PASS: field parse, comment and test strip, word boundary "
-          "and exemption reader all behave.")
+    print("SELF-TEST PASS: field parse, comment and test strip, word boundary, "
+          "exemption reader and crate list all behave.")
     return 0
 
 

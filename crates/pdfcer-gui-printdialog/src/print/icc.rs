@@ -24,7 +24,7 @@ use pdfcer_print::icc_output::{PrinterColour, PrinterProfile, PrinterTransform};
 use pdfcer_print::icc_profiles::{InstalledProfile, installed_profiles};
 use pdfcer_print::icc_proof::{ProofColour, ProofProfile};
 
-use crate::text::print::icc as t;
+use pdfcer_gui_printlayout::text::print::icc as t;
 
 /// Region of the printer profile list; its entries add `.item.<i>`.
 pub(super) const REGION_PRINTER: &str = "print.icc.printer"; // ui-text-exempt: region name

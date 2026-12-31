@@ -4,7 +4,7 @@ refused and could not be asked why**
 One string, in a file of its own, for [`super`]'s stated reason and
 [`super::formdelete`]'s exact precedent: a catalog area is keyed by the
 consumer it serves, this one's consumer is
-[`pdfcer_gui_statusbar::decline`]'s [`Declined::EditRefused`] arm alone, and
+[`pdfcer_gui_decline`]'s [`Declined::EditRefused`] arm alone, and
 **R2** (no `.rs` file over 1,500 lines) is what forced the split while the
 subject boundary is what decided where it fell. `super`'s `mod.rs` stands at
 1,479 lines, so a paragraph added there would be a paragraph added to a file
@@ -12,7 +12,7 @@ two dozen lines from the ceiling.
 
 ## Why the sentence lives HERE and not with a surface
 
-[`pdfcer_gui_statusbar::decline::Declined::line`] reaches out of
+[`pdfcer_gui_decline::Declined::line`] reaches out of
 [`crate::text::status`] five times — to [`crate::text::tool`], to
 `text::forms::groups`, to `text::panels::bookmarks` — and every one of those
 reaches is the same rule applied: **a string lives with the surface that
@@ -29,7 +29,7 @@ and the catalog area whose consumer is `pdfcer_gui_statusbar` is this one.
 ⇒ So the reach-across precedent argues **against** reaching across here. It
 stays in `text::status`, in a file of its own, exactly as `formdelete` did.
 
-[`Declined::EditRefused`]: pdfcer_gui_statusbar::decline
+[`Declined::EditRefused`]: pdfcer_gui_decline
 
 ## Item notes
 

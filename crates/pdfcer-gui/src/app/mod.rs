@@ -78,8 +78,6 @@ mod overprintopen;
 pub mod pace;
 pub mod panels;
 pub mod paneltoggles;
-/// Edits to a document kept under RC4, on request only.
-pub use pdfcer_gui_docprops::rc4;
 /// Edits an encrypted document refuses, and reopening it for its owner password.
 pub mod unlock;
 pub use pdfcer_gui_chrome::dockpersist as persistence;
@@ -504,10 +502,10 @@ pub struct PdfcerApp {
     /// that dies — and the one piece that is genuinely per-document, the
     /// pending scroll-to-a-hit, lives on `OpenDoc` as `find_reveal`.
     ///
-    /// See `crate::find`'s header for the wildcard trap this module exists to
+    /// See `pdfcer_gui_find`'s header for the wildcard trap this module exists to
     /// avoid, for why the bar is docked rather than floating over the canvas,
     /// and for what an edit does to a hit list.
-    pub find: crate::find::FindState,
+    pub find: pdfcer_gui_find::FindState,
 
     /// **What a click on the page is allowed to land on** — the operator's
     /// selection filter (`OPERATOR_REQUESTS.md` O17).

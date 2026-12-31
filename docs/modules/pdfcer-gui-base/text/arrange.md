@@ -7,7 +7,7 @@ that is already on the page, moved without being redrawn**:
 | gesture | module | what it changes |
 |---|---|---|
 | the **arrow-key nudge** | [`pdfcer_gui_canvas::moving::nudge`] | where the mark sits, by a whole point at a time |
-| **Bring to front / Send to back** and their one-step twins | [`crate::app::dispatch::markup`] → [`pdfcer_gui_forms::actions::reorder`] | which mark is drawn on top where two overlap |
+| **Bring to front / Send to back** and their one-step twins | [`crate::app::dispatch::markup`] → [`pdfcer_gui_formdialogs::actions::reorder`] | which mark is drawn on top where two overlap |
 | the **pointer drag** | [`pdfcer_gui_canvas::moving`] | where page content sits, continuously |
 
 
@@ -75,7 +75,7 @@ format's vocabulary reads as an internal error, whatever it says.
 The failure this catches is the copy-paste one: four arms of a `match`,
 three distinct strings, and the fourth silently telling the operator
 about a state they are not in. It is exactly the shape
-`text::commands::tests::no_two_commands_share_a_label` catches one file
+`pdfcer_gui_commandtext::text::tests::no_two_commands_share_a_label` catches one file
 over, and it shipped there once.
 
 ### `fn front_and_back_are_not_the_same_sentence`
@@ -229,7 +229,7 @@ for it: they state a property of the document, which nothing but an edit can
 change — not pressing Escape, and not selecting something else.
 
 That does **not** reopen the retirement rule.
-`pdfcer_gui_statusbar::decline::fresh` still answers `true` for both, and the trap it
+`pdfcer_gui_decline::fresh` still answers `true` for both, and the trap it
 is avoiding is unchanged: the remedy these sentences name is *press Escape*,
 and a predicate keyed on *is a line still selected?* would delete the
 instruction at the instant the operator began to follow it. The tense
@@ -277,7 +277,7 @@ Undo is broken.
 
 ### `fn already_there`
 
-The sentence [`pdfcer_gui_forms::actions::reorder::reorder_annotations`]
+The sentence [`pdfcer_gui_formdialogs::actions::reorder::reorder_annotations`]
 deliberately does **not** have, and the difference between the two callers is
 the whole argument for it.
 

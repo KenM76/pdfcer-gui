@@ -120,7 +120,7 @@ cases that produce different sentences here**, and collapses the six that do
 not. Widening it is how a second taxonomy starts, so widen it only when a
 seventh trigger earns a seventh sentence.
 
-`pdfcer_gui_statusbar::decline::textedit::refused_char_kind` is the one place that
+`pdfcer_gui_decline::textedit::refused_char_kind` is the one place that
 builds it, and its doc comment carries the argument for why reading
 `Refusal::trigger` there is a datum rather than a re-derivation.
 
@@ -193,7 +193,7 @@ each one means to the operator and why conflating them misdirects him.
 
 # Why this exists rather than a derive
 
-`pdfcer_gui_statusbar::decline::textedit` publishes `said=` beside `kind=` so a
+`pdfcer_gui_decline::textedit` publishes `said=` beside `kind=` so a
 build that read the engine's category correctly and then chose the wrong
 sentence goes red, and `tools/ui-verify`'s
 `a_refused_character_offers_a_face_that_can_type_it` and
@@ -295,8 +295,8 @@ same letter.
 
 The remedy is the same control as [`font_lacks_the_character`]'s and the
 sentence ends by naming it, because the face offer really is raised for this
-case too — `pdfcer_gui_statusbar::decline::textedit` calls
-`pdfcer_gui_textedit::props::refusedchar::record` on any refusal that named a
+case too — `pdfcer_gui_decline::textedit` calls
+`pdfcer_gui_textprops::refusedchar::record` on any refusal that named a
 character, and this one names one.
 
 ### `fn run_cannot_take`

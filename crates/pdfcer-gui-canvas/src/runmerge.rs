@@ -8,8 +8,8 @@
 
 use pdfcer_vector::{VectorEditError, VectorObject};
 
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, TargetId};
 use pdfcer_gui_base::{selectionidentity::SelectionLevel, selectionstate::SelectionState};
-use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// Two or more runs of one text object, and whether the engine would merge them.
 #[derive(Debug, Clone, PartialEq)]

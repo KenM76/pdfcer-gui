@@ -79,7 +79,7 @@ read as closing something is how an operator loses a surface they wanted.
 Written as the two gestures in the order an operator performs them, and
 naming the *thing* rather than the rung. "Anchor" is what a draughtsman
 calls the point; `SelectionLevel::Node` is what this program calls the
-state, and the panel speaks the first vocabulary — `text::commands`' rule
+state, and the panel speaks the first vocabulary — `pdfcer_gui_commandtext::text`' rule
 that a label is the operator's word and an id is the format's.
 
 

@@ -105,5 +105,5 @@ fn merge_files(app: &mut PdfcerApp) {
         return;
     };
 
-    crate::app::actions::merge::write_merge(&app.status, &sources, &target);
+    pdfcer_gui_pagedialogs::actions::merge::write_merge(&app.status, &sources, &target);
 }

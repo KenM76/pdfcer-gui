@@ -1,0 +1,17 @@
+# pdfcer-gui-pagescope: which pages a verb acts on. The rail's page selection,
+# the page-range syntax, and the scope radios the OCR, prepress and redaction
+# windows draw.
+#
+# Depends on foundation and egui, never on base: base's picture export parses
+# the same ranges.
+[package]
+name = "pdfcer-gui-pagescope"
+description = "The pdfcer-gui page selection, page-range syntax and page-scope radios."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true

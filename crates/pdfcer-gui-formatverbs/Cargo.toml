@@ -16,8 +16,9 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
-pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar" }
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
 egui.workspace = true
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-forms.workspace = true
@@ -25,5 +26,4 @@ pdfcer-forms.workspace = true
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
-pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
-pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }

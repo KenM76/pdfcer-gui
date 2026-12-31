@@ -4,9 +4,10 @@
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
 use pdfcer_model::page_tree::Rect;
 
-use super::{DialogsState, page_crop, redact_outside};
+use super::{DialogsState, redact_outside};
 use crate::app::actions::Action;
 use crate::app::state::OpenDoc;
+use pdfcer_gui_pagedialogs::dialogs::page_crop;
 
 impl DialogsState {
     /// Open Redact outside the region over `region`.

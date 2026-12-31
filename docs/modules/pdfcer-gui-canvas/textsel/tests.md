@@ -165,7 +165,7 @@ rotated fixture would legitimately swap the axes.
 
 Both halves, because the second is the one rule 4 turns on: a stored quad
 after an edit may be over different glyphs, and drawing it anyway is the
-thing `crate::find`'s staleness section calls out as forbidden outright.
+thing `pdfcer_gui_find`'s staleness section calls out as forbidden outright.
 
 ### `fn a_double_click_takes_a_word_and_a_triple_click_takes_at_least_the_line`
 

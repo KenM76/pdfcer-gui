@@ -1,0 +1,681 @@
+//! The worded decline's rules, asserted headlessly. The one rule that needs the
+//! bar itself, that a decline never changes its height, is in
+//! `pdfcer-gui-statusbar`'s tests.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-decline/tests.md`.
+
+// The INNER attribute, not just the `mod tests;` declaration in the parent.
+// `check-ui-strings.sh`'s exclusion 2b recognises a whole test file **from the
+// file** rather than from its name, and without it every assertion message here
+// is reported as operator-facing copy — dozens of lines of it. The noise is the
+// actual hazard: it trains people to ignore the report.
+#![cfg(test)]
+
+use super::*;
+use egui::Context;
+use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+
+// =======================================================================
+// The retirement rule — pure, so every property is pinned without a window
+// =======================================================================
+
+/// **A decline is retired by the state that produced it stopping being
+/// true**, and by nothing else.
+#[test]
+fn a_decline_lives_exactly_as_long_as_its_reason() {
+    // An empty command log — the state the two zoom declines were written
+    // against, and the one every assertion below that is not about the
+    // history is indifferent to.
+    let empty = History::default();
+
+    // Nothing to frame: retired the moment something is framable, and
+    // indifferent to whether the canvas has drawn.
+    assert!(Declined::NothingToFrame.still_true(false, true, empty, false));
+    assert!(Declined::NothingToFrame.still_true(false, false, empty, false));
+    assert!(!Declined::NothingToFrame.still_true(true, true, empty, false));
+    assert!(!Declined::NothingToFrame.still_true(true, false, empty, false));
+
+    // Canvas not drawn: retired the moment it has, and indifferent to the
+    // selection — the remedy arrives without the operator doing anything.
+    assert!(Declined::CanvasNotDrawn.still_true(false, false, empty, false));
+    assert!(Declined::CanvasNotDrawn.still_true(true, false, empty, false));
+    assert!(!Declined::CanvasNotDrawn.still_true(false, true, empty, false));
+    assert!(!Declined::CanvasNotDrawn.still_true(true, true, empty, false));
+
+    // A failed save survives every combination of the two facts, because
+    // neither is about it: a folder that could not be written to does not
+    // become writable because the operator selected something or because a
+    // page finished drawing. It is retired by `retire` — the operator's
+    // next command — and by nothing else. Asserted over the whole matrix
+    // rather than once, so a future edit that "tidied" this variant into
+    // one of the two predicates fails here instead of making the sentence
+    // vanish on the next raster.
+    for has_bounds in [false, true] {
+        for drawn in [false, true] {
+            assert!(
+                Declined::SaveFailed.still_true(has_bounds, drawn, empty, false),
+                "a failed write does not repair itself ({has_bounds}, {drawn})"
+            );
+        }
+    }
+
+    // An engine refusal survives every combination too — and for a
+    // DIFFERENT reason from the one above, which is why it is asserted
+    // separately rather than folded into the same loop.
+    //
+    // `SaveFailed` survives because its condition is stable. `EditRefused`
+    // cannot claim that: its causes are unknown by construction and some of
+    // them do change under the operator. What it has instead is the tense —
+    // the sentence reports what happened when the operator pressed, so no
+    // later frame can falsify it — and, decisively, **no predicate to
+    // re-ask**. A build that gave it one would be guessing at the engine's
+    // reason, and a wrong guess answering `false` would take a true sentence
+    // off the screen while the operator was reading it. See the variant's
+    // docs; this is the assertion that fails if somebody "improves" it.
+    for has_bounds in [false, true] {
+        for drawn in [false, true] {
+            for in_form in [false, true] {
+                assert!(
+                    Declined::EditRefused.still_true(
+                        has_bounds,
+                        drawn,
+                        History {
+                            can_undo: true,
+                            can_redo: true,
+                        },
+                        in_form
+                    ),
+                    "an unexplained refusal was retired by a fact that has nothing to do with \
+                     it ({has_bounds}, {drawn}, {in_form})"
+                );
+            }
+        }
+    }
+}
+
+/// **Each history decline is retired by ITS OWN stack filling, and by
+/// the other's it is not.**
+#[test]
+fn a_history_decline_is_retired_by_its_own_stack() {
+    let empty = History::default();
+    let undoable = History {
+        can_undo: true,
+        can_redo: false,
+    };
+    let redoable = History {
+        can_undo: false,
+        can_redo: true,
+    };
+
+    // Its own stack is what retires it…
+    assert!(Declined::NothingToUndo.still_true(false, true, empty, false));
+    assert!(!Declined::NothingToUndo.still_true(false, true, undoable, false));
+    assert!(Declined::NothingToRedo.still_true(false, true, empty, false));
+    assert!(!Declined::NothingToRedo.still_true(false, true, redoable, false));
+
+    // …and the OTHER stack is not. An operator who authors something can
+    // undo it and still has nothing to redo, so a "nothing to redo"
+    // sentence that vanished when the undo stack filled would retire on a
+    // state that has not changed for it.
+    assert!(
+        Declined::NothingToRedo.still_true(false, true, undoable, false),
+        "an undoable change is not something to redo"
+    );
+    assert!(
+        Declined::NothingToUndo.still_true(false, true, redoable, false),
+        "a redoable change is not something to undo"
+    );
+
+    // Indifferent to the two zoom facts, in every combination: neither the
+    // selection nor the raster has anything to do with a command log.
+    for has_bounds in [false, true] {
+        for drawn in [false, true] {
+            assert!(Declined::NothingToUndo.still_true(has_bounds, drawn, empty, false));
+            assert!(Declined::NothingToRedo.still_true(has_bounds, drawn, empty, false));
+        }
+    }
+}
+
+/// **Undo's and redo's declines are two sentences, recorded by name.**
+#[test]
+fn the_two_history_declines_do_not_share_a_slot_or_a_sentence() {
+    retire();
+    record_history_empty(Declined::NothingToUndo);
+    assert_eq!(
+        LAST.with_borrow(Clone::clone),
+        Some(Declined::NothingToUndo)
+    );
+    retire();
+    record_history_empty(Declined::NothingToRedo);
+    assert_eq!(
+        LAST.with_borrow(Clone::clone),
+        Some(Declined::NothingToRedo)
+    );
+    assert_ne!(
+        Declined::NothingToUndo.line(),
+        Declined::NothingToRedo.line(),
+        "one line reaches the operator; two states that need different \
+         sentences must not share one"
+    );
+    retire();
+}
+
+/// **A failed save is recorded, survives a frame, and is retired by the
+/// operator's next command — so two failed saves are two events.**
+#[test]
+fn a_failed_save_is_recorded_and_retired_by_the_next_command() {
+    retire();
+    record_save_failure();
+    assert_eq!(
+        LAST.with_borrow(Clone::clone),
+        Some(Declined::SaveFailed),
+        "the failure must reach the store, or the bar has nothing to draw"
+    );
+
+    // The frame's own dispatch already ran before the apply that recorded
+    // this, so the sentence is still there on the next frame.
+    assert!(Declined::SaveFailed.still_true(true, true, History::default(), false));
+
+    // …and the operator's next command ends it.
+    retire();
+    assert_eq!(LAST.with_borrow(Clone::clone), None);
+
+    // Two failures in a row are two events: the second press retires the
+    // first sentence through `retire` and then records its own.
+    record_save_failure();
+    retire();
+    record_save_failure();
+    assert_eq!(LAST.with_borrow(Clone::clone), Some(Declined::SaveFailed));
+    retire();
+}
+
+/// **A clamped framing zoom is not a decline.**
+#[test]
+fn a_partial_grant_is_not_a_decline() {
+    let clamped = ZoomOutcome::Zoomed {
+        requested: 40.0,
+        applied: pdfcer_gui_base::viewer::MAX_ZOOM,
+    };
+    assert!(
+        clamped.ceiling_changed_the_answer(),
+        "the fixture must really be the clamped case, or this proves nothing"
+    );
+    assert_eq!(
+        of(clamped),
+        None,
+        "the ceiling reports itself through the zoom readout; a second \
+         report in words would fire when nothing was declined"
+    );
+    assert_eq!(
+        of(ZoomOutcome::Zoomed {
+            requested: 2.0,
+            applied: 2.0
+        }),
+        None
+    );
+
+    // …and both genuine declines are carried.
+    assert_eq!(of(ZoomOutcome::NoBounds), Some(Declined::NothingToFrame));
+    assert_eq!(of(ZoomOutcome::NoCanvas), Some(Declined::CanvasNotDrawn));
+}
+
+/// Each decline says its own thing, from the catalog.
+#[test]
+fn no_two_declines_share_a_sentence() {
+    let all = [
+        Declined::NothingToFrame,
+        Declined::CanvasNotDrawn,
+        Declined::SaveFailed,
+        // The un-categorised engine refusal is the one most at risk of
+        // being written as a paraphrase of a neighbour, because it is the one
+        // with the least to say — and a decline that reads like another
+        // decline tells the operator the wrong thing happened.
+        Declined::EditRefused,
+        // The fifth and sixth entries (`OPERATOR_REQUESTS.md` O188). Not a
+        // formality for these: their sentences are fetched by calls into
+        // `text::arrange`, two modules away from every other entry here, so
+        // nothing but this loop would notice one paraphrasing a neighbour. And
+        // the neighbour they are nearest to is `EditRefused` directly above —
+        // all three answer *the thing you just tried did not happen*, and only
+        // two of them are allowed to say why.
+        //
+        // **The pair is nearest of all to EACH OTHER**, and that is the
+        // comparison this loop was extended for. They are two refusals of one
+        // gesture, differing only in which line the file failed to state a
+        // position for, and they end with the identical remedy clause. A later
+        // edit that collapsed them into one wording would leave the program
+        // telling the operator *there is nothing to change* about a line whose
+        // position is perfectly well stated — true-sounding, and wrong about
+        // the only fact he needs.
+        Declined::TextRunHasNoPositionOfItsOwn,
+        Declined::TextRunWouldDragTheNextLine,
+        Declined::CalloutOnTurnedPage,
+        Declined::TextClick(pdfcer_gui_base::editmodel::refusal::Refusal::PictureOfText),
+        Declined::TextClick(pdfcer_gui_base::editmodel::refusal::Refusal::NoText),
+        Declined::OcrLayer(pdfcer_gui_base::text::ocr::OcrLayerRefusal::AlreadyPresent),
+        Declined::OcrLayer(pdfcer_gui_base::text::ocr::OcrLayerRefusal::LayerGone),
+        Declined::OcrLayer(pdfcer_gui_base::text::ocr::OcrLayerRefusal::NoneFound),
+        Declined::OcrLayer(pdfcer_gui_base::text::ocr::OcrLayerRefusal::EditableText),
+        Declined::OcrLayer(pdfcer_gui_base::text::ocr::OcrLayerRefusal::ImageNotRewritten),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::EmptyName),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::NotFound),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::InMembership),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::HasWidget),
+        Declined::Layer(
+            pdfcer_gui_base::text::panels::layeredit::LayerRefusal::ContentNotRewritable,
+        ),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::HiddenNeedChoice),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::NotAFolder),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::OrderPathNotFound),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::OrderInexpressible),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::OrderNotEditable),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::IntoItself),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignNothing),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignParts),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignSeveralPages),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignOwnRule),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignTagged),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignTangled),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::AssignLocked),
+        Declined::Layer(pdfcer_gui_base::text::panels::layeredit::LayerRefusal::DrawLayerHidden),
+        Declined::MarkupFlatten(pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::Locked),
+        Declined::InfoKey(
+            pdfcer_gui_base::text::panels::docprops::InfoKeyRefusal::Reserved(
+                pdfcer_metadata::ReservedInfoKey::ModDate,
+            ),
+        ),
+        Declined::InfoKey(
+            pdfcer_gui_base::text::panels::docprops::InfoKeyRefusal::Invalid(
+                pdfcer_metadata::InfoKeyProblem::TooLong,
+            ),
+        ),
+        Declined::FormFontsNothingToRepair,
+        Declined::FormPages(pdfcer_gui_base::text::xfapreview::FormPagesRefusal::NotDynamic),
+        Declined::FormPages(pdfcer_gui_base::text::xfapreview::FormPagesRefusal::Signed(
+            2,
+        )),
+        Declined::FormPages(pdfcer_gui_base::text::xfapreview::FormPagesRefusal::Certified),
+        Declined::FormPages(pdfcer_gui_base::text::xfapreview::FormPagesRefusal::NotLaidOut),
+        Declined::FormFill(
+            pdfcer_gui_base::text::xfapreview::FormFillRefusal::DataRefAbsent("$.A..B".to_owned()),
+        ),
+        Declined::FormFill(pdfcer_gui_base::text::xfapreview::FormFillRefusal::Unbound),
+        Declined::RunMerge(pdfcer_gui_base::text::runmerge::RunMergeRefusal::StylesDiffer),
+        Declined::RunMerge(pdfcer_gui_base::text::runmerge::RunMergeRefusal::WouldMoveNextRun),
+        Declined::RunMerge(pdfcer_gui_base::text::runmerge::RunMergeRefusal::Other),
+        Declined::RunSplit(pdfcer_gui_base::text::runsplit::RunSplitRefusal::LineShowOperator),
+        Declined::PathEdit(pdfcer_gui_base::text::pathedit::PathEditRefusal::Closed),
+        Declined::Replace(pdfcer_gui_base::text::replace::ReplaceRefusal::Wildcards),
+        Declined::Replace(
+            pdfcer_gui_base::text::replace::ReplaceRefusal::NothingRewritable { found: 2 },
+        ),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::Unreadable(
+            "x".to_owned(),
+        )),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::Nothing),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::NoPicture),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::NothingForPages),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::NotAPage(
+            "x".to_owned(),
+        )),
+        Declined::OsPaste(pdfcer_gui_base::text::ospaste::OsPasteRefusal::Unplaceable(
+            "x".to_owned(),
+        )),
+        Declined::WindowMove(pdfcer_gui_base::text::siblings::WindowMoveRefusal::NoFile),
+        Declined::WindowMove(pdfcer_gui_base::text::siblings::WindowMoveRefusal::RedactionStaged),
+        Declined::WindowMove(
+            pdfcer_gui_base::text::siblings::WindowMoveRefusal::NotCarried("x".to_owned()),
+        ),
+        Declined::WindowMove(pdfcer_gui_base::text::siblings::WindowMoveRefusal::NotSent(
+            "x".to_owned(),
+        )),
+        Declined::WindowMove(
+            pdfcer_gui_base::text::siblings::WindowMoveRefusal::NotStarted("x".to_owned()),
+        ),
+        Declined::Rc4Refused,
+        Declined::PasswordRefused,
+        Declined::SessionBusy,
+        Declined::TooManyForOneUndo {
+            changes: 300,
+            limit: 256,
+        },
+    ];
+    for (i, a) in all.iter().enumerate() {
+        for b in &all[i + 1..] {
+            assert_ne!(a.line(), b.line(), "{a:?} and {b:?} read the same");
+        }
+    }
+}
+
+// =======================================================================
+// The store — recorded, retired, and repeatable
+// =======================================================================
+
+/// **Two presses are two events**, and the second one registers.
+#[test]
+fn a_decline_can_be_raised_again_after_the_operator_moves_on() {
+    let ctx = Context::default();
+    let doc = &open_fixture(FOUR_PAGES);
+
+    record(ZoomOutcome::NoBounds);
+    assert_eq!(live(&ctx, doc), Some(Declined::NothingToFrame));
+
+    // The operator's next act — any command at all.
+    retire();
+    assert_eq!(live(&ctx, doc), None, "the next command ends the sentence");
+
+    // …and pressing the chord again is a second event, not a repeat of a
+    // sentence that was never taken down.
+    record(ZoomOutcome::NoBounds);
+    assert_eq!(
+        live(&ctx, doc),
+        Some(Declined::NothingToFrame),
+        "the second press must register, or the operator has pressed a \
+         chord and been told nothing"
+    );
+}
+
+/// A framing zoom that *worked* silences a decline on the spot, rather
+/// than leaving it to be retired by whatever comes next.
+#[test]
+fn a_successful_zoom_takes_the_sentence_down_itself() {
+    let ctx = Context::default();
+    let doc = &open_fixture(FOUR_PAGES);
+
+    record(ZoomOutcome::NoBounds);
+    assert!(live(&ctx, doc).is_some());
+    record(ZoomOutcome::Zoomed {
+        requested: 2.0,
+        applied: 2.0,
+    });
+    assert_eq!(live(&ctx, doc), None);
+}
+
+// =======================================================================
+// The clipboard's mode refusal
+// =======================================================================
+
+/// **A cut or a paste the mode does not do reaches the `⊗` slot**, and
+/// the operator's next command takes it down.
+#[test]
+fn a_clipboard_verb_the_mode_refuses_is_worded_and_then_retired() {
+    use pdfcer_gui_base::text::clipboard::ModeRefusal;
+
+    record_mode_refusal(ModeRefusal::PasteContent);
+    assert_eq!(
+        LAST.with_borrow(Clone::clone),
+        Some(Declined::ClipboardMode(ModeRefusal::PasteContent)),
+        "a paste the mode does not do must be recorded, not merely traced"
+    );
+
+    // The store is a slot, not a queue: the operator who presses again
+    // before moving the selector must get the second press's sentence, and
+    // an operand that changed under them must change the sentence with it.
+    record_mode_refusal(ModeRefusal::PasteMarkup);
+    assert_eq!(
+        LAST.with_borrow(Clone::clone),
+        Some(Declined::ClipboardMode(ModeRefusal::PasteMarkup))
+    );
+
+    // …and it is in the `retire`-only class, so the next command clears it.
+    // See the variant's docs for why the tense argument is the only one
+    // available here: the condition it reports is the one the sentence asks
+    // the operator to change.
+    retire();
+    assert_eq!(LAST.with_borrow(Clone::clone), None);
+}
+
+/// **The mode refusals are distinct sentences, and none of them is any
+/// other decline's.**
+#[test]
+fn a_mode_refusal_reads_like_no_other_decline() {
+    use pdfcer_gui_base::text::clipboard::ModeRefusal;
+
+    let mine = [
+        ModeRefusal::PasteContent,
+        ModeRefusal::PasteMarkup,
+        ModeRefusal::PasteField,
+        ModeRefusal::PastePicture,
+        ModeRefusal::PasteDrawing,
+        ModeRefusal::CutContent,
+        ModeRefusal::CutMarkup,
+        ModeRefusal::CutField,
+    ]
+    .map(Declined::ClipboardMode);
+    let others = [
+        Declined::NothingToFrame,
+        Declined::CanvasNotDrawn,
+        Declined::SaveFailed,
+        Declined::EditRefused,
+    ];
+    for a in &mine {
+        for b in &others {
+            assert_ne!(a.line(), b.line(), "{a:?} and {b:?} read the same");
+        }
+        // …and each still describes the application after the frame that
+        // raised it: a report of a past press cannot become false.
+        assert!(
+            a.still_true(false, false, History::default(), false),
+            "{a:?} must survive to be read"
+        );
+    }
+}
+
+// =======================================================================
+// O172 — the operator's own stamps, and the gap this file had all along
+// =======================================================================
+
+/// **A compile-time tripwire: a new `Declined` variant cannot be added
+/// without somebody reading this file.**
+///
+/// # The gap it closes, which is this project's most-repeated defect shape
+///
+/// Two tests above — [`no_two_declines_share_a_sentence`] and
+/// [`a_mode_refusal_reads_like_no_other_decline`] — assert that declines do not
+/// read alike, and both do it against a **hand-written list**. Between them
+/// they name **a minority** of the enum's variants. The rest are invisible to
+/// the checks built to find exactly this, and
+/// the count still adds up: the tests pass, the suite grows, and a new decline
+/// that paraphrases an old one ships without a single thing going red.
+///
+/// This function has no assertions and never runs. Its `match` has **no `_`
+/// arm**, so the compiler refuses the build the moment a variant is added, and
+/// the author who added it is standing in the file that says what to do.
+///
+/// # What to do when this stops compiling
+///
+/// 1. Add the new variant to [`no_two_declines_share_a_sentence`]'s list, with
+///    a representative payload if it carries one.
+/// 2. Add its arm here.
+///
+/// # What this is NOT
+///
+/// It is not the census. The honest state, written down rather than implied:
+/// **only the listed variants are compared for a distinct sentence**, plus
+/// the clipboard-mode refusals against them. Building the full
+/// pairwise census needs one representative of each of the eight payload enums
+/// and would very likely surface a genuine collision or two — which is worth
+/// doing, and is not done here because a collision is a **wording decision**
+/// and this file is not where wording decisions are made.
+///
+/// # The counts above are a measurement, and measurements drift
+///
+/// Prose has no compiler, and the tripwire below guards the **match**, not the
+/// sentence describing the match — so a count in this paragraph can be wrong
+/// with nothing going red. Re-measure instead of trusting it:
+///
+/// ```text
+/// awk '/^pub enum Declined \{/,/^\}/' crates/pdfcer-gui-base/src/declined.rs \
+///   | grep -cE '^    [A-Z][A-Za-z]*(\(|,| \{)'
+/// ```
+#[allow(dead_code)]
+fn a_new_decline_cannot_be_added_unnoticed(declined: Declined) {
+    match declined {
+        Declined::NothingToFrame
+        | Declined::CanvasNotDrawn
+        | Declined::SaveFailed
+        | Declined::InsideForm(_)
+        | Declined::TextStyle(_)
+        | Declined::Rotate(_)
+        | Declined::Unshare(_)
+        | Declined::Group(_)
+        | Declined::RunMerge(_)
+        | Declined::RunSplit(_)
+        | Declined::PathEdit(_)
+        | Declined::Replace(_)
+        | Declined::SettingsNotSaved
+        | Declined::FieldNameTaken
+        | Declined::FieldPathCrossesTerminal(_)
+        | Declined::DottedPartialName(_)
+        | Declined::WidgetHasNoName
+        | Declined::FlattenCertified
+        | Declined::FieldDeleteRefused
+        | Declined::NodeToolNeedsEditMode
+        | Declined::VertexEditRefused(_)
+        | Declined::MarkupNodeRefused(_)
+        | Declined::FieldGroupPreviewRefused
+        | Declined::FieldGroupDeleteRefused
+        | Declined::CustomStampUnavailable(_)
+        | Declined::BookmarkMoveIntoOwnSubtree
+        | Declined::BookmarkMoveRefused
+        | Declined::NothingToUndo
+        | Declined::NothingToRedo
+        | Declined::EditRefused
+        | Declined::Reflow(_)
+        | Declined::EnterCannotSplit(_)
+        | Declined::ClipboardMode(_)
+        | Declined::EditText(_)
+        // These two are STRUCT variants, and they are why a compiler check
+        // beats a generated one: a regular expression over the enum that
+        // matches `Name(` and `Name,` misses both of them, and the compiler
+        // does not. A hand-written list is wrong the day it is written, not
+        // later.
+        | Declined::ResizeNotRebuildable { .. }
+        | Declined::ResizeFixedSizeMarker { .. }
+        // A variant added in another file breaks the build HERE, and here is
+        // the only place that makes the author add it to the uniqueness loop
+        // above as well. Nothing else in the suite goes red for it, and the
+        // count still adds up — which is also what happens when a variant is
+        // REPLACED rather than added. A rename the compiler waves through is
+        // how a completeness test quietly stops being complete.
+        | Declined::TextRunHasNoPositionOfItsOwn
+        | Declined::TextRunWouldDragTheNextLine
+        | Declined::CalloutOnTurnedPage
+        | Declined::TextClick(_)
+        | Declined::OcrLayer(_)
+        | Declined::Layer(_)
+        | Declined::MarkupFlatten(_)
+        | Declined::InfoKey(_)
+        | Declined::FormFontsNothingToRepair
+        | Declined::FormPages(_)
+        | Declined::FormFill(_)
+        | Declined::OsPaste(_)
+        | Declined::WindowMove(_)
+        | Declined::Rc4Refused
+        | Declined::PasswordRefused
+        | Declined::SessionBusy
+        | Declined::TooManyForOneUndo { .. } => {}
+    }
+}
+
+/// **The two custom-stamp declines are two sentences, and neither is the
+/// engine floor's** — `OPERATOR_REQUESTS.md` O172.
+#[test]
+fn the_custom_stamp_declines_say_two_different_things() {
+    use pdfcer_gui_base::text::stamps::CustomStampUnavailable;
+
+    let unreadable = Declined::CustomStampUnavailable(CustomStampUnavailable::Unreadable);
+    let gone = Declined::CustomStampUnavailable(CustomStampUnavailable::PageGone);
+
+    assert_ne!(
+        unreadable.line(),
+        gone.line(),
+        "a missing collection file and a rewritten one are different findings"
+    );
+    for mine in [unreadable, gone] {
+        assert_ne!(
+            mine.line(),
+            Declined::EditRefused.line(),
+            "{mine:?} fell back to the floor sentence it exists to replace"
+        );
+    }
+}
+
+/// **Neither custom-stamp decline claims anything was edited.**
+#[test]
+fn a_refused_stamp_is_not_reported_as_an_edit() {
+    use pdfcer_gui_base::text::stamps::CustomStampUnavailable;
+
+    retire();
+    record_declined(Declined::CustomStampUnavailable(
+        CustomStampUnavailable::PageGone,
+    ));
+    assert_eq!(
+        recorded_for_test(),
+        Some(Declined::CustomStampUnavailable(
+            CustomStampUnavailable::PageGone
+        )),
+        "the decline channel is the one that means `nothing happened`"
+    );
+    // …and it is still true on the next frame, because no edit moved past it.
+    // Every argument is the one that would retire some OTHER decline: a
+    // framable selection, a drawn canvas, a full history, a selection inside a
+    // form. None of them touches a stamps folder, and that is the assertion.
+    assert!(
+        Declined::CustomStampUnavailable(CustomStampUnavailable::PageGone).still_true(
+            true,
+            true,
+            History {
+                can_undo: true,
+                can_redo: true,
+            },
+            true,
+        ),
+        "a decline about a stamps folder has no live predicate to go stale on"
+    );
+    retire();
+}
+
+/// The engine's own answer that the text is there only across pieces it does
+/// not join is read as a split; an absent text is not.
+#[test]
+fn the_engines_split_answer_is_read_as_a_split() {
+    use pdfcer_core::text_edit::{EditError, NotFoundReason};
+    let no_match = |reason| EditError::NoMatch {
+        find: "ABC".to_owned(),
+        reason,
+    };
+    assert!(textedit::engine_says_split(&no_match(
+        NotFoundReason::SplitRun { operators: 3 }
+    )));
+    assert!(textedit::engine_says_split(&no_match(
+        NotFoundReason::SpansTextObjects { objects: 2 }
+    )));
+    assert!(!textedit::engine_says_split(&no_match(
+        NotFoundReason::NoSuchText
+    )));
+}
+
+/// A committed edit the engine refuses for a named cause is said by that
+/// cause, with the workaround's door when one is offered; a cause outside the
+/// classes keeps the engine's generic sentence.
+#[test]
+fn a_named_cause_is_said_by_name() {
+    use pdfcer_core::text_edit::{EditError, UnsupportedCause};
+    use pdfcer_gui_base::text::editcause::EditCause;
+    let quote = textedit::cannot_edit(&EditError::Unsupported(UnsupportedCause::QuoteOperator));
+    assert_eq!(
+        quote,
+        Some(pdfcer_gui_base::text::textedit::EditRefusal::CannotEdit {
+            cause: EditCause::QuoteOperator,
+            offered: true,
+        })
+    );
+    assert!(quote.is_some_and(|r| r.line().contains("Open Properties")));
+    let form = textedit::cannot_edit(&EditError::Unsupported(UnsupportedCause::ReferenceXObject));
+    assert!(form.is_some_and(|r| r.line().contains("Add text")));
+    assert_eq!(
+        textedit::cannot_edit(&EditError::Unsupported(UnsupportedCause::NoContents)),
+        None
+    );
+}

@@ -273,7 +273,7 @@ fn read_clicks(
         });
     }
     // The operand rule, before the attach: a menu's verbs must apply to the
-    // tile the operator pointed at. See `select::PageSelection::right_click`.
+    // tile the operator pointed at. See `PageSelection::right_click`.
     if response.secondary_clicked() && pages.selection.right_click(page_index) {
         crate::diag::trace(|| {
             format!(

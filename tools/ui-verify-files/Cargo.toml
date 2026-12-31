@@ -1,4 +1,4 @@
-# ui-verify-files: open, new, save, compact, export, embed, drop, recovery and load anomalies.
+# ui-verify-files: open, new, save, drop, recovery and load anomalies.
 # Depends on ui-verify-core only; never on another check family.
 [package]
 name = "ui-verify-files"
@@ -7,7 +7,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
-description = "ui-verify's files checks: open, new, save, compact, export, embed, drop, recovery and load anomalies."
+description = "ui-verify's files checks: open, new, save, drop, recovery and load anomalies."
 
 # Read by ui-verify's registration test.
 [package.metadata.ui-verify]

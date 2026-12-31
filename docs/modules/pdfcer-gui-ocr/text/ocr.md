@@ -1,7 +1,7 @@
 # `text::ocr` — every word the Recognise-text surface says
 
 Consumed by [`crate::dialogs::ocr`] (the dialog that runs recognition and
-reports what it inferred) and by [`crate::find::bar`] (the offer that
+reports what it inferred) and by [`pdfcer_gui_find::bar`] (the offer that
 appears when a search found nothing on a page that has no text to find).
 
 ## Why this catalog is unusually careful, and it is not house style
@@ -154,49 +154,6 @@ could do, and the operator's 2026-08-26 report — *"how do I OCR more than
 one page? Why does the tool stop at one?"* — was as much about the label as
 about the capability: a button naming one page is a button that has already
 answered the question, wrongly.
-
-### `fn scope_all`
-
-First in the list **and** pre-selected, which are two decisions and both
-deliberate. First because the surveyed tools put it first; pre-selected
-because recognising a scan means recognising the scan, not one sheet of it.
-The old behaviour is the second option and one click away.
-
-### `fn scope_current`
-
-It names the number rather than saying *"the current page"* because the
-operator can page the document while this window is up, and by the time
-they read the label "current" may no longer mean what the run will do. The
-number cannot drift.
-
-### `fn scope_picked`
-
-The operator: *"I should have options to do the whole document, or the
-pages I have selected in the thumbnails."*
-
-`count` is how many are picked, so the label states the operand rather than
-naming a place the operator then has to go and count. *"Selected pages"*
-alone would be a promise whose size is invisible from the dialog — and this
-is a run that can take minutes, so the number is the part that decides
-whether he presses the button.
-
-# Why it is drawn only when something is picked
-
-R9. With an empty rail selection this option has no operand at all, and a
-greyed radio saying *"Selected pages (0)"* would be a control explaining
-its own uselessness in a window that already has three working answers. The
-remedy is not on this surface — it is *go and pick some pages* — so there
-is nothing a hover could usefully say either.
-
-The plural is written out for the same reason every count in this crate is:
-*"1 pages"* costs credibility on a surface whose whole job is being
-believed.
-
-### `fn scope_range_hint`
-
-Shows the syntax by example rather than describing it, because the syntax
-is `pdfcer_gui_printdialog::print::tabs::parse_page_range`'s and an example is both shorter
-and harder to get subtly wrong than a description of it.
 
 ### `fn scope_range_unresolved`
 

@@ -29,7 +29,7 @@ A command carries five things:
 | Field | Comes from | Why here rather than the manifest |
 |---|---|---|
 | `id` | this file | the manifest may only *reference* it |
-| `label`, `tooltip` | [`crate::text::commands`] | copy is a design surface with one owner |
+| `label`, `tooltip` | [`pdfcer_gui_commandtext::text`] | copy is a design surface with one owner |
 | `icon` | this file, as a key | the icon *set* is the application's; the shell only needs to know which one |
 | `enable` | this file, as a condition name | *"predicates are safety, not decoration"* |
 | `handler` | this file, as an opaque `u64` | the shell never interprets it |
@@ -105,7 +105,7 @@ removal of the `Editing on` master toggle was meant to end.
 
 Greying is what a false predicate produces, and P3 permits it only for
 *temporarily* unavailable, *always explained on hover*. Every command
-here has a tooltip; [`crate::text::commands`] has no way to express a
+here has a tooltip; [`pdfcer_gui_commandtext::text`] has no way to express a
 command without one.
 
 # Where the list itself lives

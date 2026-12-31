@@ -29,7 +29,10 @@ A ce dimension being dragged or placed is drawn as the engine will write it.
   dimension's `/Rect` (its current geometry baked, 2 pt margin, clipped to the
   canvas and snapped to whole pixels) with `pdfcer_render::render_page_region`
   of that rectangle, rendered with `RenderOptions::with_omit_annotations([its
-  annotation])` at the canvas's own scale. The texture is cached in egui
+  annotation])` at the canvas's own scale. The engine grows that rectangle to
+  whole pixels of the page's grid, which the screen's pixels need not share, so
+  the picture is drawn at `rasterised_region`, not at the rectangle asked for
+  (`underlay_place`). The texture is cached in egui
   memory, keyed on the annotation, the snapped screen box and
   pixels-per-point, so it is rendered once per drag and again only on scroll
   or zoom. It traces `dim-preview underlay=1 omit=N px=W×H` when it renders,

@@ -9,8 +9,8 @@
 
 use super::PdfcerApp;
 use crate::app::actions::Action;
-use crate::app::actions::forms::FieldAction;
 use crate::app::state::Status;
+use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_forms::panel::edit::FormEdit;
 use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
 
@@ -54,7 +54,7 @@ pub(super) fn flatten(app: &PdfcerApp, id: &str, actions: &mut Vec<Action>) {
     // `dispatch::forms`' own header carries the ruling: *greying is a hint; the
     // worded decline is the answer.*
     if doc.session.forms().flatten_refusal().is_some() {
-        pdfcer_gui_statusbar::decline::record_flatten_certified();
+        pdfcer_gui_decline::record_flatten_certified();
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("command-declined id={id} reason=flatten-refused-by-certification")

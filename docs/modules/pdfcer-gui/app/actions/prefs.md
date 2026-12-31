@@ -32,7 +32,7 @@ them belongs somewhere else.
 
    | Preference | Live owner | Why the live half cannot wait a frame |
    |---|---|---|
-   | Find's *Zoom* tick | [`crate::find::FindState`] | the very next *Next* would obey the old answer |
+   | Find's *Zoom* tick | [`pdfcer_gui_find::FindState`] | the very next *Next* would obey the old answer |
    | Pages previews + limit | [`crate::panels::pages::thumbnails::ThumbnailCache`] | the very next render would obey the old answer |
 
    What neither surface can reach is `PdfcerApp::prefs` and the file behind

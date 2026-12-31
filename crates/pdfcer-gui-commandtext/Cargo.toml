@@ -1,0 +1,17 @@
+# pdfcer-gui-commandtext: every command's name and tooltip.
+#
+# Depends on foundation only: base must stay off it, or every wording edit
+# rebuilds everything. Base is a dev-dependency for the wording tests.
+[package]
+name = "pdfcer-gui-commandtext"
+description = "The pdfcer-gui crate for every command's name and tooltip."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }

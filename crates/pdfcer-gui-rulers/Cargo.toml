@@ -1,0 +1,25 @@
+# pdfcer-gui-rulers: the canvas rulers and guides.
+#
+# Depends on base, never on the measure tools.
+[package]
+name = "pdfcer-gui-rulers"
+description = "The pdfcer-gui crate for the canvas rulers and guides."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+test-hooks = []
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-dimension.workspace = true
+pdfcer-model.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

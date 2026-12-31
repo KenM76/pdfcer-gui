@@ -155,7 +155,7 @@ cases — it BLAMES LIVE NAMES, and a gate that fails on correct code is a gate
 somebody switches off.
 
 So the emitted side here is not a census. It is a plain substring search of all
-non-comment source text in both crates: a documented name must appear
+non-comment source text in every crate: a documented name must appear
 SOMEWHERE outside a comment. That is deliberately loose, and loose in the safe
 direction — the mechanism fires only when a name appears nowhere at all, so its
 errors are missed dead names rather than accusations against live ones.
@@ -169,12 +169,9 @@ elsewhere in the file discharge it.
 WHAT IT PROVABLY CANNOT SEE
 ===========================================================================
 
-* **Anything outside the two GUI crates' `src/**.rs`.** The trees are walked
-  with `rglob`, so a trace written in `egui-shell`, in `tools/ui-verify`
-  itself, or in any other crate is not examined. A name documented in one of
-  these crates but emitted from `egui-shell` would be reported dead by
-  mechanism 5; none exists today, and the fix would be to widen `SRCS` rather
-  than to exempt the line.
+* **Anything outside `src/**.rs` of the workspace's `crates/*` members.** A
+  trace written in `tools/ui-verify` itself, or in a crate's `tests/`, is not
+  examined.
 * **A documented name with no `key=` field.** `DOC_SAMPLE` requires a
   `name key=` shape, because that is what makes a line in a doc comment
   unmistakably a trace sample rather than prose. A header that names a line
@@ -252,6 +249,9 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+import tempfile
+
+from workspace import plant, source_dirs
 
 # The report carries non-ASCII marks; a cp1252 console would raise on them.
 for _stream in (sys.stdout, sys.stderr):
@@ -267,61 +267,6 @@ NL = chr(10)
 WS = "[ " + chr(9) + chr(13) + NL + "]*"
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-# EVERY GUI CRATE. `diag` — the trace facility the names in question are
-# emitted through — lives in `pdfcer-gui-foundation` and is called from all of
-# them; a root missing here stops seeing its call sites without failing: the
-# gate would find nothing and report clean.
-SRCS = [
-    ROOT / "crates" / "pdfcer-gui" / "src",
-    ROOT / "crates" / "pdfcer-gui-base" / "src",
-    ROOT / "crates" / "pdfcer-gui-foundation" / "src",
-    ROOT / "crates" / "pdfcer-gui-sign" / "src",
-    ROOT / "crates" / "pdfcer-gui-ocr" / "src",
-    ROOT / "crates" / "pdfcer-gui-3d" / "src",
-    ROOT / "crates" / "pdfcer-gui-touch" / "src",
-    ROOT / "crates" / "pdfcer-gui-readmode" / "src",
-    ROOT / "crates" / "pdfcer-gui-filedialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-print" / "src",
-    ROOT / "crates" / "pdfcer-gui-printdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-signdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-optimize" / "src",
-    ROOT / "crates" / "pdfcer-gui-ocrdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-redact" / "src",
-    ROOT / "crates" / "pdfcer-gui-funnel" / "src",
-    ROOT / "crates" / "pdfcer-gui-forms" / "src",
-    ROOT / "crates" / "pdfcer-gui-properties" / "src",
-    ROOT / "crates" / "pdfcer-gui-textedit" / "src",
-    ROOT / "crates" / "pdfcer-gui-measure" / "src",
-    ROOT / "crates" / "pdfcer-gui-pages" / "src",
-    ROOT / "crates" / "pdfcer-gui-attachments" / "src",
-    ROOT / "crates" / "pdfcer-gui-layers" / "src",
-    ROOT / "crates" / "pdfcer-gui-treedrop" / "src",
-    ROOT / "crates" / "pdfcer-gui-bookmarks" / "src",
-    ROOT / "crates" / "pdfcer-gui-docprops" / "src",
-    ROOT / "crates" / "pdfcer-gui-files" / "src",
-    ROOT / "crates" / "pdfcer-gui-compare" / "src",
-    ROOT / "crates" / "pdfcer-gui-tags" / "src",
-    ROOT / "crates" / "pdfcer-gui-xcut" / "src",
-    ROOT / "crates" / "pdfcer-gui-chrome" / "src",
-    ROOT / "crates" / "pdfcer-gui-icons" / "src",
-    ROOT / "crates" / "pdfcer-gui-canvas" / "src",
-    ROOT / "crates" / "pdfcer-gui-panels" / "src",
-    ROOT / "crates" / "pdfcer-gui-statusbar" / "src",
-    ROOT / "crates" / "pdfcer-gui-settings" / "src",
-    ROOT / "crates" / "pdfcer-gui-prefs" / "src",
-    ROOT / "crates" / "pdfcer-gui-outward" / "src",
-    ROOT / "crates" / "pdfcer-gui-shelldialogs" / "src",
-    ROOT / "crates" / "pdfcer-gui-siblings" / "src",
-    ROOT / "crates" / "pdfcer-gui-moves" / "src",
-    ROOT / "crates" / "pdfcer-gui-objects" / "src",
-    ROOT / "crates" / "pdfcer-gui-export" / "src",
-    ROOT / "crates" / "pdfcer-gui-annots" / "src",
-    ROOT / "crates" / "pdfcer-gui-bands" / "src",
-    ROOT / "crates" / "pdfcer-gui-clipverbs" / "src",
-    ROOT / "crates" / "pdfcer-gui-formatverbs" / "src",
-    ROOT / "crates" / "pdfcer-align" / "src",
-    ROOT / "crates" / "pdfcer-gui-align" / "src",
-]
 EXEMPT = "trace-name-exempt:"
 
 # `vector_edit(doc, "label", …)` — the label is the first string literal on the
@@ -502,6 +447,12 @@ def split_across_lines(body: str) -> bool:
     return BS + BS in body
 
 
+def read_sources(root: pathlib.Path) -> dict[pathlib.Path, str]:
+    """The text of every `.rs` file under each product crate's `src`."""
+    files = sorted(p for src in source_dirs(root) for p in src.rglob("*.rs"))
+    return {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
+
+
 def self_test() -> int:
     """Plant a violation per mechanism, and the legitimate construct it must not flag.
 
@@ -664,15 +615,20 @@ def self_test() -> int:
         "traces that is really a rule about English, which this project has "
         "already been bitten by in the other direction"
     )
-    print("check-trace-names: SELF-TEST PASS - 16 planted inputs, all as expected.")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = plant(pathlib.Path(tmp), {"old": "", "added": live_header})
+        assert any("form-escape" in text for text in read_sources(root).values()), (
+            "a newly added member crate is not scanned, so every name in it "
+            "would pass unread"
+        )
+    print("check-trace-names: SELF-TEST PASS - 17 planted inputs, all as expected.")
     return 0
 
 
 def main() -> int:
     if "--self-test" in sys.argv[1:]:
         return self_test()
-    files = sorted(p for src in SRCS if src.is_dir() for p in src.rglob("*.rs"))
-    blobs = {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
+    blobs = read_sources(ROOT)
 
     labels: set[str] = set()
     for text in blobs.values():
@@ -799,7 +755,7 @@ def main() -> int:
         if name in corpus:
             continue
         for where in documented[name]:
-            print(f"  {where}: documents `{name}`, which nothing in either crate emits")
+            print(f"  {where}: documents `{name}`, which no product crate emits")
         dead += 1
 
     if scratch:

@@ -347,7 +347,7 @@ pub fn place(entries: &[Entry<'_>]) -> Result<Vec<&'static str>, PlaceError> {
 /// [`PlaceError::Nothing`] makes: a caller that cannot distinguish *"placed
 /// nothing"* from *"placed everything"* will tell the operator the second.
 #[cfg(not(windows))]
-#[allow(clippy::missing_errors_doc, reason = "the one error is in the summary")]
+#[allow(clippy::missing_errors_doc, reason = "the one error is in the summary")] // ui-text-exempt: clippy lint justification, never displayed
 pub fn place(_entries: &[Entry<'_>]) -> Result<Vec<&'static str>, PlaceError> {
     Err(PlaceError::Unsupported)
 }

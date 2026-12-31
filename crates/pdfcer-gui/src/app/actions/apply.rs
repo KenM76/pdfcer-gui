@@ -5,7 +5,7 @@
 
 use super::RedactAction;
 
-use super::forms::FieldAction;
+use pdfcer_gui_base::fieldaction::FieldAction;
 
 use super::Action;
 use super::textstyle as ts;
@@ -13,6 +13,7 @@ use crate::app::PdfcerApp;
 use crate::app::prefs::offpage;
 use crate::app::state::Status;
 use crate::viewer;
+use pdfcer_gui_base::findrequest::FindRequest;
 use pdfcer_gui_base::formpreview::FormPreviewAction;
 
 impl PdfcerApp {
@@ -207,7 +208,7 @@ impl PdfcerApp {
             Action::Find(request) => {
                 let editable = self.capabilities().edit_content;
                 match (&mut self.status, request) {
-                    (Status::Open(doc), crate::find::FindRequest::Replace { all }) if editable => {
+                    (Status::Open(doc), FindRequest::Replace { all }) if editable => {
                         pdfcer_gui_textedit::actions::replace(
                             super::textedits::HOST,
                             &mut self.find,
@@ -215,7 +216,7 @@ impl PdfcerApp {
                             all,
                         );
                     }
-                    (Status::Open(doc), _) => crate::find::apply(&mut self.find, doc, request),
+                    (Status::Open(doc), _) => pdfcer_gui_find::apply(&mut self.find, doc, request),
                     _ => crate::diag::trace(|| {
                         // ui-text-exempt: diagnostic trace, never displayed in the UI
                         format!("find-declined request={request:?} reason=no-document")
@@ -373,7 +374,7 @@ impl PdfcerApp {
             // the payload is a two-armed list of this crate's own sentences
             // rather than a `Declined`.
             //
-            Action::DeclineOnCanvas(what) => pdfcer_gui_statusbar::decline::record_canvas(what),
+            Action::DeclineOnCanvas(what) => pdfcer_gui_decline::record_canvas(what),
             Action::ZoomBy(factor) => doc.view.zoom_by(factor, max_zoom),
             Action::ZoomIn => doc.view.zoom_in(max_zoom, unit),
             Action::ZoomOut => doc.view.zoom_out(max_zoom, unit),
@@ -477,9 +478,11 @@ impl PdfcerApp {
             Action::RemoveOcrLayers { pages, engines } => {
                 super::ocrlayers::remove(doc, pages.as_deref(), engines.as_deref());
             }
-            Action::Deskew(step) => super::deskew::apply(doc, super::funnel::funnel(), &step),
+            Action::Deskew(step) => {
+                pdfcer_gui_deskew::run::apply(doc, super::funnel::funnel(), &step)
+            }
             Action::RepairFormFonts => {
-                pdfcer_gui_forms::actions::formfonts::repair(doc, super::funnel::funnel())
+                pdfcer_gui_formdialogs::actions::formfonts::repair(doc, super::funnel::funnel())
             }
             Action::FormPreview(FormPreviewAction::UsePages { choices, fillable }) => {
                 super::formpages::apply(doc, choices, fillable);
@@ -493,7 +496,7 @@ impl PdfcerApp {
             }) => {
                 super::formpages::fill(doc, &path, page_instance, &value, name.as_deref(), choices)
             }
-            Action::ToggleRc4Append => crate::app::rc4::toggle(doc),
+            Action::ToggleRc4Append => pdfcer_gui_privacy::rc4::toggle(doc),
             // Registered only with `signing`; without it nothing raises this.
             Action::AddValidationEvidence {
                 own_certs,
@@ -567,7 +570,7 @@ impl PdfcerApp {
                 super::annots::apply_action(doc, action, self.prefs.author_name.trim());
             }
             Action::File(action) => {
-                pdfcer_gui_pages::actions::importtext::apply_action(
+                pdfcer_gui_pagedialogs::actions::importtext::apply_action(
                     super::funnel::funnel(),
                     doc,
                     action,
@@ -657,9 +660,9 @@ impl PdfcerApp {
             // name needs the existing ones and a gesture has no business
             // parsing an `/AcroForm`.
             Action::Field(FieldAction::Begin { page, kind, rect }) => {
-                let existing = super::forms::field_names(&doc.session);
+                let existing = pdfcer_gui_formdialogs::actions::field_names(&doc.session);
                 let draft = self.form_defaults.next_in(kind, &existing, |group| {
-                    super::forms::radiogroup::exports(&doc.session, group)
+                    pdfcer_gui_formdialogs::actions::radiogroup::exports(&doc.session, group)
                 });
                 self.dialogs
                     .open_form_field(&self.status, page, rect, draft);
@@ -674,7 +677,12 @@ impl PdfcerApp {
             // operator then cancelled.
             Action::Field(FieldAction::Commit { page, rect, draft }) => {
                 self.form_defaults.remember(&draft);
-                super::forms::author::author(&mut super::forms::field_doc(doc), page, rect, &draft);
+                pdfcer_gui_formdialogs::actions::author::author(
+                    &mut super::forms::field_doc(doc),
+                    page,
+                    rect,
+                    &draft,
+                );
             }
             // The restyle family, routed like every other sub-verb. Its arm
             // is one line and its module is four hundred, which is the right
@@ -1108,7 +1116,7 @@ impl PdfcerApp {
             // this scope can see and `pages::apply` cannot. See `pages::delete`
             // for the promise it was until 2026-08-28.
             Action::Page(action) => {
-                let policy = super::pages::PagePolicy {
+                let policy = pdfcer_gui_pagedialogs::actions::PagePolicy {
                     separations: self.settings.separations,
                     labels: self.prefs.page_labels,
                 };
@@ -1162,7 +1170,7 @@ impl PdfcerApp {
             // boundary to the bar — see the variant's own docs for why a
             // keypress needs an `Action` to speak at all.
             Action::Text(super::text::TextAction::EnterCannotSplit(why)) => {
-                pdfcer_gui_statusbar::decline::record_enter_cannot_split(why);
+                pdfcer_gui_decline::record_enter_cannot_split(why);
             }
             Action::Text(super::text::TextAction::CommitBlock {
                 page,
@@ -1197,9 +1205,7 @@ impl PdfcerApp {
                 two_ways,
                 base_font,
             }) => {
-                pdfcer_gui_statusbar::decline::record_key_refused(
-                    page, run, character, two_ways, base_font,
-                );
+                pdfcer_gui_decline::record_key_refused(page, run, character, two_ways, base_font);
             }
             Action::Write(write) => match write {
                 // (the enum is `super::write::WriteAction`)
@@ -1225,10 +1231,10 @@ impl PdfcerApp {
                     pdfcer_gui_export::word(&mut super::export::export_doc(doc), &plan)
                 }
                 super::write::WriteAction::PurgePasswords => {
-                    pdfcer_gui_docprops::purge_passwords::purge(doc);
+                    pdfcer_gui_privacy::purge_passwords::purge(doc);
                 }
                 super::write::WriteAction::RemoveMetadata { ids } => {
-                    pdfcer_gui_docprops::remove_metadata::remove(doc, &ids);
+                    pdfcer_gui_privacy::remove_metadata::remove(doc, &ids);
                 }
                 super::write::WriteAction::Structure => pdfcer_gui_docprops::structure::export(doc),
                 super::write::WriteAction::CompileStructure { edited } => {
@@ -1413,7 +1419,7 @@ impl PdfcerApp {
                 objects,
                 leaves,
                 style,
-            } => pdfcer_gui_objects::actions::strokestyle::apply(
+            } => pdfcer_gui_objectverbs::actions::strokestyle::apply(
                 super::geometry::HOST,
                 doc,
                 page,

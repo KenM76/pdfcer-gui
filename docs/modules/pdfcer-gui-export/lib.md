@@ -32,7 +32,7 @@ Modules: `host.rs` (seam types), `dxf.rs`, `form.rs`, `image.rs` with
 recognised-text choice Text and Word share); `pdfcer-gui` re-exports them at
 `dialogs::*`, keeps their slots in `DialogsState` and opens them from
 dispatch. Each dialog's design is in `dialogs/<name>.md` here.
-`pages::extract` writes a file too and stays in `pdfcer-gui-pages`: its
+`actions::extract` writes a file too and is `pdfcer-gui-pagedialogs`: its
 subject is a page set.
 
 ## Why an export is an `Action` at all
@@ -327,7 +327,7 @@ What it carries, and why each is owed:
 Both halves of that sentence ship. `super::exporttext`'s header carries the
 finding on which of the three senses of *"import text"* the other half is:
 `EditSession::place_text` and `blank_document` are wired as
-`file.import_text`, and `pdfcer_gui_pages::actions::importtext` is the other end
+`file.import_text`, and `pdfcer_gui_pagedialogs::actions::importtext` is the other end
 of the round trip.
 
 # It writes the CLIPBOARD's own string
@@ -360,7 +360,7 @@ not a pdfcer failure) and names the remedy by its ribbon label,
 
 ⇒ [`image`] can afford the opposite ordering because a render is expensive
 and everything that could make *it* empty is already stated in its window.
-An extraction is 331–449 ms on this project's fixtures — `crate::find`'s own
+An extraction is 331–449 ms on this project's fixtures — `pdfcer_gui_find`'s own
 measurement — and the thing that makes this one empty is a property of the
 document that no window could have known in advance.
 

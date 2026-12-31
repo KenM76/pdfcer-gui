@@ -16,6 +16,7 @@ license.workspace = true
 3d = []
 
 [dependencies]
+pdfcer-gui-commandtext = { path = "../pdfcer-gui-commandtext" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
@@ -31,14 +32,16 @@ pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
-pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
+pdfcer-gui-prepress = { path = "../pdfcer-gui-prepress" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
 pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
 pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
 pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
 egui-shell.workspace = true
 egui.workspace = true
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
@@ -53,4 +56,3 @@ pdfcer-vector.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
-pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }

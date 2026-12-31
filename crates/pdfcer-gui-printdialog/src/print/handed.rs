@@ -5,9 +5,9 @@
 //! then the rendered sheets are written as images.
 
 use crate::print::spooler::{Job, PlateTally, SettingsSource, SpoolReport, VectorTally};
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::printspooler::{Duplex, service};
+use pdfcer_gui_print::printspooler::{Duplex, service};
+use pdfcer_gui_printlayout::text::print as t;
 use pdfcer_print::output_color::OutputColor;
 
 use super::PrintDialog;
@@ -113,7 +113,7 @@ fn hand(pdf: Vec<u8>, name: String) -> Result<(), String> {
         crate::filedialog::print_later(
             pdf,
             name,
-            crate::text::print::phone_print_refused().to_owned(),
+            pdfcer_gui_printlayout::text::print::phone_print_refused().to_owned(),
         );
         Ok(())
     }

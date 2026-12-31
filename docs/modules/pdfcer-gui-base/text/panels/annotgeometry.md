@@ -54,7 +54,7 @@ sheets.
 
 ⇒ So the refusal is surfaced **after** the press and **by name**, through
 `pdfcer_gui_annots::resize`'s existing `inspect_err` arm and
-`pdfcer_gui_statusbar::decline::record_resize_not_rebuildable` — the identical
+`pdfcer_gui_decline::record_resize_not_rebuildable` — the identical
 sentence the eight resize grips already produce for the identical engine
 error. One refusal, one wording, one place. A typed Width that the engine
 declines says exactly what a dragged one says, which is the property that

@@ -4,7 +4,7 @@ Tab labels, the one-line question each tab exists to answer, group
 captions, the three mode labels, and the words inside the band's own
 non-button controls. Everything a person reads on the
 ribbon that is **not** a command; command labels and tooltips live in
-[`crate::text::commands`], which is a much longer file for a reason
+[`pdfcer_gui_commandtext::text`], which is a much longer file for a reason
 that is worth stating: there are eight tabs and thirty-seven groups, and
 there are a hundred and twenty commands. Splitting the catalog along that seam
 keeps both halves navigable and both files inside the project's

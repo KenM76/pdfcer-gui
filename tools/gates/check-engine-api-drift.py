@@ -367,6 +367,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import engine_path  # noqa: E402
+from workspace import plant, product_crates  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Make this gate's own output survive a non-UTF-8 console.
@@ -415,60 +416,7 @@ SNAPSHOT = pathlib.Path(
         str(ROOT / "tools" / "gates" / "engine-api-snapshot.txt"),
     )
 )
-#: EVERY manifest in the GUI crate stack that may take an engine dependency.
-#: A list, not a single path, for the same reason `engine_crates` derives the
-#: crate names rather than typing them: the day the floor crate takes an
-#: engine crate this one does not, a single-manifest read makes that crate
-#: invisible to the instrument built to notice new engine API.
-MANIFESTS = [
-    # The root carries `[workspace.dependencies]`: every engine crate a member
-    # names with `.workspace = true`, which has no git URL of its own.
-    ROOT / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-base" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-foundation" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-sign" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-ocr" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-3d" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-print" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-printdialog" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-signdialog" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-optimize" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-ocrdialog" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-redact" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-funnel" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-forms" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-properties" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-textedit" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-measure" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-pages" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-attachments" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-layers" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-bookmarks" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-docprops" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-files" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-compare" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-tags" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-xcut" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-chrome" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-icons" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-canvas" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-panels" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-statusbar" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-settings" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-prefs" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-outward" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-shelldialogs" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-siblings" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-moves" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-objects" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-export" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-annots" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-bands" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-clipverbs" / "Cargo.toml",
-    ROOT / "crates" / "pdfcer-gui-formatverbs" / "Cargo.toml",
-]
-MANIFEST_NAMES = ", ".join(str(m.relative_to(ROOT)) for m in MANIFESTS)
+MANIFEST_NAMES = "Cargo.toml and every crates/* member's"
 LOCK = ROOT / "Cargo.lock"
 
 #: Minimum characters of prose an `exempt` line must carry. An exemption with
@@ -676,7 +624,14 @@ def scan_file(text: str, mod: str) -> list[tuple[str, str]]:
 # ===========================================================================
 
 
-def engine_crates() -> list[str]:
+def manifests(root: pathlib.Path) -> list[pathlib.Path]:
+    """The root manifest, whose `[workspace.dependencies]` most members inherit
+    from, and every product crate's own. An engine crate taken by a manifest
+    not read here would be invisible to the gate built to notice new API."""
+    return [root / "Cargo.toml", *(c / "Cargo.toml" for c in product_crates(root))]
+
+
+def engine_crates(root: pathlib.Path = ROOT) -> list[str]:
     """Every engine crate this shell depends on, DERIVED from the manifests.
 
     A typed list here would be the very defect this gate is built to find: the
@@ -688,7 +643,7 @@ def engine_crates() -> list[str]:
     what Cargo resolves — `engine_path.py`'s argument, applied one level up.
     """
     names: list[str] = []
-    for manifest in MANIFESTS:
+    for manifest in manifests(root):
         if not manifest.is_file():
             continue
         text = manifest.read_text(encoding="utf-8", errors="replace")
@@ -1617,6 +1572,16 @@ def self_test() -> int:
         print("  FAILURE rather than a clean run: a gate that measured nothing is not")
         print("  a gate that found nothing.")
         fail = 1
+
+    # --- an engine crate only a newly added member takes is still seen -----
+    with tempfile.TemporaryDirectory() as tmp:
+        root = plant(pathlib.Path(tmp), {"old": "", "added": ""})
+        with (root / "crates/added/Cargo.toml").open("a", encoding="utf-8", newline="") as f:
+            f.write('[dependencies]\npdfcer-new = { git = "file:///x", branch = "main" }\n')
+        if engine_crates(root) != ["pdfcer-new"]:
+            print("engine-api-drift --self-test: FAIL -- an engine crate taken by a newly")
+            print("  added member's manifest was not derived, so its API is unwatched.")
+            fail = 1
 
     # --- a snapshot behind the lock fails; one at it does not ---------------
     full = "47578b9ea394be97e73cb5cd0754a51e58089408"

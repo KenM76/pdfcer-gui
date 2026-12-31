@@ -58,7 +58,7 @@ mod commentpick;
 pub(crate) use pdfcer_gui_attachments::models;
 /// Route a new comment to `pdfcer_gui_annots` or the compare panel's verb.
 mod newcomment;
-/// Insert Image and Stamp, in `pdfcer-gui-objects`.
+/// Insert Image and Stamp, in `pdfcer-gui-objectverbs`.
 mod picture;
 /// File ▸ Print's prepress windows, Convert to PDF/X and Preflight fixes,
 /// each one undo step.
@@ -69,8 +69,6 @@ use pdfcer_gui_annots::customstamp;
 /// and the stamp.
 use pdfcer_gui_annots::textannot;
 /// `ViewChrome` — which piece of View ▸ Display an action is about.
-/// Combine several PDFs into a new file — `OPERATOR_REQUESTS.md` O68.
-pub(crate) use pdfcer_gui_pages::actions::merge;
 #[cfg(test)]
 mod textannot_tests;
 
@@ -103,12 +101,8 @@ pub(crate) use history::label_buttons as label_history_buttons;
 pub(crate) use historymove::import_history;
 pub use pdfcer_gui_prefs::viewchrome::ViewChrome;
 /// The page verbs' host: the funnel, Extract and the same-file test they
-/// reach `pdfcer_gui_pages::actions` through.
+/// reach `pdfcer_gui_pagedialogs::actions` through.
 pub mod pages;
-/// **Changing the paper an open drawing sits on**, and the pre-commit survey.
-pub use pdfcer_gui_pages::actions::pagesize;
-/// Header & footer and printer's marks.
-pub use pdfcer_gui_pages::actions::pagestamp;
 
 pub use disclosure::{EditDisclosure, last_edit_disclosure};
 // Crate-visible rather than `pub`, and re-exported here rather than reached
@@ -124,7 +118,7 @@ mod foldeach;
 /// changes a document passes through. Its header carries why a router and a
 /// protocol are two subjects.
 pub(crate) mod funnel;
-/// The host the page-geometry verbs in `pdfcer-gui-objects` run through.
+/// The host the page-geometry verbs in `pdfcer-gui-objectverbs` run through.
 mod geometry;
 /// Commit Group and Ungroup.
 pub mod group;
@@ -151,11 +145,9 @@ pub mod sign;
 /// Properties panel constructs one.
 pub mod textstyle;
 
-/// Everything that changes page geometry, in `pdfcer-gui-objects`.
+/// Everything that changes page geometry, in `pdfcer-gui-objectverbs`.
 pub mod vector;
 
-/// File ▸ Straighten scans, one page per turn: `Action::Deskew`.
-pub(crate) use pdfcer_gui_ocrdialog::deskew;
 mod drawlayer;
 /// Form preview ▸ Use these pages.
 mod formpages;
@@ -215,8 +207,6 @@ pub use pdfcer_gui_base::imageexport;
 /// the bytes are encoded — plus the pure parts of making one.
 pub use pdfcer_gui_base::exporttext;
 pub use pdfcer_gui_base::wordexport;
-/// **A text file becomes pages**, in `pdfcer-gui-pages`.
-pub use pdfcer_gui_pages::actions::importtext;
 /// **What a TABLE export is** — the plan, the cell grid, number recognition
 /// and CSV encoding.
 pub use pdfcer_gui_prefs::tableexport;

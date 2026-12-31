@@ -197,7 +197,7 @@ pub fn select_under_right_click(
 #[must_use]
 pub fn right_clicked_object(
     secondary_clicked: bool,
-    targets: Option<&pdfcer_gui_objects::provider::ObjectModelProvider>,
+    targets: Option<&pdfcer_gui_base::objectprovider::ObjectModelProvider>,
     screen_pos: Option<egui::Pos2>,
     map: &pdfcer_gui_base::canvasmapping::PageMapping,
     page: usize,
@@ -227,7 +227,7 @@ pub struct Attach<'a> {
     ///
     /// `None` when nothing has been decomposed, which is
     /// [`crate::runmenu::RunPick::Elsewhere`] and therefore no row.
-    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
+    pub targets: Option<&'a pdfcer_gui_base::objectprovider::ObjectModelProvider>,
     /// Whether this right-click is about a form field.
     pub field_selected: bool,
     /// Whether the DOCUMENT permits deleting a widget — the frame-top
@@ -580,7 +580,7 @@ pub fn attach(frame: Attach<'_>) -> Vec<HandlerToken> {
         menuids::IMAGES_SHRINKABLE,
         !reading
             && matches!(chosen, CanvasMenu::Object)
-            && pdfcer_gui_objects::shrinkable::shrinkable_images(doc, selection).is_some(),
+            && pdfcer_gui_objectverbs::shrinkable::shrinkable_images(doc, selection).is_some(),
     ));
     // The selection this click made decides whether Move to layer is drawn.
     overrides.push((

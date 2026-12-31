@@ -85,7 +85,7 @@ pub(super) fn history_step(doc: &mut OpenDoc, direction: Direction) {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             format!("{event}-declined reason=empty-stack")
         });
-        pdfcer_gui_statusbar::decline::record_history_empty(direction.declined());
+        pdfcer_gui_decline::record_history_empty(direction.declined());
         return;
     };
     // Before the mutation, so the depth is the one the operator is acting on
@@ -137,7 +137,7 @@ pub(crate) fn label_buttons(
     composing: bool,
 ) {
     use pdfcer_gui_base::text::undosteps;
-    use pdfcer_gui_textedit::text::commands as t;
+    use pdfcer_gui_commandtext::text as t;
     let session = session.filter(|_| !composing);
     let undo = session
         .and_then(|s| s.revision().undo_kind())

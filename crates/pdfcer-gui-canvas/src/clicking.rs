@@ -47,7 +47,7 @@
 //!   things depending on which path ran first.
 
 use egui::Pos2;
-use pdfcer_gui_forms::actions::FieldAction;
+use pdfcer_gui_base::fieldaction::FieldAction;
 
 use crate::input::probe;
 use pdfcer_gui_base::appaction::Action;
@@ -102,10 +102,10 @@ fn cycle_depth(ctx: &egui::Context, point: egui::Pos2, alt: bool) -> usize {
 }
 use crate::tool::CanvasTool;
 use pdfcer_gui_base::canvasmapping::PageMapping;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_base::textselection::TextSelection;
 use pdfcer_gui_base::{selectionidentity::ClickHit, selectionstate::SelectionState};
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 
 /// Everything a completed click needs, gathered by the caller.
 pub struct Frame<'a> {
@@ -498,7 +498,7 @@ pub fn click(
             )
         });
         actions.push(Action::Attachment(
-            pdfcer_gui_attachments::attachments::AttachmentAction::ViewModel { artwork },
+            pdfcer_gui_base::editactions::AttachmentAction::ViewModel { artwork },
         ));
     } else if let Some(link) = link_hit.as_ref() {
         crate::links::follow(link, doc, actions);
@@ -948,7 +948,7 @@ pub fn click(
                 object.raw() == form && !object.is_leaf()
                     || targets.is_some_and(|t| {
                         t.containing_form(page_index, object)
-                            == Some(pdfcer_gui_objects::provider::TargetId::Object(form))
+                            == Some(pdfcer_gui_base::objectprovider::TargetId::Object(form))
                     })
             });
             if !inside {
@@ -996,10 +996,10 @@ fn paragraph_pick(
     ctx: &egui::Context,
     doc: &OpenDoc,
     page: usize,
-    hit: Option<pdfcer_gui_objects::provider::TargetId>,
+    hit: Option<pdfcer_gui_base::objectprovider::TargetId>,
     selection: &mut SelectionState,
 ) {
-    use pdfcer_gui_objects::provider::TargetId;
+    use pdfcer_gui_base::objectprovider::TargetId;
     let Some(TargetId::Object(object)) = hit else {
         return;
     };

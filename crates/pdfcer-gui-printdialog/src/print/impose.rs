@@ -11,7 +11,7 @@
 //!
 //! - A sheet's plan has placement `1, 0, 0` and is never clipped: the sheet
 //!   bitmap is the printable area, composed by
-//!   [`pdfcer_gui_base::imposition::compose`]. Its `index` is the first page on
+//!   [`pdfcer_gui_printlayout::imposition::compose`]. Its `index` is the first page on
 //!   it, which is what Auto orientation resolves from when the grid keeps the
 //!   page's own orientation.
 //! - The operator's page positions are not applied: a page's position is the
@@ -23,11 +23,11 @@
 //!   prints one-sided. Any other duplex setting would print it out of order.
 //! - A refusal from the engine leaves no job and is the Pages tab's caption.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-print/imposition.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-printlayout/imposition.md`.
 
 use egui::Ui;
 use pdfcer_gui_base::entry;
-use pdfcer_gui_base::imposition::{self as base, Cell, ImposedSheet, Summary};
+use pdfcer_gui_printlayout::imposition::{self as base, Cell, ImposedSheet, Summary};
 use pdfcer_print::imposition::{
     BandOrder, BandSides, Binding, BookletInstructions, BookletSpec, BookletSubset,
     MAX_BOOKLETS_PER_SHEET, NUpGrid, NUpSpec, PageOrder,
@@ -37,8 +37,8 @@ use super::PrintDialog;
 use super::spooler::{
     Collate, DeviceSettings, Duplex, Job, JobSpec, Orientation, PageBitmap, PagePlan, Placement,
 };
-use crate::text::print::impose as ti;
 use pdfcer_gui_prefs::prefs::print_impose::{ImposeMode, ImposePrefs, NUP_COUNTS};
+use pdfcer_gui_printlayout::text::print::impose as ti;
 
 /// The published region of the Multiple choice.
 pub(super) const REGION_MULTIPLE: &str = "print.impose.multiple";
@@ -120,7 +120,7 @@ pub(crate) struct State {
 /// What a composed preview sheet was drawn from.
 pub(super) type PreviewKey = (
     ImposedSheet,
-    pdfcer_gui_base::printpreviewkey::PreviewKey,
+    pdfcer_gui_printlayout::printpreviewkey::PreviewKey,
     pdfcer_print::output_color::OutputColor,
 );
 

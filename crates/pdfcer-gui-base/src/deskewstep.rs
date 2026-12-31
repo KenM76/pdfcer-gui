@@ -30,7 +30,7 @@ pub enum ScanJob {
     },
 }
 
-/// One turn of a run, raised by `pdfcer_gui::dialogs::deskew`.
+/// One turn of a run, raised by `pdfcer_gui_deskew::dialog`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeskewStep {
     /// Do the run's job to one picture.

@@ -229,7 +229,7 @@ promised the opposite. Filtering on `entries` rather than on `accepted()`
 keeps the row out of the list entirely, which is the same answer the page
 half gives for the same face.
 
-The name comparison strips the §9.6.4 subset tag ([`super::text::shorten`])
+The name comparison strips the §9.6.4 subset tag ([`shorten`])
 before matching, because a page carrying `ABCDEF+Helvetica` is a page that
 carries Helvetica as far as `set_font`'s own `/BaseFont` match is concerned.
 

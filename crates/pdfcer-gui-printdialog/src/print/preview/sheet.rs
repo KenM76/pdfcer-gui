@@ -9,7 +9,7 @@
 //! arrow after it stays put as the number changes.
 
 use egui::Ui;
-use pdfcer_gui_base::text::print as t;
+use pdfcer_gui_printlayout::text::print as t;
 
 use super::super::PrintDialog;
 

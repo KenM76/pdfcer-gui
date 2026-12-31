@@ -56,7 +56,7 @@ pub fn disclose(doc: &OpenDoc) -> bool {
         });
         notes.push(crate::text::xfapreview::opened_dynamic().to_owned());
     }
-    notes.extend(pdfcer_gui_docprops::keyless::on_open(doc));
+    notes.extend(pdfcer_gui_privacy::keyless::on_open(doc));
     if !notes.is_empty() {
         crate::app::actions::record_notes(doc.edit_epoch, notes);
     }

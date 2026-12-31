@@ -14,13 +14,9 @@ pub const fn font_reason_unknown_malformed_differences() -> &'static str {
 
 /// This crate's share of the `anomalies` wording.
 pub mod anomalies;
-/// The keyless-open and keyless-save notes.
-pub mod keyless;
-/// This crate's share of the `metadata` wording.
-pub mod metadata;
 /// This crate's panel wording.
 pub mod panels;
-/// This crate's share of the `purge_passwords` wording.
+/// The name of Remove old passwords, quoted by the Security notes.
 pub mod purge_passwords;
 /// This crate's share of the `securitynotes` wording.
 pub mod securitynotes;

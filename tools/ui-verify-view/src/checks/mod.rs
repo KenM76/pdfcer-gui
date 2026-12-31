@@ -15,6 +15,7 @@ pub mod card_switches;
 /// ceiling and assert the page still renders.
 pub mod deep_pan;
 pub mod deep_zoom;
+pub mod deep_zoom_alignment;
 pub mod display_two_rows;
 /// Document properties says which page boxes were not used as written.
 /// One edit re-renders only its page, never blanks a picture and never blocks.

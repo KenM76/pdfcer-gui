@@ -138,7 +138,8 @@ impl io::Write for Connection {
     }
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
+#[cfg(windows)]
 mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};

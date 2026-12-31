@@ -469,7 +469,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     //
     // And it must come AFTER the refusal in the trace. A decline left in the
     // slot by an earlier gesture would otherwise satisfy this, and a stale
-    // sentence is exactly what `app::status::decline`'s retirement rule exists
+    // sentence is exactly what `pdfcer_gui_decline`'s retirement rule exists
     // to prevent — a check that could be passed by one would be blessing the
     // bug it is written to catch.
     if let Some(refused) = trace.last("edit-text-refused") {

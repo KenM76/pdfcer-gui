@@ -6,7 +6,7 @@ applied in place to the pictures selected in the open document.
 ## Routes
 
 One command, `format.shrink_images`, reached three ways, all decided by one
-test (`pdfcer_gui_objects::shrinkable::shrinkable_images`):
+test (`pdfcer_gui_objectverbs::shrinkable::shrinkable_images`):
 
 - the Format tab's image group;
 - the canvas object menu (right-click a picture, or any object of a selection
@@ -29,7 +29,7 @@ window closes itself when another document comes on screen.
 
 ## The edit
 
-`pdfcer_gui_objects::actions::vector::shrinkimages` builds `OptimizeSettings::new()` (which
+`pdfcer_gui_objectverbs::actions::vector::shrinkimages` builds `OptimizeSettings::new()` (which
 leaves every stream) plus one `Rule` selecting the chosen ids with
 `StreamAction::Image(patch)`, plans it, and applies it as one undoable
 optimize. The status line reports what changed, whether detail was lost, and

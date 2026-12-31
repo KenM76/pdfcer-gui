@@ -451,7 +451,7 @@ fn resolve(
     let mut page_quads: Vec<Quad> = Vec::with_capacity(boxes.len());
     for (_, accum) in boxes {
         let quad = accum.quad();
-        if let Some(canvas) = pdfcer_gui_textedit::find::reveal::quad_to_canvas(&quad, ctx.page) {
+        if let Some(canvas) = pdfcer_gui_find::reveal::quad_to_canvas(&quad, ctx.page) {
             quads.push(canvas);
             page_quads.push(quad);
         }

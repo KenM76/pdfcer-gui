@@ -2,8 +2,8 @@ use super::*;
 use crate::app::state::OpenDoc;
 use crate::app::state::{SelectedField, open_local_fixture};
 use pdfcer_gui_base::declined::Declined;
-use pdfcer_gui_forms::actions::delete::*;
-use pdfcer_gui_statusbar::decline::recorded_for_test;
+use pdfcer_gui_decline::recorded_for_test;
+use pdfcer_gui_formdialogs::actions::delete::*;
 
 /// The `/Sig` field both certified fixtures carry, merged with its widget
 /// on page 1. See `tools/gen-certified-fixture.py`.

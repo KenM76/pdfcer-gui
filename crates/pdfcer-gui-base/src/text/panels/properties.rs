@@ -532,7 +532,7 @@ pub const fn text_colour_not_plain() -> &'static str {
 // `pdfcer-core`, verbatim and unchanged: *"Do not grey out a bold button. Offer
 // it, and surface the disclosure when synthesis fires."*
 //
-// `pdfcer_gui_textedit::props::text`'s header carries the fuller argument and it
+// `pdfcer_gui_textprops::selected`'s header carries the fuller argument and it
 // survives this work intact. What changes is only **which sentence the hover
 // carries**, and that is exactly the right size of change: R83 asks that the
 // operator be able to know before the gesture, not that every foreseeable

@@ -7,6 +7,9 @@ pub mod ocrmanage;
 /// Tools ▸ Batch ▸ Bates number files…: its window.
 pub mod bates_batch;
 
+/// Tools ▸ Batch ▸ Batch print…: its file picker.
+pub mod batch_print;
+
 /// Markup ▸ Media clip: a video or audio clip played from a page region.
 pub mod screenannot;
 
@@ -26,5 +29,5 @@ pub mod export_form;
 
 /// The sized-New dialog's copy — the size list, the orientation pair, the
 /// custom fields and the one refusal. Consumed by
-/// `pdfcer_gui::dialogs::new_document`.
+/// `pdfcer_gui_pagedialogs::dialogs::new_document`.
 pub mod new_document;

@@ -49,13 +49,13 @@ pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 # their old paths. They sit beneath the feature crates, which base names.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 
+# pdfcer-gui-pagescope: the page-range syntax picture export parses.
+pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }
+
 # pdfcer-gui-sign: the Sign feature, re-exported as `sign` and its wording
 # under `text`. Present only with `signing`.
 pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
 
-# pdfcer-gui-print: printing, re-exported at its old module paths
-# (`printspooler`, `imposition`, `poster`, …) and its wording under `text`.
-pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 # pdfcer-gui-align: the Align panel's drawings.
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # pdfcer-gui-touch: the scripted pointer's `drag` and `swipe` strokes.
@@ -145,9 +145,9 @@ syn = { version = "2.0.119", features = ["full", "visit"] }
 default = ["ocrs", "ocrcer", "paddle", "ocr-vl", "jxl", "jxl-write"]
 ocrs = ["pdfcer-core/ocrs", "pdfcer-ocr-host/ocrs", "pdfcer-gui-ocr/ocrs"]
 # `svg-import` — reading an SVG as a vector drawing (`picture::Picture::Svg`).
-# Not a default: `pdfcer-gui-objects` matches `Picture::Svg` under its own
-# `svg-import`, so this flag is on only where objects' is (its forward or
-# `pdfcer-gui`'s). On here alone, a build that also compiles objects fails.
+# Not a default: `pdfcer-gui-objectverbs` matches `Picture::Svg` under its own
+# `svg-import`, so this flag is on only where that crate's is (its forward or
+# `pdfcer-gui`'s). On here alone, a build that also compiles it fails.
 svg-import = ["pdfcer-core/svg-import"]
 # `jxl` — reading a JPEG XL picture, so Insert image offers `.jxl`.
 jxl = ["pdfcer-core/jxl"]
@@ -172,9 +172,6 @@ signing = ["pdfcer-core/signing", "dep:pdfcer-gui-sign"]
 timestamp = ["signing", "pdfcer-gui-sign/timestamp"]
 # Downloading the engine's pinned OCR model files (`ocr::fetch`).
 model-download = ["pdfcer-gui-ocr/model-download"]
-# `ipps://` printer addresses: IPP over TLS through the engine's network crate.
-# Off, `ipp://` still works over plain HTTP and `ipps://` is refused by name.
-ipps = ["pdfcer-gui-print/ipps"]
 # `test-fixtures` — `opendoc::fixtures`, for `pdfcer-gui`'s tests. Its
 # dev-dependency turns it on; the shipped program never does.
 test-fixtures = []

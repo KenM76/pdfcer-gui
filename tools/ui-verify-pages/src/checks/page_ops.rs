@@ -404,7 +404,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             return Ok(Some(format!(
                 "THE ROTATION DID NOT REACH THE PAGE VECTOR. `{ROTATE_APPLIED}` was traced, so \
                  the engine ran — and `{RESYNC_EVENT}` was not, which means \
-                 `app::actions::pages::resync` compared the page vector the shell holds against \
+                 `pdfcer_gui_pagedialogs::actions::resync` compared the page vector the shell holds against \
                  `EditSession::pages()` and found them identical. The canvas renders from that \
                  vector, so the sheet on screen would keep drawing the way it was."
             )));
@@ -444,7 +444,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  report exactly this — and would leave the canvas selection and every cached \
                  strip raster pointing at sheets that have moved. The signal that separates the \
                  two is the sequence of page-object identities; see \
-                 `app::actions::pages::resync`.",
+                 `pdfcer_gui_pagedialogs::actions::resync`.",
                 line.raw
             )));
         }

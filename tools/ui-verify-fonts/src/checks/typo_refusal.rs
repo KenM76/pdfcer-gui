@@ -36,7 +36,7 @@ const REFUSED_EVENT: &str = "edit-text-refused";
 const APPLIED_EVENT: &str = "edit-text";
 /// `add-text page=… n=…` — the funnel's success arm for new page text.
 const ADD_EVENT: &str = "add-text";
-/// The `⊗` slot in the status bar. `app::status::decline` draws into it, and it
+/// The `⊗` slot in the status bar. `pdfcer_gui_decline` draws into it, and it
 /// is published as a `ui-rect` on the frame it draws.
 const DECLINE_REGION: &str = "status-group:decline";
 /// The page's own region, so a failure can say whether a sheet was on screen.
@@ -499,7 +499,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `{}` — which means the slot is either published unconditionally or is still \
              holding the refusal from the first gesture. In the first case a silent build would \
              pass this check for ever; in the second the operator is reading a sentence about a \
-             gesture two gestures ago, which `app::status::decline`'s retirement rule exists to \
+             gesture two gestures ago, which `pdfcer_gui_decline`'s retirement rule exists to \
              forbid. The line: `{}`. Trace: {}.",
             stray.lineno,
             added.raw,

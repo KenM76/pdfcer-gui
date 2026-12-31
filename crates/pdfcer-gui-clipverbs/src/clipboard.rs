@@ -93,7 +93,7 @@ fn duplicate(status: &mut Status, caps: Capabilities, id: &str, actions: &mut Ve
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!("command-declined id={id} reason=mode-cannot-add-field")
             });
-            pdfcer_gui_statusbar::decline::record_mode_refusal(ModeRefusal::DuplicateField);
+            pdfcer_gui_decline::record_mode_refusal(ModeRefusal::DuplicateField);
         } else if let Err(refusal) = pdfcer_gui_canvas::fieldclip::duplicate(doc, actions) {
             pdfcer_gui_base::editdisclosure::record_note(
                 epoch,
@@ -117,7 +117,7 @@ fn duplicate(status: &mut Status, caps: Capabilities, id: &str, actions: &mut Ve
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-add-{what}")
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(why);
+        pdfcer_gui_decline::record_mode_refusal(why);
         return;
     }
     let outcome = pdfcer_gui_canvas::duplicate::duplicate(doc, actions);
@@ -192,7 +192,7 @@ fn copy_or_cut_field(
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-remove-field")
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(ModeRefusal::CutField);
+        pdfcer_gui_decline::record_mode_refusal(ModeRefusal::CutField);
         return;
     }
     let outcome = if cutting {
@@ -227,7 +227,7 @@ fn may_cut_selection(doc: &OpenDoc, caps: Capabilities, id: &str) -> bool {
                 if content { "content" } else { "markup" }
             )
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(if content {
+        pdfcer_gui_decline::record_mode_refusal(if content {
             ModeRefusal::CutContent
         } else {
             ModeRefusal::CutMarkup
@@ -332,7 +332,7 @@ fn paste(
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-paste-here")
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(refusal);
+        pdfcer_gui_decline::record_mode_refusal(refusal);
         return;
     }
 
@@ -453,7 +453,7 @@ fn cut_as_vector(status: &Status, caps: Capabilities, id: &str, actions: &mut Ve
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=mode-cannot-remove-content")
         });
-        pdfcer_gui_statusbar::decline::record_mode_refusal(ModeRefusal::CutContent);
+        pdfcer_gui_decline::record_mode_refusal(ModeRefusal::CutContent);
         return;
     }
     let Status::Open(doc) = status else {

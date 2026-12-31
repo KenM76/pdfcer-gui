@@ -7,7 +7,7 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::Status;
 use pdfcer_gui_base::text::status as t;
-use pdfcer_gui_statusbar::decline::*;
+use pdfcer_gui_decline::*;
 use pdfcer_gui_statusbar::show;
 use pdfcer_gui_statusbar::statusfitting::*;
 use pdfcer_gui_statusbar::test_support::{frame, key_press, opened};
@@ -104,7 +104,7 @@ fn typing_a_digit_into_the_page_box_does_not_also_step_the_page() {
             ui,
             &status,
             &egui_shell::CommandRegistry::new(),
-            &mut crate::find::FindState::default(),
+            &mut pdfcer_gui_find::FindState::default(),
             &mut pdfcer_gui_base::pick::PickFilter::default(),
             &mut crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT.to_owned(),
             &mut crate::app::prefs::WheelPaging::default(),
@@ -152,7 +152,7 @@ fn the_page_keys_come_back_the_moment_the_box_loses_focus() {
             ui,
             &status,
             &egui_shell::CommandRegistry::new(),
-            &mut crate::find::FindState::default(),
+            &mut pdfcer_gui_find::FindState::default(),
             &mut pdfcer_gui_base::pick::PickFilter::default(),
             &mut crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT.to_owned(),
             &mut crate::app::prefs::WheelPaging::default(),
@@ -176,7 +176,7 @@ fn the_step_buttons_raise_the_shared_navigation_actions() {
             ui,
             &status,
             &egui_shell::CommandRegistry::new(),
-            &mut crate::find::FindState::default(),
+            &mut pdfcer_gui_find::FindState::default(),
             &mut pdfcer_gui_base::pick::PickFilter::default(),
             &mut crate::app::prefs::DEFAULT_MAX_ZOOM_PERCENT.to_owned(),
             &mut crate::app::prefs::WheelPaging::default(),
@@ -257,7 +257,6 @@ fn every_glyph_the_status_bar_draws_has_a_glyph() {
     );
 }
 
-// from status/decline/tests.rs
 /// **The dispatcher words the decline, and the next command retires
 /// it.**
 #[test]
@@ -291,7 +290,6 @@ fn the_dispatcher_words_a_decline_and_the_next_command_retires_it() {
     );
 }
 
-// from status/decline/tests.rs
 /// **The paste's mode gate reaches the bar, through the real
 /// dispatcher** — the call site, not the recorder.
 #[test]
@@ -315,7 +313,6 @@ fn a_paste_the_mode_refuses_reaches_the_bar_through_the_dispatcher() {
     );
 }
 
-// from status/decline/tests.rs
 /// A tiny clipboard bitmap, decoded the way a real paste decodes one.
 fn os_picture() -> pdfcer_gui_base::clippaste::Incoming {
     let mut b = Vec::new();
@@ -333,7 +330,6 @@ fn os_picture() -> pdfcer_gui_base::clippaste::Incoming {
     }
 }
 
-// from status/decline/tests.rs
 /// **Another program's picture is refused outside Edit, and its text in
 /// Read, each with its own sentence**; text pastes as page text in Edit and
 /// as a comment in Review.
@@ -362,7 +358,6 @@ fn a_drawing_pasted_in_read_reaches_the_bar() {
     assert!(actions.is_empty(), "a declined paste edits nothing");
 }
 
-// from status/decline/tests.rs
 #[test]
 fn an_os_paste_the_app_cannot_place_reaches_the_bar() {
     use crate::app::actions::Action;

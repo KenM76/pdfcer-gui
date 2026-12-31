@@ -18,7 +18,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, mpsc};
 
-use pdfcer_gui_base::printpreviewkey::PreviewKey;
+use pdfcer_gui_printlayout::printpreviewkey::PreviewKey;
 use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::tiny_skia::Pixmap;
 

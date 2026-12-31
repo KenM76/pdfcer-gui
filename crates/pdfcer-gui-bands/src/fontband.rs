@@ -12,9 +12,10 @@ use pdfcer_gui_base::entry;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::properties as t;
 use pdfcer_gui_chrome::ribbontabs;
+use pdfcer_gui_properties::face::shorten;
 use pdfcer_gui_textedit::fontlook::{self, Look, Shown};
-use pdfcer_gui_textedit::props::text::{TextStyleDraft, shorten};
 use pdfcer_gui_textedit::textstyle::StyleChange;
+use pdfcer_gui_textprops::selected::TextStyleDraft;
 
 /// The width of the face chooser, in points.
 const FACE_WIDTH: f32 = 78.0;

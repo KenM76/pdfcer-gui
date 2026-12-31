@@ -18,7 +18,7 @@
 //! value — `FontMatch::is_substitute`, which refuses an inferred donor for a
 //! symbolic face. A shell that reported every donor as `Exact` would therefore
 //! disable a correctness check inside the engine from the outside.
-//! `dialogs::embed` carries that mapping and this module carries the reason it
+//! `pdfcer_gui_fontembed::dialogs::embed` carries that mapping and this module carries the reason it
 //! must not be moved.
 //!
 //! ## The plan comes back from the commit, and it is the reported one
@@ -61,7 +61,7 @@ pub fn embed(
                     plan.substitutes_any()
                 )
             });
-            pdfcer_gui_optimize::text::embed::embedded_disclosure(
+            pdfcer_gui_fontembed::text::embed::embedded_disclosure(
                 plan.targets.len(),
                 plan.missing_after(),
                 plan.substitutes_any(),
@@ -93,7 +93,7 @@ pub fn unembed(
                     plan.renames_any()
                 )
             });
-            pdfcer_gui_optimize::text::unembed::removed_disclosure(
+            pdfcer_gui_fontembed::text::unembed::removed_disclosure(
                 plan.targets.len(),
                 plan.bytes_reclaimable(),
                 plan.renames_any(),

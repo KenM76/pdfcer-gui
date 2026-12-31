@@ -1,8 +1,8 @@
-//! The host `pdfcer-gui-objects` runs its page-geometry verbs through: the
+//! The host `pdfcer-gui-objectverbs` runs its page-geometry verbs through: the
 //! edit funnel, plus the canvas, align-panel, layer and signing pieces that
 //! live in the app.
 
-use pdfcer_gui_objects::actions::Host;
+use pdfcer_gui_objectverbs::actions::Host;
 
 /// Every pointer the page-geometry verbs need.
 pub(super) const HOST: Host = Host {

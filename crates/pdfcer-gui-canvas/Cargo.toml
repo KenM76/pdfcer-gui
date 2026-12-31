@@ -25,16 +25,17 @@ pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
+pdfcer-gui-rulers = { path = "../pdfcer-gui-rulers" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-find = { path = "../pdfcer-gui-find" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
-pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 pdfcer-gui-outward = { path = "../pdfcer-gui-outward" }
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
 pdfcer-gui-redact = { path = "../pdfcer-gui-redact" }
-pdfcer-gui-attachments = { path = "../pdfcer-gui-attachments" }
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
 pdfcer-gui-siblings = { path = "../pdfcer-gui-siblings" }
@@ -61,5 +62,6 @@ pdfcer-attach.workspace = true
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
+pdfcer-gui-rulers = { path = "../pdfcer-gui-rulers", features = ["test-hooks"] }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
-pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
+pdfcer-gui-find = { path = "../pdfcer-gui-find", features = ["test-fixtures"] }

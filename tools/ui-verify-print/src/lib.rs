@@ -1,4 +1,4 @@
-//! ui-verify-print — ui-verify's print checks: print, prepress, output preview, CMYK, spots, overprint, preflight, PDF/X and inks.
+//! ui-verify-print — ui-verify's print checks: the Print window, its remembered choices, printer choice and print quality.
 //!
 //! Contract: depends on `ui-verify-core` and on no other check family. The
 //! `ui-verify` bin registers these checks in its roster, in its order.

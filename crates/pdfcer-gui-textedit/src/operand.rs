@@ -57,8 +57,8 @@ fn is_text(doc: &OpenDoc, page: usize, object: usize) -> bool {
             .page_objects_model(page)
             .and_then(|model| model.objects.get(object))
             .is_some_and(|o| {
-                pdfcer_gui_objects::summary::object_kind(o)
-                    == pdfcer_gui_objects::summary::ObjectKind::Text
+                pdfcer_gui_base::objectsummary::object_kind(o)
+                    == pdfcer_gui_base::objectsummary::ObjectKind::Text
             })
     })
 }

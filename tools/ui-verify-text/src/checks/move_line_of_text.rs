@@ -27,10 +27,10 @@ const PART_LEVEL: &str = "Part";
 const MOVE_DECLINED_EVENT: &str = "canvas-move-declined";
 
 /// `canvas-decline-recorded what=…` — the apply phase's line, written once per
-/// decline by `app::status::decline::canvas::record_canvas`.
+/// decline by `pdfcer_gui_decline::canvas::record_canvas`.
 const RECORDED_EVENT: &str = "canvas-decline-recorded";
 
-/// The `⊗` slot in the status bar. `app::status::decline::show` draws into it
+/// The `⊗` slot in the status bar. `pdfcer_gui_decline::show` draws into it
 /// and publishes it as a `ui-rect` on the frame it draws.
 const DECLINE_REGION: &str = "status-group:decline";
 
@@ -92,7 +92,7 @@ enum Expect {
     Declines {
         /// `canvas::moving::Refusal::token`.
         reason: &'static str,
-        /// `app::status::decline::canvas::CanvasDecline::token`.
+        /// `pdfcer_gui_decline::canvas::CanvasDecline::token`.
         recorded: &'static str,
     },
     /// The move must COMMIT — the funnel's own line, and no decline anywhere.

@@ -196,6 +196,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 # The report carries non-ASCII marks; a cp1252 console would raise on them.
 for _stream in (sys.stdout, sys.stderr):
@@ -204,68 +205,11 @@ for _stream in (sys.stdout, sys.stderr):
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import engine_path  # noqa: E402
+from workspace import plant, product_crates  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOCK = ROOT / "Cargo.lock"
 BASELINE = ROOT / "tools" / "gates" / "unreachable-refusals.txt"
-
-#: Where markers may live. `tests/` is included because the probe files carry
-#: the same kind of claim and are read by the same people.
-MARKER_ROOTS = (
-    ROOT / "crates" / "pdfcer-gui" / "src",
-    ROOT / "crates" / "pdfcer-gui" / "tests",
-    # The floor crate carries no refusal marker today. It is listed anyway,
-    # because an unlisted root is not reported as unscanned: the gate finds no
-    # marker there and passes.
-    ROOT / "crates" / "pdfcer-gui-base" / "src",
-    ROOT / "crates" / "pdfcer-gui-foundation" / "src",
-    ROOT / "crates" / "pdfcer-gui-sign" / "src",
-    ROOT / "crates" / "pdfcer-gui-ocr" / "src",
-    ROOT / "crates" / "pdfcer-gui-3d" / "src",
-    ROOT / "crates" / "pdfcer-gui-touch" / "src",
-    ROOT / "crates" / "pdfcer-gui-readmode" / "src",
-    ROOT / "crates" / "pdfcer-gui-filedialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-print" / "src",
-    ROOT / "crates" / "pdfcer-gui-printdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-signdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-optimize" / "src",
-    ROOT / "crates" / "pdfcer-gui-ocrdialog" / "src",
-    ROOT / "crates" / "pdfcer-gui-redact" / "src",
-    ROOT / "crates" / "pdfcer-gui-funnel" / "src",
-    ROOT / "crates" / "pdfcer-gui-forms" / "src",
-    ROOT / "crates" / "pdfcer-gui-properties" / "src",
-    ROOT / "crates" / "pdfcer-gui-textedit" / "src",
-    ROOT / "crates" / "pdfcer-gui-measure" / "src",
-    ROOT / "crates" / "pdfcer-gui-pages" / "src",
-    ROOT / "crates" / "pdfcer-gui-attachments" / "src",
-    ROOT / "crates" / "pdfcer-gui-layers" / "src",
-    ROOT / "crates" / "pdfcer-gui-treedrop" / "src",
-    ROOT / "crates" / "pdfcer-gui-bookmarks" / "src",
-    ROOT / "crates" / "pdfcer-gui-docprops" / "src",
-    ROOT / "crates" / "pdfcer-gui-files" / "src",
-    ROOT / "crates" / "pdfcer-gui-compare" / "src",
-    ROOT / "crates" / "pdfcer-gui-tags" / "src",
-    ROOT / "crates" / "pdfcer-gui-xcut" / "src",
-    ROOT / "crates" / "pdfcer-gui-chrome" / "src",
-    ROOT / "crates" / "pdfcer-gui-icons" / "src",
-    ROOT / "crates" / "pdfcer-gui-canvas" / "src",
-    ROOT / "crates" / "pdfcer-gui-panels" / "src",
-    ROOT / "crates" / "pdfcer-gui-statusbar" / "src",
-    ROOT / "crates" / "pdfcer-gui-settings" / "src",
-    ROOT / "crates" / "pdfcer-gui-prefs" / "src",
-    ROOT / "crates" / "pdfcer-gui-outward" / "src",
-    ROOT / "crates" / "pdfcer-gui-shelldialogs" / "src",
-    ROOT / "crates" / "pdfcer-gui-siblings" / "src",
-    ROOT / "crates" / "pdfcer-gui-moves" / "src",
-    ROOT / "crates" / "pdfcer-gui-objects" / "src",
-    ROOT / "crates" / "pdfcer-gui-export" / "src",
-    ROOT / "crates" / "pdfcer-gui-annots" / "src",
-    ROOT / "crates" / "pdfcer-gui-bands" / "src",
-    ROOT / "crates" / "pdfcer-gui-clipverbs" / "src",
-    ROOT / "crates" / "pdfcer-gui-formatverbs" / "src",
-    ROOT / "crates" / "pdfcer-align" / "src",
-    ROOT / "crates" / "pdfcer-gui-align" / "src",
-)
 
 #: `UNREACHABLE-FROM: a::b::C::D @ 025d703d`
 #:
@@ -423,16 +367,21 @@ def diff(expected: list[str], actual: list[str]) -> tuple[list[str], list[str]]:
 # ===========================================================================
 
 
-def markers() -> dict[str, list[tuple[str, str]]]:
+def marker_roots(root: pathlib.Path) -> list[pathlib.Path]:
+    """Where markers may live: every product crate's `src`, and its `tests`
+    where it has one, because a probe file carries the same kind of claim."""
+    dirs = [c / d for c in product_crates(root) for d in ("src", "tests")]
+    return [d for d in dirs if d.is_dir()]
+
+
+def markers(root: pathlib.Path = ROOT) -> dict[str, list[tuple[str, str]]]:
     """`{symbol: [(file, pin), …]}` for every marker in the shell's sources."""
     found: dict[str, list[tuple[str, str]]] = {}
-    for root in MARKER_ROOTS:
-        if not root.is_dir():
-            continue
-        for path in sorted(root.rglob("*.rs")):
+    for tree in marker_roots(root):
+        for path in sorted(tree.rglob("*.rs")):
             text = path.read_text(encoding="utf-8", errors="replace")
             for m in MARKER.finditer(text):
-                rel = path.relative_to(ROOT).as_posix()
+                rel = path.relative_to(root).as_posix()
                 found.setdefault(m.group("symbol"), []).append((rel, m.group("pin")))
     return found
 
@@ -745,6 +694,12 @@ def self_test() -> int:
           ("a::b::C::D", "025d703d"))
     check("a bare word is not a marker",
           MARKER.search("UNREACHABLE-FROM: Dead @ 025d703d"), None)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        fx = plant(pathlib.Path(tmp), {
+            "old": "", "added": "/// UNREACHABLE-FROM: a::b::C::D @ 025d703d\n"})
+        check("a newly added member crate is scanned", markers(fx),
+              {"a::b::C::D": [("crates/added/src/lib.rs", "025d703d")]})
 
     # --- baseline round trip ----------------------------------------------
     entries = {"a::b::C::D": {"measured-at": "025d703d", "sites": clean}}

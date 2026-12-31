@@ -3,21 +3,24 @@
 //!
 //! Design and rationale: `docs/modules/ui-verify/checks/mod.md`.
 
+pub use ui_verify_clipboard::checks::{
+    clipboard_mode, copy_as_vector, copy_as_vector_scripted, cross_window_paste, object_clipboard,
+    os_image_paste, paste_chord, read_image_copy, region_commands, region_menu, snapshot_ants,
+    snapshot_box, snapshot_copy, snapshot_dpi, snapshot_grips, snapshot_paste, snapshot_picture,
+    snapshot_save, snapshot_two_copies, vector_paste_cut,
+};
 /// The objects family's checks, from `ui-verify-objects`, where the roster names them.
 pub use ui_verify_objects::checks::{
     align_left, alignmixed, bezier_handle, chunk_band, chunk_click, chunk_empty, chunk_ghost,
-    chunk_ghost_pixels, chunk_multi_move, clear_pixels, clipboard_mode, copy_as_vector,
-    copy_as_vector_scripted, cross_window_paste, deeper_rung_delete, delete_key, form_leaf_descend,
-    form_leaf_move, form_node_move, form_part_copy, form_part_delete, form_selection, form_style,
-    form_text_reshape, group_drag, group_in_form, group_markups, group_objects, groupnudge,
-    insert_drawing, insert_image, insert_image_place, leafplace, leaftransform, multi_node,
-    nodeshape, nudgecontent, object_clipboard, objects_multiselect, os_image_paste, paste_chord,
-    path_extend_open, picture_opacity_shown, placed_drawings, read_image_copy, region_commands,
-    region_menu, resize, restack, rotate, select_filter, selection_clip, selection_gestures,
-    shift_constrains, shift_snaps_direction, smart_select, snap_image, snapshot_ants, snapshot_box,
-    snapshot_copy, snapshot_dpi, snapshot_grips, snapshot_paste, snapshot_picture, snapshot_save,
-    snapshot_two_copies, typedonestep, typedseveral, typedturn, undo_redo, undo_tips,
-    vector_paste_cut,
+    chunk_ghost_pixels, chunk_multi_move, clear_pixels, deeper_rung_delete, delete_key,
+    form_leaf_descend, form_leaf_move, form_node_move, form_part_copy, form_part_delete,
+    form_selection, form_style, form_text_reshape, group_drag, group_in_form, group_markups,
+    group_objects, groupnudge, handle_grab_offset, insert_drawing, insert_image,
+    insert_image_place, leafplace, leaftransform, multi_node, nodeshape, nudgecontent,
+    objects_multiselect, path_extend_open, picture_opacity_shown, placed_drawings, resize, restack,
+    rotate, select_filter, selection_clip, selection_gestures, shift_constrains,
+    shift_snaps_direction, smart_select, snap_image, typedonestep, typedseveral, typedturn,
+    undo_redo, undo_tips,
 };
 
 /// The shell family's checks, from `ui-verify-shell`, where the roster names them.
@@ -75,61 +78,72 @@ pub use ui_verify_forms::checks::{
     widget_turn,
 };
 
+pub use ui_verify_navigation::checks::{
+    attach_file, attach_sound, attachment_clip, attachments, block_nav, bookmark_add,
+    bookmark_clipboard, bookmark_dest, bookmark_edit, bookmark_move, filelink_prompt,
+    insert_outline, layer_assign, layer_authoring, layer_combine, layer_folders, layer_hiding,
+    layers_membership, layers_search, link_follow, link_named, link_quads, links, media_clip,
+    point_destination, structure_round_trip, table_nav, tagged_underline, tags_pick,
+    weblink_prompt,
+};
 /// The pages family's checks, from `ui-verify-pages`, where the roster names them.
 pub use ui_verify_pages::checks::{
-    attach_file, attach_sound, attachment_clip, attachments, bates_batch, bates_scripted,
-    block_nav, bookmark_add, bookmark_clipboard, bookmark_dest, bookmark_edit, bookmark_move,
-    clip_pages, drop_onto_thumbnails, extract_pages_labels, filelink_prompt, insert_blank_pages,
-    insert_outline, labels_scripted, layer_assign, layer_authoring, layer_combine, layer_folders,
-    layer_hiding, layers_membership, layers_search, link_follow, link_named, link_quads, links,
-    media_clip, page_boxes, page_boxes_view, page_clipboard, page_crop_boxes, page_crop_even,
-    page_crop_white, page_drag_between_documents, page_labels_follow, page_ops, page_print_boxes,
-    page_scale, page_size, page_tabs_chooser, pages_drag, pagestamps_scripted, point_destination,
-    split_pages, structure_round_trip, table_nav, tagged_underline, tags_pick, weblink_prompt,
+    bates_batch, bates_scripted, clip_pages, drop_onto_thumbnails, extract_pages_labels,
+    insert_blank_pages, labels_scripted, page_boxes, page_boxes_view, page_clipboard,
+    page_crop_boxes, page_crop_even, page_crop_white, page_drag_between_documents,
+    page_labels_follow, page_ops, page_print_boxes, page_scale, page_size, page_tabs_chooser,
+    pages_drag, pagestamps_scripted, split_pages,
 };
 
+pub use ui_verify_export::checks::{
+    export_dxf, export_dxf_options, export_dxf_pages, export_form_data, export_image_emf,
+    export_image_jxl, export_image_plates, export_image_standard, export_keep_text,
+    export_remembered, export_tables_choices, export_tables_scripted, export_text,
+    export_word_scripted, import_text,
+};
 /// The files family's checks, from `ui-verify-files`, where the roster names them.
 pub use ui_verify_files::checks::{
+    compare_documents, default_app_offer, dropped_file, dropped_pdf, dropped_text, info_entries,
+    load_anomalies, new_document, new_document_size, object_disagreements, open_in_acrobat,
+    open_many, pagetree_guard, properties_metadata, quit_unsaved, recovery_losses,
+    repair_form_fonts, save_after_edit, save_as, save_copy, save_in_place, store_appearances,
+    title_build_stamp,
+};
+pub use ui_verify_optimize::checks::{
     augment_subset, compact_brotli, compact_classes, compact_closeness, compact_compare,
     compact_content, compact_fonts, compact_pictures, compact_profile, compact_profile_fonts,
     compact_reach, compact_round, compact_save, compact_target, compact_version, compact_web,
-    compare_documents, default_app_offer, dropped_file, dropped_pdf, dropped_text, embed_bundled,
-    embed_fonts, export_dxf, export_dxf_options, export_dxf_pages, export_form_data,
-    export_image_emf, export_image_jxl, export_image_plates, export_image_standard,
-    export_keep_text, export_remembered, export_tables_choices, export_tables_scripted,
-    export_text, export_word_scripted, import_text, info_entries, load_anomalies, new_document,
-    new_document_size, object_disagreements, open_in_acrobat, open_many, pagetree_guard,
-    properties_metadata, quit_unsaved, recovery_losses, repair_form_fonts, save_after_edit,
-    save_as, save_copy, save_in_place, shrink_pictures, smooth_pictures, store_appearances,
-    subset_glyph, title_build_stamp, unembed_fonts,
+    embed_bundled, embed_fonts, shrink_pictures, smooth_pictures, subset_glyph, unembed_fonts,
 };
 
 /// The view family's checks, from `ui-verify-view`, where the roster names them.
 pub use ui_verify_view::checks::{
     band_scroll, box_sizes, canvas_user_unit, card_navigation, card_pages, card_switches, deep_pan,
-    deep_zoom, display_two_rows, edit_never_blanks, first_frame, fit_left_by_a_pan,
-    fit_places_the_view, max_zoom, off_page_blank_overhang, off_page_ceiling, off_page_census,
-    off_page_marquee, off_page_press, off_page_toggle, off_page_visible, off_page_wall,
-    off_page_zoom, off_sheet, page_cache, page_display_pref, page_display_recentres, page_prefetch,
-    page_previews_default, page_previews_pref, pan_refresh, progressive, raster_wall, read_mode,
-    read_mode_chrome, read_mode_exit, redraw_layout, render_diagnostics, scroll_input,
-    small_first_page, thumbnail_zoom, touch_fling, turned_region, wheel_flips_pages, zoom_burst,
-    zoom_gallery, zoom_keeps_place, zoom_notch_walk, zoom_out_keeps_place,
+    deep_zoom, deep_zoom_alignment, display_two_rows, edit_never_blanks, first_frame,
+    fit_left_by_a_pan, fit_places_the_view, max_zoom, off_page_blank_overhang, off_page_ceiling,
+    off_page_census, off_page_marquee, off_page_press, off_page_toggle, off_page_visible,
+    off_page_wall, off_page_zoom, off_sheet, page_cache, page_display_pref, page_display_recentres,
+    page_prefetch, page_previews_default, page_previews_pref, pan_refresh, progressive,
+    raster_wall, read_mode, read_mode_chrome, read_mode_exit, redraw_layout, render_diagnostics,
+    scroll_input, small_first_page, thumbnail_zoom, touch_fling, turned_region, wheel_flips_pages,
+    zoom_burst, zoom_gallery, zoom_keeps_place, zoom_notch_walk, zoom_out_keeps_place,
 };
 
+pub use ui_verify_prepress::checks::{
+    band_cmyk, bilevel_pictures, blend_space, calibrated_cmyk_setting, field_text_cmyk,
+    ink_manager, link_cmyk, output_preview_press, overprint_default, pdfx_claim, pen_cmyk,
+    preflight_files, preflight_panel, prepress, print_shop, spots_flattened, widget_bg_cmyk,
+};
 /// The print family's checks, from `ui-verify-print`, where the roster names them.
 pub use ui_verify_print::checks::{
-    band_cmyk, bilevel_pictures, blend_space, calibrated_cmyk_setting, field_text_cmyk,
-    graphics_pressure, ink_manager, link_cmyk, netprint_scripted, output_preview_press,
-    overprint_default, pdfx_claim, pen_cmyk, preflight_files, preflight_panel, prepress,
-    preview_fallback, preview_popout, preview_width, print_auto_paper, print_batch,
-    print_clip_claim, print_colour, print_dialog, print_direct, print_direct_compose,
-    print_dismissal, print_edges, print_icc, print_impose, print_impose_bands, print_impose_save,
-    print_ink, print_layout, print_paper, print_position, print_poster, print_presets,
-    print_preview_detail, print_preview_fit, print_preview_plates, print_preview_plates_answer,
-    print_preview_rule, print_remembered, print_route, print_running, print_saved_presets,
-    print_separations, print_service, print_shop, print_slow_printer, print_text, print_user_unit,
-    spots_flattened, widget_bg_cmyk,
+    graphics_pressure, netprint_scripted, preview_fallback, preview_popout, preview_width,
+    print_auto_paper, print_batch, print_clip_claim, print_colour, print_dialog, print_direct,
+    print_direct_compose, print_dismissal, print_edges, print_icc, print_impose,
+    print_impose_bands, print_impose_save, print_ink, print_layout, print_paper, print_position,
+    print_poster, print_presets, print_preview_detail, print_preview_fit, print_preview_plates,
+    print_preview_plates_answer, print_preview_rule, print_remembered, print_route, print_running,
+    print_saved_presets, print_separations, print_service, print_slow_printer, print_text,
+    print_user_unit,
 };
 
 /// The measure family's checks, from `ui-verify-measure`, where the roster names them.

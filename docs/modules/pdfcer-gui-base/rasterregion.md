@@ -92,6 +92,22 @@ before this fix.
 
 ## Item notes
 
+### `fn rasterised_region`
+
+The engine floors and ceils a region's device corners, so its pixmap covers up
+to one device pixel more than the asked rectangle on each side. A picture of
+`n` pixels placed in the asked rectangle is squeezed by the difference: the
+error is a fraction of a pixel to a full pixel, varies across the picture, and
+changes with every new region, so overlays (selection, handles) and content
+slide against each other as the view pans.
+
+Every consumer that places a region picture goes through this function. The
+**asked** rectangle stays the picture's identity: `RenderKey::region`, the
+`region=` and `want=` trace fields and the tier decisions all compare it.
+
+It calls `region_base_geometry(page, ..)`, not the `_of` form, because only the
+page form applies `/UserUnit`, and `render_page_region` applies it.
+
 ### `fn canvas_to_user`
 
 The exact inverse of the coefficient table in

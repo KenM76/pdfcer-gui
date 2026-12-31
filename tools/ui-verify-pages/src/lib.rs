@@ -1,4 +1,4 @@
-//! ui-verify-pages — ui-verify's pages checks: page operations, labels, Bates, thumbnails, links, bookmarks, destinations, attachments, media, tags and layers
+//! ui-verify-pages — ui-verify's pages checks: page operations, labels, Bates and thumbnails.
 //!
 //! Contract: depends on `ui-verify-core` and on no other check family. The
 //! `ui-verify` bin registers these checks in its roster, in its order.

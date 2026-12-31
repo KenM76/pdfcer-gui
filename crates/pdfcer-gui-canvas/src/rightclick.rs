@@ -33,7 +33,7 @@ pub struct Click<'a> {
     /// Mutated: a right-click over an unselected object selects it.
     pub selection: &'a mut SelectionState,
     /// The object model, for the object hit test. `None` before one is built.
-    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
+    pub targets: Option<&'a pdfcer_gui_base::objectprovider::ObjectModelProvider>,
     /// Where the pointer is, in screen points. `None` when it is off-window.
     pub screen_pos: Option<egui::Pos2>,
     /// Screen ↔ page for this page.

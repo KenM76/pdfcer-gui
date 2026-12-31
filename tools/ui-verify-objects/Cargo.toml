@@ -1,4 +1,4 @@
-# ui-verify-objects: page-content chunks, selection, align, group, nudge, leaves and rungs, Bezier handles, placed-drawing parts, the clipboard, snapshots, copy as vector and inserted images
+# ui-verify-objects: page-content chunks, selection, align, group, nudge, leaves and rungs, Bezier handles, placed-drawing parts and inserted images.
 # Depends on ui-verify-core only; never on another check family.
 [package]
 name = "ui-verify-objects"
@@ -7,7 +7,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
-description = "ui-verify's objects checks: page-content chunks, selection, align, group, nudge, leaves and rungs, Bezier handles, placed-drawing parts, the clipboard, snapshots, copy as vector and inserted images"
+description = "ui-verify's objects checks: page-content chunks, selection, align, group, nudge, leaves and rungs, Bezier handles, placed-drawing parts and inserted images."
 
 # Read by ui-verify's registration test.
 [package.metadata.ui-verify]

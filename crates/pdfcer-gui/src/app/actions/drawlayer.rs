@@ -13,10 +13,10 @@ use pdfcer_vector::markup_options::MarkupOptions;
 
 use crate::app::state::OpenDoc;
 use crate::text::panels::layeredit::LayerRefusal;
+use pdfcer_gui_decline as decline;
 use pdfcer_gui_layers::text::panels::drawlayer as t;
-use pdfcer_gui_statusbar::decline;
 
-pub(super) use pdfcer_gui_objects::actions::DrawLayer;
+use pdfcer_gui_objectverbs::actions::DrawLayer;
 
 /// See the module documentation.
 pub(super) fn for_add(doc: &OpenDoc, label: &str) -> Result<Option<DrawLayer>, ()> {

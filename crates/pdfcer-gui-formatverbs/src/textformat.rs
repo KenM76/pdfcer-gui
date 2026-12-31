@@ -26,7 +26,7 @@ use pdfcer_gui_base::editactions::StyleChange;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::text::status::TextStyleRefusal;
 use pdfcer_gui_base::textverbs::{Decoration, TextAction};
-use pdfcer_gui_statusbar::decline;
+use pdfcer_gui_decline as decline;
 use pdfcer_gui_textedit::weight::{self, Axis};
 use pdfcer_gui_textedit::{Anchor, Draft, typing};
 
@@ -187,8 +187,8 @@ pub fn restyle(ctx: &egui::Context, doc: &OpenDoc, change: StyleChange, actions:
 }
 
 /// The Properties text section's restyle: it runs through the Format verb.
-pub const TEXT_HOST: pdfcer_gui_textedit::props::text::Host =
-    pdfcer_gui_textedit::props::text::Host { restyle_or_runs };
+pub const TEXT_HOST: pdfcer_gui_textprops::selected::Host =
+    pdfcer_gui_textprops::selected::Host { restyle_or_runs };
 
 /// [`restyle`] when a draft or a live sweep says which characters are meant,
 /// else `change` on `runs` of `page`, the whole runs the caller shows.

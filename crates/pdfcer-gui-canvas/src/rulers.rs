@@ -1,14 +1,14 @@
 //! # `canvas::rulers` — the canvas half of the rulers
 //!
 //! The gutters, the tick ladder and their drawing are
-//! `pdfcer_gui_measure::rulers`, re-exported here. This half holds what only
+//! `pdfcer_gui_rulers::rulers`. This half holds what only
 //! the canvas knows: the geometry the frame drew, and the adapter that reads
 //! the open document's scale and zoom for the ruler.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-measure/rulers.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-rulers/rulers.md`.
 
 use egui::{Pos2, Rect, Ui};
-use pdfcer_gui_measure::rulers::{Anchor, Gutters, PAGE_SPAN_ALPHA, Scale};
+use pdfcer_gui_rulers::rulers::{Anchor, Gutters, PAGE_SPAN_ALPHA, Scale};
 use pdfcer_model::page_tree::Page;
 
 use crate::strip::PageView;
@@ -35,7 +35,7 @@ pub(super) fn draw(ui: &Ui, doc: &OpenDoc, gutters: Gutters, geometry: Option<&C
             span_tint: super::overlay::at_alpha(ink, PAGE_SPAN_ALPHA),
         })
     });
-    pdfcer_gui_measure::rulers::draw(ui, gutters, anchor);
+    pdfcer_gui_rulers::rulers::draw(ui, gutters, anchor);
 }
 
 /// The geometry the rulers and the guides are drawn against, produced by the

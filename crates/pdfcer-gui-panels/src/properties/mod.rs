@@ -14,7 +14,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-panels/properties/mod.md`.
 
 // The sections that need nothing from the application are in
-// `pdfcer-gui-properties`, the text sections in `pdfcer-gui-textedit`; this
+// `pdfcer-gui-properties`, the text sections in `pdfcer-gui-textprops`; this
 // module keeps the ones tied to the canvas, the text pen and the dispatch, and
 // the panel body that orders them all.
 use pdfcer_gui_layers::properties as layer;
@@ -22,7 +22,7 @@ use pdfcer_gui_properties::{
     annotdelete, annotflags, dimension, disclose, formfield, link, markup, paint, runwidth,
     strokestyle,
 };
-use pdfcer_gui_textedit::props::{refusedchar, text, textobject, workaround};
+use pdfcer_gui_textprops::{refusedchar, selected, textobject, workaround};
 pub mod geometry;
 // The document's own properties are `pdfcer_gui_docprops`, a panel of
 // its own, and never a section here: a block that draws with no reference to
@@ -37,10 +37,10 @@ mod toolregion;
 
 use crate::PanelsState;
 use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::objectsummary::{self as summary, ObjectSummary};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::panels::objects as ot;
 use pdfcer_gui_base::text::panels::properties as t;
-use pdfcer_gui_objects::summary::{self, ObjectSummary};
 
 /// What pdfcer can say about whether a named font's program is in the file.
 ///
@@ -82,7 +82,7 @@ pub fn body(
     ui: &mut egui::Ui,
     doc: &OpenDoc,
     state: &mut PanelsState,
-    text: text::Host,
+    text: selected::Host,
     actions: &mut Vec<Action>,
 ) {
     // **ONE SCROLL AREA, ROUND EVERYTHING**, and its absence is a defect an
@@ -127,7 +127,7 @@ fn body_sections(
     ui: &mut egui::Ui,
     doc: &OpenDoc,
     state: &mut PanelsState,
-    text_host: text::Host,
+    text_host: selected::Host,
     actions: &mut Vec<Action>,
 ) {
     // **The disclosure block, FIRST** — `OPERATOR_REQUESTS.md` O123.
@@ -229,13 +229,13 @@ fn body_sections(
     // They are not competing for one slot — they are two paragraphs about one
     // object, and "what you can change about how it looks" reads before "where
     // it is".
-    let drew_text = text::section(ui, doc, state.text_style_mut(), actions, text_host);
+    let drew_text = selected::section(ui, doc, state.text_style_mut(), actions, text_host);
     // **The clicked-text colour, directly under the swept-text editor** —
     // `OPERATOR_REQUESTS.md` O89, piece 1.
     //
     // The two are **mutually exclusive by construction**: `textobject::section`
     // returns false whenever a live text selection exists, which is exactly when
-    // `text::section` draws. So this is a reading-order placement rather than a
+    // `selected::section` draws. So this is a reading-order placement rather than a
     // precedence one, and the operator meets one Colour control, never two —
     // which matters here more than anywhere else in the panel, because two
     // colour swatches with different operands one above the other is a way to
@@ -309,7 +309,7 @@ fn body_sections(
     // contributing to it. It is the last section, it is the only one that can
     // say *"nothing is selected"*, and it must say that only when nothing above
     // it has spoken — `annotdelete::section` returns false for an ordinary
-    // unlocked annotation and `text::route` returns false for a non-text
+    // unlocked annotation and `selected::route` returns false for a non-text
     // object, so for a selected **image or path** (the commonest selection in a
     // CAD file) this is the only section that speaks at all.
     //
@@ -608,13 +608,13 @@ const REGION_REPLACE: &str = "properties.stroke.replace-image"; // ui-text-exemp
 
 /// Format ▸ Replace image's panel twin, drawn on the dispatcher's own test.
 fn replace_row(ui: &mut egui::Ui, doc: &OpenDoc, actions: &mut Vec<Action>) {
-    use pdfcer_gui_objects::replaceable::{ID, replaceable_image};
+    use pdfcer_gui_objectverbs::replaceable::{ID, replaceable_image};
     if !pdfcer_gui_canvas::tool::capabilities(ui.ctx()).edit_content
         || replaceable_image(doc).is_none()
     {
         return;
     }
-    let words = pdfcer_gui_textedit::text::commands::format_replace_image();
+    let words = pdfcer_gui_commandtext::text::format_replace_image();
     let button = ui.button(words.label).on_hover_text(words.tooltip);
     pdfcer_gui_base::diag::ui_rect_visible(REGION_REPLACE, button.rect, ui.clip_rect());
     if button.clicked() {

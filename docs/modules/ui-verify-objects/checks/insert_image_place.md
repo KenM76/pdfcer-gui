@@ -14,7 +14,7 @@ it.**
 ## Why this needs a DRIVEN check and not only unit tests
 
 Every piece of this arm is unit-tested and every piece passes in isolation:
-`canvas::placing`'s arm/cancel/result cycle, `dialogs::placing`'s derived
+`canvas::placing`'s arm/cancel/result cycle, `pdfcer_gui_objectverbs::placing`'s derived
 `hidden`, `text::placing`'s sentences. What no unit test can see is the
 **join** — that pressing a real button in a real window makes that window
 stop being drawn, that a real click on the canvas is routed to the placement
@@ -27,7 +27,7 @@ feature that did one of its fourteen steps.
 
 ## The oracle is the REGION'S ABSENCE, and that is deliberate
 
-`dialogs::insert_image` publishes `insert-image.place` on every frame it
+`pdfcer_gui_objectverbs::insert_image` publishes `insert-image.place` on every frame it
 draws. While a placement is pending it draws nothing at all — its `show`
 returns *still open* before the window is built — so the region stops being
 declared.
@@ -64,7 +64,7 @@ window back. It is not driven here, and the reason is not laziness:
 - The property is already unfalsifiable by construction. `hidden` is
   *derived* from the pending record, so whatever clears that record — the
   Escape claimant, a mode change, the document closing — un-hides the
-  window. There is no per-route flag to forget, and `dialogs::placing`'s own
+  window. There is no per-route flag to forget, and `pdfcer_gui_objectverbs::placing`'s own
   test cancels through a module `PlaceHandoff` never calls and watches the
   window return.
 

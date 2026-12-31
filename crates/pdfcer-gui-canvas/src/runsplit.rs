@@ -19,11 +19,11 @@ use pdfcer_vector::{
 
 use crate::runmerge::{MenuRow, park_at, parked_at};
 use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, TargetId};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::opendoc::splitpreflight::SplitPreflight;
 use pdfcer_gui_base::text::runsplit::RunSplitRefusal;
 use pdfcer_gui_base::{selectionidentity::SelectionLevel, selectionstate::SelectionState};
-use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
 
 /// One text object and where the engine would cut it.
 #[derive(Debug, Clone, PartialEq)]

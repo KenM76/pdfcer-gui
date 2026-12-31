@@ -15,7 +15,7 @@ use crate::rulers;
 use crate::strip::PageView;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_measure::rulers::{Axis, Ladder};
+use pdfcer_gui_rulers::rulers::{Axis, Ladder};
 
 /// The shortest on-screen distance, in logical points, between two **grid**
 /// lines.
@@ -88,7 +88,7 @@ fn lines(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_gui_measure::rulers::{MIN_MAJOR_PITCH_PTS, Scale};
+    use pdfcer_gui_rulers::rulers::{MIN_MAJOR_PITCH_PTS, Scale};
 
     /// **Every grid line is at least [`MIN_GRID_PITCH_PTS`] apart on
     /// screen**, at every zoom on the ladder — the defect a measurement found

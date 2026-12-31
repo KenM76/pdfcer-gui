@@ -165,7 +165,7 @@ fn decline(id: &str) {
         // ui-text-exempt: diagnostic trace, never displayed in the UI.
         format!("command-declined id={id} reason=mode-cannot-edit-content")
     });
-    pdfcer_gui_statusbar::decline::record_node_tool_needs_edit_mode();
+    pdfcer_gui_decline::record_node_tool_needs_edit_mode();
 }
 
 #[cfg(test)]

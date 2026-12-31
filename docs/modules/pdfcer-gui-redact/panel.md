@@ -4,7 +4,7 @@ marked
 The body of `edit.redact`, and the **reversible** half of the redaction
 feature. Its irreversible twin is [`crate::dialogs::redact`], and the split
 between the two surfaces is the operator-facing distinction
-`crate::text::commands::edit_redact` already ships in four words:
+`pdfcer_gui_commandtext::text::edit_redact` already ships in four words:
 
 > **Marking is reversible; applying is not.**
 
@@ -80,7 +80,7 @@ and that is a decision rather than an omission: a canvas gesture here is
 more than a modest addition, for three reasons.
 
 1. **The shipped tooltip does not promise it.**
-   `crate::text::commands::edit_redact` enumerates what marking offers — *"a
+   `pdfcer_gui_commandtext::text::edit_redact` enumerates what marking offers — *"a
    whole page, every occurrence of some text, or everything matching a
    pattern"* — and none of the three is a drag. All three are built.
 2. **It is a canvas-tool build, not a panel one.** It would need a

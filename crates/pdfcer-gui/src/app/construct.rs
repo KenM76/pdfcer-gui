@@ -440,8 +440,8 @@ fn panels_state(prefs: &prefs::Prefs) -> pdfcer_gui_panels::PanelsState {
 }
 
 /// The find state, with the operator's jump and trim choices.
-fn find_state(prefs: &prefs::Prefs) -> crate::find::FindState {
-    let mut find = crate::find::FindState::default();
+fn find_state(prefs: &prefs::Prefs) -> pdfcer_gui_find::FindState {
+    let mut find = pdfcer_gui_find::FindState::default();
     find.set_zoom_on_jump(prefs.find_zoom_on_jump);
     find.set_trim_query(prefs.find_trim_query);
     find

@@ -166,7 +166,7 @@ pub(super) struct Keys<'a> {
     /// It does not violate this struct's *"no `&OpenDoc`"* rule: a provider is
     /// a decomposition, not the application state, and the eleven unit tests
     /// below pass `None` and still exercise every rung of the ladder.
-    pub targets: Option<&'a pdfcer_gui_objects::provider::ObjectModelProvider>,
+    pub targets: Option<&'a pdfcer_gui_base::objectprovider::ObjectModelProvider>,
     /// The revision currently on screen — [`pdfcer_gui_base::opendoc::OpenDoc::edit_epoch`].
     ///
     /// Carried for one purpose: a refusal that owes the operator a sentence is
@@ -375,7 +375,7 @@ pub(super) fn canvas_keys(
     // not started. Abandoning it leaves nothing behind: the drag holds a
     // *proposed* position and the committed set only changes on release, so
     // there is no half-applied state to undo.
-    let guide_cancelled = escape_available && pdfcer_gui_measure::guides::cancel_drag(ctx);
+    let guide_cancelled = escape_available && pdfcer_gui_rulers::guides::cancel_drag(ctx);
     if guide_cancelled {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -476,7 +476,7 @@ pub(super) fn canvas_keys(
     // the opposite conclusion.** L1 forbids one Escape having two effects.
     // Abandoning a placement is ONE effect; the window reappearing is not a
     // second act but the *undo of the hide*, because being hidden was never a
-    // fact of its own — `dialogs::placing` derives it from the record this
+    // fact of its own — `pdfcer_gui_objectverbs::placing` derives it from the record this
     // clears. Nothing is reopened, because nothing was closed.
     //
     // Guarded into the same `!` chain as its three neighbours for their reason:

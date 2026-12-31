@@ -689,7 +689,7 @@ mod tests {
                 }
                 let name = path.to_string_lossy().replace('\\', "/");
                 if name.ends_with("pdfcer-gui-base/src/renderworker.rs")
-                    || name.ends_with("pdfcer-gui-print/src/printpreviewkey.rs")
+                    || name.ends_with("pdfcer-gui-printlayout/src/printpreviewkey.rs")
                 {
                     continue;
                 }
@@ -701,7 +701,7 @@ mod tests {
         }
 
         let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
-        let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-print/src");
+        let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-printlayout/src");
         let mut violations = Vec::new();
         for src in gui_crate_srcs() {
             walk(&src, &mut violations);

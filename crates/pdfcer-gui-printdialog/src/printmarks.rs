@@ -12,9 +12,9 @@ use egui::Ui;
 use pdfcer_gui_base::entry;
 use pdfcer_pagemarks::printer_marks::PrinterMarks;
 
-use crate::text::printmarks as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::subactions::PageAction;
+use pdfcer_gui_printlayout::text::printmarks as t;
 
 /// The dialog body's published region, for `ui-verify`.
 const REGION_BODY: &str = "printmarks.body";

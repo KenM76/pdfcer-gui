@@ -26,7 +26,7 @@ use pdfcer_gui_layers as layers;
 use pdfcer_gui_measure::dimension_groups;
 use pdfcer_gui_objects::ObjectTreeUi;
 pub mod output_preview;
-use pdfcer_gui_printdialog::preflight;
+use pdfcer_gui_prepress::preflight;
 pub mod properties;
 use pdfcer_gui_redact::panel as redact;
 use pdfcer_gui_signdialog::signatures;
@@ -43,7 +43,7 @@ pub fn show(
     doc: Option<&OpenDoc>,
     state: &mut PanelsState,
     host: Option<&MenuHost<'_>>,
-    text: pdfcer_gui_textedit::props::text::Host,
+    text: pdfcer_gui_textprops::selected::Host,
     actions: &mut Vec<Action>,
 ) -> Vec<HandlerToken> {
     scroll_style(ui);
@@ -245,7 +245,7 @@ pub struct PanelsState {
     /// application to under three frames a second on exactly the drawings this
     /// program is for. The struct carries a `(page, run, epoch)` stamp and
     /// re-reads only when it moves.
-    text_style: pdfcer_gui_textedit::props::text::TextStyleDraft,
+    text_style: pdfcer_gui_textprops::selected::TextStyleDraft,
     /// The **clicked text object's** run range and colour — O89's object
     /// route.
     ///
@@ -263,7 +263,7 @@ pub struct PanelsState {
     /// can both be absent, either be present, and — since the Text tool can be
     /// armed in Edit — both be present at once. One struct with two stamps is
     /// one struct with two reset rules.
-    text_object: pdfcer_gui_textedit::props::textobject::TextObjectDraft,
+    text_object: pdfcer_gui_textprops::textobject::TextObjectDraft,
     /// **The character an edit was refused for, the face the operator
     /// picked to answer it, and the revision both were live for** —
     /// `OPERATOR_REQUESTS.md` O141.
@@ -286,7 +286,7 @@ pub struct PanelsState {
     /// [`Self::bookmarks`]' reason: a `(page, run)` pair names different text in
     /// a different file, so an offer carried across would restyle a run nobody
     /// asked about.
-    refused_char: pdfcer_gui_textedit::props::refusedchar::RefusedCharUi,
+    refused_char: pdfcer_gui_textprops::refusedchar::RefusedCharUi,
     /// The memoised answer to *what would go with deleting the selected
     /// annotation?* — `EditSession::annotation_deletion_preview`.
     ///
@@ -366,7 +366,7 @@ pub struct PanelsState {
     /// Output Preview's simulation profiles: the installed list and every
     /// profile already read. The operator's, so [`Self::forget_document`]
     /// carries it.
-    proof: pdfcer_gui_printdialog::proof::ProofUi,
+    proof: pdfcer_gui_prepress::proof::ProofUi,
     /// Output Preview's coverage warning thresholds; the operator's, carried
     /// like `proof`.
     warn: output_preview::warnings::WarnUi,
@@ -421,8 +421,8 @@ impl PanelsState {
         self.warn = warn;
         self.pages.cache.force_on(previews_on);
         self.pages.cache.set_budget(preview_budget);
-        pdfcer_gui_textedit::props::refusedchar::forget_document();
-        pdfcer_gui_textedit::props::workaround::forget_document();
+        pdfcer_gui_textprops::refusedchar::forget_document();
+        pdfcer_gui_textprops::workaround::forget_document();
     }
 
     /// The operator's state in the Objects tree — what is expanded, and what
@@ -479,21 +479,17 @@ impl PanelsState {
 
     /// The Properties panel's geometry draft.
     /// The selected text's style draft, for `properties::text`.
-    pub fn text_style_mut(&mut self) -> &mut pdfcer_gui_textedit::props::text::TextStyleDraft {
+    pub fn text_style_mut(&mut self) -> &mut pdfcer_gui_textprops::selected::TextStyleDraft {
         &mut self.text_style
     }
 
     /// The clicked text object's draft, for `properties::textobject`.
-    pub fn text_object_mut(
-        &mut self,
-    ) -> &mut pdfcer_gui_textedit::props::textobject::TextObjectDraft {
+    pub fn text_object_mut(&mut self) -> &mut pdfcer_gui_textprops::textobject::TextObjectDraft {
         &mut self.text_object
     }
 
     /// The refused-character offer's state, for `properties::refusedchar`.
-    pub fn refused_char_mut(
-        &mut self,
-    ) -> &mut pdfcer_gui_textedit::props::refusedchar::RefusedCharUi {
+    pub fn refused_char_mut(&mut self) -> &mut pdfcer_gui_textprops::refusedchar::RefusedCharUi {
         &mut self.refused_char
     }
 

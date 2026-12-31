@@ -68,7 +68,7 @@ nothing, and the two call sites are one line apart in the same `match`,
 which is exactly the distance at which a transposition survives review.
 
 **Named `Direction` rather than `History`** because
-`pdfcer_gui_statusbar::decline::History` already means something else one
+`pdfcer_gui_decline::History` already means something else one
 module away — *what the two stacks currently hold* — and two types with one
 name in one crate is a grep that answers the wrong question. This one is a
 direction of travel; that one is a state.
@@ -111,7 +111,7 @@ to ask the session what is on the log before it can act anyway, so asking in
 both places would be two spellings of one question — and the one that
 drifted
 would produce a control that is greyed while the bar says something else.
-The decline is recorded through `pdfcer_gui_statusbar::decline`, in the apply
+The decline is recorded through `pdfcer_gui_decline`, in the apply
 phase, exactly as `crate::app::save`'s failure is and for the reason that
 module's own call site documents: `decline::retire` runs at the *top* of
 `dispatch_command`, so a sentence recorded here survives the frame that

@@ -3,11 +3,11 @@
 //!
 //! One sentence, and it is in its own file for [`super`]'s stated reason: a
 //! catalog area is keyed by the consumer it serves, and this one's consumer is
-//! `pdfcer_gui::app::status::decline`'s [`Declined::FieldDeleteRefused`] arm alone.
+//! `pdfcer_gui_decline`'s [`Declined::FieldDeleteRefused`] arm alone.
 //! R2 (no file over 1,500 lines) is what forced the split; the subject boundary
 //! is what decided where.
 //!
-//! [`Declined::FieldDeleteRefused`]: pdfcer_gui_statusbar::decline
+//! [`Declined::FieldDeleteRefused`]: pdfcer_gui_decline
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/status/formdelete.md`.
 

@@ -104,9 +104,20 @@ be ungrabbable at exactly the zoom an operator uses to see the whole sheet.
 
 ### `struct Frame`
 
-The same shape and the same reason as `canvas::resizing::Frame`: everything
-below is a pure function of these, so the geometry is testable without a
-document, a provider or an `egui::Context`.
+The same shape as `canvas::resizing::Frame`. It carries the press as well as
+the pointer, and Shift, so the whole position rule lives in this module and is
+tested without the gesture machine.
+
+### `fn landing`
+
+Position = committed handle + (pointer - press), then the Shift lock. The
+order matters: the lock projects the finished position onto a line through the
+anchor, so the tangent is exactly horizontal or vertical whatever the grab
+offset was. A snap, if handles ever gain one, belongs in the same place: after
+the offset, so the handle lands exactly on the snap target.
+
+A handle that cannot be found refuses the drag. Falling back to the pointer
+would commit a jump.
 
 ### `fn drag`
 
@@ -114,7 +125,7 @@ Returns the preview to draw while the drag is in flight: the handle's
 canvas-space position and the anchor it is tethered to, so the overlay can
 draw the tether moving with the pointer.
 
-# Why the preview is the pointer position and not a ghost of the curve
+# Why the preview is the handle alone and not a ghost of the curve
 
 Because drawing the curve the drag *would* produce means evaluating the
 Bézier this shell does not own — and a preview curve that differed from what

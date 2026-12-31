@@ -12,8 +12,8 @@ use egui::Ui;
 use super::super::PrintDialog;
 use super::compose;
 use crate::print::spooler::Job;
-use crate::text::print::impose as ti;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print::impose as ti;
 
 /// Asks where to write a new PDF, from the suggested path and the dialog's
 /// title; `None` when the operator cancelled or the build cannot ask.

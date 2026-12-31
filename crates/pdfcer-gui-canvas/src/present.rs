@@ -65,11 +65,11 @@ pub fn show(
     ui: &mut egui::Ui,
     doc: &mut OpenDoc,
     host: Option<&MenuHost<'_>>,
-    find: &pdfcer_gui_textedit::find::FindState,
+    find: &pdfcer_gui_find::FindState,
     sampled: Sampled,
     actions: &mut Vec<Action>,
 ) -> Vec<HandlerToken> {
-    let gutters = pdfcer_gui_measure::rulers::reserve(ui, doc.view.rulers && !doc.pages.is_empty());
+    let gutters = pdfcer_gui_rulers::rulers::reserve(ui, doc.view.rulers && !doc.pages.is_empty());
     let mut content = gutters.content_ui(ui);
     let (tokens, geometry) = show_in(&mut content, doc, host, find, sampled, actions);
     pdfcer_gui_base::diag::frame_phase("canvas-interact");
@@ -77,7 +77,7 @@ pub fn show(
     // Starting a guide drag needs a ruler to drag out of; *finishing* one does
     // not, because it may have started on the canvas. So the two halves are
     // separate calls and only the first is conditional — see `guides::settle`.
-    pdfcer_gui_measure::guides::ruler_drag(ui, doc, gutters);
+    pdfcer_gui_rulers::guides::ruler_drag(ui, doc, gutters);
     guides::settle(ui, doc, geometry.as_ref(), actions);
     tokens
 }
@@ -88,7 +88,7 @@ fn show_in(
     ui: &mut egui::Ui,
     doc: &mut OpenDoc,
     host: Option<&MenuHost<'_>>,
-    find: &pdfcer_gui_textedit::find::FindState,
+    find: &pdfcer_gui_find::FindState,
     sampled: Sampled,
     actions: &mut Vec<Action>,
 ) -> (Vec<HandlerToken>, Option<CanvasGeometry>) {
@@ -550,6 +550,10 @@ fn show_in(
             // So the region travels with the pixels. See
             // `render::worker::RenderKey::region` for the full report and why
             // rejecting the stale texture would have been the wrong fix.
+            //
+            // And it is the rectangle the engine DREW, which is up to a pixel
+            // larger on each side than the one it was asked for.
+            let sheet = &doc.pages[placement.page];
             let held = if placement.page == current {
                 doc.page_texture
                     .as_ref()
@@ -562,10 +566,10 @@ fn show_in(
                     // failure mode `OpenDoc::region_for`'s own page check
                     // exists to prevent one level up.
                     .filter(|t| t.key.page() == placement.page)
-                    .map(|t| (t.texture.clone(), t.key.region()))
+                    .map(|t| (t.texture.clone(), t.key.drawn_region(sheet)))
             } else {
                 doc.strip_page_texture(placement.page, key)
-                    .map(|t| (t.texture.clone(), t.key.region()))
+                    .map(|t| (t.texture.clone(), t.key.drawn_region(sheet)))
             };
             // The texture's ID, taken while the handle is in hand. A later
             // layer draws a piece of this same picture — see

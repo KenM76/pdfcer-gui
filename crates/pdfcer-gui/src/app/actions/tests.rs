@@ -46,7 +46,7 @@ fn the_push_button_arms_its_tool_like_every_other_kind() {
     // Reached through the dispatcher rather than by writing the field, so the
     // mode is entered exactly as an operator's Ctrl+3 enters it.
     app.dispatch_command(&ctx, "mode.edit", &mut Vec::new());
-    pdfcer_gui_statusbar::decline::retire();
+    pdfcer_gui_decline::retire();
 
     let mut actions = Vec::new();
     app.dispatch_command(&ctx, "edit.form_push_button", &mut actions);
@@ -63,7 +63,7 @@ fn the_push_button_arms_its_tool_like_every_other_kind() {
          `enabled_when` it." // ui-text-exempt: test assertion message
     );
     assert_eq!(
-        pdfcer_gui_statusbar::decline::recorded_for_test(),
+        pdfcer_gui_decline::recorded_for_test(),
         None,
         "…and it must not ALSO decline. A command that arms and complains is worse than one \
          that does either — the operator has a live tool and a sentence saying they have not."

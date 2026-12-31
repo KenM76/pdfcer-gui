@@ -125,12 +125,10 @@ set -uo pipefail
 
 cd "$(dirname "$0")/../.." || exit 1
 
-# The table lives in the base crate; the callers are spread over both. SCAN
-# BOTH ROOTS. A root list that names only the crate the table used to live in
-# would not fail — it would find nothing and report clean, which is the one
-# outcome indistinguishable from a pass.
+# shellcheck source=workspace.sh
+. tools/gates/workspace.sh
+
 TABLE="crates/pdfcer-gui-foundation/src/units.rs"
-SRC_ROOTS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-prefs/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-touch/src" "crates/pdfcer-gui-readmode/src" "crates/pdfcer-gui-filedialog/src" "crates/pdfcer-gui-print/src" "crates/pdfcer-gui-printdialog/src" "crates/pdfcer-gui-signdialog/src" "crates/pdfcer-gui-optimize/src" "crates/pdfcer-gui-ocrdialog/src" "crates/pdfcer-gui-redact/src" "crates/pdfcer-gui-funnel/src" "crates/pdfcer-gui-forms/src" "crates/pdfcer-gui-properties/src" "crates/pdfcer-gui-textedit/src" "crates/pdfcer-gui-measure/src" "crates/pdfcer-gui-pages/src" "crates/pdfcer-gui-attachments/src" "crates/pdfcer-gui-layers/src" "crates/pdfcer-gui-treedrop/src" "crates/pdfcer-gui-bookmarks/src" "crates/pdfcer-gui-docprops/src" "crates/pdfcer-gui-files/src" "crates/pdfcer-gui-compare/src" "crates/pdfcer-gui-tags/src" "crates/pdfcer-gui-xcut/src" "crates/pdfcer-gui-chrome/src" "crates/pdfcer-gui-icons/src" "crates/pdfcer-gui-canvas/src" "crates/pdfcer-gui-panels/src" "crates/pdfcer-gui-statusbar/src" "crates/pdfcer-gui-settings/src" "crates/pdfcer-gui-outward/src" "crates/pdfcer-gui-shelldialogs/src" "crates/pdfcer-gui-siblings/src" "crates/pdfcer-gui-moves/src" "crates/pdfcer-gui-objects/src" "crates/pdfcer-gui-export/src" "crates/pdfcer-gui-annots/src" "crates/pdfcer-gui-bands/src" "crates/pdfcer-gui-clipverbs/src" "crates/pdfcer-gui-formatverbs/src" "crates/pdfcer-align/src" "crates/pdfcer-gui-align/src")
 
 # Three families, all narrow enough that a hit is always a real second copy.
 #
@@ -174,6 +172,18 @@ scan() {
           recent[0] = $0
         }
       '
+}
+
+# Every product crate. Self-tests pass `--root`.
+source_roots() {
+    workspace_crates "$@" || return 1
+    SRC_ROOTS=("${WORKSPACE_CRATES[@]}")
+}
+
+scan_all() {
+    # Every offender in every source root.
+    local root
+    for root in "${SRC_ROOTS[@]}"; do scan "$root"; done
 }
 
 # ---------------------------------------------------------------------------
@@ -244,6 +254,14 @@ RS
         printf '%s\n' "$found" | sed 's/^/  /'
         fails=1
     fi
+    mkdir -p "$tmp/ws/crates/old/src" "$tmp/ws/crates/added/src"
+    printf '[workspace]\nmembers = ["crates/old", "crates/added"]\n' > "$tmp/ws/Cargo.toml"
+    : > "$tmp/ws/crates/old/src/lib.rs"
+    cp "$tmp/src/planted.rs" "$tmp/ws/crates/added/src/lib.rs"
+    if ! source_roots --root "$tmp/ws" || ! scan_all | grep -q 'crates/added/src/lib.rs:2:'; then
+        echo "unit-conversion self-test: FAIL — a newly added member crate is not scanned"
+        fails=1
+    fi
     [ "$fails" -ne 0 ] && exit 1
     echo "unit-conversion self-test: the gate catches a second constant AND a {:.0} length."
     exit 0
@@ -258,14 +276,9 @@ if [ ! -f "$TABLE" ]; then
     echo "  'no table' — which is not the same as 'no second copies'."
     exit 2
 fi
-for root in "${SRC_ROOTS[@]}"; do
-    if [ ! -d "$root" ]; then
-        echo "unit-conversion: SKIPPED — $root does not exist."
-        exit 2
-    fi
-done
+source_roots || exit 1
 
-offenders=$(for root in "${SRC_ROOTS[@]}"; do scan "$root"; done)
+offenders=$(scan_all)
 
 if printf '%s' "$offenders" | grep -q .; then
     echo "unit-conversion: FAIL — a second length conversion outside $TABLE:"

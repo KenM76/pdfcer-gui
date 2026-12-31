@@ -28,8 +28,8 @@
 use std::collections::BTreeSet;
 
 use super::*;
+use pdfcer_gui_base::objectprovider::TargetId;
 use pdfcer_gui_base::opendoc::{OpenDoc, fixtures::open_local_fixture};
-use pdfcer_gui_objects::provider::TargetId;
 
 /// The local fixture with real path geometry to walk.
 fn polyline() -> OpenDoc {

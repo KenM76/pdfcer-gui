@@ -9,12 +9,12 @@
 
 use std::path::PathBuf;
 
-use pdfcer_gui_base::printspooler::ScaleMode;
 use pdfcer_gui_prefs::prefs::printpresets::{self as store, PresetFile};
+use pdfcer_gui_print::printspooler::ScaleMode;
 
 use super::PrintDialog;
-use crate::text::print::saved as t;
 use pdfcer_gui_prefs::prefs::PrintPrefs;
+use pdfcer_gui_printlayout::text::print::saved as t;
 
 /// The dropdown.
 pub const REGION_COMBO: &str = "print.preset.combo"; // ui-text-exempt: trace region name

@@ -68,7 +68,7 @@ is what a later stage reads to find its work.
 Nowhere in this module. Every operator-visible string — tab labels, tab
 questions, group captions, command labels, command tooltips, mode
 labels — is a call into [`crate::text::ribbon`] or
-[`crate::text::commands`]. `tools/gates/check-ui-strings.sh` scans this
+[`pdfcer_gui_commandtext::text`]. `tools/gates/check-ui-strings.sh` scans this
 tree recursively and fails the build on a literal that carries
 whitespace, which is the mechanical half of the rule; the reason for
 the rule is in [`crate::text`]'s own header.
@@ -289,7 +289,7 @@ deliberate and it is only safe because the QAT is always visible.
 ### `fn the_ribbon_overflow_chevron_has_a_glyph`
 
 The third of this family — `pdfcer_gui_statusbar` and
-`crate::find::bar` each guard their own glyphs, and the reason there
+`pdfcer_gui_find::bar` each guard their own glyphs, and the reason there
 are three rather than one is that none of them can see the others'
 strings. This one guards a string neither can see and **neither
 crate could have guarded**.

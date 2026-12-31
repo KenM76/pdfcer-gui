@@ -325,7 +325,7 @@ being subdivided.
 
 One variant now owns a list of face names the engine computed, so the enum
 holds a `Vec<String>` and cannot be `Copy`. Three doc comments in
-[`pdfcer_gui_statusbar::decline`] used to argue that this type is `Copy`
+[`pdfcer_gui_decline`] used to argue that this type is `Copy`
 *"so that `Declined` stays `Copy` and `Declined::line` stays
 `&'static str`"*, and both halves of that sentence have now been overtaken:
 `Declined::line` became a [`std::borrow::Cow`] on 2026-09-10 for O141's

@@ -270,7 +270,7 @@ pub struct PagePlan {
     pub render_scale: f64,
     /// The poster sheet this is, when poster mode tiled the page; see
     /// `pdfcer_gui_printdialog::print::poster`. `None` for an ordinary page.
-    pub tile: Option<crate::poster::Tile>,
+    pub tile: Option<crate::postertile::Tile>,
 }
 
 /// The resolution a job will render at, and whether pdfcer's cap bound.
@@ -570,7 +570,7 @@ pub(super) const fn to_engine_paper(paper: PaperChoice) -> pdfcer_print::PaperSe
 }
 
 /// The arithmetic half of a job, into the engine's.
-pub(crate) fn to_engine_spec(spec: &JobSpec) -> pdfcer_print::JobSpec {
+pub fn to_engine_spec(spec: &JobSpec) -> pdfcer_print::JobSpec {
     pdfcer_print::JobSpec {
         pages: spec.pages.clone(),
         mode: to_engine_scale(spec.mode),
@@ -646,8 +646,8 @@ fn to_engine_bitmap(bitmap: &PageBitmap) -> pdfcer_print::PageBitmap {
 ///
 /// [`Unavailable::Device`] when this *particular* device would not describe
 /// itself, which is a different sentence from having no printers at all —
-/// [`crate::text::print::device_unavailable`] rather than
-/// [`crate::text::print::spooler_unavailable`].
+/// `pdfcer_gui_printlayout::text::print::device_unavailable` rather than
+/// `pdfcer_gui_printlayout::text::print::spooler_unavailable`.
 pub fn plan(
     printer: &str,
     settings: DeviceSettings,

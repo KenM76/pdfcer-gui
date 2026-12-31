@@ -17,7 +17,7 @@ repaired here.
 ## The four things the sentence has to carry, in this order
 
 1. **That no file was written**, so the operator is not left looking for
-   one. `pdfcer_gui_statusbar::decline`'s `SaveFailed` line already says *"the
+   one. `pdfcer_gui_decline`'s `SaveFailed` line already says *"the
    copy was not written"* and this sentence is added **beside** it rather
    than instead of it —
    [`crate::app::save::redaction_refusal_note`]'s standing reason, which is

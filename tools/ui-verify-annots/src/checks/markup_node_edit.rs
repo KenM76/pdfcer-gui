@@ -54,7 +54,7 @@ const ENGINE_REMOVE: &str = "remove-annotation-vertex";
 /// `move-annotation-vertex-applied …` — this shell's own line beside the
 /// funnel's, carrying the before→after node count and the `/Rect` pair.
 const APPLIED_SUFFIX: &str = "-applied";
-/// The `⊗` slot in the status bar. `app::status::decline` draws into it and
+/// The `⊗` slot in the status bar. `pdfcer_gui_decline` draws into it and
 /// publishes it as a `ui-rect` on the frame it draws.
 const DECLINE_REGION: &str = "status-group:decline";
 /// `command-declined id=view.tool_node reason=…` — the `A` chord was refused.

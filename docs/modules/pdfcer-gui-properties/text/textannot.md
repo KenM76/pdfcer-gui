@@ -23,7 +23,7 @@ Title case with a space, not the `/Name` spelling. The PDF carries
 `/NewParagraph`; the operator is choosing a picture, not a name object, and
 a chooser listing the run-together form would be showing them the file
 format. The same rule [`stamp_label`] follows, and the same rule
-`text::commands` states for every label in this shell.
+`pdfcer_gui_commandtext::text` states for every label in this shell.
 
 # No catch-all, unlike [`stamp_label`], and the difference is the enum
 
@@ -43,5 +43,5 @@ the other side, by list rather than by prose.
 
 *"Icon"* rather than *"Name"*. `/Name` is the format's word for the key
 and it is also the word for four other things in a PDF; the operator is
-picking a picture. `text::commands`' standing rule: a label is the
+picking a picture. `pdfcer_gui_commandtext::text`' standing rule: a label is the
 operator's vocabulary and an id is the format's.

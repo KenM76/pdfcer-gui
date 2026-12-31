@@ -231,8 +231,37 @@ pub fn exact_region(canvas: (f64, f64, f64, f64), frame: PageFrame) -> Rect {
     Rect::from_corners(ax, ay, bx, by)
 }
 
+/// The rectangle a region's raster actually covers, in PDF user space.
+///
+/// The engine grows the asked region outward to whole device pixels at `scale`
+/// (device pixels per point), so the picture is up to one pixel larger on each
+/// side. Place a region picture at **this** rectangle: placed at the asked one
+/// it is shrunk to fit, and content drifts from the overlays by up to a pixel.
+///
+/// Returns `region` unchanged where the engine would refuse the raster.
+#[must_use]
+pub fn rasterised_region(page: &Page, scale: f32, region: Rect) -> Rect {
+    let Some(geometry) = pdfcer_render::region_base_geometry(page, scale, region) else {
+        return region;
+    };
+    // `ctm64` maps user space to pixels of the region's own pixmap; its inverse
+    // gives the pixmap's corners. The `f32` twin is too coarse at deep zoom.
+    let m = geometry.ctm64;
+    let det = m.sx * m.sy - m.kx * m.ky;
+    if det == 0.0 || !det.is_finite() {
+        return region;
+    }
+    let user = |px: f64, py: f64| {
+        let (dx, dy) = (px - m.tx, py - m.ty);
+        ((m.sy * dx - m.kx * dy) / det, (m.sx * dy - m.ky * dx) / det)
+    };
+    let (ax, ay) = user(0.0, 0.0);
+    let (bx, by) = user(f64::from(geometry.width), f64::from(geometry.height));
+    Rect::from_corners(ax, ay, bx, by)
+}
+
 /// Where a region's raster belongs on screen, given where the whole page would
-/// have been drawn.
+/// have been drawn. Pass the [`rasterised_region`], not the asked one.
 #[must_use]
 pub fn region_on_screen(
     region: Rect,
@@ -476,13 +505,11 @@ mod tests {
             // converted.
             let (qx0, qy0, qx1, qy1) = crate::rasterstrategy::region_for(visible);
 
-            // Half a pixel. The engine floors and ceils its device corners
-            // to whole pixels, so an exact conversion still lands within one;
-            // the defect this test exists for is off by hundreds.
-            let tol = 1.0_f64;
+            // The engine grows each edge outward to a whole pixel, so every
+            // edge is outside the asked one by less than a pixel.
+            let outward = |by: f64| (-1e-3..1.0).contains(&by);
             assert!(
-                (f64::from(geometry.x0) - qx0).abs() <= tol
-                    && (f64::from(geometry.y0) - qy0).abs() <= tol,
+                outward(qx0 - f64::from(geometry.x0)) && outward(qy0 - f64::from(geometry.y0)),
                 "{name}: the engine will rasterize from device ({}, {}) but the canvas is looking \
                  at ({qx0:.3}, {qy0:.3}) — the operator would be shown a different part of the \
                  page. region={region:?}",
@@ -490,8 +517,8 @@ mod tests {
                 geometry.y0
             );
             assert!(
-                (f64::from(geometry.width) - (qx1 - qx0)).abs() <= tol + 1.0
-                    && (f64::from(geometry.height) - (qy1 - qy0)).abs() <= tol + 1.0,
+                outward(f64::from(geometry.x0) + f64::from(geometry.width) - qx1)
+                    && outward(f64::from(geometry.y0) + f64::from(geometry.height) - qy1),
                 "{name}: the engine will make a {}×{} raster for a window that is {:.3}×{:.3} — \
                  the texture is drawn into a rect of the SECOND shape, so the picture comes out \
                  stretched. region={region:?}",
@@ -501,6 +528,71 @@ mod tests {
                 qy1 - qy0
             );
         }
+    }
+
+    /// A real page carrying `crop`, `rotate` and `user_unit`.
+    fn sheet(crop: Rect, rotate: u16, user_unit: f64) -> Page {
+        use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+        let mut page = open_fixture(FOUR_PAGES).pages[0].clone();
+        page.crop_box = crop;
+        page.rotate = rotate;
+        page.user_unit = user_unit;
+        page
+    }
+
+    /// How far, in screen pixels, a picture placed at `placed` shows the page
+    /// point `at` from where the page itself puts it, at `scale` pixels per
+    /// canvas point. The oracle is the engine's own page-to-pixel matrix.
+    fn misplacement(page: &Page, scale: f32, asked: Rect, placed: Rect, at: (f64, f64)) -> f64 {
+        let frame = PageFrame::of(page);
+        let (w, h) = frame.extent_pts();
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h) * scale);
+        let shown = region_on_screen(placed, (w, h), frame, screen);
+        let g = pdfcer_render::region_base_geometry(page, scale, asked).expect("a raster");
+        let m = g.ctm64;
+        let px = m.sx * at.0 + m.kx * at.1 + m.tx;
+        let py = m.ky * at.0 + m.sy * at.1 + m.ty;
+        let in_picture = (
+            f64::from(shown.min.x) + px / f64::from(g.width) * f64::from(shown.width()),
+            f64::from(shown.min.y) + py / f64::from(g.height) * f64::from(shown.height()),
+        );
+        let (cx, cy) = frame.user_to_canvas(at.0, at.1);
+        let on_page = (cx * f64::from(scale), cy * f64::from(scale));
+        (in_picture.0 - on_page.0).hypot(in_picture.1 - on_page.1)
+    }
+
+    /// **A region picture lands on the page it is a picture of**, at 1,000 %,
+    /// on every rotation, an offset crop and a doubled `/UserUnit`.
+    #[test]
+    fn a_region_picture_is_placed_where_the_engine_drew_it() {
+        let crop = Rect::from_corners(20.0, 35.0, 632.0, 827.0);
+        let asked = Rect::from_corners(100.043, 200.071, 180.022, 255.018);
+        let mut worst_asked = 0.0_f64;
+        for (rotate, user_unit) in [(0, 1.0), (90, 1.0), (180, 1.0), (270, 1.0), (0, 2.0)] {
+            let page = sheet(crop, rotate, user_unit);
+            let drawn = rasterised_region(&page, 10.0, asked);
+            for at in [(101.0, 201.0), (179.0, 254.0), (140.0, 230.0)] {
+                let off = misplacement(&page, 10.0, asked, drawn, at);
+                assert!(
+                    off < 0.02,
+                    "/Rotate {rotate}, /UserUnit {user_unit}: {at:?} is drawn {off:.3} px away"
+                );
+                worst_asked = worst_asked.max(misplacement(&page, 10.0, asked, asked, at));
+            }
+        }
+        // The control: the asked rectangle really would have been wrong here.
+        assert!(
+            worst_asked > 0.3,
+            "the fixture region is pixel-aligned, so this test measured nothing: {worst_asked}"
+        );
+    }
+
+    /// A region the engine refuses keeps the asked rectangle.
+    #[test]
+    fn a_refused_region_keeps_the_rectangle_it_asked_for() {
+        let page = sheet(Rect::from_corners(0.0, 0.0, 612.0, 792.0), 0, 1.0);
+        let asked = Rect::from_corners(1.0, 1.0, 2.0, 2.0);
+        assert_eq!(rasterised_region(&page, 0.0, asked), asked);
     }
 
     /// **The two conversions are inverses on every rotation**, which is the

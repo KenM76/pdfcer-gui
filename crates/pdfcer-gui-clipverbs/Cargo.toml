@@ -21,10 +21,10 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
-pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+pdfcer-gui-pagedialogs = { path = "../pdfcer-gui-pagedialogs" }
 pdfcer-gui-panels = { path = "../pdfcer-gui-panels" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
-pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar" }
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
 egui.workspace = true
 pdfcer-forms.workspace = true
@@ -35,4 +35,4 @@ pdfcer-pageops.workspace = true
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
-pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }

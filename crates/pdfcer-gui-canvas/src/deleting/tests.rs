@@ -35,13 +35,13 @@
 
 use super::{DeleteSubject, action, subject};
 use pdfcer_gui_base::canvastarget::TargetId;
+use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::refusals::delete::Refusal;
 use pdfcer_gui_base::subactions::VectorAction;
 use pdfcer_gui_base::{
     selectionidentity::{ClickHit, SelectionLevel},
     selectionstate::SelectionState,
 };
-use pdfcer_gui_objects::provider::ObjectModelProvider;
 use pdfcer_model::content::ContentStream;
 use pdfcer_vector::{Matrix, NoXObjects, decompose};
 // The renderer's own transform type, named through the crate that defines it
@@ -449,7 +449,7 @@ fn nothing_selected_is_its_own_refusal() {
     let selection = SelectionState::default();
     assert_eq!(subject(&selection, 0, None), Err(Refusal::NothingSelected));
     assert!(
-        pdfcer_gui_objects::text::deleting::refusal(Refusal::NothingSelected).is_none(),
+        pdfcer_gui_objectverbs::text::deleting::refusal(Refusal::NothingSelected).is_none(),
         "a state the operator can see must not be narrated"
     );
 }

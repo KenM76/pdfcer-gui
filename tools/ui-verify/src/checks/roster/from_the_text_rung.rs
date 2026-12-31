@@ -509,6 +509,8 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         // reached with a repository fixture, and measured.
         Box::new(raster_wall::TheRasterWallStopsTheZoomInsteadOfPaintingAnError),
         Box::new(deep_pan::PanningAtDeepZoomStaysWhereItWasPut),
+        // Where the region picture is, once the ones above say it is drawn.
+        Box::new(deep_zoom_alignment::ThePictureStaysUnderItsMarksAtDeepZoom),
         // O186 stage one, LAST of the deep-tier cluster and deliberately
         // so. Everything above it proves the deep tier draws, rasterizes and
         // pans; this one proves the view cannot be carried off the sheet
@@ -598,6 +600,7 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         // painter.
         Box::new(preview_width::ADragPreviewDoesNotThickenWithZoom),
         Box::new(bezier_handle::BezierHandleDragChangesACurve),
+        Box::new(handle_grab_offset::AHandleGrabbedOffCentreDoesNotJump),
         // The three deeper-rung deletes. The first two share `bezier_handle`'s
         // fixture; the third needs a text object holding SEVERAL runs and SKIPs
         // without one, because the property it asserts is that deleting one

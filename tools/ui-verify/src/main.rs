@@ -103,6 +103,11 @@ fn harness_source_roots() -> Vec<PathBuf> {
         ui_verify_security::SOURCE_DIR,
         ui_verify_ocr::SOURCE_DIR,
         ui_verify_fonts::SOURCE_DIR,
+        ui_verify_navigation::SOURCE_DIR,
+        ui_verify_optimize::SOURCE_DIR,
+        ui_verify_export::SOURCE_DIR,
+        ui_verify_clipboard::SOURCE_DIR,
+        ui_verify_prepress::SOURCE_DIR,
     ]
     .into_iter()
     .map(PathBuf::from)

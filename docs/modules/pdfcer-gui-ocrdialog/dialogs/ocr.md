@@ -50,8 +50,8 @@ read as whole.
   ([`ocr/catalog.md`](../../pdfcer-gui-ocr/ocr/catalog.md)).
 - `ocr_reading`: word lists and read-by-layout, offered only where the chosen
   model takes them (`ocr::reading_offer`, traced `ocr-reading-offer`).
-- `page_scope`: the page radios, shared with Remove OCR text
-  ([`page_scope.md`](page_scope.md)).
+- `pdfcer_gui_pagescope::page_scope`: the page radios
+  ([`page_scope.md`](../../pdfcer-gui-pagescope/page_scope.md)).
 - The word-list picker is the app's: the window asks through `host::Host`
   (`words_answered`, `pick_words`), which `pdfcer-gui`'s `dialogs::ocrhost::HOST`
   supplies, because the scripted answer and the native file dialog belong to

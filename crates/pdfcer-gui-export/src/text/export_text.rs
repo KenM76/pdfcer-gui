@@ -170,7 +170,7 @@ pub fn no_text_at_all(pages: usize) -> String {
         format!("None of those {pages} pages carries any text pdfcer can read")
     };
     // "Recognise text, on the File tab" rather than the ribbon-path
-    // spelling with a `▸` in it. `pdfcer_gui_pages::text::dropped` records the same
+    // spelling with a `▸` in it. `pdfcer_gui_pagedialogs::text::dropped` records the same
     // refusal and the reason binds hardest here: `text::glyphs` proves the
     // font stack cannot draw that codepoint, so it renders as a substitution
     // box — and a box is the worst possible thing to put in the one sentence

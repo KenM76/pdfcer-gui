@@ -182,25 +182,20 @@ pub enum GestureOutcome {
     },
     /// A **Bézier handle** drag.
     ///
-    /// # Why this carries the pointer's CANVAS POSITION and the others carry
-    /// a delta
+    /// # Two points rather than a delta
     ///
-    /// Because `EditSession::move_handle` takes the control point's **new
-    /// position**, not a displacement — and it takes it in PDF user space,
-    /// which means the conversion has to happen against the frame's own
-    /// mapping. A delta would make the caller reconstruct "where the handle
-    /// started" in order to add to it, and the only thing that knows where it
-    /// started is the decomposition the caller already has to ask for.
-    ///
-    /// So the outcome carries where the pointer *is*, the caller converts once,
-    /// and the handle ends up under the cursor — which is also what the
-    /// operator expects, and what a delta-based implementation gets subtly
-    /// wrong the moment the press was a pixel or two off the handle's centre.
+    /// `EditSession::move_handle` takes the control point's **new position**,
+    /// so the consumer looks up where the handle is and adds `at - from`. That
+    /// keeps the pointer's offset from the handle's centre: placing the handle
+    /// at the pointer makes it jump on the press by up to the grab radius
+    /// (`drag-moves` D8).
     Handle {
         /// The anchor, object-scoped.
         node: usize,
         /// Arriving or leaving.
         handle: pdfcer_vector::Handle,
+        /// Where the press landed, in canvas space.
+        from: egui::Pos2,
         /// Where the pointer is now, in canvas space.
         at: egui::Pos2,
         /// Draw, or commit.
@@ -459,8 +454,7 @@ impl Drag {
             DragKind::Handle { node, handle } => GestureOutcome::Handle {
                 node,
                 handle,
-                // `latest`, not `origin + delta` — the same number by
-                // construction, and the one that says what it means.
+                from: self.origin,
                 at: self.latest,
                 phase,
             },

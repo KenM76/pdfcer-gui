@@ -15,7 +15,7 @@ use pdfcer_model::page_tree::Rect;
 use crate::text::region as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_ocrdialog::dialogs::page_scope::{PageScope, Scope};
+use pdfcer_gui_pagescope::page_scope::{PageScope, Scope};
 
 /// The window's body.
 pub const REGION_BODY: &str = "redact_outside.body"; // ui-text-exempt: trace region name, never displayed

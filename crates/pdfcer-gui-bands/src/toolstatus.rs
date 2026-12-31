@@ -159,7 +159,7 @@ fn pointer_sentence(ctx: &egui::Context, sweeps_text: bool) -> &'static str {
 /// that asked for the placement hides itself.
 fn place_sentence(kind: PlaceKind) -> &'static str {
     match kind {
-        PlaceKind::Image => pdfcer_gui_objects::text::placing::armed_instruction(),
+        PlaceKind::Image => pdfcer_gui_objectverbs::text::placing::armed_instruction(),
         PlaceKind::Link => pdfcer_gui_properties::text::linkedit::armed_instruction(),
     }
 }

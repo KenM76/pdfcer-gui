@@ -83,8 +83,7 @@ members = [
     "crates/pdfcer-align",
     # pdfcer-gui-align — the Align and Distribute panel and on-canvas handles.
     "crates/pdfcer-gui-align",
-    # pdfcer-gui-print — printing's logic and wording, paired with the engine's
-    # pdfcer-print.
+    # pdfcer-gui-print — the spooler adapter over the engine's pdfcer-print.
     "crates/pdfcer-gui-print",
     # pdfcer-gui-printdialog — the Print window and Printer's marks; beside
     # pdfcer-gui-print because it depends on base and that one cannot.
@@ -94,7 +93,7 @@ members = [
     "crates/pdfcer-gui-signdialog",
     # pdfcer-gui-optimize — Save a compacted copy and Make pictures smaller.
     "crates/pdfcer-gui-optimize",
-    # pdfcer-gui-ocrdialog — Straighten and Enlarge scans, Recognise text, Remove OCR text;
+    # pdfcer-gui-ocrdialog — Recognise text, Remove OCR text, Manage OCR models;
     # beside pdfcer-gui-ocr because base depends on that one.
     "crates/pdfcer-gui-ocrdialog",
     # pdfcer-gui-funnel — the edit funnel's pointers, shared by every feature
@@ -146,7 +145,7 @@ members = [
     "crates/pdfcer-gui-canvas",
     # pdfcer-gui-panels — the dock's panel bodies and the panel host; above the canvas, below the app.
     "crates/pdfcer-gui-panels",
-    # pdfcer-gui-statusbar — the status bar and the decline narrator; above the canvas, below the app.
+    # pdfcer-gui-statusbar — the status bar; above the canvas, below the app.
     "crates/pdfcer-gui-statusbar",
     # pdfcer-gui-settings — the Settings window; above base and files.
     "crates/pdfcer-gui-settings",
@@ -168,6 +167,34 @@ members = [
     "crates/pdfcer-gui-clipverbs",
     # pdfcer-gui-formatverbs — the Format tab's commands; above the status bar, below the app.
     "crates/pdfcer-gui-formatverbs",
+    # pdfcer-gui-pagescope — the page selection, page-range syntax and scope radios; above foundation, below base.
+    "crates/pdfcer-gui-pagescope",
+    # pdfcer-gui-prepress — the prepress windows, soft proof and the Preflight panel; above base and pagescope.
+    "crates/pdfcer-gui-prepress",
+    # pdfcer-gui-commandtext — every command's name and tooltip; above foundation, below base.
+    "crates/pdfcer-gui-commandtext",
+    # pdfcer-gui-find — Find: the query, its hits and the bar; above base, below the text editor.
+    "crates/pdfcer-gui-find",
+    # pdfcer-gui-formdialogs — the form windows and the form-field verbs; above forms.
+    "crates/pdfcer-gui-formdialogs",
+    # pdfcer-gui-pagedialogs — the page windows and the page verbs; above pages.
+    "crates/pdfcer-gui-pagedialogs",
+    # pdfcer-gui-decline — why a gesture or a command did nothing; above the canvas and the text editor, below the status bar.
+    "crates/pdfcer-gui-decline",
+    # pdfcer-gui-deskew — Straighten scans and Enlarge scans; above base and pagescope.
+    "crates/pdfcer-gui-deskew",
+    # pdfcer-gui-objectverbs — the verbs that change page objects; above moves, properties and optimize.
+    "crates/pdfcer-gui-objectverbs",
+    # pdfcer-gui-printlayout — print geometry, imposition and the Print window's wording; above print.
+    "crates/pdfcer-gui-printlayout",
+    # pdfcer-gui-fontembed — the Embed fonts and Unembed fonts windows; above base.
+    "crates/pdfcer-gui-fontembed",
+    # pdfcer-gui-privacy — Remove metadata, Purge passwords and the weak-encryption notices; above base.
+    "crates/pdfcer-gui-privacy",
+    # pdfcer-gui-rulers — the canvas rulers and guides; above base, below the canvas.
+    "crates/pdfcer-gui-rulers",
+    # pdfcer-gui-textprops — the Properties panel's text rows; above textedit and properties.
+    "crates/pdfcer-gui-textprops",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",
@@ -186,6 +213,11 @@ members = [
     "tools/ui-verify-security",
     "tools/ui-verify-ocr",
     "tools/ui-verify-fonts",
+    "tools/ui-verify-navigation",
+    "tools/ui-verify-optimize",
+    "tools/ui-verify-export",
+    "tools/ui-verify-clipboard",
+    "tools/ui-verify-prepress",
     # ui-verify-pixels — the harness's pixel oracle, std only.
     "tools/ui-verify-pixels",
 ]

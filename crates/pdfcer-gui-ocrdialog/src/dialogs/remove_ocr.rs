@@ -16,7 +16,7 @@ use crate::text::ocr as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 
-use super::page_scope::PageScope;
+use pdfcer_gui_pagescope::page_scope::PageScope;
 
 /// The window body.
 pub const REGION_BODY: &str = "remove-ocr.body"; // ui-text-exempt: trace region name, never displayed

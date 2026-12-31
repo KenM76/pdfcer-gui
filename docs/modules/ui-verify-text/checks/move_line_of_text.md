@@ -78,7 +78,7 @@ the same line reports `n=9`.
 | line | question it answers | who writes it |
 |---|---|---|
 | `canvas-move-declined` | did the gesture reach the move rules, and refuse for the reason this check is about? | `pdfcer_gui_canvas::moving`, holding `&OpenDoc` |
-| `canvas-decline-recorded` | did the refusal's **sentence** cross the `Action` boundary and reach the store? | `pdfcer_gui_statusbar::decline::canvas`, holding `&mut` |
+| `canvas-decline-recorded` | did the refusal's **sentence** cross the `Action` boundary and reach the store? | `pdfcer_gui_decline::canvas`, holding `&mut` |
 | `status-group:decline` | was it **drawn**, on a frame, where he could read it? | `pdfcer_gui_statusbar::disclosure` |
 
 **That is a chain measurement, not the application agreeing with
@@ -134,7 +134,7 @@ A check that has never been seen to fail is not evidence.
 5. **Restore from the byte copy**, rebuild, confirm the PASS returns.
 
 A second, cheaper plant exercises the third link on its own: in
-`pdfcer_gui_statusbar::decline::show`, return before `disclosure_line` publishes
+`pdfcer_gui_decline::show`, return before `disclosure_line` publishes
 `REGION_DECLINE`. All three declining aims should then fail on the
 *region* while still reporting the right `canvas-decline-recorded` token —
 which is the one outcome that separates "recorded but never drawn" from
@@ -188,7 +188,7 @@ armed, the first click would select the whole text object and the Points
 tool's own branch would then be entering an object it did not pick.
 
 It also does the check a second favour, and the check depends on it.
-Arming the tool is a **command**, and `pdfcer_gui_statusbar::decline::retire` runs
+Arming the tool is a **command**, and `pdfcer_gui_decline::retire` runs
 at the top of `dispatch_command` — so any decline left on the bar by an
 earlier gesture is cleared before this one starts. That is what makes the
 "nothing on the bar before the drag" control below assertable rather than

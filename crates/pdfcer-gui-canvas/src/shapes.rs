@@ -8,7 +8,7 @@ use egui::{Painter, Pos2, Stroke};
 use pdfcer_vector::{Matrix, Point, Segment, Subpath, VectorObject};
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
-use pdfcer_gui_objects::provider::{ObjectModelProvider, TargetId};
+use pdfcer_gui_base::objectprovider::{ObjectModelProvider, TargetId};
 
 /// How many objects a preview will carry before it gives up.
 const MAX_OBJECTS: usize = 64;

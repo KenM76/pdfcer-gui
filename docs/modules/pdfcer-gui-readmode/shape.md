@@ -54,7 +54,7 @@ a meaningful state rather than a contradiction.
 
 # 2. What read mode hides, and the one thing it deliberately does not
 
-[`crate::text::commands::view_read_mode`] is the promise the operator is
+[`pdfcer_gui_commandtext::text::view_read_mode`] is the promise the operator is
 shown, and it is the specification this keeps:
 
 > *Hide the ribbon and the panels and give the whole window to the page

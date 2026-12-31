@@ -145,7 +145,7 @@ hard-coded button is not a duplication of anything in this file.
 
 Nowhere in this module, and nowhere in [`crate::text::menus`] either.
 Every row's label and tooltip is the **command's**, from
-[`crate::text::commands`], because a context menu carries the same
+[`pdfcer_gui_commandtext::text`], because a context menu carries the same
 commands again and a second copy of "Delete" is a second copy that can
 drift. [`crate::text::menus`]' header carries the full argument and the
 list of what *would* land there.

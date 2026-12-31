@@ -8,12 +8,12 @@
 use pdfcer_vector::Point;
 
 use super::{MoveContext, MoveSubject, PageDelta, Refusal};
+use pdfcer_gui_base::objectprovider::PartKind;
 use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
 use pdfcer_gui_base::{
     selectionidentity::{Selection, SelectionLevel},
     selectionstate::SelectionState,
 };
-use pdfcer_gui_objects::provider::PartKind;
 
 /// Which verb a move drag on this selection would reach, or why it reaches
 /// none. A zero-travel drag is still eligible; [`action`] declines it.

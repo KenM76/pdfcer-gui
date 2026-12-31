@@ -159,7 +159,7 @@ pub mod clipboard {
         /// assemble is a fact about *the selection*, and this is a fact about *the
         /// document*, true of every annotation in it until the signature or the
         /// encryption goes. The sentence is on the status row already, put there by
-        /// `pdfcer_gui_statusbar::decline`, which is the same surface the three other doors
+        /// `pdfcer_gui_decline`, which is the same surface the three other doors
         /// onto this verb use.
         DeleteRefused(super::annotdelete::Refusal),
         /// **The clipboard could not carry it, so the cut was refused before

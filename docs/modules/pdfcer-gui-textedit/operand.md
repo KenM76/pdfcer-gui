@@ -63,11 +63,11 @@ Rung 2's operand is `first_run..=last_run` derived from the object's
 the same buffer. That is byte-range containment — exact, total, and the same
 fact the pinned edit path already stakes every restyle on. It is **not** a
 bounding-box overlap, which is the geometric inference
-[`pdfcer_gui_textedit::props::text`]'s header refuses by name because it
+[`pdfcer_gui_textprops::selected`]'s header refuses by name because it
 restyles text the operator did not select, silently, in a file they then
 send to somebody.
 
-[`pdfcer_gui_textedit::props::textobject`] has shipped exactly this join
+[`pdfcer_gui_textprops::textobject`] has shipped exactly this join
 since O89, for the colour swatch alone. This module is that join lifted out
 of one panel so the ribbon, the dispatch arm and the panel all read it from
 one place — which is the rule [`pdfcer_gui_formatverbs::format`]'s own note
@@ -108,7 +108,7 @@ calls text cannot disagree.
 
 ### `enum Source`
 
-[`pdfcer_gui_textedit::props::textobject`] draws nothing when a sweep is live
+[`pdfcer_gui_textprops::textobject`] draws nothing when a sweep is live
 (the swept editor is drawing the same controls one row above), and
 [`pdfcer_gui_bands::fontband`] stamps its read-back cache on the object index when
 there is one. A bare `(page, runs)` would make both of those guess.
@@ -137,7 +137,7 @@ deciding which of the operator's shapes they meant.
 ### `fn swept`
 
 Its own function because three callers ask it and one of them —
-[`pdfcer_gui_textedit::props::textobject`] — asks it in order to *stand
+[`pdfcer_gui_textprops::textobject`] — asks it in order to *stand
 down*. The staleness gate belongs with the data: a run ordinal resolved
 against an older epoch restyles the **wrong text**, silently.
 
@@ -148,8 +148,8 @@ against an older epoch restyles the **wrong text**, silently.
 Rung 2 runs one page extraction with provenance capture on, plus one block
 recognition — **392 ms on the operator's benchmark sheet**. Every per-frame
 caller holds it behind a `(page, object, edit epoch)` stamp, as
-[`pdfcer_gui_textedit::props::textobject`] and
-[`pdfcer_gui_textedit::props::text`] already do and for the same measured
+[`pdfcer_gui_textprops::textobject`] and
+[`pdfcer_gui_textprops::selected`] already do and for the same measured
 reason. The per-press callers — [`pdfcer_gui_formatverbs::format`]'s Font arm
 — pay it once per operator gesture, which is what a gesture is for.
 
@@ -170,7 +170,7 @@ sixty times a second do not ask *it*. They ask this, which answers from a
 three-part stamp and calls the resolver only when the stamp moves.
 
 It is stored as a field of
-[`pdfcer_gui_textedit::props::text::TextStyleDraft`] — the draft the ribbon
+[`pdfcer_gui_textprops::selected::TextStyleDraft`] — the draft the ribbon
 band and the Properties panel already **share one instance of** — so both
 font surfaces are served by a single read. That was the deciding argument
 for putting the storage there rather than giving this module a cache of its

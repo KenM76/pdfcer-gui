@@ -1,13 +1,13 @@
 # pdfcer-gui-objects: the Objects panel. The page's object tree, its rows,
-# the layer headings, the placed-drawing and decomposition disclosures, and
-# the Insert-image window with its offer to point at the page.
+# the layer headings, the placed-drawing and decomposition disclosures. The
+# verbs that change what it lists are pdfcer-gui-objectverbs.
 # `pdfcer-gui` re-exports it at `panels::objects` and keeps the halves that name
 # the panel host, the menu document or the dispatch.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
 [package]
 name = "pdfcer-gui-objects"
-description = "The pdfcer-gui Objects panel and Insert-image window."
+description = "The pdfcer-gui Objects panel."
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -15,32 +15,16 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
-# The edit funnel the verbs run through, the fold, the mixed move and the
-# picture tally: none of them depends on this crate.
-pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
-pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
-pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
-pdfcer-gui-optimize = { path = "../pdfcer-gui-optimize" }
-pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-annot.workspace = true
-pdfcer-dimension.workspace = true
-pdfcer-import.workspace = true
 pdfcer-model.workspace = true
-pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
-pdfcer-edit-error.workspace = true
-pdfcer-session.workspace = true
-pdfcer-text-edit.workspace = true
 pdfcer-vector.workspace = true
-
-[features]
-# `svg-import`: placing an SVG as vector content (`Picture::Svg`).
-svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import"]
 
 [dev-dependencies]
 # The row-width tests measure real glyphs; alone, egui carries no font.
 egui = { workspace = true, features = ["default_fonts"] }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }

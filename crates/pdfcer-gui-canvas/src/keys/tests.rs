@@ -173,8 +173,8 @@ fn an_arrow_key_reaches_the_nudge_through_canvas_keys() {
 /// two claimants.**
 #[test]
 fn delete_removes_a_selected_form_field_and_nothing_else() {
+    use pdfcer_gui_base::fieldaction::FieldAction;
     use pdfcer_gui_base::opendoc::SelectedField;
-    use pdfcer_gui_forms::actions::FieldAction;
 
     let field = SelectedField {
         field: "Check1".to_owned(),
@@ -283,8 +283,8 @@ fn delete_does_not_act_on_a_form_field_whose_deletion_would_be_refused() {
 /// what makes the test above evidence rather than a tautology.
 #[test]
 fn delete_acts_on_a_form_field_when_the_gate_is_open() {
+    use pdfcer_gui_base::fieldaction::FieldAction;
     use pdfcer_gui_base::opendoc::SelectedField;
-    use pdfcer_gui_forms::actions::FieldAction;
 
     let field = SelectedField {
         field: "Check1".to_owned(),

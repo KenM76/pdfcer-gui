@@ -251,7 +251,7 @@ same day), so the pin below is free by the time this runs.
 
 # Why the refused character comes back rather than being reported here
 
-Because this module is inside `canvas::`, and `pdfcer_gui_statusbar::decline` is
+Because this module is inside `canvas::`, and `pdfcer_gui_decline` is
 `pub(super)` inside `crate::app` for a reason its own header states: *"a
 decline is written by the one dispatcher and read by the one bar."* The
 keystroke handler raises an `Action` instead, exactly as

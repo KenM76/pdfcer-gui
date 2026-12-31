@@ -63,8 +63,10 @@ pub fn route<'a>(ask: &Ask<'a>) -> Route<'a> {
             return Route::FieldRefused(field);
         }
         return Route::Fields(
-            pdfcer_gui_forms::actions::FieldAction::delete_selected(ask.field_set.all(Some(field)))
-                .map(Action::Field),
+            pdfcer_gui_base::fieldaction::FieldAction::delete_selected(
+                ask.field_set.all(Some(field)),
+            )
+            .map(Action::Field),
         );
     }
     if ask.author_markup

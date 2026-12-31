@@ -3,7 +3,7 @@
 The body of `edit.redact_apply`, and the **irreversible** half of the
 redaction feature. Its reversible twin is [`crate::panels::redact`], and the
 split between them is the distinction
-`crate::text::commands::edit_redact`'s shipped tooltip already draws:
+`pdfcer_gui_commandtext::text::edit_redact`'s shipped tooltip already draws:
 *"Marking is reversible; applying is not."*
 
 This is the only surface in pdfcer-gui that commits an operation nothing can

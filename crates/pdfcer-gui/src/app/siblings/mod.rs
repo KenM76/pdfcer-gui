@@ -355,7 +355,7 @@ impl PdfcerApp {
         if let Err(why) = reply.result {
             // ui-text-exempt: diagnostic trace, never displayed
             crate::diag::trace(|| format!("window-move-refused to={} why={why:?}", reply.pid));
-            pdfcer_gui_statusbar::decline::record_window_move(WindowMoveRefusal::NotSent(why));
+            pdfcer_gui_decline::record_window_move(WindowMoveRefusal::NotSent(why));
             return;
         }
         crate::diag::trace(|| {
@@ -401,7 +401,7 @@ impl PdfcerApp {
     /// Pack the document in `slot`, or record why it cannot move.
     fn pack(&self, slot: usize) -> Option<Parcel> {
         self.parcel(slot, self.siblings.dir.as_deref())
-            .map_err(pdfcer_gui_statusbar::decline::record_window_move)
+            .map_err(pdfcer_gui_decline::record_window_move)
             .ok()
     }
 
@@ -447,7 +447,7 @@ impl PdfcerApp {
             }
             Err(e) => {
                 parcel::discard(&parcel.arrival);
-                pdfcer_gui_statusbar::decline::record_window_move(WindowMoveRefusal::NotStarted(
+                pdfcer_gui_decline::record_window_move(WindowMoveRefusal::NotStarted(
                     e.to_string(),
                 ));
             }
@@ -458,11 +458,11 @@ impl PdfcerApp {
     /// window, or ask which when there are several.
     pub(super) fn move_to_window(&mut self, ctx: &egui::Context, slot: usize) {
         if let Some(why) = self.refusal(slot) {
-            pdfcer_gui_statusbar::decline::record_window_move(why);
+            pdfcer_gui_decline::record_window_move(why);
             return;
         }
         match self.siblings.peers.as_slice() {
-            [] => pdfcer_gui_statusbar::decline::record_window_move(WindowMoveRefusal::NotSent(
+            [] => pdfcer_gui_decline::record_window_move(WindowMoveRefusal::NotSent(
                 t::no_other_window().to_owned(),
             )),
             [only] => self.send_to(ctx, &only.clone(), slot),

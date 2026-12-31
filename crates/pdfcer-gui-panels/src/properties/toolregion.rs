@@ -14,8 +14,8 @@ use pdfcer_gui_base::snapshotbox::SnapshotBox;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_canvas::region::{CROP, DELETE, REDACT, REDACT_OUTSIDE};
+use pdfcer_gui_commandtext::text as c;
 use pdfcer_gui_redact::text::region as t;
-use pdfcer_gui_textedit::text::commands as c;
 
 /// The block.
 pub const REGION_BLOCK: &str = "properties.tool.region"; // ui-text-exempt: trace region name, never displayed

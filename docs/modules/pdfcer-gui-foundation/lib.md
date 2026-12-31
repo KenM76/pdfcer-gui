@@ -15,7 +15,7 @@ that a feature crate needs. Nothing goes here just because it is a leaf. A leaf
 no feature crate needs stays in `pdfcer-gui-base`.
 
 **Paths are unchanged for callers.** `pdfcer-gui-base` re-exports `diag`,
-`secret` and `units` at its root and `CommandText` from `text::commands`. So
+`secret` and `units` at its root and `CommandText` from `pdfcer_gui_commandtext::text`. So
 `crate::diag::trace` inside base and `pdfcer_gui_base::diag` in the top crate
 both resolve as before.
 

@@ -3299,12 +3299,18 @@ dependencies = [
  "pdfcer-gui-canvas",
  "pdfcer-gui-chrome",
  "pdfcer-gui-clipverbs",
+ "pdfcer-gui-commandtext",
  "pdfcer-gui-compare",
+ "pdfcer-gui-decline",
+ "pdfcer-gui-deskew",
  "pdfcer-gui-docprops",
  "pdfcer-gui-export",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-files",
+ "pdfcer-gui-find",
+ "pdfcer-gui-fontembed",
  "pdfcer-gui-formatverbs",
+ "pdfcer-gui-formdialogs",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
@@ -3313,14 +3319,19 @@ dependencies = [
  "pdfcer-gui-measure",
  "pdfcer-gui-moves",
  "pdfcer-gui-objects",
+ "pdfcer-gui-objectverbs",
  "pdfcer-gui-ocrdialog",
  "pdfcer-gui-optimize",
  "pdfcer-gui-outward",
+ "pdfcer-gui-pagedialogs",
  "pdfcer-gui-pages",
  "pdfcer-gui-panels",
  "pdfcer-gui-prefs",
+ "pdfcer-gui-prepress",
  "pdfcer-gui-print",
  "pdfcer-gui-printdialog",
+ "pdfcer-gui-printlayout",
+ "pdfcer-gui-privacy",
  "pdfcer-gui-properties",
  "pdfcer-gui-readmode",
  "pdfcer-gui-redact",
@@ -3331,6 +3342,7 @@ dependencies = [
  "pdfcer-gui-statusbar",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
+ "pdfcer-gui-textprops",
  "pdfcer-gui-touch",
  "pdfcer-import",
  "pdfcer-metadata",
@@ -3435,10 +3447,11 @@ dependencies = [
  "pdfcer-gui-canvas",
  "pdfcer-gui-chrome",
  "pdfcer-gui-measure",
- "pdfcer-gui-objects",
+ "pdfcer-gui-objectverbs",
  "pdfcer-gui-pages",
  "pdfcer-gui-properties",
  "pdfcer-gui-textedit",
+ "pdfcer-gui-textprops",
  "pdfcer-model",
  "pdfcer-settings",
 ]
@@ -3468,8 +3481,8 @@ dependencies = [
  "pdfcer-gui-align",
  "pdfcer-gui-foundation",
  "pdfcer-gui-ocr",
+ "pdfcer-gui-pagescope",
  "pdfcer-gui-prefs",
- "pdfcer-gui-print",
  "pdfcer-gui-readmode",
  "pdfcer-gui-sign",
  "pdfcer-gui-touch",
@@ -3530,20 +3543,21 @@ dependencies = [
  "pdfcer-edit-error",
  "pdfcer-forms",
  "pdfcer-gui-annots",
- "pdfcer-gui-attachments",
  "pdfcer-gui-base",
  "pdfcer-gui-bookmarks",
  "pdfcer-gui-chrome",
+ "pdfcer-gui-find",
  "pdfcer-gui-forms",
  "pdfcer-gui-layers",
  "pdfcer-gui-measure",
  "pdfcer-gui-moves",
- "pdfcer-gui-objects",
+ "pdfcer-gui-objectverbs",
  "pdfcer-gui-outward",
  "pdfcer-gui-pages",
  "pdfcer-gui-prefs",
  "pdfcer-gui-properties",
  "pdfcer-gui-redact",
+ "pdfcer-gui-rulers",
  "pdfcer-gui-siblings",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
@@ -3576,16 +3590,24 @@ dependencies = [
  "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-canvas",
+ "pdfcer-gui-decline",
  "pdfcer-gui-forms",
- "pdfcer-gui-pages",
+ "pdfcer-gui-pagedialogs",
  "pdfcer-gui-panels",
  "pdfcer-gui-prefs",
  "pdfcer-gui-properties",
- "pdfcer-gui-statusbar",
  "pdfcer-gui-textedit",
  "pdfcer-import",
  "pdfcer-model",
  "pdfcer-pageops",
+]
+
+[[package]]
+name = "pdfcer-gui-commandtext"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
 ]
 
 [[package]]
@@ -3598,8 +3620,42 @@ dependencies = [
  "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-pagescope",
  "pdfcer-model",
  "pdfcer-render",
+]
+
+[[package]]
+name = "pdfcer-gui-decline"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-annot",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-canvas",
+ "pdfcer-gui-textedit",
+ "pdfcer-gui-textprops",
+ "pdfcer-metadata",
+]
+
+[[package]]
+name = "pdfcer-gui-deskew"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-edit-error",
+ "pdfcer-gui-base",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-ocr",
+ "pdfcer-gui-pagescope",
+ "pdfcer-gui-prefs",
+ "pdfcer-ocr",
+ "pdfcer-session",
+ "pdfcer-text",
+ "pdfcer-vector",
 ]
 
 [[package]]
@@ -3607,7 +3663,6 @@ name = "pdfcer-gui-docprops"
 version = "0.1.0"
 dependencies = [
  "egui",
- "egui-shell",
  "pdfcer-attach",
  "pdfcer-core",
  "pdfcer-dimension",
@@ -3617,14 +3672,13 @@ dependencies = [
  "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-files",
+ "pdfcer-gui-fontembed",
  "pdfcer-gui-forms",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
- "pdfcer-gui-optimize",
  "pdfcer-metadata",
  "pdfcer-model",
  "pdfcer-password-history",
- "pdfcer-redact",
  "pdfcer-session",
 ]
 
@@ -3671,6 +3725,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcer-gui-find"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-forms",
+ "pdfcer-gui-base",
+ "pdfcer-gui-ocr",
+ "pdfcer-gui-prefs",
+ "pdfcer-model",
+ "pdfcer-text-edit",
+]
+
+[[package]]
+name = "pdfcer-gui-fontembed"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-fonts",
+ "pdfcer-fontsub",
+ "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+]
+
+[[package]]
 name = "pdfcer-gui-formatverbs"
 version = "0.1.0"
 dependencies = [
@@ -3679,10 +3759,34 @@ dependencies = [
  "pdfcer-forms",
  "pdfcer-gui-base",
  "pdfcer-gui-canvas",
+ "pdfcer-gui-decline",
  "pdfcer-gui-layers",
  "pdfcer-gui-properties",
- "pdfcer-gui-statusbar",
  "pdfcer-gui-textedit",
+ "pdfcer-gui-textprops",
+]
+
+[[package]]
+name = "pdfcer-gui-formdialogs"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-annot",
+ "pdfcer-core",
+ "pdfcer-edit-error",
+ "pdfcer-forms",
+ "pdfcer-gui-base",
+ "pdfcer-gui-files",
+ "pdfcer-gui-forms",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-prefs",
+ "pdfcer-gui-properties",
+ "pdfcer-model",
+ "pdfcer-render",
+ "pdfcer-session",
+ "pdfcer-xfa",
 ]
 
 [[package]]
@@ -3698,14 +3802,9 @@ dependencies = [
  "pdfcer-fonts",
  "pdfcer-forms",
  "pdfcer-gui-base",
- "pdfcer-gui-files",
  "pdfcer-gui-foundation",
- "pdfcer-gui-funnel",
  "pdfcer-gui-prefs",
- "pdfcer-gui-properties",
  "pdfcer-model",
- "pdfcer-render",
- "pdfcer-session",
  "pdfcer-xfa",
 ]
 
@@ -3804,6 +3903,20 @@ dependencies = [
  "egui-shell",
  "pdfcer-annot",
  "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-model",
+ "pdfcer-render",
+ "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-objectverbs"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-annot",
+ "pdfcer-core",
  "pdfcer-dimension",
  "pdfcer-edit-error",
  "pdfcer-gui-base",
@@ -3814,7 +3927,6 @@ dependencies = [
  "pdfcer-gui-properties",
  "pdfcer-import",
  "pdfcer-model",
- "pdfcer-render",
  "pdfcer-session",
  "pdfcer-text-edit",
  "pdfcer-vector",
@@ -3849,12 +3961,11 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-files",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-pagescope",
  "pdfcer-gui-prefs",
  "pdfcer-model",
  "pdfcer-ocr",
  "pdfcer-session",
- "pdfcer-text",
- "pdfcer-vector",
 ]
 
 [[package]]
@@ -3864,8 +3975,6 @@ dependencies = [
  "egui",
  "egui-shell",
  "pdfcer-core",
- "pdfcer-fonts",
- "pdfcer-fontsub",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-foundation",
@@ -3892,12 +4001,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "pdfcer-gui-pages"
+name = "pdfcer-gui-pagedialogs"
 version = "0.1.0"
 dependencies = [
  "egui",
  "egui-shell",
- "native-window",
  "pdfcer-core",
  "pdfcer-dimension",
  "pdfcer-edit-error",
@@ -3906,13 +4014,42 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-files",
  "pdfcer-gui-funnel",
+ "pdfcer-gui-pages",
+ "pdfcer-gui-pagescope",
  "pdfcer-gui-prefs",
+ "pdfcer-gui-printlayout",
  "pdfcer-model",
  "pdfcer-pagemarks",
  "pdfcer-pageops",
  "pdfcer-render",
  "pdfcer-settings",
  "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-pages"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "native-window",
+ "pdfcer-core",
+ "pdfcer-edit-error",
+ "pdfcer-gui-base",
+ "pdfcer-gui-pagescope",
+ "pdfcer-gui-prefs",
+ "pdfcer-model",
+ "pdfcer-pageops",
+ "pdfcer-render",
+ "pdfcer-settings",
+]
+
+[[package]]
+name = "pdfcer-gui-pagescope"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-gui-foundation",
 ]
 
 [[package]]
@@ -3933,6 +4070,7 @@ dependencies = [
  "pdfcer-gui-bookmarks",
  "pdfcer-gui-canvas",
  "pdfcer-gui-chrome",
+ "pdfcer-gui-commandtext",
  "pdfcer-gui-compare",
  "pdfcer-gui-docprops",
  "pdfcer-gui-forms",
@@ -3941,14 +4079,16 @@ dependencies = [
  "pdfcer-gui-measure",
  "pdfcer-gui-moves",
  "pdfcer-gui-objects",
+ "pdfcer-gui-objectverbs",
  "pdfcer-gui-pages",
- "pdfcer-gui-printdialog",
+ "pdfcer-gui-prepress",
  "pdfcer-gui-properties",
  "pdfcer-gui-redact",
  "pdfcer-gui-shelldialogs",
  "pdfcer-gui-signdialog",
  "pdfcer-gui-tags",
  "pdfcer-gui-textedit",
+ "pdfcer-gui-textprops",
  "pdfcer-model",
  "pdfcer-render",
  "pdfcer-threed",
@@ -3979,19 +4119,34 @@ dependencies = [
 ]
 
 [[package]]
-name = "pdfcer-gui-print"
+name = "pdfcer-gui-prepress"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "pdfcer-color",
  "pdfcer-core",
- "pdfcer-fetch",
- "pdfcer-fonts",
+ "pdfcer-edit-error",
+ "pdfcer-emf",
+ "pdfcer-gui-base",
+ "pdfcer-gui-filedialog",
+ "pdfcer-gui-files",
  "pdfcer-gui-foundation",
+ "pdfcer-gui-funnel",
+ "pdfcer-gui-pagescope",
  "pdfcer-model",
- "pdfcer-pagemarks",
+ "pdfcer-preflight",
  "pdfcer-print",
  "pdfcer-render",
- "pdfcer-settings",
+ "pdfcer-session",
+]
+
+[[package]]
+name = "pdfcer-gui-print"
+version = "0.1.0"
+dependencies = [
+ "pdfcer-fetch",
+ "pdfcer-gui-foundation",
+ "pdfcer-print",
 ]
 
 [[package]]
@@ -4001,27 +4156,56 @@ dependencies = [
  "egui",
  "egui-shell",
  "pdfcer-annot",
- "pdfcer-color",
  "pdfcer-core",
  "pdfcer-dimension",
- "pdfcer-edit-error",
  "pdfcer-emf",
  "pdfcer-gui-base",
  "pdfcer-gui-filedialog",
  "pdfcer-gui-files",
  "pdfcer-gui-foundation",
- "pdfcer-gui-funnel",
  "pdfcer-gui-icons",
- "pdfcer-gui-ocrdialog",
+ "pdfcer-gui-pagescope",
  "pdfcer-gui-prefs",
+ "pdfcer-gui-print",
+ "pdfcer-gui-printlayout",
+ "pdfcer-model",
+ "pdfcer-pagemarks",
+ "pdfcer-print",
+ "pdfcer-render",
+ "pdfcer-settings",
+]
+
+[[package]]
+name = "pdfcer-gui-printlayout"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-fonts",
+ "pdfcer-gui-foundation",
  "pdfcer-gui-print",
  "pdfcer-model",
  "pdfcer-pagemarks",
- "pdfcer-preflight",
  "pdfcer-print",
  "pdfcer-render",
- "pdfcer-session",
  "pdfcer-settings",
+]
+
+[[package]]
+name = "pdfcer-gui-privacy"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-attach",
+ "pdfcer-core",
+ "pdfcer-forms",
+ "pdfcer-gui-base",
+ "pdfcer-gui-files",
+ "pdfcer-gui-foundation",
+ "pdfcer-model",
+ "pdfcer-password-history",
+ "pdfcer-redact",
 ]
 
 [[package]]
@@ -4064,13 +4248,25 @@ dependencies = [
  "pdfcer-gui-base",
  "pdfcer-gui-foundation",
  "pdfcer-gui-funnel",
- "pdfcer-gui-ocrdialog",
+ "pdfcer-gui-pagescope",
  "pdfcer-gui-prefs",
  "pdfcer-model",
  "pdfcer-redact",
  "pdfcer-settings",
  "pdfcer-text-edit",
  "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-rulers"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-shell",
+ "pdfcer-dimension",
+ "pdfcer-gui-base",
+ "pdfcer-gui-foundation",
+ "pdfcer-model",
 ]
 
 [[package]]
@@ -4155,23 +4351,22 @@ version = "0.1.0"
 dependencies = [
  "egui",
  "egui-shell",
- "pdfcer-annot",
  "pdfcer-core",
  "pdfcer-fonts",
  "pdfcer-gui-base",
  "pdfcer-gui-canvas",
+ "pdfcer-gui-decline",
  "pdfcer-gui-docprops",
+ "pdfcer-gui-find",
  "pdfcer-gui-forms",
  "pdfcer-gui-icons",
  "pdfcer-gui-layers",
- "pdfcer-gui-objects",
  "pdfcer-gui-pages",
  "pdfcer-gui-prefs",
- "pdfcer-gui-printdialog",
+ "pdfcer-gui-prepress",
  "pdfcer-gui-readmode",
  "pdfcer-gui-shelldialogs",
  "pdfcer-gui-textedit",
- "pdfcer-metadata",
  "pdfcer-model",
 ]
 
@@ -4197,9 +4392,9 @@ dependencies = [
  "pdfcer-fonts",
  "pdfcer-forms",
  "pdfcer-gui-base",
- "pdfcer-gui-foundation",
+ "pdfcer-gui-find",
  "pdfcer-gui-funnel",
- "pdfcer-gui-objects",
+ "pdfcer-gui-objectverbs",
  "pdfcer-gui-prefs",
  "pdfcer-gui-properties",
  "pdfcer-model",
@@ -4207,8 +4402,21 @@ dependencies = [
  "pdfcer-session",
  "pdfcer-settings",
  "pdfcer-text",
- "pdfcer-text-edit",
  "pdfcer-vector",
+]
+
+[[package]]
+name = "pdfcer-gui-textprops"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "pdfcer-core",
+ "pdfcer-gui-base",
+ "pdfcer-gui-commandtext",
+ "pdfcer-gui-foundation",
+ "pdfcer-gui-properties",
+ "pdfcer-gui-textedit",
+ "pdfcer-text",
 ]
 
 [[package]]
@@ -6140,16 +6348,21 @@ name = "ui-verify"
 version = "0.1.0"
 dependencies = [
  "ui-verify-annots",
+ "ui-verify-clipboard",
  "ui-verify-core",
+ "ui-verify-export",
  "ui-verify-files",
  "ui-verify-fonts",
  "ui-verify-forms",
  "ui-verify-measure",
  "ui-verify-model3d",
+ "ui-verify-navigation",
  "ui-verify-objects",
  "ui-verify-ocr",
+ "ui-verify-optimize",
  "ui-verify-pages",
  "ui-verify-pixels",
+ "ui-verify-prepress",
  "ui-verify-print",
  "ui-verify-security",
  "ui-verify-shell",
@@ -6165,12 +6378,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-clipboard"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-core"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.8.9",
  "ui-verify-pixels",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ui-verify-export"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
 ]
 
 [[package]]
@@ -6210,6 +6437,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-navigation"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-objects"
 version = "0.1.0"
 dependencies = [
@@ -6225,6 +6459,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-verify-optimize"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
+
+[[package]]
 name = "ui-verify-pages"
 version = "0.1.0"
 dependencies = [
@@ -6234,6 +6475,13 @@ dependencies = [
 [[package]]
 name = "ui-verify-pixels"
 version = "0.1.0"
+
+[[package]]
+name = "ui-verify-prepress"
+version = "0.1.0"
+dependencies = [
+ "ui-verify-core",
+]
 
 [[package]]
 name = "ui-verify-print"

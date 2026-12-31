@@ -1,0 +1,24 @@
+# pdfcer-gui-printlayout: print geometry, imposition and the Print window's wording.
+#
+# Depends on print, never the reverse: prefs and base sit on print and must not
+# rebuild for a layout.
+[package]
+name = "pdfcer-gui-printlayout"
+description = "The pdfcer-gui crate for print geometry, imposition and the Print window's wording."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-print = { path = "../pdfcer-gui-print" }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-fonts.workspace = true
+pdfcer-model.workspace = true
+pdfcer-pagemarks.workspace = true
+pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main", features = ["compose"] }
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+pdfcer-settings.workspace = true

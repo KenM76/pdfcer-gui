@@ -74,7 +74,7 @@ fn an_arrow_dragged_backwards_keeps_its_head_at_the_end() {
     assert_eq!(
         endings,
         (LineEnding::None, LineEnding::OpenArrow),
-        "one head, at the end of the drag — `text/commands.rs` promises \
+        "one head, at the end of the drag — `pdfcer_gui_commandtext` promises \
          \"drag from the tail to the head\""
     );
 }

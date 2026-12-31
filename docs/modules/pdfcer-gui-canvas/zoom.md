@@ -349,7 +349,7 @@ not get, so it does two things and neither is a new mechanism:
 This sentence used to read *"this predicate is what a caller with a
 notice surface would key on to say so in words. There is no such
 surface in this shell yet."* Both halves are now out of date: the
-status bar words declines (`pdfcer_gui_statusbar::decline`, 2026-08-14),
+status bar words declines (`pdfcer_gui_decline`, 2026-08-14),
 and the operator's ruling was that **the clamped region zoom must not
 be worded through it.**
 
@@ -368,7 +368,7 @@ Adding a sentence beside it would word a non-event, and would train the
 operator to read a decline line that fires when nothing was declined —
 which is how a surface stops being read at all. Only
 [`ZoomOutcome::NoBounds`] and [`ZoomOutcome::NoCanvas`] are worded; see
-`pdfcer_gui_statusbar::decline`'s header, whose `Declined` type cannot
+`pdfcer_gui_decline`'s header, whose `Declined` type cannot
 even represent a grant.
 
 So this predicate keeps exactly the job it has: it feeds the

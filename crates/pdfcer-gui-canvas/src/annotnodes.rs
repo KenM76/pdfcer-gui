@@ -649,7 +649,7 @@ fn resolved(edit: Resolve<'_>) -> NodeDrag {
             // remove that took the neighbour, and a working gesture all move
             // the shape; only the index and the count together say which.
             format!(
-                "{} id={} index={index} address={address} family={} nodes={} x={:.2} y={:.2} \
+                "{} id={} index={index} address={address} family={} nodes={} x={:.9} y={:.9} \
                  snap={}",
                 match intent {
                     VertexIntent::Move => TRACE_MOVE,

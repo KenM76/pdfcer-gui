@@ -1,7 +1,7 @@
 //! The panel body draws the refused-character offer.
 
 /// A text host whose restyle raises nothing; this test never restyles.
-const NO_RESTYLE: pdfcer_gui_textedit::props::text::Host = pdfcer_gui_textedit::props::text::Host {
+const NO_RESTYLE: pdfcer_gui_textprops::selected::Host = pdfcer_gui_textprops::selected::Host {
     restyle_or_runs: |_, _, _, _, _, _| {},
 };
 
@@ -14,7 +14,7 @@ fn the_panel_body_adopts_a_recorded_refusal() {
     let mut actions = Vec::new();
     // The engine's refusal for this fixture; see
     // `fixtures/subset-font-floor.PROVENANCE.md`.
-    pdfcer_gui_textedit::props::refusedchar::record(
+    pdfcer_gui_textprops::refusedchar::record(
         0,
         0,
         'q',

@@ -111,7 +111,7 @@ this is a standing answer to how their clipboard behaves.
 # The live half is applied in `PdfcerApp::save_settings`
 
 This function edits `Draft::working_prefs`, which is the **file**. The
-value the next search reads lives on [`crate::find::FindState`], and
+value the next search reads lives on [`pdfcer_gui_find::FindState`], and
 `save_settings` copies it across when the operator presses Save, beside
 the paste chords and the Acrobat path, for the reason recorded there:
 adopting a preference without applying it gives the operator a control

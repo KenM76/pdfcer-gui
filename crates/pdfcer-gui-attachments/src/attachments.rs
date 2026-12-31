@@ -143,7 +143,7 @@ fn attach(doc: &mut OpenDoc, description: Option<&str>, host: &Host) {
         {
             Ok(_) => Ok(vec![t::attached(&name, size)]),
             // The refusal is inspected here and the error is still returned,
-            // which is `pdfcer_gui::app::actions::forms::adopt`'s pattern and its argument:
+            // which is `pdfcer_gui_formdialogs::actions::adopt`'s pattern and its argument:
             // recording is for the operator, returning is for the trace, and
             // the two are not the same text and must not become each other.
             Err(error) => {

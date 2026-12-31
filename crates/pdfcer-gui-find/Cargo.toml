@@ -1,0 +1,28 @@
+# pdfcer-gui-find: Find: the query, its hits and the bar.
+#
+# Depends on base, never on the text editor, which depends on it.
+[package]
+name = "pdfcer-gui-find"
+description = "The pdfcer-gui crate for Find: the query, its hits and the bar."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
+egui.workspace = true
+egui-shell.workspace = true
+# The same git/branch spec as every other GUI crate, so cargo unifies them.
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true
+pdfcer-text-edit.workspace = true
+
+[features]
+# `FindState`'s test constructors, for the tests of crates that draw or step hits.
+test-fixtures = []
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

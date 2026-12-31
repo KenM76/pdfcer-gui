@@ -1,0 +1,320 @@
+//! # `text::forms::authoring` — this crate's part of it.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-formdialogs/text/forms/authoring.md`.
+
+/// **The field was authored.** The one line every placement produces.
+#[must_use]
+pub fn form_field_added(noun: &str) -> String {
+    format!("{noun} added.")
+}
+
+/// **The name matched an existing field, so this widget joined it.**
+#[must_use]
+pub fn form_field_merged() -> String {
+    "That name already existed, so this control shows the same value as the \
+     other one — typing in either changes both. Give it a different name if you \
+     wanted two separate fields."
+        .to_owned()
+}
+
+/// **No tooltip was given**, and what that costs.
+#[must_use]
+pub fn form_field_no_tooltip() -> String {
+    "It has no tooltip, so a screen reader will announce only what kind of \
+     control it is."
+        .to_owned()
+}
+
+/// **A drop-down with no options in it.**
+#[must_use]
+pub fn form_field_no_options() -> String {
+    "It has no options yet, so it will open empty.".to_owned()
+}
+
+/// **The document is tagged, and this control is not in the tag tree.**
+#[must_use]
+pub fn form_field_tagged_document() -> String {
+    "This document is tagged for accessibility, and the new control is not in \
+     its structure tree — its reading order will not include this field."
+        .to_owned()
+}
+
+/// **The field was renamed.**
+#[must_use]
+pub fn form_field_renamed(to: &str, descendants: usize) -> String {
+    if descendants == 0 {
+        format!("Renamed to \u{201c}{to}\u{201d}.")
+    } else {
+        format!(
+            "Renamed to \u{201c}{to}\u{201d}. {descendants} field(s) inside it were renamed \
+             with it, because their names are built from this one."
+        )
+    }
+}
+
+/// **The field was deleted**, and how many boxes went with it.
+///
+/// The count is the part that cannot be seen. A field drawn in three places
+/// disappears from three pages and the operator is looking at one of them.
+#[must_use]
+pub fn form_field_deleted(widgets: usize) -> String {
+    if widgets <= 1 {
+        "Field deleted.".to_owned()
+    } else {
+        format!("Field deleted, including {widgets} boxes across the document.")
+    }
+}
+
+/// **One box was deleted and the field remains.**
+#[must_use]
+pub fn form_widget_deleted() -> String {
+    "Box deleted. The field is still in the form, drawn elsewhere.".to_owned()
+}
+
+/// **The last box went, so the field went with it** — which is not what the
+/// operator pressed.
+#[must_use]
+pub fn form_widget_deleted_last() -> String {
+    "That was the field's last box, so the field was removed from the form too.".to_owned()
+}
+
+/// **Several boxes were deleted**, and how many fields lost their last box
+/// and went from the form with it.
+#[must_use]
+pub fn form_widgets_deleted(boxes: usize, fields_removed: usize) -> String {
+    match fields_removed {
+        0 => format!("Deleted {boxes} boxes. Their fields are still in the form, drawn elsewhere."),
+        1 => format!(
+            "Deleted {boxes} boxes. One was its field's last, so that field was removed from \
+             the form too."
+        ),
+        n => format!(
+            "Deleted {boxes} boxes. {n} were their fields' last, so those fields were removed \
+             from the form too."
+        ),
+    }
+}
+
+/// **Several whole fields were deleted**, and how many boxes went with them.
+#[must_use]
+pub fn form_fields_deleted(fields: usize, boxes: usize) -> String {
+    format!("Deleted {fields} fields and their {boxes} boxes.")
+}
+
+/// **Some of several fields were deleted** before the engine refused one.
+#[must_use]
+pub fn form_fields_partly_deleted(deleted: usize, of: usize, reason: &str) -> String {
+    format!("Only {deleted} of the {of} fields were deleted: {reason}")
+}
+
+/// **Button references to the deleted fields** that pdfcer cannot repair.
+#[must_use]
+pub fn form_fields_actions_orphaned(count: usize) -> String {
+    format!(
+        "⚠ {count} button reference(s) elsewhere in this document still name the deleted fields, and pdfcer cannot repair them — those buttons will now do less than they say when pressed. Any JavaScript naming them was not counted."
+    )
+}
+
+/// **The `Sort` flag was set over a list nobody has sorted.**
+#[must_use]
+pub const fn field_sort_claim_unmet() -> &'static str {
+    "The Sort flag now says this list was sorted by whoever wrote the file, and it is not in \
+     order. pdfcer has not reordered it — the order options appear in is what a reader shows."
+}
+
+/// **pdfcer put the list in a different order from the one it was sent.**
+#[must_use]
+pub const fn field_options_reordered() -> &'static str {
+    "pdfcer put the options in a different order from the one shown when you pressed. The list in the file is sorted; what you saw was not."
+}
+
+/// **One field's flag changed and several boxes on the page followed.**
+#[must_use]
+pub fn field_widgets_affected(widgets: usize) -> String {
+    format!(
+        "This field is drawn in {widgets} places, and all {widgets} changed — including any \
+         on other pages."
+    )
+}
+
+/// **The engine recorded the edit and could not repaint the box.**
+#[must_use]
+pub fn field_appearance_not_repainted(resized: bool, why: &str) -> String {
+    if resized {
+        format!(
+            "This box was resized and its artwork could not be redrawn, so it will look \
+             stretched: {why}"
+        )
+    } else {
+        format!(
+            "This was stored in the file, but the box could not be redrawn, so what you see has \
+             not changed: {why}"
+        )
+    }
+}
+
+/// **Another program's field artwork was replaced by pdfcer's.**
+#[must_use]
+pub const fn field_foreign_appearance_replaced() -> &'static str {
+    "This box was drawn by another program, so pdfcer redrew it in its own style. The look it \
+     had while being pressed or hovered over is gone."
+}
+
+/// **A widget was moved or resized.**
+#[must_use]
+pub fn field_widget_moved(resized: bool, regenerated: bool) -> &'static str {
+    match (resized, regenerated) {
+        //
+        // The operator: *"Form shape outlines of checkboxes and such scale
+        // when I drag them larger."*
+        //
+        // They do, and until today pdfcer told him the opposite. This sentence
+        // was chosen on `outcome.resized` alone, so a resize that regenerated
+        // nothing still said *"its contents were redrawn to fit"* — a claim
+        // the very outcome it was reading denied on the next field.
+        //
+        // `regen_after_property_change` returns `Ok(false)` for every field
+        // type except Text and Choice, and a check box is `/FT /Btn`. So the
+        // appearance pdfcer itself drew — `BBox` = the ORIGINAL box, stroke
+        // authored at a hard-coded 1.0 — is kept, and §12.5.5 stretches it
+        // into the new `/Rect`. Drag a 12 pt check box to 40 pt and its 1 pt
+        // border draws at about 3.3 pt, and the tick thickens with it.
+        //
+        // That is precisely the case `resize_annotation` REFUSES by name
+        // for a foreign appearance — *"a foreign appearance cannot be rebuilt
+        // without replacing somebody else's artwork with pdfcer's rendering of
+        // it"* — and the widget path takes it silently, on artwork pdfcer drew
+        // and could therefore rebuild exactly.
+        //
+        // ⇒ The engine half is filed
+        // (`request_resizing_a_check_box_stretches_its_appearance.md`). This
+        // sentence is what pdfcer owes in the meantime, and it is **not** a
+        // lesser version of the fix: it is the difference between a program
+        // that is wrong and one that is honest about being limited. It is
+        // deleted, not reworded, on the day the engine redraws a `/Btn`.
+        //
+        // It names the appearance rather than "the artwork" because the
+        // operator is looking at a tick and a border, and "stretched" is what
+        // he can see happening.
+        (true, false) => {
+            "The box was resized. Its contents could not be redrawn at the new size, so they \
+             are stretched to fit it."
+        }
+        (true, true) => "The box was resized and its contents were redrawn to fit.",
+        // A move that regenerated is not distinguished from one that did
+        // not, and that is correct rather than an omission: a translation
+        // changes no length, so an appearance carried across is exact and
+        // there is nothing to disclose. Only a RESIZE can be unsatisfiable.
+        (false, _) => "The box was moved.",
+    }
+}
+
+/// **The other placements of this field were left where they are.**
+#[must_use]
+pub fn field_siblings_untouched(siblings: usize) -> String {
+    format!(
+        "The other {siblings} box(es) of this field are unchanged — a box's size and border \
+         belong to that placement alone."
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **A resize that redrew nothing does not claim it redrew something**
+    /// — `OPERATOR_REQUESTS.md` O76.
+    #[test]
+    fn a_resize_that_could_not_redraw_says_so() {
+        let stretched = field_widget_moved(true, false);
+        let redrawn = field_widget_moved(true, true);
+        let moved = field_widget_moved(false, false);
+
+        assert!(
+            stretched.contains("stretched"),
+            "an appearance that could not be rebuilt must say it is stretched: {stretched}"
+        );
+        assert!(
+            !stretched.contains("redrawn to fit"),
+            "★ the defect, stated: this case claimed a redraw that did not happen: {stretched}"
+        );
+        assert!(
+            redrawn.contains("redrawn"),
+            "a rebuilt appearance must say so: {redrawn}"
+        );
+        assert_ne!(
+            stretched, redrawn,
+            "the two resize outcomes must not share a sentence — sharing one is what shipped"
+        );
+        assert!(
+            !moved.contains("resized") && !moved.contains("stretched"),
+            "a move changes no length and owes no disclosure about one: {moved}"
+        );
+    }
+
+    /// **The stretched-artwork sentence belongs to a RESIZE only.**
+    #[test]
+    fn only_a_resize_claims_the_artwork_is_stretched() {
+        let why = "the caption font is not embedded";
+        let resized = field_appearance_not_repainted(true, why);
+        let colour_only = field_appearance_not_repainted(false, why);
+
+        assert!(resized.contains("stretched"), "{resized}");
+        assert!(
+            !colour_only.contains("stretched"),
+            "★ the defect, stated: a colour edit was told its artwork is stretched: {colour_only}"
+        );
+        for line in [&resized, &colour_only] {
+            assert!(
+                line.contains(why),
+                "the engine's own reason is carried verbatim: {line}"
+            );
+        }
+    }
+
+    /// A move says the same thing whether or not the appearance regenerated.
+    #[test]
+    fn a_move_owes_no_disclosure_either_way() {
+        assert_eq!(
+            field_widget_moved(false, true),
+            field_widget_moved(false, false)
+        );
+    }
+
+    /// **The merge disclosure explains the consequence, not the mechanism.**
+    #[test]
+    fn the_merge_disclosure_says_what_it_means_for_the_operator() {
+        let line = form_field_merged();
+        assert!(
+            line.contains("changes both"),
+            "the consequence must be stated, not just the fact of merging: {line}"
+        );
+        assert!(
+            !line.contains("merged"),
+            "\u{201c}merged\u{201d} is the engine's word for the mechanism: {line}"
+        );
+    }
+
+    /// **Every disclosure is one sentence an operator could act on or ignore**
+    /// — none of them is empty, and none runs past a status line's width.
+    #[test]
+    fn the_disclosures_are_stated_and_bounded() {
+        for line in [
+            form_field_merged(),
+            form_field_no_tooltip(),
+            form_field_no_options(),
+            form_field_tagged_document(),
+        ] {
+            assert!(!line.trim().is_empty());
+            assert!(line.len() < 240, "too long for a status line: {line}");
+        }
+    }
+
+    #[test]
+    fn several_box_sentences_are_single_spaced() {
+        for n in 0..3 {
+            let said = form_widgets_deleted(4, n);
+            assert!(!said.contains("  "), "{said}");
+        }
+    }
+}

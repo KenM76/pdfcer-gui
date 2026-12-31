@@ -18,11 +18,11 @@ use crate::print::PrintDialog;
 use crate::print::ink;
 use crate::print::position;
 use crate::print::spooler::Job;
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_icons::{self as icons, Icon};
+use pdfcer_gui_printlayout::text::print as t;
 
-pub(super) use pdfcer_gui_base::printpreviewkey::{Overhang, PreviewKey};
+pub(super) use pdfcer_gui_printlayout::printpreviewkey::{Overhang, PreviewKey};
 
 // THE PREVIEW COLUMN'S WIDTH IS A PARAMETER, NEVER A CONSTANT IN THIS FILE.
 //
@@ -1094,7 +1094,7 @@ fn trace_render(
     page: usize,
     stamp: u64,
     pixmap: &pdfcer_render::tiny_skia::Pixmap,
-    key: &pdfcer_gui_base::printpreviewkey::PreviewKey,
+    key: &pdfcer_gui_printlayout::printpreviewkey::PreviewKey,
     options: &pdfcer_render::RenderOptions,
 ) {
     crate::diag::trace(|| {
@@ -1153,7 +1153,7 @@ fn premultiplied_image(width: u32, height: u32, data: &[u8]) -> egui::ColorImage
 }
 
 /// The preview's arithmetic; its header carries the seam.
-use pdfcer_gui_base::printgeometry as geometry;
+use pdfcer_gui_printlayout::printgeometry as geometry;
 
 /// The zoomed-in preview, rendered sharp up to the print resolution.
 pub(super) mod detail;

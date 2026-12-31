@@ -25,8 +25,8 @@ use pdfcer_print::imposition::PosterSpec;
 
 use super::super::PrintDialog;
 use crate::print::spooler::Job;
-use pdfcer_gui_base::printspooler::{Orientation, PaperChoice, ScaleMode};
 use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
+use pdfcer_gui_print::printspooler::{Orientation, PaperChoice, ScaleMode};
 
 /// How this job reaches a printer that reads PDF.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,7 +65,7 @@ impl PrintDialog {
                 job.device.printable_pt,
                 job.device.offset_pt,
             ),
-            sequence: pdfcer_gui_base::imposition::sequence_once(&spec),
+            sequence: pdfcer_gui_printlayout::imposition::sequence_once(&spec),
             composed: shape.needs_composing(paper_chosen, mode) || self.reverse,
         }
     }

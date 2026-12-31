@@ -62,7 +62,7 @@ pointer to this section.
 ## The order of operations, and why the load is outside the funnel
 
 1. **Load the collection**, from the path the library recorded. Outside
-   `vector_edit`, for the reason `pdfcer_gui_pages::actions::pageinsert::insert_from_file` gives:
+   `vector_edit`, for the reason `pdfcer_gui_pagedialogs::actions::pageinsert::insert_from_file` gives:
    `place_page_artwork` borrows a `DocumentView` over it, so it must
    outlive the call — and a *load* failure reported from inside an *edit*
    closure would arrive wearing the edit's refusal sentence.

@@ -262,13 +262,13 @@ pub(super) fn decide(
             strip_offset_for(anchor_page, (offset.x, offset.y)),
         );
     } else if let Some(offset) =
-        pdfcer_gui_textedit::find::take_reveal_offset(doc, current_display, (vp.x, vp.y))
+        pdfcer_gui_find::take_reveal_offset(doc, current_display, (vp.x, vp.y))
     {
         // The other half of `Action::Find`'s navigation: the page change was
         // applied after the frame that asked for it, and this is the first
         // frame that is actually showing that page — so it is the first frame
         // on which the page's real drawn size is known and the offset can be
-        // solved. `pdfcer_gui::find` owns both the gate and the solve; nothing
+        // solved. `pdfcer_gui_find` owns both the gate and the solve; nothing
         // about a search is decided here.
         //
         // The reveal's gate is `reveal.page == view.page_index`, so the page it

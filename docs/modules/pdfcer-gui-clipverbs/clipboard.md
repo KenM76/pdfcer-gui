@@ -72,11 +72,11 @@ The clipboard ids escape their tab
 (`app::modes::capability::GATED_BY_THEIR_DISPATCHER`), so this module is the
 only thing standing between a mode and a verb it may not do, and a silent
 `return` here would be a keypress that does nothing and says nothing. Every mode
-gate therefore calls `pdfcer_gui_statusbar::decline::record_mode_refusal`, which
+gate therefore calls `pdfcer_gui_decline::record_mode_refusal`, which
 draws in the `⊗` slot that means *this did not happen*.
 
 `editdisclosure::record_note` is the wrong slot for these and must not be used: it draws under `⚑ About your last edit:`, which claims an edit
-happened. `pdfcer_gui_statusbar::decline::clipboard`'s header carries the argument.
+happened. `pdfcer_gui_decline::clipboard`'s header carries the argument.
 The clipboard's **other** refusals — `canvas::clipboard::Refusal`, which are
 about the operand rather than about the stance — still go through
 `record_note`, and that is named there as unfinished rather than principled.
@@ -128,7 +128,7 @@ makes for the two pastes being two commands, applied once more.
 It does not put anything on the clipboard and does not read what is there.
 An operator laying out a row of revision marks keeps whatever they were
 carrying — a part number, a title-block string — which `Ctrl+C`/`Ctrl+V`
-destroyed once per mark. `text::commands::edit_duplicate`'s tooltip
+destroyed once per mark. `pdfcer_gui_commandtext::text::edit_duplicate`'s tooltip
 leads with that clause for the same reason.
 
 # The mode gates follow the selection, and each sentence is its own

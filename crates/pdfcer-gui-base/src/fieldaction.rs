@@ -389,7 +389,7 @@ pub enum FieldAction {
     ///
     /// Raised by the canvas on the click or release that finishes the placing
     /// gesture, and by nothing else. It **changes no document** — it opens
-    /// `crate::dialogs::formfield`, which is where the operator names the
+    /// `pdfcer_gui_formdialogs::dialogs::formfield`, which is where the operator names the
     /// field.
     ///
     /// The geometry travels and the details do not, for the reason
@@ -455,7 +455,7 @@ pub enum FieldAction {
     },
     /// **Author the form control the dialog just accepted.**
     ///
-    /// Raised by `crate::dialogs::formfield` and by nothing else. This is the
+    /// Raised by `pdfcer_gui_formdialogs::dialogs::formfield` and by nothing else. This is the
     /// one that reaches the document, through the same `vector_edit` funnel
     /// every other authoring verb uses.
     ///

@@ -1,0 +1,17 @@
+# ui-verify-prepress: preflight, inks, overprint, output preview, blend spaces, spots, PDF/X claims, and colour kept as CMYK in what the program writes.
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-prepress"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's prepress checks: preflight, inks, overprint, output preview, blend spaces, spots, PDF/X claims, and colour kept as CMYK in what the program writes."
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }

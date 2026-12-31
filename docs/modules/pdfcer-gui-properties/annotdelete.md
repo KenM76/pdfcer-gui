@@ -56,7 +56,7 @@ that derives them.
 
 ## Why the SENTENCE lives in a panel and not in the status bar's decline
 
-`pdfcer_gui_statusbar::decline` is this shell's worded-decline surface and it
+`pdfcer_gui_decline` is this shell's worded-decline surface and it
 would have been the reflexive choice. It is the wrong one here, and the
 module's own header says why in the general case:
 
@@ -153,7 +153,7 @@ project and it presents as a confident false negative.
 Every variant the query's own documentation names has an arm, **in the order
 the engine checks them**, so this function and
 `EditSession::annotation_deletion_refusal`'s two-line body can be read side
-by side. That is the shape `pdfcer_gui_objects::actions::xobject::refusal_for` uses
+by side. That is the shape `pdfcer_gui_objectverbs::actions::xobject::refusal_for` uses
 for `unshare_form`, and the failure it prevents is the one that is invisible
 in a diff: somebody adds an arm, mistypes a variant name, the compiler is
 happy because `_ =>` catches it, and the operator meets *"pdfcer cannot delete
@@ -170,7 +170,7 @@ about a drawing.
 
 `&mut self` and a borrowed return, so the string is neither cloned per
 frame nor re-derived — the same shape
-`pdfcer_gui_textedit::props::text::TextStyleDraft::sync` uses for the far
+`pdfcer_gui_textprops::selected::TextStyleDraft::sync` uses for the far
 more expensive run inspection next door, and for the same reason.
 
 ### `fn each_documented_refusal_earns_its_own_sentence`
@@ -182,7 +182,7 @@ cannot delete comments or markup from this document"* where they should
 have met the sentence naming the certification signature — which is the
 difference between a dead end and an explanation.
 
-The same test guards `pdfcer_gui_objects::actions::xobject::refusal_for` for
+The same test guards `pdfcer_gui_objectverbs::actions::xobject::refusal_for` for
 `unshare_form`, and it is the same test because it is the same hazard.
 
 ### `fn the_refusals_are_told_apart_by_their_words`

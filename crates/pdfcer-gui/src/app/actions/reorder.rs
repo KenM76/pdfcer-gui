@@ -1,14 +1,14 @@
 //! # `app::actions::reorder` — the `/Annots` order verbs bound to the funnel
 //!
-//! The verbs are `pdfcer_gui_forms::actions::reorder`; this binds them to the
+//! The verbs are `pdfcer_gui_formdialogs::actions::reorder`; this binds them to the
 //! application's edit funnel.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-forms/actions/reorder.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-formdialogs/actions/reorder.md`.
 
 use pdfcer_annot::annot_change::PageTabs;
 use pdfcer_edit_error::EditError;
-use pdfcer_gui_forms::actions::reorder as verbs;
-pub use pdfcer_gui_forms::actions::reorder::ArrangeTo;
+use pdfcer_gui_formdialogs::actions::reorder as verbs;
+use pdfcer_gui_formdialogs::actions::reorder::ArrangeTo;
 use pdfcer_gui_funnel::Funnel;
 use pdfcer_model::object::ObjId;
 

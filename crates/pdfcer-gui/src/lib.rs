@@ -18,8 +18,6 @@ pub use pdfcer_gui_redact::text::region as region_text;
 pub mod dialogs;
 // The system file pickers: rfd on the desktop, the platform's picker on Android.
 pub use pdfcer_gui_filedialog as filedialog;
-// Find: the query, the one place a search runs, and the bar.
-pub mod find;
 // The system bars' insets, which eframe reports only on iOS.
 pub mod insets;
 pub use pdfcer_gui_base::protect;
@@ -42,8 +40,7 @@ pub use pdfcer_gui_base::viewer;
 #[cfg(feature = "signing")]
 pub use pdfcer_gui_base::sign;
 pub use pdfcer_gui_base::{
-    acrobat, diag, ocr, ocrwidgets, pagedrag, pagetree, poster, redact, secret, stamps, trust,
-    units,
+    acrobat, diag, ocr, ocrwidgets, pagedrag, pagetree, redact, secret, stamps, trust, units,
 };
 /// The layer panel's wording, from the layers crate.
 pub use pdfcer_gui_layers::text::panels::layers as layer_text;
@@ -110,7 +107,7 @@ pub fn run(initial: Option<PathBuf>, page: Option<usize>) -> eframe::Result {
 
     // Every printer is read on its own thread from launch, so the Print
     // dialog finds its answers waiting rather than asking a dead device.
-    pdfcer_gui_base::printspooler::probe::start();
+    pdfcer_gui_print::printspooler::probe::start();
 
     let native_options = eframe::NativeOptions {
         viewport,

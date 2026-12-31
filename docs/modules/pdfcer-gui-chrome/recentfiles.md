@@ -304,7 +304,7 @@ the file dialog is to `file.open`: the operand picker, not the verb.
 # Where the words come from
 
 The button's label and hover text are **the command's**, read from
-[`crate::text::commands::file_recent`], for the reason
+[`pdfcer_gui_commandtext::text::file_recent`], for the reason
 `crate::shell::menus`' header gives about menu rows: a second copy of a
 command's words is a second copy that can drift. Only the things the
 command's text cannot express — the rows, which are file names, and the

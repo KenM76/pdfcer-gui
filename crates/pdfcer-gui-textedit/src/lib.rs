@@ -54,12 +54,8 @@
 
 #![forbid(unsafe_code)]
 
-pub mod actions;
 /// The verbs that commit text to the page, through the application's funnel.
-/// Searching the page text, and bringing a hit onto the screen.
-pub mod find;
-/// Preparing a typed query for the engine.
-pub mod findquery;
+pub mod actions;
 
 /// **The page's lines, reassembled into paragraphs** — and the arrow keys
 /// that walk between them. Its header carries the four lines the behaviour is
@@ -161,8 +157,6 @@ pub mod operand;
 /// caret and two strings to one `EditRequest`. `plan` and `Plan` are
 /// re-exported below, so every caller reaches them through this module.
 mod plan;
-/// The Properties panel's text sections.
-pub mod props;
 /// The narrowed fallback request: only the operators an edit touches.
 pub mod tier;
 /// What the next typed characters will carry.

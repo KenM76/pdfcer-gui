@@ -78,7 +78,7 @@ pub enum UnshareRefusal {
     /// what those routes get.
     ///
     /// It is deliberately **not**
-    /// `pdfcer_gui::app::status::decline::Declined::InsideForm`, although that
+    /// `pdfcer_gui_decline::Declined::InsideForm`, although that
     /// variant is one line away and is about the same fact. That sentence reads
     /// *"That object is inside a form — pdfcer cannot edit inside one yet"*,
     /// which is the report for a verb that refused **because** the selection is
@@ -130,7 +130,7 @@ pub enum UnshareRefusal {
     ///
     /// R9. The condition is a **whole-document walk** and cannot be asked
     /// sixty times a second, so the control is not greyed on it — see
-    /// `pdfcer_gui_objects::actions::xobject::fanout`, whose doc comment carries the
+    /// `pdfcer_gui_objectverbs::actions::xobject::fanout`, whose doc comment carries the
     /// cost argument. A control that stays live must answer in words when it is
     /// pressed, and *"a refusal is a sentence, never a silence"* is this
     /// project's founding rule. Performing a pointless edit so that *something*
@@ -141,7 +141,7 @@ pub enum UnshareRefusal {
     /// **No page other than this one draws it**, from
     /// `pdfcer_core::text_edit::invocation_set` — which is
     /// `InvocationSet::is_shared()` *plus* the case where every invocation is
-    /// on this page. See `pdfcer_gui_objects::actions::xobject::fanout` for why the
+    /// on this page. See `pdfcer_gui_objectverbs::actions::xobject::fanout` for why the
     /// engine's own predicate is not sufficient on its own: a form drawn three
     /// times on one sheet and nowhere else answers `is_shared() == true`, and
     /// unsharing it moves all three references to the copy and orphans the

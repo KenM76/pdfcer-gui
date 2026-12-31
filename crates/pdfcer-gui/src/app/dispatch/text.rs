@@ -170,7 +170,7 @@ fn push(actions: &mut Vec<Action>, page: usize, block: usize, from: &str) {
 
 /// Say why, in the status line and in the trace, and change nothing.
 fn decline(reason: &str, why: crate::text::textedit::ReflowRefusal) {
-    pdfcer_gui_statusbar::decline::record_reflow(why);
+    pdfcer_gui_decline::record_reflow(why);
     crate::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         format!("reflow-declined reason={reason}")

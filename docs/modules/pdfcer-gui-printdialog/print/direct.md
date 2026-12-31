@@ -1,7 +1,7 @@
 # `pdfcer_gui_printdialog::print::direct` — a job sent to the printer as a PDF
 
 Source: `crates/pdfcer-gui-printdialog/src/print/direct.rs` and its child
-`direct/compose.rs`. Words: `pdfcer_gui_base::text::print::direct`. The switch
+`direct/compose.rs`. Words: `pdfcer_gui_printlayout::text::print::direct`. The switch
 is `prefs::print_route::VectorRoute::pdf_direct`, off by default.
 
 ## Route
@@ -65,4 +65,4 @@ Checks: `print_sends_the_pdf_itself` (the document as it is) and
 - A batch print's receipts do not carry the fallback sentence. The trace line
   is still written.
 - The scale and orientation mappings into `pdfcer_print` types are repeated
-  from `pdfcer_gui_base::printspooler`, where they are private.
+  from `pdfcer_gui_print::printspooler`, where they are private.

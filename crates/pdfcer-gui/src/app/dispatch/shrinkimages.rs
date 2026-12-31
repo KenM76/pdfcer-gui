@@ -1,7 +1,7 @@
 //! # `app::dispatch::shrinkimages` — Format ▸ Make pictures smaller: open
 //! the picture options for every picture selected
 //!
-//! Contract: `pdfcer_gui_objects::shrinkable::shrinkable_images` is the one test behind the command's
+//! Contract: `pdfcer_gui_objectverbs::shrinkable::shrinkable_images` is the one test behind the command's
 //! `enabled_when`, its canvas and Objects-panel menu rows and this dispatch:
 //! the Object rung, and at least one selected object an image drawn through
 //! an image XObject. Inline images have no stream of their own to rewrite and
@@ -19,7 +19,7 @@ pub(crate) const ID: &str = "format.shrink_images";
 pub(super) fn dispatch(app: &mut PdfcerApp) {
     let target = match &app.status {
         Status::Open(doc) if app.capabilities().edit_content => {
-            pdfcer_gui_objects::shrinkable::shrinkable_images(doc, &doc.selection)
+            pdfcer_gui_objectverbs::shrinkable::shrinkable_images(doc, &doc.selection)
                 .map(|(page, ids)| (doc.serial, page, ids))
         }
         _ => None,

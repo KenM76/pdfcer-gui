@@ -11,7 +11,7 @@
 use pdfcer_print::output_color::{OutputColor, apply_output_color};
 
 use super::PrintDialog;
-use crate::text::print::colour as t;
+use pdfcer_gui_printlayout::text::print::colour as t;
 
 /// The trace word for `mode`, also the suffix of its region.
 pub(super) const fn word(mode: OutputColor) -> &'static str {
@@ -77,7 +77,7 @@ fn region(word: &str, rect: egui::Rect, ui: &egui::Ui) {
     crate::diag::ui_rect_visible(
         &format!(
             "{}{word}",
-            pdfcer_gui_base::printregions::REGION_COLOUR_PREFIX
+            pdfcer_gui_printlayout::printregions::REGION_COLOUR_PREFIX
         ),
         rect,
         ui.clip_rect(),

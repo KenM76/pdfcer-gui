@@ -1,7 +1,7 @@
 # `buttonactionpicker` — the *What pressing it does* chooser
 
 One control, drawn into the form-field placement dialog when the kind being
-placed is a push button. Lifted out of `dialogs::formfield` rather than
+placed is a push button. Lifted out of `pdfcer_gui_formdialogs::dialogs::formfield` rather than
 written inline for two reasons: R2 (that file has five kinds' worth of rows
 already), and because this is the only row group in the dialog that carries
 a **disclosure obligation**, which is easier to review when it is not

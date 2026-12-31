@@ -2,11 +2,9 @@
 # (`canvas`: widget boxes, the typing focus, the text and choice editors, the
 # Tab ring, the per-frame layer over the drawn pages, the rotate grip, the
 # placement ghost), the field clipboard verbs (`fieldclip`, behind its `Host`)
-# and the Forms panel (`panel`). `pdfcer-gui` re-exports `canvas` and `panel` at their old paths
-# (`canvas::forms`, `panels::forms`) and keeps the tool gates, the canvas
-# painters the layer's `Host` names, and the action dispatch. The placement and XFA preview windows
-# (`dialogs`) are re-exported at `dialogs::`. The field verbs (`actions`) take a
-# narrow handle and reach the app's edit funnel through `actions::Host`.
+# and the Forms panel (`panel`). `pdfcer-gui` keeps the tool gates and the
+# canvas painters the layer's `Host` names. The form windows and the field
+# verbs are `pdfcer-gui-formdialogs`, above this crate.
 #
 # Depends on base, never on `pdfcer-gui`. See `DESIGNS.md`, Stage 4.
 [package]
@@ -24,13 +22,8 @@ test-hooks = []
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
-pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
-# foundation: the fold-each recipe a multi-field delete and paste use.
+# foundation: the page fractions the Tab ring scrolls by.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
-# properties: the document's delete refusal, asked the same way the panel asks.
-pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
-# files: the image picker a button icon is chosen with.
-pdfcer-gui-files = { path = "../pdfcer-gui-files" }
 egui.workspace = true
 egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
@@ -41,10 +34,7 @@ pdfcer-fonts.workspace = true
 pdfcer-forms.workspace = true
 pdfcer-model.workspace = true
 pdfcer-xfa.workspace = true
-# render: the XFA preview lays out and paints a dynamic form's pages.
-pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-edit-error.workspace = true
-pdfcer-session.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

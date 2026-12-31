@@ -13,15 +13,15 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use pdfcer_emf::{EmfOptions, EmfText};
-use pdfcer_gui_base::printregions;
 use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
 use pdfcer_gui_prefs::prefs::print_route::VectorRoute;
+use pdfcer_gui_printlayout::printregions;
 use pdfcer_print::output_color::OutputColor;
 use pdfcer_print::private_fonts::{PrivateFonts, installed_font_families};
 
 use super::PrintDialog;
 use crate::print::spooler::{PageBitmap, PagePlan, ProfileReasons, VectorTally};
-use crate::text::print::route as t;
+use pdfcer_gui_printlayout::text::print::route as t;
 
 impl PrintDialog {
     /// The vector route a plain page of this job is offered, if any.
@@ -38,7 +38,7 @@ impl PrintDialog {
     /// switch says, or `None` when the switch governs them all.
     fn forced_images(&self) -> Option<&'static str> {
         if self.icc.managed() {
-            Some(crate::text::print::icc::forced_images())
+            Some(pdfcer_gui_printlayout::text::print::icc::forced_images())
         } else if self.separations {
             Some(t::forced_separations())
         } else if self.output_color != OutputColor::Color {
@@ -66,7 +66,7 @@ pub(super) fn controls(ui: &mut egui::Ui, dialog: &mut PrintDialog) {
     );
     if dialog.on_service() {
         ui.label(
-            egui::RichText::new(crate::text::print::service_route())
+            egui::RichText::new(pdfcer_gui_printlayout::text::print::service_route())
                 .small()
                 .weak(),
         );

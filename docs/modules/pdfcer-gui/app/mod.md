@@ -55,7 +55,7 @@ oversight
 
 The list S0 opened with — *"no ribbon, no QAT, no dock, no status bar, no
 find bar, no dialogs, no Open command"* — is down to **the save**. The find
-bar is [`crate::find`], reached by Ctrl+F and by the status bar's Find
+bar is [`pdfcer_gui_find`], reached by Ctrl+F and by the status bar's Find
 toggle. **Open, Close and Recent are wired**: the picker and its
 diagnostics seam are [`files`], the list is [`recent`], and both arrive
 through [`actions::Action::Open`] like everything else. What is left of

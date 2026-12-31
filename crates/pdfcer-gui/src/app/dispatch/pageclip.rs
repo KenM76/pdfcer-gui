@@ -9,8 +9,8 @@ use eframe::egui;
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
-use crate::app::actions::pages::PageAction;
 use crate::app::state::Status;
+use pdfcer_gui_base::subactions::PageAction;
 
 /// **Whether this module owns `id`.**
 #[must_use]

@@ -4,7 +4,7 @@
 //! window cannot reach `canvas::placing`.
 
 use pdfcer_gui_canvas::placing::{self, PlaceKind};
-use pdfcer_gui_objects::host::Host;
+use pdfcer_gui_objectverbs::host::Host;
 
 /// What the Insert-image window is handed when it opens.
 pub(super) const HOST: Host = Host {

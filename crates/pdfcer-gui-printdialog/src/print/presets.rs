@@ -13,12 +13,12 @@
 //! still equal to what the document put there is saved as the remembered
 //! value it displaced ([`keep_own_habits`]).
 
-use pdfcer_gui_base::printspooler::{Duplex, ScaleMode};
+use pdfcer_gui_print::printspooler::{Duplex, ScaleMode};
 use pdfcer_pagemarks::print_presets::{PresetDuplex, PresetScaling, PrintPresets};
 
 use super::PrintDialog;
 use super::tabs::PrintRange;
-use crate::text::print::presets as t;
+use pdfcer_gui_printlayout::text::print::presets as t;
 
 /// The most copies the dialog accepts.
 const MAX_COPIES: u16 = 999;
@@ -149,8 +149,8 @@ pub(super) fn notes(ui: &mut egui::Ui, applied: &Applied) {
 #[cfg(test)]
 mod tests {
     use super::{Applied, keep_own_habits, ranges};
-    use pdfcer_gui_base::printspooler::{Duplex, ScaleMode};
     use pdfcer_gui_prefs::prefs::PrintPrefs;
+    use pdfcer_gui_print::printspooler::{Duplex, ScaleMode};
 
     #[test]
     fn a_document_preset_left_alone_is_not_remembered_as_a_habit() {

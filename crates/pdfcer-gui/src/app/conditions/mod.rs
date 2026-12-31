@@ -82,7 +82,7 @@ impl PdfcerApp {
             if pdfcer_xfa::form_kind(&*doc.session).is_dynamic() {
                 set.set("doc.xfa_dynamic");
             }
-            crate::app::rc4::publish(doc, &mut set);
+            pdfcer_gui_privacy::rc4::publish(doc, &mut set);
             crate::app::unlock::publish(doc, &mut set);
             if !doc.pages.is_empty() {
                 set.set("doc.pages");
@@ -578,13 +578,14 @@ impl PdfcerApp {
             }
             // Format ▸ Replace image, on the same test the dispatcher routes on.
             if self.capabilities().edit_content
-                && pdfcer_gui_objects::replaceable::replaceable_image(doc).is_some()
+                && pdfcer_gui_objectverbs::replaceable::replaceable_image(doc).is_some()
             {
                 set.set(crate::shell::menus::IMAGE_REPLACEABLE);
             }
             // Format ▸ Make pictures smaller, on the same test.
             if self.capabilities().edit_content
-                && pdfcer_gui_objects::shrinkable::shrinkable_images(doc, &doc.selection).is_some()
+                && pdfcer_gui_objectverbs::shrinkable::shrinkable_images(doc, &doc.selection)
+                    .is_some()
             {
                 set.set(pdfcer_gui_canvas::menuids::IMAGES_SHRINKABLE);
             }

@@ -26,7 +26,7 @@ pub struct TextSelection {
     ///
     /// Canvas space (Y-down, page top-left, `/Rotate` applied) rather than PDF
     /// user space, and projected once here rather than per frame, for the
-    /// reason `pdfcer_gui_textedit::find::Hit::canvas` gives for doing the same: page
+    /// reason `pdfcer_gui_find::Hit::canvas` gives for doing the same: page
     /// geometry cannot change while a document is open, so the answer is
     /// constant for the life of the selection, and the paint path becomes a
     /// projection with no PDF concepts in it at all.

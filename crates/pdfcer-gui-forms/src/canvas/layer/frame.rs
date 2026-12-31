@@ -68,7 +68,7 @@ pub type FieldMark = fn(&Painter, &Visuals, &PageMapping, Rect);
 pub type GripsFn = fn(&Painter, &Visuals, Rect, GripSet);
 
 /// The app's half: the canvas painters every surface shares, named once by
-/// `pdfcer-gui`. Separate from `actions::Host`, which is the edit funnel a
+/// `pdfcer-gui`. Separate from `pdfcer_gui_formdialogs::actions::Host`, which is the edit funnel a
 /// field verb reaches; this one only paints and reads.
 #[derive(Clone, Copy)]
 pub struct Host {

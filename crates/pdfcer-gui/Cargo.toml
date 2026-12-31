@@ -133,7 +133,7 @@ model-download = ["pdfcer-gui-base/model-download", "pdfcer-gui-ocrdialog/model-
 # `ipps` — Send to network printer may reach an `ipps://` address (IPP over
 # TLS). Off, `ipp://` addresses still print; an `ipps://` one is refused by
 # name. Network code, like `timestamp`.
-ipps = ["pdfcer-gui-base/ipps"]
+ipps = ["pdfcer-gui-print/ipps"]
 
 # ---------------------------------------------------------------------------
 # `ocrs` — the OCR RECOGNISER, and only the recogniser.
@@ -199,7 +199,7 @@ paddle = ["pdfcer-core/paddle", "pdfcer-gui-base/paddle"]
 ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-gui-base/ocr-vl"]
 
 # `svg-import` — placing an SVG as vector content.
-svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import", "pdfcer-gui-objects/svg-import", "pdfcer-print/svg-import"]
+svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import", "pdfcer-gui-objectverbs/svg-import", "pdfcer-print/svg-import"]
 
 [dependencies]
 # native-window = the four `user32` calls that make a dialog OWNED by the
@@ -274,14 +274,14 @@ pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 # The 3D viewer's self-contained parts; see that crate's manifest.
 pdfcer-gui-3d = { path = "../pdfcer-gui-3d", optional = true }
-# pdfcer-gui-print: the print dialog's self-contained parts (`dialog`).
+# pdfcer-gui-print: the startup spooler probe, and the `ipps` feature.
 pdfcer-gui-print = { path = "../pdfcer-gui-print" }
 # pdfcer-gui-touch: the canvas's pan reading, finger slop, axis lock and fling.
 pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
 # pdfcer-gui-readmode: read mode and full screen.
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
-# pdfcer-gui-printdialog: the Print window, Printer's marks, prepress and the Preflight panel.
+# pdfcer-gui-printdialog: the Print window, Printer's marks and network printing.
 pdfcer-gui-printdialog = { path = "../pdfcer-gui-printdialog" }
 # pdfcer-gui-signdialog: the signature windows, re-exported at their `dialogs::` paths.
 pdfcer-gui-signdialog = { path = "../pdfcer-gui-signdialog" }
@@ -352,6 +352,30 @@ pdfcer-gui-bands = { path = "../pdfcer-gui-bands" }
 pdfcer-gui-clipverbs = { path = "../pdfcer-gui-clipverbs" }
 # pdfcer-gui-formatverbs: the Format tab's and the text formatting commands.
 pdfcer-gui-formatverbs = { path = "../pdfcer-gui-formatverbs" }
+# pdfcer-gui-prepress: the prepress windows, soft proof and the Preflight panel.
+pdfcer-gui-prepress = { path = "../pdfcer-gui-prepress" }
+# pdfcer-gui-commandtext: every command's name and tooltip.
+pdfcer-gui-commandtext = { path = "../pdfcer-gui-commandtext" }
+# pdfcer-gui-find: Find: the query, its hits and the bar.
+pdfcer-gui-find = { path = "../pdfcer-gui-find" }
+# pdfcer-gui-formdialogs: the form windows and the form-field verbs.
+pdfcer-gui-formdialogs = { path = "../pdfcer-gui-formdialogs" }
+# pdfcer-gui-pagedialogs: the page windows and the page verbs.
+pdfcer-gui-pagedialogs = { path = "../pdfcer-gui-pagedialogs" }
+# pdfcer-gui-decline: why a gesture or a command did nothing.
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline" }
+# pdfcer-gui-deskew: Straighten scans and Enlarge scans.
+pdfcer-gui-deskew = { path = "../pdfcer-gui-deskew" }
+# pdfcer-gui-objectverbs: the verbs that change page objects.
+pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
+# pdfcer-gui-printlayout: print geometry, imposition and the Print window's wording.
+pdfcer-gui-printlayout = { path = "../pdfcer-gui-printlayout" }
+# pdfcer-gui-fontembed: the Embed fonts and Unembed fonts windows.
+pdfcer-gui-fontembed = { path = "../pdfcer-gui-fontembed" }
+# pdfcer-gui-privacy: Remove metadata, Purge passwords and the weak-encryption notices.
+pdfcer-gui-privacy = { path = "../pdfcer-gui-privacy" }
+# pdfcer-gui-textprops: the Properties panel's text rows.
+pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
 
@@ -564,8 +588,9 @@ pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
 # The markup test hooks (`plant_*_for_test`, `selection_for_test`).
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
-pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
+pdfcer-gui-find = { path = "../pdfcer-gui-find", features = ["test-fixtures"] }
 pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
+pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
 # The stand-in machine clipboard.
 pdfcer-gui-clipverbs = { path = "../pdfcer-gui-clipverbs", features = ["test-hooks"] }

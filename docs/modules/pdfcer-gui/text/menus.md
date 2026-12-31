@@ -17,7 +17,7 @@ menu has **no words of its own**. `RIBBON_IA.md` §5.8:
 rather than by care: a menu item is `egui_shell::manifest::Item`, which
 carries a command **id** and nothing else, and the row's label and
 tooltip are looked up in the same `CommandRegistry` the ribbon draws
-from — so they come from [`crate::text::commands`]. A `Delete` written
+from — so they come from [`pdfcer_gui_commandtext::text`]. A `Delete` written
 down here would be a second `Delete`, and the day one of the two was
 reworded the ribbon and the right-click would disagree about what the
 same command is called.
@@ -26,7 +26,7 @@ The other three sources of text in a menu row are the same way:
 
 | Part of a row | Comes from |
 |---|---|
-| the label | the command's, via [`crate::text::commands`] |
+| the label | the command's, via [`pdfcer_gui_commandtext::text`] |
 | the hover tooltip — including the one a **greyed** row shows, which is what makes P3's *"always explained on hover"* true here | the command's, same source |
 | the right-aligned chord hint | the manifest's **keymap**, inverted by `egui_shell::menu::Shortcuts` — never a string, so an operator who rebinds a key sees the menu follow |
 | the accessible name announced to a screen reader | assembled by `egui_shell::menu::a11y` from the two above |
@@ -43,7 +43,7 @@ Three reasons, and the first is mechanical.
    gate fails the build on a whitespace-bearing literal anywhere outside
    the catalog. The moment the menu surface grows one line of copy, the
    author needs somewhere obvious to put it that is not
-   `text::commands` (which is *commands*, not menus) and not
+   `pdfcer_gui_commandtext::text` (which is *commands*, not menus) and not
    `text::panels` (which is *panel bodies*). A module that already
    exists is a decision nobody has to make under time pressure, and the
    alternative — inventing the file at that moment — is how a literal
@@ -101,5 +101,5 @@ catalogs.
 
 ⇒ So the rule survives its hardest case, and it survives it by being about
 **where the words are looked up**, not about how general they read.
-`crate::text::commands::annotate` carries both, with the argument for the
+`pdfcer_gui_commandtext::text::annotate` carries both, with the argument for the
 deixis at the registration.

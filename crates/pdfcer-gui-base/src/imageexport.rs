@@ -233,7 +233,8 @@ pub fn resolve_pages(
             }
         }
         PageScope::Typed => {
-            crate::pageselection::parse_page_range(typed, page_count).filter(|p| !p.is_empty())
+            pdfcer_gui_pagescope::pageselection::parse_page_range(typed, page_count)
+                .filter(|p| !p.is_empty())
         }
     }
 }

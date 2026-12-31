@@ -1,19 +1,19 @@
 //! # `print::position` — the Position tab
 //!
 //! The offsets, the clip test and the arrow-key nudge are
-//! [`pdfcer_gui_base::printposition`]; this file draws the tab over them.
+//! [`pdfcer_gui_printlayout::printposition`]; this file draws the tab over them.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-print/printposition.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-printlayout/printposition.md`.
 
 use egui::Ui;
 use pdfcer_gui_base::entry;
 
-pub(crate) use pdfcer_gui_base::printposition::*;
+pub(crate) use pdfcer_gui_printlayout::printposition::*;
 
 use crate::print::PrintDialog;
 use crate::print::spooler::Job;
-use crate::text::print as t;
 use crate::units;
+use pdfcer_gui_printlayout::text::print as t;
 
 /// Publish one Position button's rectangle for `ui-verify`.
 fn publish(ui: &Ui, name: &str, rect: egui::Rect) {

@@ -4,7 +4,7 @@
 //! ## Why this is a file
 //!
 //! R2's 1,500-line ceiling forced the split when the popup landed, and as
-//! with [`super::page_box`], [`super::notes`], [`super::decline`] and
+//! with [`super::page_box`], [`super::notes`], `pdfcer_gui_decline` and
 //! [`super::filter`] before it, the forced seam is a real one: this group is
 //! now the only part of the bar that both *reports* a value and *edits a
 //! preference*, which is a different subject from the readouts around it.
@@ -18,7 +18,8 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::status as t;
 use pdfcer_gui_icons::{self as icons, Icon};
 
-use super::{ROW_HEIGHT_PTS, ZOOM_READOUT_WIDTH_PTS};
+use super::ZOOM_READOUT_WIDTH_PTS;
+use pdfcer_gui_decline::line::ROW_HEIGHT_PTS;
 
 /// How wide the readout must be so that stepping the zoom never moves the
 /// buttons beside it.

@@ -18,7 +18,7 @@ shell-side sentence standing in for it.
 ### `fn the_refusal_with_an_alternative_offers_it`
 
 A refusal that does not say what to do instead is a shrug with a capital
-letter — `text::commands`' own rule.
+letter — `pdfcer_gui_commandtext::text`' own rule.
 
 This test used to assert TWO of them, and the other one is gone with
 its sentence. `ManyObjects` said *"select just the one you want"*, which

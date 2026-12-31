@@ -25,7 +25,7 @@ It is for a scan whose text is smaller than the recogniser reads well.
 ## Shared with Enlarge scans
 
 `factor_and_filter` draws the factor slider and the kernel choice. File ▸
-Enlarge scans (`dialogs::deskew`, `ScanKind::Enlarge`) draws the same pair,
+Enlarge scans (`pdfcer_gui_deskew::dialog`, `ScanKind::Enlarge`) draws the same pair,
 so both offer the same factors, the same default and the same words.
 
 ## Disclosure

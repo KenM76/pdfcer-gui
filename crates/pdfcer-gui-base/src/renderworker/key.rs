@@ -269,8 +269,8 @@ impl RenderKey {
         self.region_bits == other.region_bits
     }
 
-    /// The page-space rectangle this raster actually covers, or `None` if it
-    /// is a whole-page raster.
+    /// The page-space rectangle this raster was **asked for**, or `None` if it
+    /// is a whole-page raster. The picture itself covers [`Self::drawn_region`].
     #[must_use]
     pub fn region(&self) -> Option<pdfcer_model::page_tree::Rect> {
         self.region_bits.map(|b| pdfcer_model::page_tree::Rect {
@@ -333,6 +333,19 @@ impl RenderKey {
         f32::from_bits(self.raster_scale_bits)
     }
 
+    /// The rectangle this key's picture covers on `page`, in PDF user space:
+    /// [`Self::region`] grown to the whole pixels the engine drew. `None` for
+    /// a whole-page picture. This is where the picture is placed; `region` is
+    /// the identity it was asked for under.
+    #[must_use]
+    pub fn drawn_region(
+        &self,
+        page: &pdfcer_model::page_tree::Page,
+    ) -> Option<pdfcer_model::page_tree::Rect> {
+        self.region()
+            .map(|r| crate::rasterregion::rasterised_region(page, self.raster_scale(), r))
+    }
+
     /// The key `request` describes.
     pub fn of(request: &RenderRequest) -> Self {
         Self::new(
@@ -369,6 +382,29 @@ mod tests {
             separation_bits(Some(&plain)),
             separation_bits(Some(&proofed))
         );
+    }
+
+    /// The picture is placed where the engine drew it, not where it was asked
+    /// to draw, and the key's identity stays the asked rectangle.
+    #[test]
+    fn the_drawn_region_covers_whole_pixels_and_the_identity_does_not_move() {
+        use crate::opendoc::fixtures::{FOUR_PAGES, open_fixture};
+        use pdfcer_model::page_tree::Rect;
+        let page = open_fixture(FOUR_PAGES).pages[0].clone();
+        let asked = Rect::from_corners(100.043, 200.071, 180.022, 255.018);
+        let key =
+            super::RenderKey::new(0, 10.0, true, 0, pdfcer_render::font::StrokeDisplay::Actual)
+                .with_region(Some(asked));
+        let drawn = key.drawn_region(&page).expect("a region picture");
+        assert_eq!(key.region(), Some(asked));
+        for (got, want) in [
+            (drawn.llx, 100.0),
+            (drawn.lly, 200.0),
+            (drawn.urx, 180.1),
+            (drawn.ury, 255.1),
+        ] {
+            assert!((got - want).abs() < 1e-3, "drawn at {drawn:?}");
+        }
     }
 
     #[test]

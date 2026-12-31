@@ -72,7 +72,7 @@ impl OffPageDialog {
     #[must_use]
     pub fn open(doc: &OpenDoc) -> Self {
         let total_pages = doc.pages.len();
-        // Traced on open, for `crate::dialogs::unembed`'s stated reason: a
+        // Traced on open, for `pdfcer_gui_fontembed::dialogs::unembed`'s stated reason: a
         // driven check that cannot tell "the scan has not started" from "the
         // scan found nothing" reports the fixture as a defect in the program.
         crate::diag::trace(|| {
@@ -209,7 +209,7 @@ impl OffPageDialog {
                 unreadable: self.unreadable.len(),
                 appearance,
             }));
-            // Closes on the press, unlike `crate::dialogs::unembed` which
+            // Closes on the press, unlike `pdfcer_gui_fontembed::dialogs::unembed` which
             // also does — and here there is an extra reason worth naming. The
             // marks it just authored change the document, so every scan in this
             // window becomes a statement about a revision that no longer exists.

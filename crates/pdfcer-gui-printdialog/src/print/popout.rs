@@ -3,8 +3,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-printdialog/print/popout.md`.
 
 use crate::print::spooler::Job;
-use crate::text::print as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_printlayout::text::print as t;
 
 use super::{PrintDialog, preview, verdicts};
 

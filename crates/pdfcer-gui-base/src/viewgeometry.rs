@@ -546,7 +546,7 @@ pub fn offset_holding_anchor_at(
 //
 // * `pdfcer_gui_canvas::zoom` anchors every zoom against `ZoomAnchor`, whose
 //   fields are a page fraction, a "before" offset and a "before" drawn size;
-// * `pdfcer_gui::find::reveal::take_reveal_offset` scrolls a search hit into the
+// * `pdfcer_gui_find::reveal::take_reveal_offset` scrolls a search hit into the
 //   middle of the viewport from a page fraction and a page drawn size.
 //
 // Neither module is this work's to edit, and neither should be: the anchor

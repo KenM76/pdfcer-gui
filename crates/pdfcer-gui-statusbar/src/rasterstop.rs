@@ -37,7 +37,7 @@ pub(super) fn show(ui: &mut egui::Ui, doc: &OpenDoc) {
     if !at_the_ceiling(doc, ui.ctx().pixels_per_point()) {
         return;
     }
-    super::disclosure::disclosure_line(ui, REGION, t::raster_stop_status_line());
+    pdfcer_gui_decline::line::disclosure_line(ui, REGION, t::raster_stop_status_line());
 }
 
 #[cfg(test)]

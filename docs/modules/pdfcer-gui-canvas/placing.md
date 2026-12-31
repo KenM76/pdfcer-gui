@@ -7,12 +7,12 @@
 
 Note *"anything we are inserting"*. That is a rule about a **class** of
 dialog, not a feature for one window, and it is why this is a shared arm
-rather than a drag added to `dialogs::insert_image`.
+rather than a drag added to `pdfcer_gui_objectverbs::insert_image`.
 
 ## What was actually missing, which is not "a drag"
 
 Exactly one dialog in this crate asks for a page-space position
-numerically — [`crate::dialogs::insert_image`], with four millimetre
+numerically — [`pdfcer_gui_objectverbs::insert_image`], with four millimetre
 spinners. Its own module header names this gap, gives three reasons for the
 numeric route, and ends: *"A drag-to-place gesture is a second ROUTE to the
 same action, not a replacement for this window, and it is the natural next
@@ -128,7 +128,7 @@ build can satisfy.
 One variant today. It is an enum rather than a bare marker because the
 operator's sentence is about a class — *"anything we are inserting"* — and
 the second member is the whole reason this file is shared rather than
-inlined. See [`crate::dialogs::placing`] for what a dialog has to do to
+inlined. See [`pdfcer_gui_objectverbs::placing`] for what a dialog has to do to
 join.
 
 ### `fn capability`

@@ -1,0 +1,17 @@
+# ui-verify-export: export to DXF, image, form data, tables, text and Word, the remembered export choices, and text import.
+# Depends on ui-verify-core only; never on another check family.
+[package]
+name = "ui-verify-export"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "ui-verify's export checks: export to DXF, image, form data, tables, text and Word, the remembered export choices, and text import."
+
+# Read by ui-verify's registration test.
+[package.metadata.ui-verify]
+role = "family"
+
+[dependencies]
+ui-verify-core = { path = "../ui-verify-core" }

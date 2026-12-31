@@ -71,32 +71,6 @@ An unparseable custom range yields an **empty** vector rather than a
 guess, which is what lets the dialog say so and withhold the commit
 button instead of printing a range nobody asked for.
 
-### `fn parse_page_range`
-
-# Deliberately the same syntax the CLI accepts
-
-Carried across verbatim, with its reasoning:
-
-> Two range parsers would eventually disagree about something like
-> `5,1-2` — whether it reorders, whether it deduplicates — and an operator
-> moving between the GUI and a script would have no way to know which one
-> they were talking to. The syntax is kept identical and the behaviour on
-> malformed input is the same: an unparseable range yields NOTHING rather
-> than a guess, so the Print button disables and says why instead of
-> printing a range nobody asked for.
-
-Note what "the same" *includes*, because two of these are surprising and
-both are deliberate: the result **preserves the order typed** (so `5,1-2`
-prints 5 first) and **does not deduplicate** (so `1,1` prints page 1
-twice). Both fall out of treating the text as a *sequence* the operator
-wrote rather than as a set, and both match the CLI.
-
-
-The argument above was made about the GUI and the CLI. It is the same
-argument between two GUI surfaces and stronger: an operator who learned this
-syntax on Print is entitled to it working on Insert, and a second parser
-here would be the drift that paragraph exists to prevent, one layer in.
-
 ### `fn pages_layout`
 
 Takes the planned job rather than the sheet extracted from it, so that every

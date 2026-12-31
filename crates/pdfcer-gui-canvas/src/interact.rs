@@ -11,7 +11,7 @@
 
 use egui::{Key, PointerButton, Rect};
 use egui_shell::HandlerToken;
-use pdfcer_gui_forms::actions::FieldAction;
+use pdfcer_gui_base::fieldaction::FieldAction;
 
 use crate::clicking;
 use crate::gesture::{GestureOutcome, MarqueeIntent, PointerFrame};
@@ -113,7 +113,7 @@ pub(super) fn interact(
     response: &egui::Response,
     frame_ctx: &Frame,
     host: Option<&MenuHost<'_>>,
-    find: &pdfcer_gui_textedit::find::FindState,
+    find: &pdfcer_gui_find::FindState,
     actions: &mut Vec<Action>,
 ) -> (usize, Vec<HandlerToken>) {
     // Destructured through the reference, so `map` stays a borrow — it is
@@ -830,7 +830,7 @@ pub(super) fn interact(
                 // ui-text-exempt: diagnostic trace, never displayed.
                 format!(
                     // ui-text-exempt: diagnostic trace, never displayed.
-                    "canvas-resize-arm grip={} dx={:.1} dy={:.1} phase={}",
+                    "canvas-resize-arm grip={} dx={:.6} dy={:.6} phase={}",
                     grip.name(),
                     delta.x,
                     delta.y,
@@ -931,39 +931,20 @@ pub(super) fn interact(
         GestureOutcome::Handle {
             node,
             handle,
+            from,
             at,
             phase,
         } => {
-            // SHIFT LOCKS A CONTROL POINT TO ITS ANCHOR'S AXIS — the
-            // reference point is the ANCHOR, not the press, and that is the one
-            // place the four constrained drags differ. A handle's meaning is
-            // the tangent it defines, so the line that matters runs through the
-            // on-curve point; Illustrator and a drawing program both lock it there.
-            //
-            // A `None` anchor leaves the drag UNCONSTRAINED rather than
-            // refusing it, and announces nothing — the operator asked to move a
-            // handle, and declining the whole gesture because a modifier could
-            // not be honoured is a worse answer than honouring the gesture
-            // without it. See `handledrag::anchor` for why it is looked up only
-            // when Shift is down.
-            let origin = shift
-                .then(|| doc.pages.get(page_index).zip(targets.as_deref()))
-                .flatten()
-                .and_then(|(page, provider)| {
-                    crate::handledrag::anchor(&selection, provider, page, node)
-                });
-            let at = match origin {
-                Some(origin) => pdfcer_gui_base::constrain::reposition(&ctx, true, origin, at),
-                None => at,
-            };
             pv.handle = crate::handledrag::drag(
                 crate::handledrag::Frame {
+                    ctx: &ctx,
+                    shift,
                     node,
                     handle,
+                    from,
                     at,
                     phase,
                     page_index,
-                    map: Some(map),
                     page: doc.pages.get(page_index),
                 },
                 &selection,

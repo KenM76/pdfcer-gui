@@ -89,7 +89,7 @@ Every one of these leaves the container, and each is somebody's habit:
 
 3–5 are enforced by **the record carrying its own page and document
 epoch** rather than by five call sites remembering to clear it. That is the
-`dialogs::placing` lesson applied one module over: a state that five routes
+`pdfcer_gui_objectverbs::placing` lesson applied one module over: a state that five routes
 must remember to clear is a state one of them will forget.
 
 ## Item notes

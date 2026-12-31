@@ -32,7 +32,7 @@ use super::test_support::{opened, settled_bar_frame};
 use super::*;
 use egui::{Context, RawInput};
 use pdfcer_gui_base::text::forms as t_forms;
-use pdfcer_gui_textedit::find::FindState;
+use pdfcer_gui_find::FindState;
 
 // =======================================================================
 // R128 — the height that must not move
@@ -361,4 +361,59 @@ fn no_bound_reported_takes_the_general_sentence_and_never_claims_overflow() {
         general.contains("9.0 pt"),
         "it must still disclose the size pdfcer chose: {general:?}"
     );
+}
+
+/// **A worded decline does not change the bar's height** — R128 for the
+/// sentence a refused command puts there.
+#[test]
+fn a_worded_decline_does_not_change_the_bar_height() {
+    let ctx = Context::default();
+    let status = opened();
+    let Status::Open(doc) = &status else {
+        unreachable!("`opened()` returns an open document")
+    };
+
+    pdfcer_gui_decline::retire();
+    let absent = settled_bar_frame(&ctx, &status);
+
+    pdfcer_gui_decline::record(pdfcer_gui_canvas::zoom::ZoomOutcome::NoBounds);
+    // The precondition, asserted rather than assumed: without it every
+    // comparison below measures that an absent line did not change the
+    // height, which is true and worthless.
+    assert!(
+        pdfcer_gui_decline::live(&ctx, doc).is_some(),
+        "the recorded decline is not live for this document, so the bar \
+         drew no line and everything below proves nothing"
+    );
+
+    let present = settled_bar_frame(&ctx, &status);
+
+    let drew = match (absent, present) {
+        (Some((_, before)), Some((_, after))) => Some(after > before),
+        _ => None,
+    };
+    assert_eq!(
+        drew,
+        Some(true),
+        "the bar painted no more shapes with a live decline ({present:?}) \
+         than without one ({absent:?}); the sentence never reached the \
+         painter, so the height comparison would be vacuous. `None` here \
+         means a frame did not measure at all, which is the other failure \
+         and is not a pass"
+    );
+
+    let same_height = match (absent, present) {
+        (Some((before, _)), Some((after, _))) => Some((after - before).abs() < 0.01),
+        _ => None,
+    };
+    assert_eq!(
+        same_height,
+        Some(true),
+        "a worded decline changed the bar's height ({absent:?} → \
+         {present:?}); that re-fits the page on the frame a command \
+         refused to do anything, which is the one gesture that must \
+         provably move nothing"
+    );
+
+    pdfcer_gui_decline::retire();
 }

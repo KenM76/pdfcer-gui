@@ -1,6 +1,6 @@
 # `ui-verify/checks/mod`
 
-Where the roster finds each check. The checks live in fourteen family crates,
+Where the roster finds each check. The checks live in nineteen family crates,
 `tools/ui-verify-<family>/`, each depending on `ui-verify-core` alone; each
 family's `checks/mod.rs` holds one `pub mod` per check, with at most a two-line
 summary. This module re-exports every family's modules under one path, so the

@@ -291,7 +291,7 @@ impl crate::app::unlock::Refusal for SymbolicFontRefusal {
 /// `OPERATOR_REQUESTS.md` O116.
 #[test]
 fn a_refused_edit_is_a_sentence_rather_than_a_silence() {
-    use pdfcer_gui_statusbar::decline;
+    use pdfcer_gui_decline as decline;
 
     decline::retire();
     let mut doc = open_fixture(FOUR_PAGES);

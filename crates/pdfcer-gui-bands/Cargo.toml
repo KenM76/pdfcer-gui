@@ -17,10 +17,11 @@ pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
-pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
 egui.workspace = true
 egui-shell.workspace = true
 pdfcer-annot.workspace = true
@@ -31,6 +32,5 @@ pdfcer-settings.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
-pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
 # The width and layout tests measure real glyphs; alone, egui carries no font.
 egui = { workspace = true, features = ["default_fonts"] }

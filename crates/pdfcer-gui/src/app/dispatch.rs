@@ -201,7 +201,7 @@ impl PdfcerApp {
         // document, so the epoch never moves and an epoch-keyed sentence would
         // never retire; and a decline must be **repeatable**, which an epoch
         // key cannot express because nothing changed between the two presses.
-        // `pdfcer_gui_statusbar::decline`'s header carries the whole argument.
+        // `pdfcer_gui_decline`'s header carries the whole argument.
         //
         // Placement above the match is what makes the repeat work: pressing
         // the declining chord twice retires the first sentence here and the
@@ -211,7 +211,7 @@ impl PdfcerApp {
         // This is still routing rather than computing. The arm hands over a
         // value; it does not decide what a decline is, how long one lives, or
         // what it says — all three live in the module that owns them.
-        pdfcer_gui_statusbar::decline::retire();
+        pdfcer_gui_decline::retire();
 
         match id {
             // Open. The command that makes pdfcer a reader rather than a
@@ -271,7 +271,7 @@ impl PdfcerApp {
                     crate::app::files::pick_insert_source()
                 {
                     actions.push(Action::Page(
-                        crate::app::actions::pages::PageAction::MergeIntoDocument { path },
+                        pdfcer_gui_base::subactions::PageAction::MergeIntoDocument { path },
                     ));
                 }
             }
@@ -309,7 +309,7 @@ impl PdfcerApp {
             // difference between the two New commands and the whole reason
             // there are two. A command cannot ask a question; a dialog can.
             // The action it eventually raises is `Action::NewSized`, from
-            // `crate::dialogs::new_document`, behind the same `save_pending`
+            // `pdfcer_gui_pagedialogs::dialogs::new_document`, behind the same `save_pending`
             // guard `Action::New` takes.
             "file.new_from_template" => self.dialogs.open_new_document(),
             "file.open" => {
@@ -566,9 +566,9 @@ impl PdfcerApp {
             // The same rail selection as `file.ocr`.
             "file.deskew" | "file.enlarge_scans" => {
                 let kind = if id == "file.deskew" {
-                    crate::dialogs::deskew::ScanKind::Straighten
+                    pdfcer_gui_deskew::dialog::ScanKind::Straighten
                 } else {
-                    crate::dialogs::deskew::ScanKind::Enlarge
+                    pdfcer_gui_deskew::dialog::ScanKind::Enlarge
                 };
                 let picked: Vec<usize> = self.panels.selected_pages().iter().copied().collect();
                 self.dialogs.open_deskew(
@@ -1182,7 +1182,7 @@ impl PdfcerApp {
             // needs no frame boundary, exactly as mounting a panel does not —
             // the funnel is for work that touches a document or that must not
             // happen mid-frame, and this is neither. What *does* go through
-            // the funnel is the search itself; see `crate::find`.
+            // the funnel is the search itself; see `pdfcer_gui_find`.
             //
             // The command is gated on `doc.pages`, so the ribbon and the
             // status bar cannot reach it without a document. A customized

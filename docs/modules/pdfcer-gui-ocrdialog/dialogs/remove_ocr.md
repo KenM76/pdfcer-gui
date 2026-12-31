@@ -5,7 +5,7 @@ choices as Recognise text.
 
 ## What it asks
 
-- **Which pages** — `dialogs::page_scope`, the group Recognise text draws.
+- **Which pages** — `pdfcer_gui_pagescope::page_scope`, the group Recognise text draws.
 - **Which recognisers' text**, only when the document holds layers from more
   than one. Each layer pdfcer writes records its `/Engine`; a layer that
   recorded none is its own row, "Not recorded". With one recogniser the

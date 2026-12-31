@@ -49,7 +49,7 @@ in it.
 
 ## The one distinction every string here has to keep alive
 
-`crate::text::commands::edit_redact`'s shipped tooltip states it in four
+`pdfcer_gui_commandtext::text::edit_redact`'s shipped tooltip states it in four
 words — ***"Marking is reversible; applying is not"*** — and
 `pdfcer_gui_chrome::ribbontabs::edit` explains why the two commands sit together in
 that order: *"the asymmetry between them is the dangerous part."*

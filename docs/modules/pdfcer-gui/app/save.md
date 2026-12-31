@@ -15,7 +15,7 @@ than an afterthought.
 ## 1. The save mode is **incremental**, and it was decided by a shipped
    promise rather than by this module
 
-`crate::text::commands::file_save_copy`'s tooltip has said, on an
+`pdfcer_gui_commandtext::text::file_save_copy`'s tooltip has said, on an
 operator-visible surface, since the day the command was registered:
 
 > *"…the edits are appended as an update so the previous version stays
@@ -193,7 +193,7 @@ whole product is visible in the operating system's own file browser, at a
 path the operator typed a moment earlier; a status line saying so would
 narrate what they just did.
 
-**On failure: a worded decline**, through `pdfcer_gui_statusbar::decline` —
+**On failure: a worded decline**, through `pdfcer_gui_decline` —
 the surface built for *"this did not happen"*. Silence here is the exact
 failure this project was founded on: the operator names a path, presses
 Save, and no file appears. The engine's own reason goes to the trace, not to

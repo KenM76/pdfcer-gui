@@ -10,7 +10,7 @@
 use egui_shell::Command;
 
 use super::command;
-use pdfcer_gui_textedit::text::commands as t;
+use pdfcer_gui_commandtext::text as t;
 
 /// This band's commands, in ribbon order.
 pub(super) fn band() -> Vec<Command> {
@@ -282,7 +282,7 @@ pub(super) fn band() -> Vec<Command> {
         // and what is missing is the *operand*, which the next gesture
         // supplies. That is the textbook temporarily-unavailable case, it is
         // greyed, and it is explained on hover. **The explanation is the whole
-        // point**: `text::commands`' own note above these five records why
+        // point**: `pdfcer_gui_commandtext::text`' own note above these five records why
         // each tooltip has to name the route to an operand, and it is the
         // surface that answers O37's *"nothing on screen tells you to press
         // T"*.

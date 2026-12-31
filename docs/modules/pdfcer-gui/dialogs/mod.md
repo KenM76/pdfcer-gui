@@ -141,9 +141,9 @@ designs are in `docs/modules/pdfcer-gui-export/dialogs/`.
 
 `bates`, `bates_batch`, `extract_pages`, `insert_blank`, `insert_pages`,
 `insert_where`, `labels`, `page_crop`, `page_size` and `split_pages` are
-`pdfcer_gui_pages::dialogs`, re-exported here; their designs are in
-`docs/modules/pdfcer-gui-pages/dialogs/`. Split and Bates batch reach the
-file system through `pdfcer_gui_pages::actions::Host`.
+`pdfcer_gui_pagedialogs::dialogs`; this module holds their slots. Designs are in
+`docs/modules/pdfcer-gui-pagedialogs/dialogs/`. Split and Bates batch reach the
+file system through `pdfcer_gui_pagedialogs::actions::Host`.
 
 ### `mod stamp_collection`
 
@@ -254,7 +254,7 @@ silently never asked.
 ### `fn deliver_placement`
 
 The window is not reopened, because it was never closed — see
-`dialogs::placing`. It simply starts drawing again on the next frame,
+`pdfcer_gui_objectverbs::placing`. It simply starts drawing again on the next frame,
 with the numbers this writes into it.
 
 ### `fn has_requester`

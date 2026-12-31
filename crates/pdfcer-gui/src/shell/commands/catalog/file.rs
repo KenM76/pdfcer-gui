@@ -11,7 +11,7 @@ use egui_shell::Command;
 
 use super::super::FILE_RECENT;
 use super::command;
-use pdfcer_gui_textedit::text::commands as t;
+use pdfcer_gui_commandtext::text as t;
 
 /// This band's commands, in ribbon order.
 pub(super) fn band() -> Vec<Command> {
@@ -438,7 +438,7 @@ pub(super) fn band() -> Vec<Command> {
         // Token 136. Lists and removes the description entries.
         command(
             "file.remove_metadata",
-            pdfcer_gui_docprops::text::metadata::file_remove_metadata(),
+            pdfcer_gui_privacy::text::metadata::file_remove_metadata(),
             136,
         )
         .with_icon("delete")
@@ -448,12 +448,12 @@ pub(super) fn band() -> Vec<Command> {
             .enabled_when("doc.open"),
         // A switch, pressed while allowed; shown only on an RC4 document.
         command(
-            crate::app::rc4::COMMAND,
+            pdfcer_gui_privacy::rc4::COMMAND,
             crate::text::rc4::allow_edits(),
             133,
         )
         .with_icon("encrypt")
-        .enabled_when(crate::app::rc4::CONDITION),
+        .enabled_when(pdfcer_gui_privacy::rc4::CONDITION),
         // Shown while a password withholds an edit; greyed while unsaved.
         command(
             crate::app::unlock::COMMAND,

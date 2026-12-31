@@ -116,7 +116,7 @@ no `/Rotate`):
 *"`ribbon.item.pages.rotate_right` WAS INVOKED AND THE ENGINE NEVER RAN
 … the application traced `command-unimplemented id=pages.rotate_right`"*.
 
-**Plant 2** — the resync's renumbering test in `pdfcer-gui-pages/src/actions/resync.rs`
+**Plant 2** — the resync's renumbering test in `pdfcer-gui-pagedialogs/src/actions/resync.rs`
 reduced to `before.len() != now.len()`. **FAIL at C**: *"A REORDER WAS NOT
 TREATED AS A RENUMBERING: `pages-resync was=4 now=4 renumbered=0`"*, having
 passed B.
@@ -180,7 +180,7 @@ is the stronger claim — what works in Review works in Edit.
 
 ### `const RESYNC_EVENT`
 
-Emitted by `crate::app::actions::pages::resync` only when the page vector it
+Emitted by `pdfcer_gui_pagedialogs::actions::resync` only when the page vector it
 held disagrees with the one `EditSession::pages()` now reports, so its
 *absence* after a page verb means the edit never reached the session and its
 `renumbered=` field is the shell's own answer to *did an index change

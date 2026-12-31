@@ -87,7 +87,7 @@ token — `command-declined id=pages.move_up reason=at-the-edge` — and does
 not word it in the status bar.
 
 That is a scope statement rather than a judgement that it should stay so.
-The surface for a worded decline is `pdfcer_gui_statusbar::decline`, whose
+The surface for a worded decline is `pdfcer_gui_decline`, whose
 `Declined` enum was being extended by concurrent undo/redo work while this
 landed; adding variants to a type another session is mid-rewrite on is how
 two sessions produce one broken file. The two refusals carry **distinct**
@@ -177,7 +177,7 @@ that moves the run twice as far.
 
 The alternative — gathering the set at its topmost member — would
 reorder pages the operator never named, which is the same class of
-error `select::PageSelection::right_click` exists to prevent from the
+error `PageSelection::right_click` exists to prevent from the
 pointer's side.
 
 ### `fn the_top_of_the_document_refuses_a_move_up`
@@ -267,7 +267,7 @@ did page `p` go?"*, which is the question a selection has to ask in order to
 follow its pages across the move.
 
 Kept here beside the rule it inverts rather than in
-[`super::select`], because `PageSelection` is a set of indices and knows
+`pdfcer_gui_pagescope::pageselection`, because `PageSelection` is a set of indices and knows
 nothing about reordering — the same reason the click policy lives there and
 not here.
 

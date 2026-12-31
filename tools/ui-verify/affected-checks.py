@@ -289,6 +289,20 @@ def select(changed, roster, by_file):
     return picked
 
 
+def family_cases(ident, root, roster, by_file):
+    """One family's cases: its plumbing selects all of it, one check file only its own."""
+    rel = lambda p: p.relative_to(ROOT).as_posix()
+    names = {n for n, ty in roster if ty.split("::", 1)[0] == ident}
+    path, own = next((p, set(ns)) for p, ns in sorted(by_file.items())
+                     if p.is_relative_to(root))
+    whole = names | set(SMOKE)
+    return [
+        (f"{ident}'s plumbing", [rel(root / "src" / "lib.rs")],
+         lambda s: bool(names) and s == whole),
+        (f"one check file ({rel(path)})", [rel(path)], lambda s: own <= s and s < whole),
+    ]
+
+
 def self_test(roster, by_file):
     """Plant change sets on the real crates; exit 1 when one selects wrongly."""
     crates = harness_crates()
@@ -303,11 +317,6 @@ def self_test(roster, by_file):
     core = rel(first_rs(by_role["core"][0][1]))
     bin_root = by_role["bin"][0][1]
     roster_file = rel(bin_root / "src" / "checks" / "roster.rs")
-    fam_ident, fam_root = by_role["family"][0]
-    fam_plumbing = rel(fam_root / "src" / "lib.rs")
-    fam_names = {n for n, ty in roster if ty.split("::", 1)[0] == fam_ident}
-    check_path, check_names = next((p, set(ns)) for p, ns in sorted(by_file.items())
-                                   if p.is_relative_to(fam_root))
     cases = [
         ("a core file", [core], lambda s: s == total),
         ("the core manifest", [rel(by_role["core"][0][1] / "Cargo.toml")],
@@ -315,13 +324,12 @@ def self_test(roster, by_file):
         ("the bin's roster", [roster_file], lambda s: s == total),
         ("the bin's wiring", [rel(bin_root / "src" / "main.rs")], lambda s: s == total),
         ("a pixels file", [rel(first_rs(by_role["pixels"][0][1]))], lambda s: s == total),
-        ("a family's plumbing", [fam_plumbing], lambda s: s == fam_names | smoke),
-        (f"one check file ({rel(check_path)})", [rel(check_path)],
-         lambda s: check_names <= s and s < total and len(s) < len(fam_names) + len(smoke)),
         ("a harness test", [rel(bin_root / "tests" / "every_check_is_registered.rs")],
          lambda s: s == smoke),
         ("nothing", [], lambda s: s == smoke),
     ]
+    for ident, root in by_role["family"]:
+        cases += family_cases(ident, root, roster, by_file)
     failed = 0
     for label, changed, ok in cases:
         got = set(select(changed, roster, by_file))

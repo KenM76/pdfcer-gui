@@ -1,4 +1,4 @@
-# ui-verify-pages: page operations, labels, Bates, thumbnails, links, bookmarks, destinations, attachments, media, tags and layers
+# ui-verify-pages: page operations, labels, Bates and thumbnails.
 # Depends on ui-verify-core only; never on another check family.
 [package]
 name = "ui-verify-pages"
@@ -7,7 +7,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish = false
-description = "ui-verify's pages checks: page operations, labels, Bates, thumbnails, links, bookmarks, destinations, attachments, media, tags and layers"
+description = "ui-verify's pages checks: page operations, labels, Bates and thumbnails."
 
 # Read by ui-verify's registration test.
 [package.metadata.ui-verify]

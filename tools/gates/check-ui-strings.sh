@@ -189,6 +189,8 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=workspace.sh
+. "$HERE/workspace.sh"
 
 # ---------------------------------------------------------------------------
 # CATALOG_RELPATHS — what counts as the catalog, relative to the SCAN ROOT.
@@ -610,6 +612,41 @@ count_files() {
 #      succeed with a recursive scan. Assertion C is what makes B a regression
 #      test for PORT CHANGE 1 rather than a generic smoke test.
 # ---------------------------------------------------------------------------
+# Product crates with literals this gate would report, each with the reason it
+# is not scanned. `egui-shell` and `command-remote` do draw some of their own
+# words: those are a known gap, not a claim that they are exempt.
+NOT_SCANNED=(
+    "--exclude" "egui-shell=reusable framework with no catalog of its own; its fallback labels are still inline"
+    "--exclude" "command-remote=reusable crate with no catalog of its own; its consent prompt is still inline"
+    "--exclude" "native-mesh=draws no text; its literals are driver failure reasons returned to the caller"
+    "--exclude" "pdfcer-remote=developer command-line tool; it has no window and writes to stderr"
+    "--exclude" "pdfcer-android=launcher with no text of its own; its literals are stderr diagnostics"
+)
+
+default_roots() {
+    # The scan's default trees. Arguments replace NOT_SCANNED, whose names
+    # exist only in the real workspace; the self-test passes `--root`.
+    [ "$#" -eq 0 ] && set -- "${NOT_SCANNED[@]}"
+    workspace_crates "$@" || return 1
+    SRC_DIRS=("${WORKSPACE_CRATES[@]}")
+}
+
+self_test_new_member() {
+    # A crate added to the workspace is scanned without editing this file.
+    local fx="$1" ws dir hits=""
+    ws=$(mktemp -d) || return 1
+    mkdir -p "$ws/crates/old/src"
+    cp -r "$fx/clean/src/." "$ws/crates/old/src/"
+    mkdir -p "$ws/crates/added/src"
+    cp -r "$fx/dirty/src/." "$ws/crates/added/src/"
+    printf '[workspace]\nmembers = ["crates/old", "crates/added"]\n' > "$ws/Cargo.toml"
+    if default_roots --root "$ws"; then
+        for dir in "${SRC_DIRS[@]}"; do hits+=$(scan_tree "$dir" || true); done
+    fi
+    rm -rf "$ws"
+    printf '%s\n' "$hits" | grep -q 'crates/added/src/app/state\.rs'
+}
+
 self_test() {
     local fx="$HERE/fixtures/ui-strings"
     local rc=0
@@ -741,6 +778,13 @@ self_test() {
         fi
     fi
 
+    if self_test_new_member "$fx"; then
+        echo "  [ok]   a newly added member crate is scanned by default"
+    else
+        echo "  [FAIL] a violation in a newly added member crate was NOT reported."
+        rc=1
+    fi
+
     if [ "$rc" -eq 0 ]; then
         echo "  self-test: PASS"
     else
@@ -757,17 +801,15 @@ if [ "${1:-}" = "--self-test" ]; then
     exit $?
 fi
 
-# Default: BOTH GUI crates. The floor crate carries 30 `ui-text-exempt:`
-# markers, and a marker is only meaningful while something scans the file it
-# sits in — drop that root and the exemptions become decorative while the
-# literals beside them go unchecked, with no gate turning red.
+# Default: every product crate. A crate left out keeps its `ui-text-exempt:`
+# markers while nothing checks the literals beside them.
 #
 # An explicit argument list overrides the default, which is what an ad-hoc
 # scan of one tree uses.
 if [ "$#" -gt 0 ]; then
     SRC_DIRS=("$@")
 else
-    SRC_DIRS=("crates/pdfcer-gui/src" "crates/pdfcer-gui-base/src" "crates/pdfcer-gui-prefs/src" "crates/pdfcer-gui-foundation/src" "crates/pdfcer-gui-sign/src" "crates/pdfcer-gui-ocr/src" "crates/pdfcer-gui-3d/src" "crates/pdfcer-gui-touch/src" "crates/pdfcer-gui-readmode/src" "crates/pdfcer-gui-filedialog/src" "crates/pdfcer-gui-print/src" "crates/pdfcer-gui-printdialog/src" "crates/pdfcer-gui-signdialog/src" "crates/pdfcer-gui-optimize/src" "crates/pdfcer-gui-ocrdialog/src" "crates/pdfcer-gui-redact/src" "crates/pdfcer-gui-funnel/src" "crates/pdfcer-gui-forms/src" "crates/pdfcer-gui-properties/src" "crates/pdfcer-gui-textedit/src" "crates/pdfcer-gui-measure/src" "crates/pdfcer-gui-pages/src" "crates/pdfcer-gui-attachments/src" "crates/pdfcer-gui-layers/src" "crates/pdfcer-gui-treedrop/src" "crates/pdfcer-gui-bookmarks/src" "crates/pdfcer-gui-docprops/src" "crates/pdfcer-gui-files/src" "crates/pdfcer-gui-compare/src" "crates/pdfcer-gui-tags/src" "crates/pdfcer-gui-xcut/src" "crates/pdfcer-gui-chrome/src" "crates/pdfcer-gui-icons/src" "crates/pdfcer-gui-canvas/src" "crates/pdfcer-gui-panels/src" "crates/pdfcer-gui-statusbar/src" "crates/pdfcer-gui-settings/src" "crates/pdfcer-gui-outward/src" "crates/pdfcer-gui-shelldialogs/src" "crates/pdfcer-gui-siblings/src" "crates/pdfcer-gui-moves/src" "crates/pdfcer-gui-objects/src" "crates/pdfcer-gui-export/src" "crates/pdfcer-gui-annots/src" "crates/pdfcer-gui-bands/src" "crates/pdfcer-gui-clipverbs/src" "crates/pdfcer-gui-formatverbs/src" "crates/pdfcer-align/src" "crates/pdfcer-gui-align/src")
+    default_roots || exit 1
 fi
 
 for SRC_DIR in "${SRC_DIRS[@]}"; do

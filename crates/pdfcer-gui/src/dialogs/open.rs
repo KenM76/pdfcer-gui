@@ -4,11 +4,13 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/dialogs/open.md`.
 
 use super::{
-    DialogsState, about, compact, diagnostics, embed, export_image, formfield, insert_image,
-    netprint, ocr, offpage, protect, redact, scale, textannot, unembed, xfa_preview,
+    DialogsState, about, compact, diagnostics, export_image, netprint, ocr, offpage, protect,
+    redact, scale, textannot,
 };
 use crate::app::prefs::RedactionReach;
 use crate::app::state::Status;
+use pdfcer_gui_formdialogs::dialogs::{formfield, xfa_preview};
+use pdfcer_gui_pagedialogs::dialogs::drop_pdf::DropPdfDialog;
 
 impl DialogsState {
     /// Open the print dialog for the document in `status`.
@@ -83,7 +85,7 @@ impl DialogsState {
     /// Open Security ▸ Remove metadata for the document in `status`.
     pub fn open_remove_metadata(&mut self, status: &Status) {
         if self.remove_metadata.is_none() {
-            self.remove_metadata = super::remove_metadata::open_for(status);
+            self.remove_metadata = pdfcer_gui_privacy::dialogs::remove_metadata::open_for(status);
         }
     }
 
@@ -94,10 +96,10 @@ impl DialogsState {
         status: &Status,
         picked: Vec<usize>,
         min_confidence: u8,
-        kind: super::deskew::ScanKind,
+        kind: pdfcer_gui_deskew::dialog::ScanKind,
     ) {
         if self.deskew.is_none() {
-            self.deskew = super::deskew::open_for(status, picked, min_confidence, kind);
+            self.deskew = pdfcer_gui_deskew::dialog::open_for(status, picked, min_confidence, kind);
         }
     }
 
@@ -133,7 +135,7 @@ impl DialogsState {
         id: &str,
         picked: &std::collections::BTreeSet<usize>,
     ) {
-        let Some(kind) = super::prepress::Kind::of_command(id) else {
+        let Some(kind) = pdfcer_gui_prepress::prepress::Kind::of_command(id) else {
             return;
         };
         self.open_prepress_kind(status, kind, picked.iter().copied().collect());
@@ -143,7 +145,7 @@ impl DialogsState {
     pub fn open_prepress_kind(
         &mut self,
         status: &Status,
-        kind: super::prepress::Kind,
+        kind: pdfcer_gui_prepress::prepress::Kind,
         picked: Vec<usize>,
     ) {
         let Status::Open(doc) = status else {
@@ -155,7 +157,9 @@ impl DialogsState {
         let of = doc.pages.len();
         let picked = picked.into_iter().filter(|p| *p < of).collect();
         self.prepress
-            .push(super::prepress::PrepressDialog::new(kind, doc, picked));
+            .push(pdfcer_gui_prepress::prepress::PrepressDialog::new(
+                kind, doc, picked,
+            ));
     }
 
     /// Open the Apply-redactions dialog for the document in `status`.
@@ -454,7 +458,7 @@ impl DialogsState {
         let Status::Open(_) = status else {
             return None;
         };
-        self.embed = embed::open_for(status, folders);
+        self.embed = pdfcer_gui_fontembed::dialogs::embed::open_for(status, folders);
         if self.embed.is_some() {
             return None;
         }
@@ -471,7 +475,7 @@ impl DialogsState {
         // declines change under it. This one would have kept telling operators
         // to configure a folder they no longer need, at the exact moment they
         // were most likely to believe it.
-        Some(pdfcer_gui_optimize::text::embed::nothing_missing().to_owned())
+        Some(pdfcer_gui_fontembed::text::embed::nothing_missing().to_owned())
     }
 
     /// Open the Graphics card switches window. Needs no document.
@@ -529,11 +533,11 @@ impl DialogsState {
         let Status::Open(_) = status else {
             return None;
         };
-        self.unembed = unembed::open_for(status);
+        self.unembed = pdfcer_gui_fontembed::dialogs::unembed::open_for(status);
         if self.unembed.is_some() {
             return None;
         }
-        Some(pdfcer_gui_optimize::text::unembed::nothing_removable().to_owned())
+        Some(pdfcer_gui_fontembed::text::unembed::nothing_removable().to_owned())
     }
 
     /// Open Security ▸ Trust ▸ Web sites… over `trust`, unless it is already up.
@@ -558,7 +562,7 @@ impl DialogsState {
     }
 
     /// Ask what a dropped PDF is for, unless the question is already open.
-    pub fn open_drop_pdf(&mut self, dialog: crate::dialogs::drop_pdf::DropPdfDialog) {
+    pub fn open_drop_pdf(&mut self, dialog: DropPdfDialog) {
         if self.drop_pdf.is_none() {
             self.drop_pdf = Some(dialog);
         }
@@ -574,7 +578,12 @@ impl DialogsState {
         if self.insert_image.is_some() {
             return;
         }
-        self.insert_image = insert_image::open_for(status, image, name, super::objectshost::HOST);
+        self.insert_image = pdfcer_gui_objectverbs::insert_image::open_for(
+            status,
+            image,
+            name,
+            super::objectshost::HOST,
+        );
     }
 
     /// Open Insert 3D model on `source`, to place it on `page`.

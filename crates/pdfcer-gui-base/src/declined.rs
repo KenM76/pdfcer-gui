@@ -2,9 +2,9 @@
 //!
 //! The [`Declined`] enum, its sentence ([`Declined::line`]) and how long it
 //! owes that sentence ([`Declined::still_true`]). The store, the recorders and
-//! the status-bar slot are `pdfcer_gui::app::status::decline`.
+//! the status-bar slot are `pdfcer_gui_decline`.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-statusbar/decline.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-decline/lib.md`.
 
 mod fresh;
 mod line;
@@ -368,7 +368,7 @@ pub enum Declined {
     /// register panel's adopt boxes, which take free text and gate only on
     /// non-empty. The rename box greys its commit button on a period and the
     /// signature window offers only names that already exist, so neither can
-    /// produce the input. See `pdfcer_gui_forms::actions::correctable`,
+    /// produce the input. See `pdfcer_gui_formdialogs::actions::correctable`,
     /// which carries the route table.
     ///
     /// # The distinction from [`Self::FieldPathCrossesTerminal`] directly

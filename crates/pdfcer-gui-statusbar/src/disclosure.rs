@@ -6,18 +6,16 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-statusbar/disclosure.md`.
 
-use egui::{Align, Layout, Vec2};
-
 use super::{
-    NOTES_WIDTH_FRACTION, REGION_BLEND_SPACE, REGION_CATCHING_UP, REGION_DRAFT_NOTE,
-    REGION_EDIT_DISCLOSURE, REGION_FIELDS_REDRAWN, REGION_FILL_DISCLOSURE, REGION_LINE_WEIGHTS,
-    REGION_LOAD_ANOMALIES, REGION_OUTPUT_PREVIEW, REGION_OVERPRINT, REGION_OVERPRINT_UNKNOWN,
-    REGION_PREVIEW_FALLBACK, REGION_RECOVERED, REGION_SPOTS_FLATTENED, REGION_TINY_DETAILS,
-    ROW_HEIGHT_PTS,
+    REGION_BLEND_SPACE, REGION_CATCHING_UP, REGION_DRAFT_NOTE, REGION_EDIT_DISCLOSURE,
+    REGION_FIELDS_REDRAWN, REGION_FILL_DISCLOSURE, REGION_LINE_WEIGHTS, REGION_LOAD_ANOMALIES,
+    REGION_OUTPUT_PREVIEW, REGION_OVERPRINT, REGION_OVERPRINT_UNKNOWN, REGION_PREVIEW_FALLBACK,
+    REGION_RECOVERED, REGION_SPOTS_FLATTENED, REGION_TINY_DETAILS,
 };
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::forms as t_forms;
 use pdfcer_gui_base::text::status as t;
+use pdfcer_gui_decline::line::disclosure_line;
 
 /// What the last fill **inferred**, in the bar, until the document moves on.
 fn fill_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
@@ -155,24 +153,6 @@ fn draft_note(ui: &mut egui::Ui) {
         REGION_DRAFT_NOTE,
         &pdfcer_gui_textedit::text::draftnote::line(note),
     );
-}
-
-/// Draw one disclosure sentence into the bar's single row, and publish its
-/// rect.
-pub(super) fn disclosure_line(ui: &mut egui::Ui, region: &str, line: &str) {
-    let width = (ui.available_width() * NOTES_WIDTH_FRACTION).max(0.0);
-    let rect = ui
-        .allocate_ui_with_layout(
-            Vec2::new(width, ROW_HEIGHT_PTS),
-            Layout::left_to_right(Align::Center),
-            |ui| {
-                ui.add(egui::Label::new(egui::RichText::new(line).small()).truncate())
-                    .on_hover_text(line.to_owned());
-            },
-        )
-        .response
-        .rect;
-    pdfcer_gui_base::diag::ui_rect(region, rect);
 }
 
 /// **This file's index was damaged and pdfcer rebuilt it** — the only line here
@@ -373,7 +353,7 @@ fn output_preview_disclosure(ui: &mut egui::Ui, doc: &OpenDoc) {
     let Some(preview) = doc.separations.as_ref() else {
         return;
     };
-    let line = pdfcer_gui_printdialog::text::panels::output_preview::status_line(
+    let line = pdfcer_gui_prepress::text::panels::output_preview::status_line(
         preview.hidden.len(),
         preview.soft_proof.is_some(),
         pdfcer_gui_canvas::coverage::warnings(ui.ctx()).any(),

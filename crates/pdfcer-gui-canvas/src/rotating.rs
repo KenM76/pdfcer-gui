@@ -252,7 +252,7 @@ pub fn drag(
         // pivoted about a corner instead of the centre, and one that snapped
         // when it should not are all `rotate-commit` otherwise.
         format!(
-            "rotate-commit deg={:.2} px={:.2} py={:.2} objects={} leaves={} constrained={}",
+            "rotate-commit deg={:.2} px={:.9} py={:.9} objects={} leaves={} constrained={}",
             (-theta).to_degrees(),
             pivot.x,
             pivot.y,
@@ -360,7 +360,7 @@ fn commit_annotation(
                 // otherwise, and both are perfectly good rotations that look
                 // entirely deliberate to anybody who did not watch the pointer.
                 format!(
-                    "rotate-annot-commit id={} deg={degrees:.2} px={:.2} py={:.2}",
+                    "rotate-annot-commit id={} deg={degrees:.2} px={:.9} py={:.9}",
                     annot.target.id.num, pivot.x, pivot.y
                 )
             });
@@ -385,8 +385,8 @@ fn commit_annotation(
             // apply phase.
             //
             // **Through `record_note`, not through
-            // `pdfcer_gui_statusbar::decline`,** and the difference is a module boundary
-            // that is deliberate rather than incidental. `pdfcer_gui_statusbar::decline`
+            // `pdfcer_gui_decline`,** and the difference is a module boundary
+            // that is deliberate rather than incidental. `pdfcer_gui_decline`
             // is `pub(super)` inside `pdfcer_gui::app`, with its own argument
             // attached: *"a decline is written by the one dispatcher and read
             // by the one bar."* The canvas is outside that boundary, and
@@ -436,7 +436,7 @@ fn commit_annotation(
                 // perfectly good rotation of the wrong dimension — and the two
                 // numbers side by side are the only place that is visible.
                 format!(
-                    "rotate-dim-commit dim={} annot={} deg={degrees:.2} px={:.2} py={:.2}",
+                    "rotate-dim-commit dim={} annot={} deg={degrees:.2} px={:.9} py={:.9}",
                     dimension.0, annot.target.id.num, pivot.x, pivot.y
                 )
             });

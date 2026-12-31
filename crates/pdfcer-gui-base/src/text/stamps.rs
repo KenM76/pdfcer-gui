@@ -21,23 +21,6 @@ pub fn default_stamp_name(page_number: usize) -> String {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// The command
-// ─────────────────────────────────────────────────────────────────────────
-
-/// The ribbon command's label.
-#[must_use]
-pub const fn command_label() -> &'static str {
-    "Save as stamp collection"
-}
-
-/// The ribbon command's tooltip.
-#[must_use]
-pub const fn command_tooltip() -> &'static str {
-    "Turn this document's pages into named stamps that appear in Acrobat's \
-     stamp menu — one page per stamp, one file per category."
-}
-
-// ─────────────────────────────────────────────────────────────────────────
 // The window
 // ─────────────────────────────────────────────────────────────────────────
 
@@ -155,7 +138,7 @@ pub const fn properties_stamp_no_page() -> &'static str {
 // ─────────────────────────────────────────────────────────────────────────
 
 /// **Why a placement never happened** — the reason half of
-/// `pdfcer_gui::app::status::decline::Declined::CustomStampUnavailable`.
+/// `pdfcer_gui_decline::Declined::CustomStampUnavailable`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CustomStampUnavailable {
     /// The collection file would not open at all: moved, renamed, deleted, or

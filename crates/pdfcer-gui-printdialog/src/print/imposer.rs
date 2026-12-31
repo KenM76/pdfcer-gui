@@ -25,11 +25,11 @@ use pdfcer_print::compose::Paper;
 use super::direct::{compose, topdf};
 use super::impose;
 use super::spooler::{DeviceSettings, Orientation};
-use crate::text::print as t;
-use crate::text::print::impose as ti;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_prefs::prefs::print_impose::ImposeMode;
 use pdfcer_gui_prefs::prefs::printing::{PosterPrefs, PrintPrefs};
+use pdfcer_gui_printlayout::text::print as t;
+use pdfcer_gui_printlayout::text::print::impose as ti;
 
 /// The published region of the Save as PDF button.
 const REGION_SAVE: &str = "impose.save";
@@ -187,7 +187,7 @@ impl ImposerDialog {
         if self.pages.trim().is_empty() {
             return Some((0..n).collect());
         }
-        pdfcer_gui_base::pageselection::parse_page_range(&self.pages, n)
+        pdfcer_gui_pagescope::pageselection::parse_page_range(&self.pages, n)
             .filter(|pages| !pages.is_empty())
     }
 
