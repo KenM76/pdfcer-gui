@@ -62,7 +62,7 @@ the operator's hand, and not one is observable in-process:
 Link 2 is the one most likely to be the reason this check fails first,
 and it is worth reading before diagnosing anything else. The ribbon and rail
 items for `view.tool_node` both carry `shown_when("mode.edit_content")` in
-`shell::manifest`, which another track owned on the day this was written.
+`pdfcer_gui_chrome::manifest`, which another track owned on the day this was written.
 **In Review the tool is reachable by the `A` chord and by nothing else.** A
 failure at the arming step is therefore a manifest gap rather than a canvas
 one, and the message at that step says so.

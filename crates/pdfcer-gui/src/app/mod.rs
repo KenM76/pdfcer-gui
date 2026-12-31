@@ -37,12 +37,9 @@ pub use pdfcer_gui_pages::filedrag;
 pub(crate) mod caption;
 pub use pdfcer_gui_files as files;
 #[cfg(test)]
+mod bands_tests;
+#[cfg(test)]
 mod files_tests;
-/// The three Format ▸ Font controls the ribbon cannot draw itself — a face
-/// chooser, a size field and a colour swatch. See its header for why the
-/// greying and the tooltips are this crate's job for a custom item and the
-/// shell's for a command.
-mod fontband;
 #[cfg(test)]
 mod panels_tests;
 #[cfg(test)]
@@ -53,14 +50,6 @@ mod status_tests;
 pub use pdfcer_gui_base::fontlibrary as fonts;
 /// The face and size the Font controls show for the letters a press acts on.
 pub(crate) use pdfcer_gui_textedit::fontlook;
-/// The five Format ▸ Markup controls the ribbon cannot draw itself — two colour
-/// swatches, a width field, an opacity field and an arrowhead chooser, which
-/// restyle a mark that is already on the page. [`fontband`]'s twin, with the
-/// same four obligations and the same park-and-report contract; see its header
-/// for what differs, and for why R9 makes this group **absent** where the Font
-/// group greys.
-pub mod markupband;
-
 /// Drawing the Find overlay, with Replace where content may be edited.
 mod findbar;
 /// The per-frame update — `eframe`'s entry point, and the one order the
@@ -82,12 +71,6 @@ pub mod keyclaim;
 mod lastview;
 pub mod lifecycle;
 pub mod modes;
-/// The View ▸ Display blend slider — the one control on that tab the ribbon
-/// cannot draw itself. [`fontband`]'s and [`markupband`]'s sibling in shape
-/// and their opposite in consequence: this one edits what is on screen and
-/// nothing else, so it reports a number instead of a handler token. See its
-/// header.
-mod ocrband;
 /// The sentences a file earns the moment it opens: a wrapper, an action that reaches out.
 pub mod opennotes;
 /// The overprint default, applied as a document opens.
@@ -99,8 +82,6 @@ pub mod paneltoggles;
 pub use pdfcer_gui_docprops::rc4;
 /// Edits an encrypted document refuses, and reopening it for its owner password.
 pub mod unlock;
-/// The Edit ▸ Content word-gap slider; reports a ratio on release.
-mod wordgapband;
 pub use pdfcer_gui_chrome::dockpersist as persistence;
 
 pub mod prefs;
@@ -170,13 +151,11 @@ pub mod handsigned;
 pub(crate) mod pageonly;
 /// The signing strip: *Signed N of M* and Next, over the page (O269).
 pub mod signstrip;
-/// **Which runs a Format command acts on** - one answer, two gestures.
-pub(crate) use pdfcer_gui_textedit::operand as textoperand;
-/// **The one-line tool status** — `OPERATOR_REQUESTS.md` O123.
-pub mod toolstatus;
 /// Read mode and full screen — the two View ▸ Window verbs that change the
 /// shape of the application rather than anything about the document.
 pub use pdfcer_gui_base::windowshape as window;
+/// **Which runs a Format command acts on** - one answer, two gestures.
+pub(crate) use pdfcer_gui_textedit::operand as textoperand;
 #[cfg(test)]
 mod window_tests;
 
@@ -478,7 +457,7 @@ pub struct PdfcerApp {
     /// Here the operand is not a rule. It is *the annotation the swatch was
     /// showing the colour of*, and the control has already read it out of the
     /// session to draw itself. Re-deriving it in the dispatch arm would open a
-    /// gap this surface cannot afford: `app::markupband` reads
+    /// gap this surface cannot afford: `pdfcer_gui_bands::markupband` reads
     /// `doc.selection.annot()` while drawing, the dispatcher would read it
     /// again after the frame's input has been applied, and a click that landed
     /// on the canvas in the same frame — deselecting, or selecting a different
@@ -496,7 +475,7 @@ pub struct PdfcerApp {
     /// it, so it is `None` again before the frame ends.
     pub markup_change: Option<(
         pdfcer_gui_base::annotselection::AnnotTarget,
-        crate::app::markupband::MarkupEdit,
+        pdfcer_gui_bands::markupband::MarkupEdit,
     )>,
 
     /// The panels' own working state: the page decomposition and the font
@@ -635,7 +614,7 @@ pub struct PdfcerApp {
     ///
     /// `None` means the button beside the mode selector is not drawn at all.
     /// See [`crate::acrobat`] for how it is found, and
-    /// [`crate::shell::manifest::ACROBAT_AVAILABLE`] for why absence is a
+    /// [`pdfcer_gui_chrome::ribbontabs::ACROBAT_AVAILABLE`] for why absence is a
     /// `visible_when` rather than a greying.
     ///
     /// # Cached, not asked per frame, and recomputed on exactly one event

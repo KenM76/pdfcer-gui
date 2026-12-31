@@ -209,7 +209,7 @@ fn every_predicate_names_a_documented_condition() {
         // *press T first*, and a greyed Markup control could only say
         // *select a mark*, which the operator has already done or the tab
         // would not be drawn. `Enable::When` takes one name, so an `A && B`
-        // predicate is a **named fact** — see `manifest::format`'s
+        // predicate is a **named fact** — see `ribbontabs::format`'s
         // `MARKUP_VISIBLE_WHEN`, which carries the whole argument.
         //
         // It is NOT a refinement of `selection.any`. That is the object
@@ -220,7 +220,7 @@ fn every_predicate_names_a_documented_condition() {
         // The **lock** is deliberately outside it. §12.5.3 Table 165 bit
         // 8 is a fact about one annotation rather than about the build or
         // the mode, so it greys with a sentence rather than making the
-        // group vanish — and `app::markupband` does that greying itself,
+        // group vanish — and `pdfcer_gui_bands::markupband` does that greying itself,
         // which it must, since the shell evaluates no predicate for an
         // `Item::Custom`.
         "selection.markup_restylable",
@@ -242,7 +242,7 @@ fn every_predicate_names_a_documented_condition() {
         // frame's set describes the frame, and these describe **one click on one
         // edge of one shape**. There is no ribbon control whose greying they
         // could get wrong, because `markup.add_node` and `markup.remove_node`
-        // are in `manifest::TAB_SCOPED` and have no ribbon control at all.
+        // are in `pdfcer_gui_chrome::commandregisters::TAB_SCOPED` and have no ribbon control at all.
         //
         // The answer itself is the ENGINE's, per frame the popup is open:
         // `EditSession::reshape_annotation_preview`, asked with the exact

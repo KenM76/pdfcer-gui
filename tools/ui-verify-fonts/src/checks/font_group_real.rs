@@ -306,14 +306,14 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              ★★ READ THE TWO NUMBERS BEFORE BLAMING EITHER SIDE. `enabled=0` is the command's \
              own predicate over the published conditions refusing, and points at \
              `app::conditions` and the `selection.text_runs` join. `enabled=1 live=0` is the \
-             RENDERER refusing after the condition agreed, and points at `app::fontband`'s \
+             RENDERER refusing after the condition agreed, and points at `pdfcer_gui_bands::fontband`'s \
              second predicate — the `resolved(doc, draft)` read-back, which runs a provenance \
              extraction and can come back empty for a subset font the extractor cannot resolve \
              while every condition about the selection stays true. ★★★ That second shape is the \
              one to expect HERE and not on the fixture: a SolidWorks export's faces are subset \
              and non-standard, and this check exists because a fixture cannot produce that \
              state. A missing entry altogether means the control never published an enablement, \
-             which for the three custom ones means `app::fontband::draw` returned before its \
+             which for the three custom ones means `pdfcer_gui_bands::fontband::draw` returned before its \
              report.\n\
              Trace: {}.",
             FONT_COMMANDS.len(),

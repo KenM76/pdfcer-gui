@@ -191,6 +191,9 @@ SRCS = [
     pathlib.Path("crates/pdfcer-gui-objects/src"),
     pathlib.Path("crates/pdfcer-gui-export/src"),
     pathlib.Path("crates/pdfcer-gui-annots/src"),
+    pathlib.Path("crates/pdfcer-gui-bands/src"),
+    pathlib.Path("crates/pdfcer-gui-clipverbs/src"),
+    pathlib.Path("crates/pdfcer-gui-formatverbs/src"),
     pathlib.Path("crates/pdfcer-align/src"),
     pathlib.Path("crates/pdfcer-gui-align/src"),
 ]

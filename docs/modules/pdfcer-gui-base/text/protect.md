@@ -67,7 +67,7 @@ It lives here rather than in [`crate::text::ribbon`] with the other group
 captions, on the precedent [`crate::text::acrobat::file_open_in_acrobat`]
 set: when a feature's copy is one subject and one module, the caption is
 part of that subject, and splitting three words off into another file buys
-nothing but a second place to look. `crate::shell::manifest::file` calls it
+nothing but a second place to look. `pdfcer_gui_chrome::ribbontabs::file` calls it
 by its full path, so the seam is visible at the call site.
 
 ### `fn file_encrypt`

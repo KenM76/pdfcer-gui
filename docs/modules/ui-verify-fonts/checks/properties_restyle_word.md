@@ -6,7 +6,7 @@ desktop through the scripted pointer, on `fixtures/paragraph.pdf`.
 The operator selected characters inside a block with the I-beam and found
 Bold, Italic, Underline and Font did nothing. The ribbon's Bold is covered by
 `ctrl_b_bolds_the_word_at_the_caret`; this check covers the Properties panel,
-which is a separate route (`app::dispatch::textformat::restyle_or_runs`).
+which is a separate route (`pdfcer_gui_formatverbs::textformat::restyle_or_runs`).
 
 It launches with the Text tool armed and Properties shown, clicks a caret into
 the word `drawing`, presses the panel's Italic and requires:

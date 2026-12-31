@@ -19,7 +19,7 @@ That is not a line drawn here for convenience. It is the line
 side, `author_markup` and `author_measure` on the other — and it is why
 Review mode exists at all: a reviewer may add a comment and a dimension to a
 drawing they may not otherwise touch. It is also the line
-[`crate::shell::manifest`] already draws, which keeps `markup.rs` and
+[`pdfcer_gui_chrome::manifest`] already draws, which keeps `markup.rs` and
 `measure.rs` as files of their own beside `edit.rs` and `pages.rs`. A reader
 adding a Markup command now edits `text/commands/annotate.rs` and
 `manifest/markup.rs`, which sit one directory apart and describe the same

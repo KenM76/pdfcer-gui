@@ -68,7 +68,7 @@ Moving the binding instead means the ribbon, the context menu, the shortcuts
 dialog and the keyboard agree **by construction**, because every one of them
 reads the same keymap.
 
-⇒ Applied by [`crate::shell::manifest::apply_paste_chords`], which rewrites
+⇒ Applied by [`pdfcer_gui_chrome::manifest::apply_paste_chords`], which rewrites
 two entries of the shell's keymap. That is the mechanism the framework
 already has: `SHELL_FRAMEWORK.md`'s central claim is that the keymap is a
 **manifest**, not code — so an operator preference about keys is a data edit

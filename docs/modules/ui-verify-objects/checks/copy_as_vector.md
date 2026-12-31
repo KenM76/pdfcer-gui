@@ -49,7 +49,7 @@ fail a correct build on a Windows behaviour nobody controls.
 
 # The five links this needs driving for
 
-1. **the control exists on the Clipboard group.** `shell::manifest::edit`
+1. **the control exists on the Clipboard group.** `pdfcer_gui_chrome::ribbontabs::edit`
    lists five members in a unit test whatever the ribbon draws; whether a
    fifth icon reached the screen, inside the band's height and not pushed
    into the overflow, is a question about a laid-out frame.

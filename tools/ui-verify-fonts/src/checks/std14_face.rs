@@ -292,7 +292,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "the chooser drew the `{ADDABLE_REGION}` heading and no `{NEW_FACE_REGION}` row \
              under it, so the group is a caption over an empty band — the exact defect \
-             `app::fontband`'s own tests were written after, where a manifest declared a custom \
+             `pdfcer_gui_bands::fontband`'s own tests were written after, where a manifest declared a custom \
              kind no renderer matched and the symptom was a gap. Trace: {}.",
             session.trace_path().display()
         )));

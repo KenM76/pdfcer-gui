@@ -51,12 +51,12 @@ Three reasons, and the first is mechanical.
 2. **The emptiness is a claim worth testing.** It is only true while
    every menu item is a `Command`. A `Custom` item — a colour swatch on
    a markup's menu, say, which is exactly the shape
-   `manifest::markup`'s Style band already uses on the ribbon — is drawn
+   `ribbontabs::markup`'s Style band already uses on the ribbon — is drawn
    by the application and *would* carry its own words.
    [`crate::shell::menus::tests::the_menu_surface_owns_no_copy_of_its_own`] is what turns the
    paragraph above from an assertion into a check.
 3. **Absence is documented as data in this project.** Same discipline as
-   `shell::manifest::PLANNED`: the next person to read this should be
+   `pdfcer_gui_chrome::commandregisters::PLANNED`: the next person to read this should be
    able to tell *considered and unnecessary* from *never noticed*.
 
 ## What would land here

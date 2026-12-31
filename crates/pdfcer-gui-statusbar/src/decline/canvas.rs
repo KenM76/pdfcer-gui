@@ -49,7 +49,7 @@ use pdfcer_gui_base::subactions::CanvasDecline;
 /// action is how a read-only surface asks. This is where the ask lands.
 ///
 /// Deliberately not folded into [`super::record_inside_form`], which keeps
-/// both of its callers. One of them is `app::dispatch::format` writing directly
+/// both of its callers. One of them is `pdfcer_gui_formatverbs::format` writing directly
 /// from a place that has established `NoContainingForm`; the canvas cannot
 /// establish that, and folding the two would put a dispatcher's write behind a
 /// name that says *canvas*.

@@ -9,7 +9,7 @@ render-ahead is in [`prefetch`](stripschedule/prefetch.md).
 ### `fn zoom_settle`
 
 **The operator's, as of 2026-08-17.** [`ZOOM_SETTLE`] was the whole
-answer and is now only the *default* — `manifest::DIRECTED` carried this
+answer and is now only the *default* — `pdfcer_gui_chrome::commandregisters::DIRECTED` carried this
 as *"partial G — `ZOOM_SETTLE` is a compiled-in constant today"*, and
 that was accurate: the control was missing, not the value.
 

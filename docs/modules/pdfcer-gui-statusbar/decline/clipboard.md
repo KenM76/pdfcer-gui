@@ -20,7 +20,7 @@ chord-not-offered  id=edit.paste mode=review
 `shell::commands::catalog::view`'s cut registration). And that pattern has a
 debt attached which is easy to miss: **a chord that is refused at the gate
 at least traces `chord-not-offered`. A chord that reaches a dispatcher which
-silently returns traces nothing at all.** `app::dispatch::clipboard`'s two
+silently returns traces nothing at all.** `pdfcer_gui_clipverbs::clipboard`'s two
 mode gates did exactly that — `command-declined … reason=mode-cannot-paste-here`
 on the diagnostic channel and **nothing on any surface**.
 
@@ -64,7 +64,7 @@ rather than a queue precisely so the most recent answer is the visible one.
 
 ### `fn record_mode_refusal`
 
-Called from `app::dispatch::clipboard`, in the **dispatch** phase: the
+Called from `pdfcer_gui_clipverbs::clipboard`, in the **dispatch** phase: the
 refusal is knowable before any action is raised, because it is a fact about
 the mode and the clipboard rather than about the document. That is
 [`super::record`]'s call site, not [`super::record_save_failure`]'s, and the

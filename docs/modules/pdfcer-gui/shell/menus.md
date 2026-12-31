@@ -10,7 +10,7 @@ names, and it is the one that was missing entirely:
 
 | Surface | Answers | Lives | Built |
 |---|---|---|---|
-| the contextual **Format** tab | *"what do I change mid-gesture?"* | in the ribbon, on selection | `manifest::format` |
+| the contextual **Format** tab | *"what do I change mid-gesture?"* | in the ribbon, on selection | `ribbontabs::format` |
 | the **properties panel** | *"what *is* this thing?"* | in the dock, always | `panels::properties` |
 | the **context menu** | *"act on **this**, now"* | at the pointer | **here** |
 
@@ -44,7 +44,7 @@ is subject to are written once and cover both.
 [`super::manifest`] applies it to the ribbon. §6 asks for
 *"Cut/Copy/Paste/Delete"* on the selection menu. **Cut, copy and paste
 do not exist**: there is no object clipboard in this build, which
-[`super::manifest::PLANNED`] records against `edit.cut`, `edit.copy`,
+[`pdfcer_gui_chrome::commandregisters::PLANNED`] records against `edit.cut`, `edit.copy`,
 `edit.paste` and `edit.paste_in_place`. So they are **absent from
 `canvas.object`**, not present and greyed.
 
@@ -94,7 +94,7 @@ it true.
 
 | Context id | Right-click site | Items | The reasoning |
 |---|---|---|---|
-| [`CANVAS_OBJECT`] | a selected object on the page | `view.zoom_selection`, `format.properties`, `format.select_text_line`, `format.select_form`, `format.unshare_form`, `format.merge_text_runs`, `edit.redact_selection`, `format.delete` | The Items column was **wrong** until 2026-08-28 — it had never been updated for `format.select_form`, added the previous day, which is this project's recurring shape of a prose claim beside the thing it describes decaying while a test pins the truth one screen down. The two form commands arrived with the form-XObject work: `format.select_form` because a click now reaches *inside* a form and the container has to be reachable on purpose, and `format.unshare_form` because O53 forbids a command existing only on the ribbon — and because the operator who needs it is mid-gesture, about to type into a title block, and the pointer is where they are looking. Zoom to selection is here because **SolidWorks and Acrobat both reach it by right-click** and only a drawing program binds a key for it — operator instruction of 2026-08-14 to match those three; see the registration site for why no chord was invented. Then §5.8 lists Delete in **every** selection type's row. It is the one command in that section that exists (see `manifest::DIRECTED`), and it is wired: `PdfcerApp::dispatch_token` reads `SelectionState::deletable_objects_on`, the same rule the Delete key reads. **`format.properties` joined them on 2026-08-18**, with the ce-dimension properties section: a selected ce dimension's group, measurement, style overrides and radius/diameter switch are otherwise reachable only by noticing that a contextual tab appeared or by opening a dock panel by name, and the operator's report was *"I click and can't figure out how to enable some of the basic stuff."* It sits above Delete because the destructive row is last in every menu here. **`format.select_text_line` joined on 2026-09-14** (O188(A)) and is the only row here that is absent rather than greyed when it does not apply: it descends to ONE LINE of a multi-line text object, a rung that until then was reachable only by arming the Points tool with a chord nobody had been told about. It is a re-aim, not an edit, which is why `DESIGNS.md` §6.2's ban on a context-menu item does not reach it — see the registration site. |
+| [`CANVAS_OBJECT`] | a selected object on the page | `view.zoom_selection`, `format.properties`, `format.select_text_line`, `format.select_form`, `format.unshare_form`, `format.merge_text_runs`, `edit.redact_selection`, `format.delete` | The Items column was **wrong** until 2026-08-28 — it had never been updated for `format.select_form`, added the previous day, which is this project's recurring shape of a prose claim beside the thing it describes decaying while a test pins the truth one screen down. The two form commands arrived with the form-XObject work: `format.select_form` because a click now reaches *inside* a form and the container has to be reachable on purpose, and `format.unshare_form` because O53 forbids a command existing only on the ribbon — and because the operator who needs it is mid-gesture, about to type into a title block, and the pointer is where they are looking. Zoom to selection is here because **SolidWorks and Acrobat both reach it by right-click** and only a drawing program binds a key for it — operator instruction of 2026-08-14 to match those three; see the registration site for why no chord was invented. Then §5.8 lists Delete in **every** selection type's row. It is the one command in that section that exists (see `pdfcer_gui_chrome::commandregisters::DIRECTED`), and it is wired: `PdfcerApp::dispatch_token` reads `SelectionState::deletable_objects_on`, the same rule the Delete key reads. **`format.properties` joined them on 2026-08-18**, with the ce-dimension properties section: a selected ce dimension's group, measurement, style overrides and radius/diameter switch are otherwise reachable only by noticing that a contextual tab appeared or by opening a dock panel by name, and the operator's report was *"I click and can't figure out how to enable some of the basic stuff."* It sits above Delete because the destructive row is last in every menu here. **`format.select_text_line` joined on 2026-09-14** (O188(A)) and is the only row here that is absent rather than greyed when it does not apply: it descends to ONE LINE of a multi-line text object, a rung that until then was reachable only by arming the Points tool with a chord nobody had been told about. It is a re-aim, not an edit, which is why `DESIGNS.md` §6.2's ban on a context-menu item does not reach it — see the registration site. |
 | [`CANVAS_MARKUP`] | a selected markup shape on the page | `format.properties`, `markup.add_node`, `markup.remove_node`, `edit.cut`, `edit.copy`, `edit.paste`, `format.delete` | **The sixth canvas context, 2026-09-06, and the reason it is not [`CANVAS_OBJECT`] is that four of that menu's five rows are meaningless on an annotation.** `format.select_form` and `format.unshare_form` are about page content inside a form XObject; a markup annotation is not page content and is never inside one, so both would resolve, draw and do nothing — the *live and silently inert* class this project's `DEFECTS.md` is made of. What replaces them is the pair the operator asked for by name: *"I also can't edit or delete nodes of a markup shape once it is drawn."* See the block comment at the registration for the order, and [`pdfcer_gui_canvas::annotnodes::menu`] for why one of them can be greyed and the other absent on the very same shape. |
 | [`CANVAS_EMPTY`] | blank page, or the paper beside the drawing | `view.zoom_fit_page`, `view.zoom_fit_width`, `view.zoom_fit_height`, `view.zoom_actual`, then `file.document_properties` | The four **named** zoom levels, then the document's metadata and facts (O381). A right-click on paper is about the *view* or the document itself, because there is no object to be about. |
 | [`DOCK_TAB`] | a panel tab in the dock | `view.reset_layout` | The only registered command that acts on the dock. The **command** is wired (`PdfcerApp::dispatch_command` calls `Modes::reset` with `ResetScope::All`); the **menu** still cannot be attached — see the warning below. |
@@ -138,7 +138,7 @@ What it needs to come alive is a change in `egui-shell`, not here: the
 dock must either take a context id for its tabs and call
 `egui_shell::menu::Menu::attach` itself, or hand the tab's `Response`
 out. `Close` is not a pdfcer command and is not registered
-(see [`super::manifest::PLANNED`]'s `dock.close_panel` entry), so the
+(see [`pdfcer_gui_chrome::commandregisters::PLANNED`]'s `dock.close_panel` entry), so the
 hard-coded button is not a duplication of anything in this file.
 
 # Where the strings are
@@ -283,7 +283,7 @@ While read mode is on, every `canvas.*` menu is headed by `view.exit_read_mode` 
 ### `fn built_in`
 
 Deterministic and side-effect free, exactly as
-[`super::manifest::built_in`] is, and called from the same place: once,
+[`crate::shell::built_in`] is, and called from the same place: once,
 at start-up, and from the tests. It is the **built-in layer** of
 `SHELL_FRAMEWORK.md` §4's three-layer merge, so it has to be complete
 and has to validate — it is what every other layer patches and what an
@@ -383,7 +383,7 @@ computed**; it does not re-derive the condition set. The rule for
 `PdfcerApp::conditions`, reading `OpenDoc::selection` — and the caller
 here passes `!selection.is_empty()` read from the same field, one
 frame later. The spelling of the condition comes from
-[`super::manifest::SELECTION_ANY`], which is the same constant the
+[`pdfcer_gui_chrome::ribbontabs::SELECTION_ANY`], which is the same constant the
 Format tab's `visible_when` and `format.delete`'s `enabled_when` are
 built from.
 

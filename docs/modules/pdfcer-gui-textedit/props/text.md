@@ -238,7 +238,7 @@ This function owns the **row**: the label, the combo, the current face and
 the region. The **popup body** — two groups, their headings, the disclosure
 the standard-14 half owes and every clickable row — is
 [`super::face::popup_body`], shared verbatim with the ribbon's Format ▸ Font
-chooser in [`crate::app::fontband`].
+chooser in [`pdfcer_gui_bands::fontband`].
 
 Shared rather than copied, and that is the change this project keeps
 having to make: the two were two copies of one loop, and *"a face offered in
@@ -284,7 +284,7 @@ undo that on its behalf.
 
 The one question both font surfaces ask before anything else, delegated
 to [`pdfcer_gui_textedit::operand`] so that the ribbon band, this panel, the
-five commands' `enabled_when` and `app::dispatch::format`'s operand
+five commands' `enabled_when` and `pdfcer_gui_formatverbs::format`'s operand
 derivation cannot answer it four ways. See that module's header for the
 deadlock this widening exists to break.
 

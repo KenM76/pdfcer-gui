@@ -24,7 +24,7 @@ pub const ABSENT_PANELS: &[(&str, &str)] = &[
     // **The distinction this list draws**, which is the one that is easy
     // to get wrong: an *absent panel* is one whose **body** does not exist. A
     // panel whose body exists but whose **command** is not registered is NOT
-    // an entry here — it belongs in `crate::shell::manifest::PLANNED`, and
+    // an entry here — it belongs in `pdfcer_gui_chrome::commandregisters::PLANNED`, and
     // `crate::app::PdfcerApp::new`'s panel registry will not accept the id
     // until a `View ▸ Panels` control references a registered command. See
     // `pdfcer_gui_pages`' header for the exact lines.
@@ -133,10 +133,10 @@ fn spec(mode_id: &str) -> ModeSpec {
             // problem. Without this line Read's dock holds Pages, Bookmarks
             // and Forms — **no comment list at all** — while the panel's only
             // command sits on the Markup tab, which
-            // `crate::shell::manifest`'s mode table does not show to Read.
+            // `pdfcer_gui_chrome::manifest`'s mode table does not show to Read.
             // Two independent barriers, so neither one alone is the bug and
             // fixing either alone leaves him exactly where he was. The other
-            // half is `manifest::view`'s Panels group, which carries the
+            // half is `ribbontabs::view`'s Panels group, which carries the
             // toggle.
             //
             // **The argument is the Forms argument, and it is STRONGER
@@ -218,7 +218,7 @@ fn spec(mode_id: &str) -> ModeSpec {
                 // … a tab that is invisible until clicked cannot fix a
                 // discoverability defect"*. That argument is about a **tab**,
                 // and it does not reach what stands in the panel's place:
-                // `crate::app::toolstatus` is a permanent strip the dock
+                // `pdfcer_gui_bands::toolstatus` is a permanent strip the dock
                 // reserves above these columns, offered harder than a stack —
                 // it cannot be closed at all.
                 //
@@ -618,7 +618,7 @@ mod tests {
         // Asked of the rail's own definition rather than restated here: a
         // hand-written copy of the group's contents would be a second spelling
         // that can drift from the one the shell builds.
-        let on_the_rail = crate::shell::manifest::rail::groups()
+        let on_the_rail = pdfcer_gui_chrome::railmanifest::groups()
             .into_iter()
             .flat_map(|g| g.items)
             .any(|item| {

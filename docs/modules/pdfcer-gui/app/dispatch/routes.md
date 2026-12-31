@@ -47,7 +47,7 @@ itself is an infinite loop through the action queue.
 
 ### `fn handles`
 
-`pub(crate)` for `dispatch::format::handles`' reason: `shell::commands::reach`'s
+`pub(crate)` because `shell::commands::reach`'s
 reachability checker must be able to **evaluate** every guard arm it finds,
 and a guard it cannot evaluate is a place commands could hide from the check
 that exists to find them.

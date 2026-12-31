@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/format`
+# `pdfcer-gui-chrome/ribbontabs/format`
 
 The **Format** tab — contextual, appearing only while something is
 selected.
@@ -71,7 +71,7 @@ the header.
 not catch it, because the claim was prose in a module header rather than a
 row in a register — which is the general lesson: *a reason that outlives
 what made it true costs the next reader the whole feature.* The register
-entries were caught (`manifest::PLANNED` names each absent command and is
+entries were caught (`pdfcer_gui_chrome::commandregisters::PLANNED` names each absent command and is
 asserted in both directions); the paragraph was not.
 
 Two clauses of the old header **stand**, and they are kept as live text
@@ -204,7 +204,7 @@ which is exactly the case R9 reserves greying for, and exactly the case
 where making the controls vanish would read as pdfcer being unable to
 restyle anything at all.
 
-So the lock greys, with a sentence, and [`crate::app::markupband`] does that
+So the lock greys, with a sentence, and [`pdfcer_gui_bands::markupband`] does that
 itself: a custom item gets no greying from the shell, and the sentence has
 to be the locked one rather than the command's tooltip. The Properties
 panel's *This mark* section takes the same position with the same string
@@ -222,7 +222,7 @@ Read could restyle a mark.
 Because "does this command write" is not a property the manifest can
 see. The manifest holds an id and a condition string; whether the arm
 behind that id calls `EditSession` is a fact about
-`app::dispatch::format`. A test that tried to derive the answer would
+`pdfcer_gui_formatverbs::format`. A test that tried to derive the answer would
 be re-implementing the dispatcher, and a hand-written list inside a
 completeness test is exactly the shape this project has already been
 bitten by — a new module invisible to the check built to find it.

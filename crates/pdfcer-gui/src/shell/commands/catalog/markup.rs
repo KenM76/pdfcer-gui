@@ -65,7 +65,7 @@ pub(super) fn band() -> Vec<Command> {
         // is the manifest's, not the token's, so this sits between Polygon and
         // Freehand where it belongs — beside the tool it is a variant of.
         //
-        // It was in `crate::shell::manifest::PLANNED` with the reason *"the
+        // It was in `pdfcer_gui_chrome::commandregisters::PLANNED` with the reason *"the
         // ONLY markup kind still absent for an ENGINE reason rather than a
         // gesture one"*, and that had quietly stopped being true:
         // `MarkupSpec::Cloud` shipped in `pdfcer-core` and nothing in this shell
@@ -172,7 +172,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // ## Why neither has a ribbon home, and why that is legitimate
         //
-        // Both are in `shell::manifest::TAB_SCOPED`, whose bar is stated in its
+        // Both are in `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`, whose bar is stated in its
         // own header and is not *"a button would be redundant"*:
         //
         // > the command needs an OPERAND a ribbon control cannot ask for.

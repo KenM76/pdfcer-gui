@@ -646,7 +646,7 @@ mod tests {
 
     /// The real keymap, as the application will use it.
     fn built_in_keymap() -> Keymap {
-        crate::shell::manifest::built_in()
+        crate::shell::built_in()
             .keymap
             .expect("the built-in manifest binds chords")
     }

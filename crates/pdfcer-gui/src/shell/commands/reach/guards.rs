@@ -219,7 +219,7 @@ pub(crate) fn guard_claiming(id: &str) -> Option<&'static str> {
     // makes that survivable is that every command in the moved module goes red
     // at once. A checker that failed open would have shipped four dead
     // controls with a green suite.
-    if crate::app::dispatch::clipboard::handles(id) {
+    if pdfcer_gui_clipverbs::clipboard::handles(id) {
         return Some("handles");
     }
     //
@@ -243,10 +243,10 @@ pub(crate) fn guard_claiming(id: &str) -> Option<&'static str> {
     // time the failure was a correct report rather than a false alarm. A grep
     // for the id strings would have found them in the new file and said
     // nothing.
-    if crate::app::dispatch::format::handles(id) {
+    if pdfcer_gui_formatverbs::format::handles(id) {
         return Some("handles");
     }
-    if crate::app::dispatch::textformat::handles(id) {
+    if pdfcer_gui_formatverbs::textformat::handles(id) {
         return Some("handles");
     }
     None

@@ -459,7 +459,7 @@ def asset_by_icon_key():
 #
 # `Item::Custom(kind)` is `egui-shell`'s extension point for a control that is
 # not a button: the shell reserves the space and the APPLICATION paints it, in
-# `app::recent`, `app::fontband` and `canvas::markup::swatch`. So there is no
+# `app::recent`, `pdfcer_gui_bands::fontband` and `canvas::markup::swatch`. So there is no
 # declaration anywhere for this script to read — the picture is decided by Rust
 # it will not build.
 #
@@ -488,7 +488,7 @@ CUSTOM_GLYPHS = {
     # affordance for something that cannot happen. The mockup drew a fourth
     # control ('100 %') and the mock moved.
     'colour_swatch': ['|swatch|', '|swatch|', '|menu|'],
-    # `app::fontband` — the three Format ▸ Font controls that are not buttons.
+    # `pdfcer_gui_bands::fontband` — the three Format ▸ Font controls that are not buttons.
     'font_face': ['|menu|'],
     'font_size': ['|menu|'],
     'font_colour': ['|swatch|'],

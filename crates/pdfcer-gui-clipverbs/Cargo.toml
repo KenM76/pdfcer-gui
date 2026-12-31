@@ -1,0 +1,38 @@
+# pdfcer-gui-clipverbs: the bodies of the cut, copy, paste, duplicate and
+# snapshot commands.
+#
+# Above the canvas, the status bar and the panels, whose clipboards and declines
+# it uses; never on `pdfcer-gui`. The clipboard's own types stay in base.
+[package]
+name = "pdfcer-gui-clipverbs"
+description = "The pdfcer-gui clipboard commands: copy, cut, paste, duplicate and snapshot."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# The stand-in machine clipboard `pdfcer-gui`'s own tests plant; never on in a
+# shipped build.
+test-hooks = []
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+pdfcer-gui-panels = { path = "../pdfcer-gui-panels" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+egui.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-import.workspace = true
+pdfcer-model.workspace = true
+pdfcer-pageops.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
+pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }

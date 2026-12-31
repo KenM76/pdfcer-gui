@@ -89,7 +89,7 @@ pub fn markup_command(kind: pdfcer_gui_annots::markup::MarkupKind) -> &'static s
         // ui-text-exempt: command ids, never displayed
         K::Polygon => "markup.polygon",
         // `markup.cloud`, registered 2026-08-19. It was in
-        // `crate::shell::manifest::PLANNED` with the reason *"the ONLY markup
+        // `pdfcer_gui_chrome::commandregisters::PLANNED` with the reason *"the ONLY markup
         // kind still absent for an ENGINE reason rather than a gesture one"* —
         // and that had stopped being true: `MarkupSpec::Cloud` shipped in
         // `pdfcer-core` and nothing in this shell had noticed.

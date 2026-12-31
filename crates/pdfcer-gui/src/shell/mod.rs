@@ -6,7 +6,6 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/shell/mod.md`.
 
 pub mod commands;
-pub mod manifest;
 pub mod menus;
 /// The optional capabilities every context menu is built with — an icon
 /// painter and a rect sink — kept apart from [`menus`] because both are
@@ -15,8 +14,25 @@ pub use pdfcer_gui_chrome::menus_wiring;
 #[cfg(test)]
 mod canvas_tests;
 #[cfg(test)]
+mod keys_tests;
+#[cfg(test)]
+mod ladder_tests;
+#[cfg(test)]
+mod manifest_tests;
+#[cfg(test)]
 mod menus_wiring_tests;
+#[cfg(test)]
+mod rail_tests;
 pub mod ron;
+
+/// The built-in shell, with this application's menus and command names in it.
+#[must_use]
+pub fn built_in() -> egui_shell::Shell {
+    pdfcer_gui_chrome::manifest::built_in(pdfcer_gui_chrome::manifest::Parts {
+        menus: menus::built_in(),
+        ocr_layer_command: commands::chrome_command(crate::app::actions::ViewChrome::OcrLayer),
+    })
+}
 
 #[cfg(test)]
 mod tests {
@@ -31,13 +47,13 @@ mod tests {
     fn shell_and_registry() -> (egui_shell::Shell, CommandRegistry) {
         let mut registry = CommandRegistry::new();
         commands::register(&mut registry);
-        (manifest::built_in(), registry)
+        (built_in(), registry)
     }
 
     /// **The built-in manifest is structurally valid.**
     #[test]
     fn the_built_in_manifest_is_valid() {
-        manifest::built_in()
+        built_in()
             .validate()
             .expect("the built-in manifest must satisfy every structural rule");
     }
@@ -48,7 +64,7 @@ mod tests {
     fn the_built_in_manifest_survives_a_build_without_an_optional_capability() {
         use egui_shell::manifest::{CommandCatalog, MergeInput, SkipReason, merge};
 
-        let built_in = manifest::built_in();
+        let built_in = built_in();
         // Every id the manifest marks conditional, whatever it is today. Read
         // out of the manifest rather than hard-coded, so a second conditional
         // command added tomorrow is covered by this test without editing it —
@@ -178,16 +194,20 @@ mod tests {
             .map(|(_, id)| id)
             .collect();
         referenced.extend(
-            manifest::CUSTOM_BACKED
+            pdfcer_gui_chrome::manifest::CUSTOM_BACKED
                 .iter()
                 .map(|(id, _, _)| (*id).to_owned()),
         );
         // …and a command whose operand is THE SURFACE THE OPERATOR
         // GESTURED AT, which no ribbon control can supply. See
-        // `manifest::TAB_SCOPED`, whose header holds the bar (the same one
+        // `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`, whose header holds the bar (the same one
         // `CUSTOM_BACKED` sets), the discoverability answer, and the
         // condition under which these entries come back out.
-        referenced.extend(manifest::TAB_SCOPED.iter().map(|(id, _)| (*id).to_owned()));
+        referenced.extend(
+            pdfcer_gui_chrome::commandregisters::TAB_SCOPED
+                .iter()
+                .map(|(id, _)| (*id).to_owned()),
+        );
 
         let orphans: Vec<&str> = registry
             .ids()
@@ -233,7 +253,7 @@ mod tests {
             })
             .collect();
 
-        for (id, kind, why) in manifest::CUSTOM_BACKED {
+        for (id, kind, why) in pdfcer_gui_chrome::manifest::CUSTOM_BACKED {
             assert!(
                 registry.get(id).is_some(),
                 "`{id}` is listed as custom-backed ({why}) but is not registered"
@@ -255,7 +275,7 @@ mod tests {
     /// **Read ⊂ Review ⊂ Edit.**
     #[test]
     fn each_mode_is_a_subset_of_the_next() {
-        let shell = manifest::built_in();
+        let shell = built_in();
         let modes = shell.modes();
         assert!(
             modes.len() >= 2,
@@ -293,7 +313,7 @@ mod tests {
     /// **ordinary** tabs.
     #[test]
     fn every_mode_names_only_ordinary_tabs_that_exist() {
-        let shell = manifest::built_in();
+        let shell = built_in();
         let ordinary: BTreeSet<&str> = shell.tabs().iter().map(|t| t.id.as_str()).collect();
         let contextual: BTreeSet<&str> = shell
             .contextual_tabs()
@@ -320,7 +340,7 @@ mod tests {
     /// Every group has at least one item.
     #[test]
     fn no_group_is_empty() {
-        for tab in manifest::built_in().all_tabs() {
+        for tab in built_in().all_tabs() {
             for group in tab.groups() {
                 assert!(
                     !group.items().is_empty(),
@@ -336,7 +356,7 @@ mod tests {
     /// Every tab has at least one group, and a question.
     #[test]
     fn every_tab_is_populated_and_asks_a_question() {
-        for tab in manifest::built_in().all_tabs() {
+        for tab in built_in().all_tabs() {
             assert!(!tab.groups().is_empty(), "tab `{}` has no groups", tab.id);
             let question = tab
                 .question
@@ -361,7 +381,7 @@ mod tests {
             .map(|(_, id)| id)
             .collect();
 
-        for (id, why) in manifest::PLANNED {
+        for (id, why) in pdfcer_gui_chrome::commandregisters::PLANNED {
             assert!(
                 !referenced.contains(*id),
                 "`{id}` is listed as planned ({why}) but the manifest references it"
@@ -376,13 +396,16 @@ mod tests {
     /// `PLANNED` has no duplicate ids and every entry gives a reason.
     #[test]
     fn every_planned_entry_is_unique_and_explains_itself() {
-        let mut ids: Vec<&str> = manifest::PLANNED.iter().map(|(id, _)| *id).collect();
+        let mut ids: Vec<&str> = pdfcer_gui_chrome::commandregisters::PLANNED
+            .iter()
+            .map(|(id, _)| *id)
+            .collect();
         let total = ids.len();
         ids.sort_unstable();
         ids.dedup();
         assert_eq!(ids.len(), total, "PLANNED lists an id twice");
 
-        for (id, why) in manifest::PLANNED {
+        for (id, why) in pdfcer_gui_chrome::commandregisters::PLANNED {
             assert!(
                 why.len() > 15,
                 "`{id}`'s reason is too short to be one: {why:?}"
@@ -394,7 +417,7 @@ mod tests {
     /// the four `RIBBON_IA.md` §6 names.
     #[test]
     fn the_qat_is_the_four_documented_commands() {
-        let shell = manifest::built_in();
+        let shell = built_in();
         let qat = shell.qat.as_ref().expect("the QAT is part of the manifest");
         assert_eq!(
             qat.ids(),
@@ -405,7 +428,7 @@ mod tests {
     /// Undo and redo are reachable, and they are reachable from the QAT.
     #[test]
     fn undo_and_redo_are_reachable_without_a_tab() {
-        let shell = manifest::built_in();
+        let shell = built_in();
         let on_a_tab: Vec<&str> = shell
             .all_tabs()
             .flat_map(Tab::groups)

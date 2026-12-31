@@ -176,7 +176,7 @@ mode here is entirely about reaching an *edit* to undo.
 ### `const UNDO`
 
 `ribbon.qat.` and not `ribbon.item.`: these two sit on **no tab**
-(`shell::manifest`'s mode list says so in as many words), so the QAT is the
+(`pdfcer_gui_chrome::manifest`'s mode list says so in as many words), so the QAT is the
 only surface a pointer can reach them on. That is also why this check never
 switches tabs to press them — the QAT is drawn beside the tab strip in every
 mode, so phases D and E press it with the Markup tab still active.

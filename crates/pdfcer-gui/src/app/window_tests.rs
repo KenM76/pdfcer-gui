@@ -94,7 +94,7 @@ fn an_unanswered_request_expires_rather_than_latching() {
 /// binds** — asserted against the real manifest, not against a literal.
 #[test]
 fn the_published_chord_is_the_one_the_manifest_binds() {
-    let shell = crate::shell::manifest::built_in();
+    let shell = crate::shell::built_in();
     let keymap = shell
         .keymap
         .as_ref()

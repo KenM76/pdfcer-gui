@@ -149,7 +149,7 @@ kind spelling is `summary::ObjectKind::Text` under `{:?}`.
 ### `const FONT_ITEMS`
 
 Asserted as a **list**, not as "Bold is there". Three of the five are
-`Item::Custom`s drawn by `app::fontband`, and a custom item that the
+`Item::Custom`s drawn by `pdfcer_gui_bands::fontband`, and a custom item that the
 manifest names and no renderer matches draws **nothing** while the shell
 reserves its space — which is the defect `COLOUR_SWATCH` shipped with for
 the whole of v0.1.0, invisible because a gap in a band looks like a gap in a

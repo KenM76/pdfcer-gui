@@ -118,7 +118,7 @@ pub const GATED_BY_THEIR_DISPATCHER: [&str; 5] = [
     // `chord-not-offered id=edit.duplicate mode=review` and does nothing,
     // which is the same defect `edit.paste` has without its own entry.
     //
-    // Membership is a promise, not a decoration: `app::dispatch::clipboard`'s
+    // Membership is a promise, not a decoration: `pdfcer_gui_clipverbs::clipboard`'s
     // `duplicate` arm gates on `capabilities().author_markup` and words the
     // refusal through `ModeRefusal::DuplicateMarkup`, so Read is still stopped
     // — with a sentence rather than with silence.
@@ -205,7 +205,7 @@ pub const WIDER_THAN_THEIR_ITEM: [&str; 1] = [
 ///
 /// It is the wrong question for a verb whose answer depends on **what the
 /// operator is pointing at rather than on which mode they are in**, and
-/// `app::dispatch::clipboard` contains four:
+/// `pdfcer_gui_clipverbs::clipboard` contains four:
 ///
 /// | verb | what its dispatcher gates on |
 /// |---|---|
@@ -249,16 +249,16 @@ pub const WIDER_THAN_THEIR_ITEM: [&str; 1] = [
 /// dispatcher asks the mode question per press does not need this one asked for
 /// it, and is harmed by it.** That is checkable — every member of
 /// [`GATED_BY_THEIR_DISPATCHER`] is a command
-/// `app::dispatch::clipboard::handles` claims — where "a list of ids somebody
+/// `pdfcer_gui_clipverbs::clipboard::handles` claims — where "a list of ids somebody
 /// added" is not.
 ///
-/// ## The debt this takes on, and it is paid in `dispatch::clipboard`
+/// ## The debt this takes on, and it is paid in `pdfcer_gui_clipverbs::clipboard`
 ///
 /// A chord refused *here* traces `chord-not-offered id=… mode=…`. A chord that
 /// reaches a dispatcher which silently `return`s traces **nothing on any
 /// surface**. Pushing the chord through blind therefore obliges the dispatcher
 /// to word every refusal it can now meet: both mode gates in
-/// `app::dispatch::clipboard` call
+/// `pdfcer_gui_clipverbs::clipboard` call
 /// `pdfcer_gui_statusbar::decline::record_mode_refusal`, which draws in the `⊗` slot
 /// that means *this did not happen*. Without that half the escape would trade
 /// a defect for a quieter one.

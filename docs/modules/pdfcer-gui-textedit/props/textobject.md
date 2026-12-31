@@ -28,7 +28,7 @@ tooltips has ended
 the group shipped. What was NOT true was O89's third row — *"the greyed
 button saying so on hover"* — for exactly **one** of the five controls: the
 ribbon's Colour swatch answered a greyed hover with the CMYK-and-spot-ink
-sentence, a claim about text it had not read. Fixed in `app::fontband`.
+sentence, a claim about text it had not read. Fixed in `pdfcer_gui_bands::fontband`.
 
 ## THE OPERAND IS THE OBJECT'S OWN BYTE SPAN, NOT A GUESS AT GEOMETRY
 

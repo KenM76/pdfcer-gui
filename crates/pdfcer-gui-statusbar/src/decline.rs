@@ -164,7 +164,7 @@ pub use record::*;
 /// dispatcher to word every refusal it can now meet — and that argument would
 /// be buried among twenty siblings.
 mod clipboard;
-/// Re-exported so the two call sites in `app::dispatch::clipboard` say
+/// Re-exported so the two call sites in `pdfcer_gui_clipverbs::clipboard` say
 /// `decline::record_mode_refusal(..)`. `floor`'s rule.
 pub use clipboard::record_mode_refusal;
 

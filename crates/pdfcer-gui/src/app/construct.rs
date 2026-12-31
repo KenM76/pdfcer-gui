@@ -140,7 +140,7 @@ fn validated_shell(commands: &CommandRegistry) -> Option<Shell> {
     // _survives_a_build_without_an_optional_capability`, which merges
     // against a registry with the conditional commands withheld and
     // asserts the shell still validates.
-    let built_in = crate::shell::manifest::built_in();
+    let built_in = crate::shell::built_in();
     let merged = egui_shell::manifest::merge(
         egui_shell::manifest::MergeInput::built_in(&built_in),
         commands,
@@ -194,8 +194,8 @@ fn trace_shell_size(commands: &CommandRegistry) {
             // ui-text-exempt: diagnostic trace, never displayed.
             "shell commands={} planned={} directed={}",
             commands.ids().count(),
-            crate::shell::manifest::PLANNED.len(),
-            crate::shell::manifest::DIRECTED.len(),
+            pdfcer_gui_chrome::commandregisters::PLANNED.len(),
+            pdfcer_gui_chrome::commandregisters::DIRECTED.len(),
         )
     });
 }
@@ -413,7 +413,7 @@ fn apply_paste_chords(shell: Option<&mut Shell>, prefs: &prefs::Prefs) {
         // `PasteChords::from_environment` for why a seam exists here rather
         // than a check writing the operator's own preferences file.
         let order = prefs::PasteChords::from_environment().unwrap_or(prefs.paste_chords);
-        crate::shell::manifest::keys::apply(shell, order, &prefs.shortcuts);
+        pdfcer_gui_chrome::manifest::keys::apply(shell, order, &prefs.shortcuts);
     }
 }
 

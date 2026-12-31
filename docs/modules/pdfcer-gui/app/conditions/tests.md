@@ -224,7 +224,7 @@ name, and a test that read the derivation would prove `set.set` works.
 # The defect this exists for, and it is the one nothing else could catch
 
 `selection.markup_restylable` is spelled in **four** places: here in
-`app::conditions` (which sets it), `manifest::format::MARKUP_VISIBLE_WHEN`
+`app::conditions` (which sets it), `ribbontabs::format::MARKUP_VISIBLE_WHEN`
 (which draws the five items on it), `catalog::format::MARKUP_RESTYLABLE`
 (which enables the five commands on it) and the `KNOWN` list in
 `shell::commands::tests` (which vouches that somebody publishes it).

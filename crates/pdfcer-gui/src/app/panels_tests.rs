@@ -1,7 +1,7 @@
 //! The panels' reachability from the app's ribbon, registry and mode layouts.
 #![cfg(test)]
 
-use crate::shell::{commands, manifest};
+use crate::shell::{built_in, commands};
 use egui_shell::CommandRegistry;
 use pdfcer_gui_base::panelid::Panel;
 use pdfcer_gui_forms::panel as forms;
@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 /// **Every panel is reachable from the ribbon.**
 #[test]
 fn every_panel_is_reachable_from_the_ribbon() {
-    let shell = manifest::built_in();
+    let shell = built_in();
     let mut registry = CommandRegistry::new();
     commands::register(&mut registry);
     let referenced: BTreeSet<String> = shell
@@ -26,7 +26,7 @@ fn every_panel_is_reachable_from_the_ribbon() {
             referenced.contains(id),
             "{panel:?} names the command `{id}`, and no tab, QAT slot or key \
              binding references it. An operator cannot open this panel. \
-             Give it a control in `shell::manifest`, or remove the panel."
+             Give it a control in `pdfcer_gui_chrome::manifest`, or remove the panel."
         );
         assert!(
             registry.get(id).is_some(),
@@ -96,7 +96,7 @@ fn the_documents_own_properties_are_their_own_panel_in_every_mode() {
 fn document_properties_is_offered_in_every_mode_and_redact_is_not() {
     use crate::app::modes::capability::offers_command;
 
-    let shell = manifest::built_in();
+    let shell = built_in();
     let id = Panel::DocumentProperties.command_id();
 
     // The half that closes hole 2: the control is on the `file` tab, which is
@@ -216,7 +216,7 @@ fn the_panel_focus_has_not_quietly_become_a_selection() {
 /// **The Forms panel is reachable from the ribbon.**
 #[test]
 fn the_forms_command_is_reachable_from_the_ribbon() {
-    let shell = manifest::built_in();
+    let shell = built_in();
     let mut registry = CommandRegistry::new();
     commands::register(&mut registry);
     let referenced: BTreeSet<String> = shell
@@ -244,7 +244,7 @@ fn the_forms_command_is_reachable_from_the_ribbon() {
 #[test]
 fn the_comments_command_is_reachable_from_the_ribbon() {
     use pdfcer_gui_annots::comments::COMMAND_ID;
-    let shell = manifest::built_in();
+    let shell = built_in();
     let mut registry = CommandRegistry::new();
     commands::register(&mut registry);
     let referenced: BTreeSet<String> = shell

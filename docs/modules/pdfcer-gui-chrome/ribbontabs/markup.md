@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/markup`
+# `pdfcer-gui-chrome/ribbontabs/markup`
 
 The **Markup** tab — *what am I adding for someone else to read?*
 

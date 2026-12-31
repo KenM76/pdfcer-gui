@@ -63,7 +63,7 @@ currently the whole catalog.
 | [`window`] | **the way back out of read mode** — the exit statement the window title and the status bar both carry. The one catalog whose entries take a chord as a parameter, because a key it spelled itself would be worse than silence |
 
 The split between `ribbon` and `commands` follows the seam in the data
-itself: `crate::shell::manifest` consumes [`ribbon`] and
+itself: `pdfcer_gui_chrome::manifest` consumes [`ribbon`] and
 `crate::shell::commands` consumes [`commands`], so a change to one file
 has one reviewer and one consumer. [`panels`] follows the same rule one
 surface over — `crate::panels` is its sole consumer — and is itself a
@@ -305,7 +305,7 @@ sentence the operator's evidence that it worked is indistinguishable from
 their evidence that nothing happened.
 
 Consumed by `pdfcer_gui_objects::actions::xobject`,
-`crate::app::dispatch::format` and the `CommitTextEdit` apply arm.
+`pdfcer_gui_formatverbs::format` and the `CommitTextEdit` apply arm.
 
 ### `mod window`
 

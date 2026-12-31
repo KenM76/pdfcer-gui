@@ -10,12 +10,8 @@
 // The Pages tab's arms, split out under R2. See its header for the seam.
 /// The seven one-click aligns (Ctrl+Alt+keypad).
 mod aligning;
-/// **Cut, copy and the two pastes** — four ids over three operand kinds,
-/// which is what makes them one subject. Its header carries the three-rung
-/// fork that decides whether a `Ctrl+C` is about text, a form field or an
-/// object.
-pub(crate) mod clipboard;
-pub(crate) mod format;
+#[cfg(test)]
+mod format_tests;
 /// `edit.insert_image`'s four steps — pick, read, import, refuse or open.
 pub(crate) mod images;
 /// Every `measure.*` command — the three tools, Finish, and the two windows.
@@ -24,8 +20,6 @@ mod measure;
 /// See its header for what makes them one subject rather than five arms that
 /// happen to be adjacent.
 pub(crate) mod navigate;
-/// Pasting another program's picture at the pointer.
-pub(crate) mod ospaste;
 /// **Cut, copy and paste of whole PAGES** — O59 item 2. Its header carries
 /// the decision that shapes it: these are named commands rather than `Ctrl+C`,
 /// because the `pages.*` operand rule always resolves and a chord rung reading
@@ -33,8 +27,6 @@ pub(crate) mod ospaste;
 pub(crate) mod pageclip;
 pub(crate) mod pages;
 pub(crate) mod region;
-/// Copy while a snapshot box is laid: the box.
-pub(crate) mod snapshotclip;
 /// The snapshot box, saved as a one-page PDF.
 pub(crate) mod snapshotsave;
 /// **The two text-copy verbs** — the page's words and the whole document's,
@@ -98,11 +90,47 @@ pub(crate) mod shrinkimages;
 /// and the reflow that acts on the paragraph it is in. All three live there so
 /// the subject lives in one place.
 pub(crate) mod text;
-pub(crate) mod textformat;
 pub(crate) mod trust;
 
 use super::actions::Action;
 use super::state::Status;
+
+/// Run a clipboard command, and open the document it made when it made one.
+fn clipboard_command(
+    app: &mut PdfcerApp,
+    ctx: &egui::Context,
+    id: &str,
+    actions: &mut Vec<Action>,
+) {
+    use pdfcer_gui_clipverbs::ospaste::pages::{Paged, adopted};
+    let caps = app.capabilities();
+    match pdfcer_gui_clipverbs::clipboard::dispatch(&mut app.status, caps, ctx, id, actions) {
+        Paged::Done => {}
+        Paged::NewDocument { kind, made, notes } => {
+            app.adopt_created(*made);
+            adopted(&app.status, kind, notes);
+        }
+    }
+}
+
+/// Run a Format command, lending it the edits the ribbon parked; only the
+/// commands that apply one take it.
+fn format_command(app: &mut PdfcerApp, ctx: &egui::Context, id: &str, actions: &mut Vec<Action>) {
+    let caps = app.capabilities();
+    pdfcer_gui_formatverbs::format::dispatch(
+        &mut app.status,
+        caps,
+        &mut app.font_change,
+        &mut || {
+            app.markup_change
+                .take()
+                .map(|(target, edit)| (target, edit.into_style()))
+        },
+        ctx,
+        id,
+        actions,
+    );
+}
 
 impl PdfcerApp {
     /// Turn one invoked command into whatever the application does about it.
@@ -697,12 +725,11 @@ impl PdfcerApp {
             // is to press Select. Toggling a member of a radio group is the
             // behaviour that makes an operator press a button and watch a
             // different one light up.
-            // **The clipboard family**, routed rather than inlined: four ids
-            // (`edit.cut`, `edit.copy`, `edit.paste`, `edit.paste_duplicate`),
-            // three operand kinds, and two chords that mean different things to
-            // the same field. `dispatch::clipboard`'s header carries the fork
-            // that decides which module answers.
-            id if clipboard::handles(id) => clipboard::dispatch(self, ctx, id, actions),
+            // The clipboard family; `pdfcer_gui_clipverbs::clipboard` holds the
+            // fork that decides which operand a press is about.
+            id if pdfcer_gui_clipverbs::clipboard::handles(id) => {
+                clipboard_command(self, ctx, id, actions);
+            }
             id if pageclip::handles(id) => pageclip::dispatch(self, ctx, id, actions),
             // **The Navigate row — five controls, their own module.**
             //
@@ -826,13 +853,16 @@ impl PdfcerApp {
             // likely to be looking for it.
             "file.shortcuts" => self.dialogs.open_shortcuts(),
             // The Format tab's arms — Delete, Properties and Select-the-form.
-            // See `dispatch::format`'s header for the seam.
             // It takes `ctx` because `format.select_text_line` reads a pick
             // parked in frame memory by the right-click that opened the menu,
             // which is an operand no ribbon control can ask for. Same shape as
             // `measure` and `markupnodes` below.
-            id if textformat::handles(id) => textformat::dispatch(self, ctx, id, actions),
-            id if format::handles(id) => format::dispatch(self, ctx, id, actions),
+            id if pdfcer_gui_formatverbs::textformat::handles(id) => {
+                pdfcer_gui_formatverbs::textformat::dispatch(&self.status, ctx, id, actions);
+            }
+            id if pdfcer_gui_formatverbs::format::handles(id) => {
+                format_command(self, ctx, id, actions);
+            }
             id if measure::handles(id) => {
                 measure::dispatch(self, ctx, id, actions);
             }
@@ -1267,7 +1297,7 @@ impl PdfcerApp {
             // report and the status bar already shows a one-line summary of it.
             //
             // A dialog, in the shape `file.print`, `file.ocr` and `file.about`
-            // established, because `shell::manifest::tools`' argument for the
+            // established, because `pdfcer_gui_chrome::ribbontabs::tools`' argument for the
             // command is an argument about placement and it names a dialog's
             // properties exactly: *"a thing you go and look at when something is
             // wrong"*, with *"room to be more than one line"*. See
@@ -1327,7 +1357,7 @@ impl PdfcerApp {
             // Wired here because the keymap route now reaches it. The mode
             // ids are the command ids without their `mode.` prefix, which is
             // the manifest's own convention — see
-            // `crate::shell::manifest::built_in`'s mode list beside its
+            // `crate::shell::built_in`'s mode list beside its
             // keymap — and an id the manifest does not declare is declined
             // rather than adopted, so a customized keymap naming a fourth
             // mode cannot put the ribbon into a state it has no tab list for.

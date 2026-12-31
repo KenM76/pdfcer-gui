@@ -51,7 +51,7 @@ a file.
 ### `fn the_shipped_shell_carries_the_menu_document`
 
 The failure this catches is a one-line omission with no symptom: drop
-the `menus` assignment from `manifest::built_in` and every test in
+the `menus` assignment from `crate::shell::built_in` and every test in
 this file that builds `built_in()` directly still passes, while every
 right-click in the running application does nothing.
 

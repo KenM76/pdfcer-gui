@@ -24,7 +24,7 @@ use crate::trace::Trace;
 const MODE: &str = "edit";
 
 /// The tab carrying `view.tool_text`. View is in **every** mode's tab list,
-/// which is why the tool lives there — see `shell::manifest::view`'s Navigate
+/// which is why the tool lives there — see `pdfcer_gui_chrome::ribbontabs::view`'s Navigate
 /// group.
 const TOOL_TAB: &str = "ribbon.tab.view";
 
@@ -334,7 +334,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              and the click produced no `{INVOKE_EVENT} id={TOOL_ID}`. It is registered \
              `enabled_when(\"doc.pages\")` and a document with pages is open, so a greyed control \
              is the wrong reading — check that the manifest's View ▸ Navigate group really lists \
-             it, and that the id in `shell::commands` matches the one in `shell::manifest::view`. \
+             it, and that the id in `shell::commands` matches the one in `pdfcer_gui_chrome::ribbontabs::view`. \
              Commands the shell reported invoked this run: {}.",
             list_str(
                 &shell_trace(&session)?

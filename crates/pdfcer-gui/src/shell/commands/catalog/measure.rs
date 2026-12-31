@@ -120,7 +120,7 @@ pub(super) fn band() -> Vec<Command> {
         command("measure.length", t::measure_length(), 605)
             .with_icon("measure-length")
             .enabled_when("doc.pages"),
-        // Registered as part of Phase 7, moving out of `manifest::PLANNED`.
+        // Registered as part of Phase 7, moving out of `pdfcer_gui_chrome::commandregisters::PLANNED`.
         //
         // Two straight lines meeting at a vertex with a small arc swept across
         // the corner: the drafting convention for an angular dimension, and a

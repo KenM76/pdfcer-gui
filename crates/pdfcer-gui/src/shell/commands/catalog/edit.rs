@@ -99,7 +99,7 @@ pub(super) fn band() -> Vec<Command> {
         // costs one cross-reference, which is this paragraph.
         //
         // ⇒ Nothing about the RIBBON changes either way: the placement is
-        // `shell::manifest::edit`'s Clipboard group, beside the other four,
+        // `pdfcer_gui_chrome::ribbontabs::edit`'s Clipboard group, beside the other four,
         // which is where the mockup draws it and where
         // `every_command_id_names_its_owning_tab` requires an `edit.*` id to be.
         //
@@ -174,7 +174,7 @@ pub(super) fn band() -> Vec<Command> {
         // `edit.paste_duplicate`, and that was checked before it was decided.**
         // That command already routes by selection kind: over a form field it
         // pastes as another widget of the same field, and over a markup it
-        // *falls through to the ordinary paste* — `app::dispatch::clipboard`'s
+        // *falls through to the ordinary paste* — `pdfcer_gui_clipverbs::clipboard`'s
         // header says so in as many words, because a markup has no second sense
         // to paste into. Making it duplicate the SELECTION instead would be a
         // paste verb that acts when the clipboard is empty and ignores the

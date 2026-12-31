@@ -137,7 +137,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "THE COPY DID NOT HAPPEN: `Ctrl+C` with the picture selected produced no `{COPIED}` \
              line. Copy is permitted in every mode by design — *copying is not authoring* — so \
-             this says the chord did not reach `dispatch::clipboard` or the selection was gone \
+             this says the chord did not reach `pdfcer_gui_clipverbs::clipboard` or the selection was gone \
              by the time it did. Trace: {}.",
             session.trace_path().display()
         )));

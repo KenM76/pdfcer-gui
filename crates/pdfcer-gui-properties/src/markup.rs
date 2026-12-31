@@ -662,7 +662,7 @@ fn swatch_of(color: Option<&Color>) -> Swatch {
 ///
 /// It is deliberately **not** exposed as a control. `markup.line_width`,
 /// `markup.fill` and `markup.opacity` are all in
-/// `pdfcer_gui::shell::manifest::PLANNED` for the same reason — Style sets the
+/// `pdfcer_gui_chrome::commandregisters::PLANNED` for the same reason — Style sets the
 /// NEXT markup's properties and only colour has a control today — and a
 /// cloud-intensity slider arriving before a line-width one would be this
 /// shell offering the ninth-most-wanted property first.

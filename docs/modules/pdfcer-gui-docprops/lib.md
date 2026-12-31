@@ -50,7 +50,7 @@ and not about this panel.
 | | |
 |---|---|
 | **subject** | the file: `/Info`, its size, its version, its sheet count and size, its encryption, and whether pdfcer had to rebuild its index to open it |
-| **command** | `file.document_properties`, on **File ▸ Document**, beside Properties and Fonts — *"inspection, not action"*, per `shell::manifest::ladder` |
+| **command** | `file.document_properties`, on **File ▸ Document**, beside Properties and Fonts — *"inspection, not action"*, per `pdfcer_gui_chrome::ribbonladder` |
 | **modes** | all three. Reading a document's title is **reading**, and Read is shown the `file` tab |
 | **not here** | anything scoped to a selection. Every one of those sections stayed in `crate::panels::properties`, which is now purely the detail of what is picked |
 

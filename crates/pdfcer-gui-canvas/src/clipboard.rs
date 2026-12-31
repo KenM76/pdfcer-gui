@@ -109,7 +109,7 @@ pub enum Clipped {
         /// engine refused, verbatim.
         ///
         /// Carried on the clip rather than said at copy time and forgotten,
-        /// because the caller that words it is `app::dispatch::clipboard` and
+        /// because the caller that words it is `pdfcer_gui_clipverbs::clipboard` and
         /// this module words no decline — its own standing contract. A
         /// non-empty list means the operator selected something whose copy is
         /// *partial*, and rule 4's "fuzzy never sneaky" makes disclosing that
@@ -431,7 +431,7 @@ pub fn cut(
         // `FieldAction::DeleteWidget` -- a widget is addressed by its FIELD's
         // name and an index within it, not by the `ObjId` this arm's siblings
         // use, because one field can draw boxes on three pages. Reaching this
-        // arm means `app::dispatch::clipboard` routed a field copy into the
+        // arm means `pdfcer_gui_clipverbs::clipboard` routed a field copy into the
         // markup path.
         // A page cut is `dispatch::pageclip`, which raises
         // `PageAction::DeletePages` -- pages are addressed by index in the
@@ -459,7 +459,7 @@ pub fn cut(
             debug_assert!(
                 false,
                 // ui-text-exempt: a debug_assert message for a developer; never rendered.
-                "a form field cut must route to canvas::fieldclip::cut; app::dispatch::clipboard owns that fork"
+                "a form field cut must route to canvas::fieldclip::cut; pdfcer_gui_clipverbs::clipboard owns that fork"
             );
         }
         // An attachment cut is `panels::attachments::clip`, which raises
@@ -534,7 +534,7 @@ pub fn paste(
         // needs `&OpenDoc` -- to find a free name, and to know what the source
         // field could not carry -- which this function does not take and must
         // not grow, because every other paste here is a pure function of the
-        // clip. `app::dispatch::clipboard` branches before calling either.
+        // clip. `pdfcer_gui_clipverbs::clipboard` branches before calling either.
         // Same fork, same tripwire. A page paste needs `&mut PdfcerApp` for
         // the current page index and raises a `PageAction`; this function is a
         // pure function of the clip.
@@ -558,7 +558,7 @@ pub fn paste(
             debug_assert!(
                 false,
                 // ui-text-exempt: a debug_assert message for a developer; never rendered.
-                "a form field paste must route to canvas::fieldclip::paste; app::dispatch::clipboard owns that fork"
+                "a form field paste must route to canvas::fieldclip::paste; pdfcer_gui_clipverbs::clipboard owns that fork"
             );
             Err(Refusal::NothingCopied)
         }

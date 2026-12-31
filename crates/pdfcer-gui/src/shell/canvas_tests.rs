@@ -24,7 +24,7 @@ mod textsel_gate {
     /// The gate's three shipped answers, from the manifest the product actually
     /// ships rather than from hand-built capabilities.
     fn caps_for(mode: &str) -> Capabilities {
-        Capabilities::for_mode(Some(&crate::shell::manifest::built_in()), Some(mode))
+        Capabilities::for_mode(Some(&crate::shell::built_in()), Some(mode))
     }
 
     // =======================================================================
@@ -132,7 +132,7 @@ mod textsel_gate {
 mod textedit_keys {
     #[test]
     fn the_built_in_table_matches_the_shell_keymap() {
-        let shell = crate::shell::manifest::built_in();
+        let shell = crate::shell::built_in();
         let live = shell.keymap.expect("the built-in shell has a keymap");
         for (chord, id) in pdfcer_gui_textedit::draftkeys::BUILT_IN {
             assert_eq!(
@@ -153,7 +153,7 @@ mod tool_arming {
     /// its select tool under a finger.**
     #[test]
     fn a_finger_borrows_the_hand_only_where_nothing_is_authored() {
-        let manifest = crate::shell::manifest::built_in();
+        let manifest = crate::shell::built_in();
         let finger = || RawInput {
             events: vec![Event::Touch {
                 device_id: egui::TouchDeviceId(1),
@@ -186,7 +186,7 @@ mod annotnodes {
     /// **THE COUPLING THIS FEATURE HANGS ON, asserted rather than trusted.**
     #[test]
     fn the_points_tool_arms_wherever_a_markup_shape_can_be_authored() {
-        let shell = crate::shell::manifest::built_in();
+        let shell = crate::shell::built_in();
         for mode in shell.modes() {
             let caps = crate::app::modes::Capabilities::for_mode(Some(&shell), Some(&mode.id));
             if !caps.author_markup {

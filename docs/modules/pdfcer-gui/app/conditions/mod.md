@@ -66,7 +66,7 @@ has been carrying unpowered: the contextual **Format** tab
 (`visible_when: "selection.any"`, which is the appear-on-selection
 affordance `RIBBON_IA.md` §5.8 calls the single largest usability
 change) and the **Delete** inside it (`enabled_when` the same). One
-spelling, one source — see `shell::manifest::format::VISIBLE_WHEN`.
+spelling, one source — see `pdfcer_gui_chrome::ribbontabs::format::VISIBLE_WHEN`.
 
 **The Objects panel's focus is not a selection and must never satisfy
 this**, which is what `panels::PanelsState::focus`'s own test asserts

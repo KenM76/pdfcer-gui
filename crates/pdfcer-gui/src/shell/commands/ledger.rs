@@ -118,7 +118,7 @@ fn registration_succeeds_and_registers_every_command() {
     // exists, and it is what puts them in the keymap, in the menu
     // document, and under the operator's own customization.
     //
-    // Three of the four are `manifest::TAB_SCOPED` — their operand is
+    // Three of the four are `pdfcer_gui_chrome::commandregisters::TAB_SCOPED` — their operand is
     // the panel the operator right-clicked, which no ribbon control can
     // supply. The fourth has no operand at all and is on the ribbon in
     // View ▸ Window, which is where the capability is discovered.
@@ -213,9 +213,9 @@ fn registration_succeeds_and_registers_every_command() {
     // full editing working for the Markup tools."*
     //
     // The largest single step this counter has taken, and every one of the
-    // five was in `manifest::PLANNED` under a reason that had been false
+    // five was in `pdfcer_gui_chrome::commandregisters::PLANNED` under a reason that had been false
     // since the day `EditSession::set_markup_style` shipped and the canvas
-    // learned to address an annotation. ⚠ `manifest::format`'s header went on
+    // learned to address an annotation. ⚠ `ribbontabs::format`'s header went on
     // stating both blockers in the present tense for **eighteen days** after
     // they were gone; the correction there is longer than the feature's
     // manifest entry, because the lesson is the more valuable half.
@@ -237,7 +237,7 @@ fn registration_succeeds_and_registers_every_command() {
     // A sibling command rather than an extension of
     // `edit.paste_duplicate`, and that WAS checked first: that id already
     // routes by selection kind, and its markup route is *the ordinary
-    // paste* (`app::dispatch::clipboard`'s header). Teaching it to
+    // paste* (`pdfcer_gui_clipverbs::clipboard`'s header). Teaching it to
     // duplicate the selection would give one id two unrelated behaviours
     // behind a chord named for the one it would stop having — the same
     // argument the 125 → 126 line above makes for the two pastes being two
@@ -248,7 +248,7 @@ fn registration_succeeds_and_registers_every_command() {
     // (`OPERATOR_REQUESTS.md`: *"I also can't edit or delete nodes of a markup
     // shape once it is drawn."*). They are the first two commands in this
     // registry with **no ribbon control at all** — both are in
-    // `manifest::TAB_SCOPED`, because their operand is *the corner the pointer
+    // `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`, because their operand is *the corner the pointer
     // was on*, which a button pressed on the ribbon cannot name. See the block
     // comment at their registration in `catalog::markup`.
     //
@@ -268,7 +268,7 @@ fn registration_succeeds_and_registers_every_command() {
     // 155 → 156 later the SAME DAY: `format.line_style`. It is the eighth
     // control of `RIBBON_IA.md` §5.8's Markup row and the only one of the eight
     // that had **no engine verb at all** — that morning it was a row in
-    // `manifest::registers`' planned register carrying an argued "engine gap"
+    // `pdfcer_gui_chrome::commandregisters`' planned register carrying an argued "engine gap"
     // note, and `MarkupStyle::dash` shipped that afternoon. That register's own
     // entry records the six-hour life of the note.
     // 156 → 157: `file.import_text`. The other half of the
@@ -344,7 +344,7 @@ fn registration_succeeds_and_registers_every_command() {
     // is a second statement of a rule, which is the drift this whole file
     // exists to record. The new row's own tooltip names Escape instead.
     //
-    // It registers no ribbon item. `manifest::registers::TAB_SCOPED`
+    // It registers no ribbon item. `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`
     // carries the sixth entry and the argument: the command needs to know
     // *which line the pointer is on*, and a ribbon band is not over the
     // page. What is new about that entry — and it says so rather than

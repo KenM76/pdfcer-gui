@@ -52,7 +52,7 @@ So the rule is:
 | [`Capabilities::author_markup`] | the **`markup`** tab |
 | [`Capabilities::author_measure`] | the **`measure`** tab |
 
-Against the built-in manifest (`crate::shell::manifest::built_in`) that
+Against the built-in manifest (`pdfcer_gui::shell::built_in`) that
 yields precisely the table in §1, and
 [`tests::the_built_in_modes_match_the_specified_gesture_table`] pins it:
 
@@ -149,7 +149,7 @@ name, and so a reader grepping for `edit.paste` finds the rule as well as
 the registration.
 
 **Membership is not a decoration.** Every id here must be one
-`app::dispatch::clipboard` gates on `PdfcerApp::capabilities`, or this list
+`pdfcer_gui_clipverbs::clipboard` gates on `PdfcerApp::capabilities`, or this list
 hands a mode a verb nothing stops.
 [`tests::every_dispatcher_gated_command_is_one_the_clipboard_dispatcher_owns`]
 binds the two ends mechanically rather than by this paragraph.

@@ -36,15 +36,15 @@ pub fn parse_built_in() -> Result<Shell, ManifestError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shell::manifest;
+    use crate::shell::built_in;
 
-    /// **The `.ron` file and `manifest::built_in()` are the same shell.**
+    /// **The `.ron` file and `built_in()` are the same shell.**
     #[test]
     fn the_ron_file_and_the_rust_agree() {
         let from_file = parse_built_in().expect("the checked-in manifest must parse");
         assert_eq!(
             from_file,
-            manifest::built_in(),
+            built_in(),
             "built_in.ron is out of date. Regenerate it with:\n    \
              cargo test -p pdfcer-gui rewrite_built_in_ron -- --ignored"
         );
@@ -170,9 +170,7 @@ mod tests {
             .join("shell")
             .join("ron")
             .join("built_in.ron");
-        let text = manifest::built_in()
-            .to_ron_pretty()
-            .expect("the manifest serializes");
+        let text = built_in().to_ron_pretty().expect("the manifest serializes");
         std::fs::write(&path, text).expect("the source tree is writable");
         // Prove the file that was just written is the one the tests will
         // read: a generator that emits something its own parser rejects
@@ -180,7 +178,7 @@ mod tests {
         let written = std::fs::read_to_string(&path).expect("readable");
         assert_eq!(
             Shell::from_ron(&written).expect("the generated file parses"),
-            manifest::built_in()
+            built_in()
         );
     }
 }

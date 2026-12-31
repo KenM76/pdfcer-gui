@@ -51,7 +51,7 @@ in it.
 
 `crate::text::commands::edit_redact`'s shipped tooltip states it in four
 words — ***"Marking is reversible; applying is not"*** — and
-`crate::shell::manifest::edit` explains why the two commands sit together in
+`pdfcer_gui_chrome::ribbontabs::edit` explains why the two commands sit together in
 that order: *"the asymmetry between them is the dangerous part."*
 
 The single most-cited real-world redaction failure is an operator who

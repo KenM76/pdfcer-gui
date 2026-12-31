@@ -454,7 +454,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              down. That is what happened on 2026-09-12, and it sent the first hour of that \
              investigation to a function that was already correct. Otherwise the chain is \
              `catalog/format.rs` (registration and `enabled_when`) through `app/dispatch.rs` \
-             (the `format::handles` funnel) to `dispatch/format.rs`'s arm — which also \
+             (the `format::handles` funnel) to `pdfcer-gui-formatverbs/src/format.rs`'s arm — which also \
              declines silently when the mode cannot edit content, writing \
              `{MODE_DECLINE_EVENT}`; there are {} such line(s) in this trace. Trace: {}.",
             driving::UI_RECT_GONE_EVENT,
@@ -517,7 +517,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              … via={VIA_ROW}` line after the press, although `{COMMAND_EVENT}` reported \
              `outcome=raised` — so `runmenu::resolve` answered `Some((object, run))` and \
              `SelectionState::select_part` was not called with it. That is a gap inside one \
-             dispatch arm, in `dispatch/format.rs`, between the `if let Some(...)` and the \
+             dispatch arm, in `pdfcer-gui-formatverbs/src/format.rs`, between the `if let Some(...)` and the \
              line under it. `{SELECTION_SET_EVENT}` lines that WERE written after the press: \
              {}. Trace: {}.",
             driving::list(

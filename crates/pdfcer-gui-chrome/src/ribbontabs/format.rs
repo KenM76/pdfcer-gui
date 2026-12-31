@@ -73,7 +73,7 @@ pub fn tab() -> Tab {
             //   control that exists only on the tab has done exactly that.
             //
             // Alignment re-lays the paragraph through the engine's block reflow
-            // (O271); Spacing stays in `manifest::PLANNED` because
+            // (O271); Spacing stays in `pdfcer_gui_chrome::commandregisters::PLANNED` because
             // `EditSession` has no verb for it.
             //
             // # Every item carries `visible_when`, and the SEPARATOR does not
@@ -154,7 +154,7 @@ pub fn tab() -> Tab {
             //
             // `/LE` is meaningful for `/Line` alone. That could have been a
             // second published condition, and it is not: the item is drawn for
-            // every markup and `app::markupband` **draws nothing** for a
+            // every markup and `pdfcer_gui_bands::markupband` **draws nothing** for a
             // subtype with no ends, which costs no space (the shell reserves
             // the budgeted width only when the application supplies no renderer
             // at all — see `egui_shell::ribbon::control`). It is the same shape
@@ -223,7 +223,7 @@ pub fn tab() -> Tab {
                     //
                     // Why `select_form` counts as authoring when all it does
                     // is move the selection: it is the first half of the
-                    // compound `dispatch::format` records — in Read, click a
+                    // compound `pdfcer_gui_formatverbs::format` records — in Read, click a
                     // picture inside a title block, `select_form` re-aims the
                     // selection from the one image to the whole form XObject,
                     // and Delete then takes the lot. The re-aim is only ever

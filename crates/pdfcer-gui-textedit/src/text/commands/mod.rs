@@ -432,7 +432,7 @@ pub const fn file_enlarge_scans() -> CommandText {
 // **A module of its own under R2**, at the seam that module's header argues
 // for: these two tabs are what an operator *adds on top of* the page,
 // which is the line `app::modes::Capabilities` already draws between
-// `edit_content` and the two authoring flags, and the line `shell::manifest`
+// `edit_content` and the two authoring flags, and the line `pdfcer_gui_chrome::manifest`
 // already draws by keeping `markup.rs` and `measure.rs` as files of their own.
 //
 // Re-exported by name — not by glob — so every call site still writes

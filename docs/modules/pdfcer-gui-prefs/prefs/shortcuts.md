@@ -34,4 +34,4 @@ Laid over a chord → command map in two passes:
 
 Applying is a pure function of the defaults and the lines, which is why the
 live keymap is rebuilt from the loaded snapshot rather than edited in place
-(see `shell/manifest/keys`).
+(see `pdfcer-gui-chrome/manifest/keys`).

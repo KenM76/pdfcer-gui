@@ -30,7 +30,7 @@ mode whose entire purpose is marking up somebody else's drawing could copy a
 comment and had nowhere to put it.
 
 The fix pushes the four clipboard chords through blind and lets
-`app::dispatch::clipboard` decide per press, which it was already doing
+`pdfcer_gui_clipverbs::clipboard` decide per press, which it was already doing
 correctly and had never been reached from Review to do.
 
 ## Why THIS check, and not just the repaired sticky-note one

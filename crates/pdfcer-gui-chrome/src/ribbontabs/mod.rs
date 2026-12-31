@@ -1,11 +1,12 @@
-//! # `ribbontabs` — nine of the ribbon's tabs, as `egui_shell` values
+//! # `ribbontabs` — the ribbon's tabs, as `egui_shell` values
 //!
-//! File, Pages, Edit, Markup, Forms, Measure, Security, Tools and the contextual Format tab,
-//! with the item helpers every tab module writes its lists in and the
-//! condition names and `Item::Custom` kinds those tabs emit. The app's
-//! `shell::manifest::built_in` assembles them with the View tab, which names
-//! an app action and so stays there. A renderer for each custom kind lives in
-//! the app; `check-custom-kind-drawn.sh` holds the two sides together.
+//! One module per tab, the item helpers they write their lists in, and the
+//! condition names and `Item::Custom` kinds they emit.
+//! `crate::manifest::built_in` assembles them. A renderer for each custom kind
+//! lives above this crate; `check-custom-kind-drawn.sh` holds the two sides
+//! together.
+//!
+//! Design and rationale: `docs/modules/pdfcer-gui-chrome/ribbontabs/mod.md`.
 
 use egui_shell::manifest::{Group, Item, ItemSize};
 
@@ -19,6 +20,7 @@ pub mod measure;
 pub mod pages;
 pub mod security;
 pub mod tools;
+pub mod view;
 
 /// **The condition, published by the application each frame, under which an
 /// OBJECT is selected on the page.**

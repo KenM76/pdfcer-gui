@@ -353,7 +353,7 @@ pub enum ModeRefusal {
     ///
     /// The empty clipboard lands here on purpose: in Read, *"nothing has been
     /// copied"* would be true and useless, because copying something would not
-    /// help. `app::dispatch::clipboard`'s paste gate says the same thing in the
+    /// help. `pdfcer_gui_clipverbs::clipboard`'s paste gate says the same thing in the
     /// same words at the point it makes the choice.
     PasteMarkup,
     /// `edit.paste` with a **form field** on the clipboard, in a mode that does

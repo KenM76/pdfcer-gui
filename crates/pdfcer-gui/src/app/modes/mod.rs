@@ -460,7 +460,7 @@ mod tests {
 
     /// The manifest's real mode list.
     fn shell() -> Shell {
-        crate::shell::manifest::built_in()
+        crate::shell::built_in()
     }
 
     /// A fresh, empty directory nothing else is using.
@@ -836,7 +836,7 @@ mod tests {
             store.flush();
         }
 
-        let start = start_in(&dir, Some(&crate::shell::manifest::built_in()), &catalog);
+        let start = start_in(&dir, Some(&crate::shell::built_in()), &catalog);
         let mounted: Vec<&str> = start.dock.layout().panels().map(PanelId::as_str).collect();
 
         assert!(
@@ -896,7 +896,7 @@ mod tests {
             store.flush();
         }
 
-        let mut start = start_in(&dir, Some(&crate::shell::manifest::built_in()), &catalog);
+        let mut start = start_in(&dir, Some(&crate::shell::built_in()), &catalog);
         let mut store = LayoutStore::load_in(&dir, &DockLayout::default(), &catalog);
         start
             .modes
@@ -932,7 +932,7 @@ mod tests {
 
         // First launch: adopts, and stamps.
         {
-            let mut start = start_in(&dir, Some(&crate::shell::manifest::built_in()), &catalog);
+            let mut start = start_in(&dir, Some(&crate::shell::built_in()), &catalog);
             // The operator then closes Pages deliberately and it is saved.
             let mut layout = start.dock.layout().clone();
             layout.close(&PanelId::new(pages()));
@@ -944,7 +944,7 @@ mod tests {
         }
 
         // Second launch: it must stay closed.
-        let start = start_in(&dir, Some(&crate::shell::manifest::built_in()), &catalog);
+        let start = start_in(&dir, Some(&crate::shell::built_in()), &catalog);
         let mounted: Vec<&str> = start.dock.layout().panels().map(PanelId::as_str).collect();
         assert!(
             !mounted.contains(&pages()),
@@ -957,7 +957,7 @@ mod tests {
     fn a_fresh_install_gets_the_default_and_nothing_else() {
         let dir = temp_dir("upgrade-fresh");
         let catalog = registry();
-        let start = start_in(&dir, Some(&crate::shell::manifest::built_in()), &catalog);
+        let start = start_in(&dir, Some(&crate::shell::built_in()), &catalog);
         let mounted: Vec<&str> = start.dock.layout().panels().map(PanelId::as_str).collect();
         let default = layout_for_build("read", &catalog);
         let expected: Vec<&str> = default.panels().map(PanelId::as_str).collect();

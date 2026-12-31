@@ -184,7 +184,7 @@ driven here**, and the keymap binding is covered only by
 `Ctrl+S` was one of the fourteen dead chords. It is now dispatchable and
 this check SHOULD drive it — that is unwritten work, not a limitation.
 Continuing the original note:
-`shell::manifest`'s keymap test and by the one dispatcher every route shares.
+`pdfcer_gui_chrome::manifest`'s keymap test and by the one dispatcher every route shares.
 
 # Every way this reports SKIP, and why none of them is a pass
 

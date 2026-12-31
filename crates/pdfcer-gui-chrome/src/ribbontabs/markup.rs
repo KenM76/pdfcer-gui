@@ -19,7 +19,7 @@ pub fn tab() -> Tab {
             //
             //
             // `markup.finish` sits **with the tools rather than in a group of
-            // its own**, and the argument is `manifest::measure`'s for
+            // its own**, and the argument is `ribbontabs::measure`'s for
             // `measure.finish`, applied to the second tab with the same problem:
             // it is not a seventh tool — it arms nothing — but a group of its own
             // for one command would spend a caption and a divider on a control

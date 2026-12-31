@@ -153,7 +153,7 @@ pub fn paste(
     mode: PasteAs,
     // Where the pointer is, in PDF user space, or `None` when the canvas has
     // never drawn. `OPERATOR_REQUESTS.md` O73; resolved once by
-    // `app::dispatch::clipboard::paste` so all three paste kinds land in the
+    // `pdfcer_gui_clipverbs::clipboard::paste` so all three paste kinds land in the
     // same place for the same reason.
     target: Option<egui::Pos2>,
 ) -> Result<FieldAction, Refusal> {

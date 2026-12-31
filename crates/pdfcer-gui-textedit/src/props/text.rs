@@ -123,7 +123,7 @@ pub struct TextStyleDraft {
     /// a real `Arial-Bold` but no `Arial-BoldItalic` answers a Bold+Italic
     /// request with *"no real face — synthesize both"*, silently passing over
     /// the real Bold. The two buttons here are two separate single-axis
-    /// requests (`pdfcer-gui`'s `app::dispatch::format` builds each with the other flag
+    /// requests (`pdfcer_gui_formatverbs::format` builds each with the other flag
     /// false — *"buttons that apply, not switches that reflect"*), so each one
     /// needs the answer for its own axis and neither may borrow the other's.
     ///
@@ -277,7 +277,7 @@ impl TextStyleDraft {
     // ribbon and `panels::properties` borrows it for the panel, and whichever
     // draws first in the frame pays for the read while the other gets a stamp
     // hit. These accessors are what let the ribbon read it without the fields
-    // becoming public and without `app::fontband` learning how the stamp works.
+    // becoming public and without `pdfcer_gui_bands::fontband` learning how the stamp works.
     // -----------------------------------------------------------------------
 
     /// The run's `/BaseFont`, subset tag and all, or `None` when the

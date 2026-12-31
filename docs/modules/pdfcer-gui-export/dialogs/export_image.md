@@ -15,7 +15,7 @@ He said it to the **engine** side, which shipped all of it the same day and
 sent a note — *"informational, no reply needed; consume when convenient"* —
 that nothing here was required to read. `RIBBON_IA.md` §5.1 had carried the
 row (`Export image… (PNG/JPEG/TIFF, DPI picker)`, marked **C**) since the
-ribbon was specified, and `shell::manifest::registers`' `PLANNED` entry said
+ribbon was specified, and `pdfcer_gui_chrome::commandregisters`' `PLANNED` entry said
 *"needs a DPI picker and a save dialog; no engine work"*. Both were right and
 neither was a gate, so it stayed unbuilt for a day after it had been asked
 for out loud.

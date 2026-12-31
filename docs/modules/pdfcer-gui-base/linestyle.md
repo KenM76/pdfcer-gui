@@ -22,7 +22,7 @@ that restyles — and if each wrote its own list of patterns then an operator
 could draw a mark at a pattern no restyle control could put back, or restyle
 one to a pattern the pen could never have produced. The two width controls in
 this shell already assert that they share a range for exactly that reason
-(`app::markupband::tests::the_width_range_matches_the_pen_that_authors`);
+(`pdfcer_gui_bands::markupband::tests::the_width_range_matches_the_pen_that_authors`);
 this module makes the same property structural rather than asserted, because
 there is only one list.
 
@@ -341,7 +341,7 @@ call it** — recorded on `NO_SURFACE.md`'s boundary table.
 
 Returns the style the operator picked, or `None` for a frame in which they
 merely looked at it — the same *nothing was invoked* contract
-`app::markupband`'s controls have.
+`pdfcer_gui_bands::markupband`'s controls have.
 
 # It never reports the style that is already showing
 

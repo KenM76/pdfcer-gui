@@ -75,7 +75,7 @@ impl PdfcerApp {
         // flickers in and out as documents open and close, rather than one
         // that is simply always there on a machine that has Acrobat.
         if self.acrobat.is_some() {
-            set.set(crate::shell::manifest::ACROBAT_AVAILABLE);
+            set.set(pdfcer_gui_chrome::ribbontabs::ACROBAT_AVAILABLE);
         }
         if let Status::Open(doc) = &self.status {
             set.set("doc.open");
@@ -166,7 +166,7 @@ impl PdfcerApp {
             //
             // # The form-field arm mirrors the dispatcher's ladder exactly
             //
-            // `app::dispatch::format`'s `format.delete` arm checks
+            // `pdfcer_gui_formatverbs::format`'s `format.delete` arm checks
             // `doc.selected_field` FIRST and returns, so on the (reachable)
             // frame where a field and an annotation are both selected the
             // command deletes the *widget* and never consults the annotation at
@@ -220,7 +220,7 @@ impl PdfcerApp {
             // annotation arm asks the **annotation** one. They are not
             // interchangeable — see `refuses_delete`'s own doc, which argues it
             // at length — and the reason the ladder is stated here rather than
-            // collapsed into one predicate is that `app::dispatch::format`'s
+            // collapsed into one predicate is that `pdfcer_gui_formatverbs::format`'s
             // `format.delete` arm and `canvas::keys`' Delete ladder both check
             // `doc.selected_field` FIRST and return. This mirrors them exactly,
             // so the drawn control and the arm behind it can never be answering
@@ -419,7 +419,7 @@ impl PdfcerApp {
             // one of them.** `app::textoperand` answers *"which runs would a
             // restyle act on?"* with a swept range first and the single selected
             // text object second, and every consumer — the five commands'
-            // `enabled_when`, `app::fontband`'s read-back, `app::dispatch::
+            // `enabled_when`, `pdfcer_gui_bands::fontband`'s read-back, `app::dispatch::
             // format`'s operand derivation — reads that one resolver. A
             // condition that said something narrower or wider than the resolver
             // would put the ribbon and the verb back into disagreement, which is
@@ -526,7 +526,7 @@ impl PdfcerApp {
             // # `author_markup`, NOT `edit_content`
             //
             // One predicate per capability — the rule `canvas::keys` states
-            // beside its own pair, and `dispatch::format`'s Delete arm repeats.
+            // beside its own pair, and `pdfcer_gui_formatverbs::format`'s Delete arm repeats.
             // **Review must keep this**: restyling a mark is exactly what
             // Review is for, and a guard reaching for `edit_content` would take
             // the working verb away from the mode that owns it. Read has
@@ -539,7 +539,7 @@ impl PdfcerApp {
             // work — which is exactly the case R9 reserves greying for. Folding
             // it in here would make the group flicker out of the ribbon on
             // every click that landed on a locked mark, and would leave nothing
-            // on screen to say why. `app::markupband` greys instead, with
+            // on screen to say why. `pdfcer_gui_bands::markupband` greys instead, with
             // `text::panels::properties::markup_locked`: the same sentence the
             // Properties panel shows, so the two surfaces cannot refuse for
             // different reasons.

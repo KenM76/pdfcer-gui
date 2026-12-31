@@ -81,7 +81,7 @@ no analogue for, because every pdfcer document is the same kind. A dialog
 offering one control would be SolidWorks' shape with SolidWorks' content
 removed. A drawing program's split is the model followed: the plain verb makes a
 document, and choosing a size is a **separate command** for later. See
-`crate::shell::manifest::PLANNED`'s `file.new_from_template` row.
+`pdfcer_gui_chrome::commandregisters::PLANNED`'s `file.new_from_template` row.
 
 **The default is A4.** A drawing program ships A4. Acrobat produces A4 on any metric
 locale and Letter only on the US branch. And the operator's own documents —
@@ -165,7 +165,7 @@ are New's own and are argued at `crate::app::save::suggested_path`:
   still refers to a `file.save_as` this build does not have.
 
 What is still absent is in-place `file.save`, blocked on autosave and crash
-recovery in `crate::shell::manifest::PLANNED`.
+recovery in `pdfcer_gui_chrome::commandregisters::PLANNED`.
 
 ## Item notes
 

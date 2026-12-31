@@ -203,7 +203,7 @@ genuinely differ — a trimmed drawing sheet, an imposed signature — content
 outside the crop box is content the operator did not know was there, and
 telling them it is covered by a mark they made deliberately would be the
 same false-confidence failure the whole feature exists to prevent. That is a
-**sanitise** verb, and `crate::shell::manifest`'s own note keeps the two
+**sanitise** verb, and `pdfcer_gui_chrome::manifest`'s own note keeps the two
 apart: *"strip metadata, scripts and hidden content. Distinct from
 redaction."*
 

@@ -120,7 +120,7 @@ thing worth offering* — and both are about the **cursor**. What the row
 does when pressed is change a selection, which is an affordance and not
 content. The one disclosure this feature owes — *which* line, of how many,
 is now selected — lives off-canvas in the status row, where
-`app::toolstatus` puts it.
+`pdfcer_gui_bands::toolstatus` puts it.
 
 ## Rule 15
 

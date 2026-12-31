@@ -341,7 +341,7 @@ by none.
 
 ### `fn no_scaffolded_command_is_also_planned`
 
-`manifest::PLANNED` is for commands that are **not registered**: named
+`pdfcer_gui_chrome::commandregisters::PLANNED` is for commands that are **not registered**: named
 by `RIBBON_IA.md`, absent from this build, drawn nowhere. Everything
 here is registered and drawn. An id in both lists would mean one of the
 two is wrong about whether the command exists, and the registry

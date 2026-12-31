@@ -30,7 +30,7 @@ pub(super) fn band() -> Vec<Command> {
         // `tools.split_files` is not registered: `pages.split`'s window splits
         // the open document, and splitting files chosen on disk needs a file
         // list it does not have. R9: an unavailable capability renders
-        // nothing. Its reason is in `manifest::PLANNED`.
+        // nothing. Its reason is in `pdfcer_gui_chrome::commandregisters::PLANNED`.
         command("tools.font_folders", t::tools_font_folders(), 710).with_icon("font-folders"),
         //
         // What the borrow was costing: [`pdfcer_gui_icons::Icon::Fonts`] belongs to

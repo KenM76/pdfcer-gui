@@ -6,7 +6,7 @@ use egui_shell::manifest::Shell;
 
 /// The manifest the product actually ships.
 fn built_in() -> Shell {
-    crate::shell::manifest::built_in()
+    crate::shell::built_in()
 }
 
 /// **The `MODES_AND_PANELS.md` gesture table, asserted against the
@@ -167,7 +167,7 @@ fn review_offers_every_clipboard_chord() {
         assert!(
             offers_command(Some(&shell), Some("review"), id),
             "`{id}` must reach Review: the mode authors markup, and \
-             `dispatch::clipboard` decides per press what the clipboard holds. \
+             `pdfcer_gui_clipverbs::clipboard` decides per press what the clipboard holds. \
              `edit.paste` refused here is the driven sweep's finding A1 — an operator \
              who copied a comment with nowhere to put it"
         );
@@ -184,7 +184,7 @@ fn review_offers_every_clipboard_chord() {
     }
 }
 
-/// **…and Read still refuses all four — but in `dispatch::clipboard`,
+/// **…and Read still refuses all four — but in `pdfcer_gui_clipverbs::clipboard`,
 /// not here.**
 #[test]
 fn read_mode_still_refuses_the_clipboard_verbs_it_should() {
@@ -193,7 +193,7 @@ fn read_mode_still_refuses_the_clipboard_verbs_it_should() {
     assert_eq!(
         read,
         Capabilities::NONE,
-        "Read grants neither gate `dispatch::clipboard` reads, so every cut and \
+        "Read grants neither gate `pdfcer_gui_clipverbs::clipboard` reads, so every cut and \
          every paste is refused there — with a sentence, which is more than the \
          chord gate gave"
     );
@@ -211,8 +211,8 @@ fn read_mode_still_refuses_the_clipboard_verbs_it_should() {
 fn every_dispatcher_gated_command_is_one_the_clipboard_dispatcher_owns() {
     for id in GATED_BY_THEIR_DISPATCHER {
         assert!(
-            crate::app::dispatch::clipboard::handles(id),
-            "`{id}` escapes its tab and `app::dispatch::clipboard` does not claim it, \
+            pdfcer_gui_clipverbs::clipboard::handles(id),
+            "`{id}` escapes its tab and `pdfcer_gui_clipverbs::clipboard` does not claim it, \
              so nothing asks the mode question for it at all"
         );
     }
@@ -223,7 +223,7 @@ fn every_dispatcher_gated_command_is_one_the_clipboard_dispatcher_owns() {
 #[test]
 fn the_escape_list_is_narrower_than_the_dispatchers_own() {
     assert!(
-        crate::app::dispatch::clipboard::handles("edit.copy_as_vector"),
+        pdfcer_gui_clipverbs::clipboard::handles("edit.copy_as_vector"),
         "the precondition"
     );
     assert!(
@@ -335,7 +335,7 @@ fn read_mode_refuses_exactly_these_bound_chords() {
             // `chord-not-offered` and does nothing, which in Read is a
             // picture the operator may select and may not copy into Word,
             // and in Review a comment with nowhere to paste it. Every
-            // clipboard verb instead reaches `dispatch::clipboard`, which
+            // clipboard verb instead reaches `pdfcer_gui_clipverbs::clipboard`, which
             // gates the EFFECT on the operand and refuses it in Read anyway
             // — in words, on the `⊗` slot, which is more than this list can
             // give. `read_mode_still_refuses_the_clipboard_verbs_it_should`

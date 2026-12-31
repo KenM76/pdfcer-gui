@@ -162,6 +162,12 @@ members = [
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.
     "crates/pdfcer-gui-annots",
+    # pdfcer-gui-bands — the ribbon's Font and Markup controls and the tool banner; above the canvas, below the app.
+    "crates/pdfcer-gui-bands",
+    # pdfcer-gui-clipverbs — the clipboard commands; above the panels and the status bar, below the app.
+    "crates/pdfcer-gui-clipverbs",
+    # pdfcer-gui-formatverbs — the Format tab's commands; above the status bar, below the app.
+    "crates/pdfcer-gui-formatverbs",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

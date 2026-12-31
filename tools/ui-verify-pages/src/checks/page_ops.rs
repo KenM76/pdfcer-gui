@@ -132,7 +132,7 @@ fn click_tab(
     let rect = declared(&trace, ui_rect, region).ok_or_else(|| {
         Error::new(format!(
             "the application declared no `{region}` region in `{MODE}`. Either this build does \
-             not show that tab in this mode — `shell::manifest`'s Review tab list is \
+             not show that tab in this mode — `pdfcer_gui_chrome::manifest`'s Review tab list is \
              `file, view, pages, markup, measure` — or the tab strip is too narrow and it has \
              moved into the overflow menu, which this check cannot open because a menu's \
              contents are not published as regions. Tabs declared: {}.",

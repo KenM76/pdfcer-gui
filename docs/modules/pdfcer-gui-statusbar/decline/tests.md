@@ -130,7 +130,7 @@ because wrapping is how a one-row bar becomes a two-row bar.
 
 Both halves matter and the first is the one that closes the defect.
 `app::modes::capability::offers_command` does not refuse the clipboard
-chords by tab, so `app::dispatch::clipboard`'s two mode gates are the path
+chords by tab, so `pdfcer_gui_clipverbs::clipboard`'s two mode gates are the path
 an operator in Read or Review actually walks. A chord refused at the gate
 at least traces `chord-not-offered`; a gate that is a bare `return` traces
 nothing on any surface, which is a quieter defect than the one it
@@ -152,12 +152,12 @@ inches away that they can move.
 
 `a_clipboard_verb_the_mode_refuses_is_worded_and_then_retired` above
 proves the store works; it would pass unchanged on a build where
-`app::dispatch::clipboard` never called it, which is a shippable state.
+`pdfcer_gui_clipverbs::clipboard` never called it, which is a shippable state.
 This drives `dispatch_command` for real, so deleting the
 `record_mode_refusal` call in that module fails **here** and names it.
 
 Read with an empty clipboard is the operand, and it is the cheapest
-honest one: `dispatch::clipboard`'s paste gate sends an empty clipboard
+honest one: `pdfcer_gui_clipverbs::clipboard`'s paste gate sends an empty clipboard
 down the **markup** branch on purpose — *"the refusal an operator gets in
 Read is the mode's rather than 'nothing has been copied', which would be
 true and useless"* — so `PasteMarkup` is the sentence that must arrive,

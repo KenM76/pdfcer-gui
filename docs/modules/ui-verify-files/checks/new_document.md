@@ -31,7 +31,7 @@ publishes, not a pixel.
 | # | Assertion | The failure it separates out |
 |---|---|---|
 | 0 | a document with **more than one page** is open first | without it, "New produced one page" is satisfied by New doing nothing to a one-page fixture |
-| 1 | `ribbon.item.file.new` is declared | the command is registered and on no tab — a real state, and `super::manifest::CUSTOM_BACKED` exists because of it |
+| 1 | `ribbon.item.file.new` is declared | the command is registered and on no tab — a real state, and `pdfcer_gui_chrome::manifest::CUSTOM_BACKED` exists because of it |
 | 2 | the click produced a **new** `ribbon-command-invoked id=file.new` | the click missed, the control is disabled, or no pointer reached the window. **SKIP, never FAIL** — see below |
 | 3 | a `new-document` line appeared | the command was invoked and the dispatch arm is missing. Distinguished from step 2 precisely because `command-unimplemented` is the shape this project keeps finding |
 | 4 | `open ok pages=1 path="Untitled 1.pdf"` | `new_document` ran and the template did not become a document — a corrupt asset, or a `Status::Failed` |

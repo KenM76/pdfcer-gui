@@ -309,7 +309,7 @@ would have stopped being true, and this is where that shows up.
 
 The statement on the title bar and the statement on the status bar are
 **claim-bearing**: they tell an operator which key to press to get their
-application back. `RIBBON_IA.md` and `shell::manifest` bind `Ctrl+H` today,
+application back. `RIBBON_IA.md` and `pdfcer_gui_chrome::manifest` bind `Ctrl+H` today,
 and `SHELL_FRAMEWORK.md` §5 lets an operator rebind keys. A hard-coded
 `"Ctrl+H"` in `crate::text` would therefore be correct until the first
 rebind and then **worse than silence** — a sentence naming a key that does

@@ -96,7 +96,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     // pdfcer opens in **Read**, whose tab list is `["file", "view"]`, so Markup
     // does not exist in the mode this process starts in. Review rather than
     // Edit because Review is the stance in which markup is placed — and
-    // `manifest::format`'s header makes the point that a reviewer who cannot
+    // `ribbontabs::format`'s header makes the point that a reviewer who cannot
     // restyle a cloud they just drew has been given half a tool, which is this
     // check's subject from the other end.
     driving::click_mode_segment(&session, &driver, ui_rect, "review")?;

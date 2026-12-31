@@ -3,7 +3,7 @@
 `place(doc, file, source_page, page, rect)` is the apply half of
 `VectorAction::PlacePageContent`, raised where the mode edits content:
 
-- Ctrl+V of a PDF another copy put on the clipboard (`dispatch::ospaste`'s
+- Ctrl+V of a PDF another copy put on the clipboard (`pdfcer_gui_clipverbs::ospaste`'s
   `drawing`, which a snapshot box's copy writes);
 - *Place its first page here* in the window a dropped PDF opens
   (`dialogs::drop_pdf`).

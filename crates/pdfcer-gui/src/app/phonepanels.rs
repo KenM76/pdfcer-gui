@@ -142,7 +142,7 @@ impl PdfcerApp {
                         doc,
                         panels,
                         host.as_ref(),
-                        crate::app::dispatch::textformat::TEXT_HOST,
+                        pdfcer_gui_formatverbs::textformat::TEXT_HOST,
                         actions,
                     ));
                 });

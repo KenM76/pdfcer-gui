@@ -120,7 +120,7 @@ guess about a call that has not happened yet.
 ### `fn record_unshare`
 
 Called from **three positions**, extending [`record_rotate`]'s split:
-`app::dispatch::format` records `NothingInAForm` from the **selection**
+`pdfcer_gui_formatverbs::format` records `NothingInAForm` from the **selection**
 ([`record_inside_form`]'s placement); `pdfcer_gui_objects::actions::xobject::fanout`
 records `NotShared` from the **document**, after one page walk on the press
 and before `vector_edit`; and `xobject::unshare` records what the **engine**

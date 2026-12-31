@@ -119,7 +119,7 @@ ship without.
 ### `const POPUP_MIN_WIDTH`
 
 The ribbon's chooser button is **78** points wide
-([`crate::app::fontband`]'s `FACE_WIDTH`, sized to fit inside the band's
+([`pdfcer_gui_bands::fontband`]'s `FACE_WIDTH`, sized to fit inside the band's
 custom-item budget), and an `egui` combo popup is otherwise no wider than its
 button. The disclosure is a three-clause sentence; wrapped to 78 points it
 would be a column of two-word lines, which is a sentence an operator does not

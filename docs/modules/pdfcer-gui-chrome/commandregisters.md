@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/registers`
+# `pdfcer-gui-chrome/commandregisters`
 
 ## Item notes
 

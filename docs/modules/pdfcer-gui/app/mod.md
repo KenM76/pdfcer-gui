@@ -174,15 +174,6 @@ operating system. Lets a surface CLAIM a drop that landed on it — the Pages
 panel claims a document dropped onto its thumbnails — with an
 unconditional fallback to [`dropped`] for everything else.
 
-### `mod markupband`
-
-`pub`, unlike [`fontband`] beside it, and for one mechanical reason:
-[`PdfcerApp::markup_change`] parks a `markupband::MarkupEdit` on a public
-struct, and a public field of a type nothing outside the module can name is
-a private interface the compiler refuses under `-D warnings`. `fontband`
-needs no such thing because its operand type lives in `app::actions`, which
-is already public.
-
 ### `mod settings`
 
 Not a struct-holder. Of the thirteen settings the old shell persisted,
@@ -201,14 +192,6 @@ to include *the single selected text object*, by the byte-span join the
 object colour swatch has used since O89 - so an object selection and a
 sweep become the same gesture with the same operand. See its header for
 the deadlock, and for why the cheap half is a separate function.
-
-### `mod toolstatus`
-
-The strip the right dock reserves above its columns, naming what is armed
-and offering to put it down. It is the surviving half of the Tool panel;
-that panel's live controls moved to `crate::panels::properties::tool` and
-its disclosure block to `pdfcer_gui_properties::disclose`. The module
-header tabulates every piece and where it went.
 
 ### `struct PdfcerApp`
 

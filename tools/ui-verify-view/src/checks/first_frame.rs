@@ -15,7 +15,7 @@ const MODE: &str = "edit";
 /// The dock's own name for the reserved strip — `egui_shell::dock::report::banner`.
 const BANNER_REGION: &str = "dock.right.banner";
 /// The application's name for what it drew into that strip —
-/// `crate::app::toolstatus::REGION`.
+/// `pdfcer_gui_bands::toolstatus::REGION`.
 const STATUS_REGION: &str = "toolstatus";
 
 /// See the module documentation.
@@ -101,7 +101,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★★★ THE STRIP IS RESERVED AND EMPTY. `{BANNER_REGION}` published at {banner:?} and \
              `{STATUS_REGION}` did not, which is the exact pair this check exists to tell \
              apart: the dock gave the application a strip and the application drew nothing into \
-             it. `crate::app::toolstatus::banner` returns early on three conditions — no \
+             it. `pdfcer_gui_bands::toolstatus::banner` returns early on three conditions — no \
              document, no command naming the armed tool, and a menu host that could not label \
              it — and each of those is a real defect wearing this symptom. Trace: {}.",
             session.trace_path().display()

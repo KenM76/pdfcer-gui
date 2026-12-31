@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/tools`
+# `pdfcer-gui-chrome/ribbontabs/tools`
 
 The **Tools** tab — *what do I run across files, or configure once?*
 

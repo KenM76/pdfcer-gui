@@ -16,7 +16,7 @@ them, which verbs exist and what each one is called.
 
 | Submodule | Holds |
 |---|---|
-| [`manifest`] | [`manifest::built_in`] — the whole ribbon as an `egui_shell::Shell` value: eight tabs, thirty-seven groups, three modes, the QAT and the keymap. Plus [`manifest::PLANNED`], the commands deliberately **absent**. |
+| [`built_in`] | The whole ribbon and its menus, assembled by [`pdfcer_gui_chrome::manifest::built_in`] as an `egui_shell::Shell` value: eight tabs, thirty-seven groups, three modes, the QAT and the keymap. Plus [`pdfcer_gui_chrome::commandregisters::PLANNED`], the commands deliberately **absent**. |
 | [`commands`] | [`commands::register`] — every command the manifest names, with its label, tooltip, icon key, enable predicate and opaque handler token. |
 | [`menus`] | [`menus::built_in`] — the four context menus, carried on the same `Shell`, plus [`pdfcer_gui_chrome::menuhost::MenuHost`], the one seam a right-click site uses. |
 | [`ron`] | The same manifest as a `.ron` file, with a test that the two agree. |
@@ -59,7 +59,7 @@ and whose shell is not, which is a cheap win and still not a shipped
 command.
 
 Absent is not the same as forgotten, so every one of them is listed in
-[`manifest::PLANNED`] with the reason it is not here. That list is
+[`pdfcer_gui_chrome::commandregisters::PLANNED`] with the reason it is not here. That list is
 machine-readable, tested against the manifest in both directions, and
 is what a later stage reads to find its work.
 
@@ -203,7 +203,7 @@ command whose ribbon control is such an item is therefore reachable
 (it is a control in a band on a tab, as discoverable as any button)
 and invisible to the function this test is built on.
 
-Those are enumerated in [`manifest::CUSTOM_BACKED`], with the item
+Those are enumerated in [`pdfcer_gui_chrome::manifest::CUSTOM_BACKED`], with the item
 that draws each and the reason a button could not have. Consulting the
 register keeps the rename check the test exists for — a command
 reachable by *nothing* still fails — while not forcing a redundant

@@ -216,7 +216,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `{DECLINE_REGION}` was never published, so nothing on screen says so. From the \
              operator's chair that is a keystroke that does nothing, which is this project's \
              founding defect class, and the trace line above is not a surface. \
-             `app::dispatch::clipboard`'s paste gate must call \
+             `pdfcer_gui_clipverbs::clipboard`'s paste gate must call \
              `app::status::decline::record_mode_refusal`. ⚠ It must NOT call \
              `app::actions::record_note`, which draws under `⚑ About your last edit:` for a \
              press where nothing happened. Status regions that did publish: {}. Trace: {}.",

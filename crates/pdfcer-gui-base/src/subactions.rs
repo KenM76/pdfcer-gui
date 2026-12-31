@@ -742,7 +742,7 @@ pub enum SelectionAction {
 pub enum XObjectAction {
     /// **Give this page its own private copy of a shared drawing.**
     ///
-    /// `EditSession::unshare_form`. Raised by `crate::app::dispatch::format`'s
+    /// `EditSession::unshare_form`. Raised by `pdfcer_gui_formatverbs::format`'s
     /// `format.unshare_form` arm — from the Format contextual tab and from the
     /// canvas context menu — and by nothing else.
     ///
@@ -948,7 +948,7 @@ pub enum CanvasDecline {
     /// `pdfcer_gui::app::status::decline::canvas::record_canvas` maps this to
     /// [`crate::text::status::InsideFormRefusal::NotAPath`] as a **constant**,
     /// because the canvas only ever meets that one of the two arms. The other,
-    /// `NoContainingForm`, is written directly by `app::dispatch::format` from a
+    /// `NoContainingForm`, is written directly by `pdfcer_gui_formatverbs::format` from a
     /// place that has established a fact the canvas cannot.
     InsideFormNotAPath,
     /// **A drag on one line whose position this file does not state** —

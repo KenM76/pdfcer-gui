@@ -8,7 +8,7 @@ This list is the deliverable, not the leftovers. Every entry is a control
 an operator can press today that does nothing, and writing the reason down
 is what forces somebody to say *why it is drawn at all*.
 
-# How this differs from `super::super::manifest::PLANNED`
+# How this differs from `pdfcer_gui_chrome::commandregisters::PLANNED`
 
 `PLANNED` names commands that are **not registered** — ids `RIBBON_IA.md`
 mentions that this build does not have, so nothing draws them and nothing

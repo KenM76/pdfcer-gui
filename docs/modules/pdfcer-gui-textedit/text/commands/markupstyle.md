@@ -27,7 +27,7 @@ The same constraint that shaped the Font block in [`super`], for the same
 mechanical reason: `egui_shell::ribbon::control::render_command` shows a
 command's tooltip with `on_hover_text` when the control is live and
 `on_disabled_hover_text` when it is not — **the same string** — and
-[`crate::app::markupband`] reproduces that behaviour by hand for the custom
+[`pdfcer_gui_bands::markupband`] reproduces that behaviour by hand for the custom
 items, because the shell does none of it for an `Item::Custom`.
 
 The states differ from the Font group's, though, and the difference decides
@@ -45,7 +45,7 @@ than greyed — the group is not drawn at all until a mark is selected — so an
 operator only ever meets them with an operand already in hand, and a clause
 telling them to select something would be describing the thing they just
 did. The one greyed state that remains has its own sentence, drawn by
-[`crate::app::markupband`] from [`crate::text::panels::properties`], because
+[`pdfcer_gui_bands::markupband`] from [`crate::text::panels::properties`], because
 *"this mark is locked"* is a fact about that annotation and not about the
 command.
 
@@ -123,7 +123,7 @@ A `/C` that is not RGB or grey — DeviceCMYK, or a separation — has no
 faithful sRGB, so the swatch shows the default rather than a converted
 near-match that the next press would write back. That is
 `pdfcer_gui_properties::markup::rgb_of`'s rule and
-[`crate::app::markupband`] re-derives it; stating it in the tooltip is what
+[`pdfcer_gui_bands::markupband`] re-derives it; stating it in the tooltip is what
 keeps the swatch from reading as broken on exactly the drawings this
 program is for.
 
@@ -141,7 +141,7 @@ because the list is the engine's and would go stale here: `/IC` is
 meaningful for `Square`, `Circle`, `Polygon` and the cloud built on one, and
 `MarkupStyle::interior`'s own doc says the subtypes without an interior
 **ignore** it rather than refusing — *"a property of the shape and not an
-error."* [`crate::app::markupband`] draws no fill control for those at all,
+error."* [`pdfcer_gui_bands::markupband`] draws no fill control for those at all,
 which is the honest surface for an ignored field, so this sentence only has
 to be true of the marks the control is drawn beside.
 
@@ -177,7 +177,7 @@ the operator nothing they could not read off the label.
 
 `/LE` is two independent endings (§12.5.6.7, Table 176) and pdfcer's author
 side offers three shapes each, which is nine combinations — a menu nobody
-would read on a ribbon band. [`crate::app::markupband`] therefore offers the
+would read on a ribbon band. [`pdfcer_gui_bands::markupband`] therefore offers the
 four **positions** an operator actually means (none, at the start, at the
 end, at both) and **preserves the shape** the mark already carries, so a
 closed arrowhead stays closed and an open one stays open.

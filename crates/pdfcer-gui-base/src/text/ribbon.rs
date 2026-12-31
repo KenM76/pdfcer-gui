@@ -509,8 +509,8 @@ pub fn group_format_markup() -> &'static str {
 // **Only the strings with no Properties-panel twin live here.** The
 // panel's *This mark* section (`panels::properties::markup`) already names the
 // width suffix, the opacity suffix, the Clear button and the locked sentence,
-// and `app::markupband` reads all four from `crate::text::panels::properties`
-// exactly as `app::fontband` reads its own from there.
+// and `pdfcer_gui_bands::markupband` reads all four from `crate::text::panels::properties`
+// exactly as `pdfcer_gui_bands::fontband` reads its own from there.
 //
 // That is deliberate and it is the same argument `fontband` makes: the two
 // surfaces restyle one annotation through one verb, so a word that differed

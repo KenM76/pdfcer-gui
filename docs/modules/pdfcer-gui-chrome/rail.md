@@ -8,7 +8,7 @@ Three files, three jobs, and the split is the R7 line:
 
 | file | owns |
 |---|---|
-| `crate::shell::manifest::rail` | **what is in it** — command ids, groups, fold policy, as manifest data |
+| `pdfcer_gui_chrome::railmanifest` | **what is in it** — command ids, groups, fold policy, as manifest data |
 | `egui_shell::dock::rail` | **the geometry and the fold ladder** — a constant width, and which rows exist at which budget |
 | this file | **what a row looks like**, and what a press does |
 

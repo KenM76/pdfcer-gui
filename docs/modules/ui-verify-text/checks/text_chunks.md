@@ -138,7 +138,7 @@ one oracle, which is a rendered screenshot.
    press still traces, the switch still flips, and the boxes stay on until
    the next launch.
 4. **A third, for the ribbon link**: delete the `view.text_chunks` row from
-   `shell::manifest::view`. The command stays registered and the ledger stays
+   `pdfcer_gui_chrome::ribbontabs::view`. The command stays registered and the ledger stays
    green; the switch becomes unreachable.
 5. **Prove the plant is in the artifact.** `cargo build --release -p
    pdfcer-gui`, then confirm the exe is newer than the source: a stale binary

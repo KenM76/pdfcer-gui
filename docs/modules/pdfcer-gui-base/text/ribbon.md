@@ -192,7 +192,7 @@ the property.
 a markup gets Colour/Fill/Line width/…, a dimension gets
 Group/Scale/Precision/…. Most of those property editors still do not exist
 (§5.8: "build order: panel first, tab second"), and the ones that never
-will until `EditSession` grows a verb are named in `manifest::PLANNED`. So
+will until `EditSession` grows a verb are named in `pdfcer_gui_chrome::commandregisters::PLANNED`. So
 this band carries what can be done to any selection, whatever it is.
 
 It stopped being the tab's **only** band on 2026-08-27, when the text
@@ -206,8 +206,8 @@ left, and that a reader would have believed.
 
 `RIBBON_IA.md` §5.8's *Markup annotation* row: *Colour · Fill · Line width ·
 Line style · Opacity · Arrowheads · Note text · Delete*. Five of those eight
-are built ([`crate::app::markupband`]); Line style and Note text stay in
-`manifest::PLANNED`, and Delete is the [`group_format_selection`] band's,
+are built ([`pdfcer_gui_bands::markupband`]); Line style and Note text stay in
+`pdfcer_gui_chrome::commandregisters::PLANNED`, and Delete is the [`group_format_selection`] band's,
 which is where §5.8 puts it for **every** selection type.
 
 # "Markup", not "Mark", "Annotation", "Shape" or "Style"
@@ -258,7 +258,7 @@ It is what Word, Illustrator and Acrobat all call it.
 
 `/LE` is two independent endings (§12.5.6.7, Table 176) over three shapes
 each — nine combinations, which is not a list anybody reads on a ribbon
-band. [`crate::app::markupband`] offers the four *positions* an operator
+band. [`pdfcer_gui_bands::markupband`] offers the four *positions* an operator
 means and **preserves the shape** the mark already carries, so a closed
 arrowhead stays closed and an open one stays open. These are the names of
 those four positions.

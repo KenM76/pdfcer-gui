@@ -51,7 +51,7 @@ panel's Text section asks it first, because with the I-beam's caret in a block
 the operator means the characters he is editing; without it the section drew
 nothing while a draft was open, and its controls could not reach the I-beam's
 range. The section only displays that line's look: what a press restyles is
-decided by `app::dispatch::textformat::restyle`, which reads the same draft
+decided by `pdfcer_gui_formatverbs::textformat::restyle`, which reads the same draft
 (selected characters, else the word at the caret, else the caret). A draft
 placing new text or reading recognised text has no line on the page and
 answers `None`.
@@ -70,7 +70,7 @@ send to somebody.
 [`pdfcer_gui_textedit::props::textobject`] has shipped exactly this join
 since O89, for the colour swatch alone. This module is that join lifted out
 of one panel so the ribbon, the dispatch arm and the panel all read it from
-one place — which is the rule [`crate::app::dispatch::format`]'s own note
+one place — which is the rule [`pdfcer_gui_formatverbs::format`]'s own note
 states: *"which runs does a restyle act on?"* is a **rule**, and a rule
 stated twice diverges.
 
@@ -110,7 +110,7 @@ calls text cannot disagree.
 
 [`pdfcer_gui_textedit::props::textobject`] draws nothing when a sweep is live
 (the swept editor is drawing the same controls one row above), and
-[`crate::app::fontband`] stamps its read-back cache on the object index when
+[`pdfcer_gui_bands::fontband`] stamps its read-back cache on the object index when
 there is one. A bare `(page, runs)` would make both of those guess.
 
 ### `fn selected_text_object`
@@ -150,7 +150,7 @@ recognition — **392 ms on the operator's benchmark sheet**. Every per-frame
 caller holds it behind a `(page, object, edit epoch)` stamp, as
 [`pdfcer_gui_textedit::props::textobject`] and
 [`pdfcer_gui_textedit::props::text`] already do and for the same measured
-reason. The per-press callers — [`crate::app::dispatch::format`]'s Font arm
+reason. The per-press callers — [`pdfcer_gui_formatverbs::format`]'s Font arm
 — pay it once per operator gesture, which is what a gesture is for.
 
 # Returns

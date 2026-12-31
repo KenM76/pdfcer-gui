@@ -102,7 +102,7 @@ consulted by [`crate::app::actions::Action::Open`],
 `crate::app::actions::Action::New` and
 [`crate::app::actions::Action::Close`], returning `false` with the whole
 rule written above it. The day an **asynchronous** save lands — the one
-`file.save` in `crate::shell::manifest::PLANNED` is blocked on, behind
+`file.save` in `pdfcer_gui_chrome::commandregisters::PLANNED` is blocked on, behind
 autosave and crash recovery — that function reads its state and the three
 arms grow a confirmation, in one place, already wired.
 

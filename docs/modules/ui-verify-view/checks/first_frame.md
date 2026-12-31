@@ -26,7 +26,7 @@ its buttons duplicate the ribbon and go."*
 ⚠ **This check is written against the QUESTION, not against the surface that
 answers it.** What is under test is not *"is there a list"* — it is *"does
 the first frame, with no clicks, tell the operator something true about what
-they can do."* The surface answering it now is `crate::app::toolstatus`: a
+they can do."* The surface answering it now is `pdfcer_gui_bands::toolstatus`: a
 strip the right dock reserves above its columns, permanent, uncloseable,
 present at frame one. A check retired along with the surface it happened
 to name takes the guard with it, and the replacement surface then ships with
@@ -38,7 +38,7 @@ old one.
 | region | published by | the claim |
 |---|---|---|
 | `dock.right.banner` | `egui_shell::dock::banner`, through the application's `ui_rect_visible` sink | **the strip's compartment is on screen** |
-| `toolstatus` | `crate::app::toolstatus::banner`, through `ui_rect_visible` | **the application drew something into it** |
+| `toolstatus` | `pdfcer_gui_bands::toolstatus::banner`, through `ui_rect_visible` | **the application drew something into it** |
 
 A build whose handler returned early — no document, an unregistered command,
 a `None` from the menu host — keeps the first and loses the second. A build

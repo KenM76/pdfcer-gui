@@ -46,7 +46,6 @@ file crates/pdfcer-gui/src/app/actions/apply.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
 file crates/pdfcer-gui/src/app/frame.rs
 file crates/pdfcer-gui/src/app/lifecycle.rs
-file crates/pdfcer-gui/src/app/markupband.rs
 file crates/pdfcer-gui/src/app/surfaces.rs
 file crates/pdfcer-gui-canvas/src/clicking.rs
 file crates/pdfcer-gui-canvas/src/gesture/meaning.rs
@@ -149,14 +148,10 @@ fn crates/pdfcer-gui/src/app/actions/funnel.rs::vector_edit_scoped
 fn crates/pdfcer-gui/src/app/conditions/armed.rs::armed_conditions
 fn crates/pdfcer-gui/src/app/conditions/mod.rs::conditions
 fn crates/pdfcer-gui/src/app/dispatch.rs::dispatch_command
-fn crates/pdfcer-gui/src/app/dispatch/clipboard.rs::copy_or_cut
-fn crates/pdfcer-gui/src/app/dispatch/clipboard.rs::paste
-fn crates/pdfcer-gui/src/app/dispatch/format.rs::dispatch
 fn crates/pdfcer-gui/src/app/dispatch/markupnodes.rs::dispatch
 fn crates/pdfcer-gui/src/app/dispatch/measure.rs::dispatch
 fn crates/pdfcer-gui/src/app/dispatch/navigate.rs::dispatch
 fn crates/pdfcer-gui/src/app/dispatch/pages.rs::dispatch
-fn crates/pdfcer-gui/src/app/dispatch/textformat.rs::dispatch
 fn crates/pdfcer-gui/src/app/doctabs.rs::document_tabs
 fn crates/pdfcer-gui/src/app/floats.rs::floating_panels
 fn crates/pdfcer-gui/src/app/frame.rs::ui
@@ -164,8 +159,6 @@ fn crates/pdfcer-gui/src/app/keyboard.rs::collect
 fn crates/pdfcer-gui/src/app/keyboard.rs::commands
 fn crates/pdfcer-gui/src/app/lifecycle.rs::adopt
 fn crates/pdfcer-gui/src/app/lifecycle.rs::resume_after_unsaved
-fn crates/pdfcer-gui/src/app/markupband.rs::draw
-fn crates/pdfcer-gui/src/app/markupband.rs::read
 fn crates/pdfcer-gui/src/app/modes/defaults.rs::spec
 fn crates/pdfcer-gui/src/app/save.rs::save_in_place
 fn crates/pdfcer-gui/src/app/save.rs::write_and_report
@@ -181,7 +174,6 @@ fn crates/pdfcer-gui-statusbar/src/selected.rs::show
 fn crates/pdfcer-gui/src/app/surfaces.rs::central
 fn crates/pdfcer-gui/src/app/surfaces.rs::docks
 fn crates/pdfcer-gui/src/app/surfaces.rs::ribbon_band
-fn crates/pdfcer-gui/src/app/toolstatus.rs::sentence
 fn crates/pdfcer-gui-canvas/src/annotnodes.rs::resolved
 fn crates/pdfcer-gui-canvas/src/backdrop.rs::publish_coverage
 fn crates/pdfcer-gui-canvas/src/clicking.rs::click
@@ -281,7 +273,6 @@ fn crates/pdfcer-gui/src/shell/commands/catalog/measure.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/pages.rs::band
 fn crates/pdfcer-gui/src/shell/commands/catalog/view.rs::band
 fn crates/pdfcer-gui/src/shell/commands/reach/guards.rs::guard_claiming
-fn crates/pdfcer-gui/src/shell/manifest/view.rs::tab
 fn crates/pdfcer-gui/src/shell/menus.rs::built_in
 fn crates/pdfcer-gui/src/text/glyphs.rs::string_literals
 fn tools/ui-verify-shell/src/checks/about.rs::drive

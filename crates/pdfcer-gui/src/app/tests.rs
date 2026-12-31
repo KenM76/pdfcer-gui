@@ -319,7 +319,7 @@ fn the_ribbon_delete_raises_the_delete_action() {
     // manifest declares"). So this test was dispatching a content-editing verb
     // in the mode whose whole promise is that it authors nothing, asserting
     // that it raised `DeleteSelection`, and going green — because
-    // `dispatch::format`'s object arm had no capability guard at all.
+    // `pdfcer_gui_formatverbs::format`'s object arm had no capability guard at all.
     //
     // ⇒ **The suite had encoded the defect as expected behaviour.** That is
     // the strongest single piece of evidence that A18 was real: not that a
@@ -332,7 +332,7 @@ fn the_ribbon_delete_raises_the_delete_action() {
     // manifest declares"). So this test was dispatching a content-editing verb
     // in the mode whose whole promise is that it authors nothing, asserting
     // that it raised `DeleteSelection`, and going green — because
-    // `dispatch::format`'s object arm had no capability guard at all.
+    // `pdfcer_gui_formatverbs::format`'s object arm had no capability guard at all.
     //
     // ⇒ **The suite had encoded the defect as expected behaviour.** That is
     // the strongest single piece of evidence that A18 was real: not that a
@@ -345,7 +345,7 @@ fn the_ribbon_delete_raises_the_delete_action() {
     // manifest declares"). So this test was dispatching a content-editing verb
     // in the mode whose whole promise is that it authors nothing, asserting
     // that it raised `DeleteSelection`, and going green — because
-    // `dispatch::format`'s object arm had no capability guard at all.
+    // `pdfcer_gui_formatverbs::format`'s object arm had no capability guard at all.
     //
     // ⇒ **The suite had encoded the defect as expected behaviour.** That is
     // the strongest single piece of evidence that A18 was real: not that a
@@ -358,7 +358,7 @@ fn the_ribbon_delete_raises_the_delete_action() {
     // manifest declares"). So this test was dispatching a content-editing verb
     // in the mode whose whole promise is that it authors nothing, asserting
     // that it raised `DeleteSelection`, and going green — because
-    // `dispatch::format`'s object arm had no capability guard at all.
+    // `pdfcer_gui_formatverbs::format`'s object arm had no capability guard at all.
     //
     // ⇒ **The suite had encoded the defect as expected behaviour.** That is
     // the strongest single piece of evidence that A18 was real: not that a

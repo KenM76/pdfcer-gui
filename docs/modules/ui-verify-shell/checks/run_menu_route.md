@@ -38,7 +38,7 @@ own two frames of a real popup:
 | `canvas::runmenu::pick_at` | the three gates answer correctly for a given provider | that anything calls it on a right-click |
 | `canvas::runmenu::park`/`parked` | a value survives a round trip through `Id`-keyed memory | that the key is still live by the time the row is pressed |
 | `shell::menus` item table | the row is registered against `canvas.object` | that `shown_when` ever resolves true in a running frame |
-| `dispatch::format` | the arm calls `select_part` when `resolve` answers | that `resolve` is reached at all |
+| `pdfcer_gui_formatverbs::format` | the arm calls `select_part` when `resolve` answers | that `resolve` is reached at all |
 | `SelectionState::select_part` | the entry list and level are set | that the operator can get there |
 
 The middle row is the one that bites. `MenuHost::with_conditions` sets

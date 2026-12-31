@@ -14,7 +14,7 @@ asserts the presence and the *absence* of the rest.
 | # | link | why a unit test cannot see it |
 |---|---|---|
 | 1 | a drawn `/Square` **selects** on a click | `selection::annot` hit-tests a `/Rect` through two coordinate spaces, against a canvas only the running program has laid out |
-| 2 | the selection publishes `selection.markup_restylable` | a `ConditionSet` is recomputed per frame from live state; `manifest::format`'s test asserts the item **carries** the condition, never that anything satisfies it |
+| 2 | the selection publishes `selection.markup_restylable` | a `ConditionSet` is recomputed per frame from live state; `ribbontabs::format`'s test asserts the item **carries** the condition, never that anything satisfies it |
 | 3 | the contextual **Format tab appears** | the shell decides tab visibility from the condition set; the application never asks |
 | 4 | the six items **draw**, and the ones that do not apply draw *nothing* | `markupband::draw` returns `None` for an unknown kind and `endings` returns `false` for a subtype with no `/LE` — the difference between a control that is absent and one that is greyed is **pixels**, and R9 says which it must be |
 | 5 | a drag on the width field commits **on release** | `DragValue::drag_stopped`, a property of a real pointer gesture across a real widget |
@@ -92,7 +92,7 @@ to fill. This check draws a rectangle, so this is the list for a rectangle.
 
 ### `const ABSENT_FOR_A_SQUARE`
 
-`/LE` is meaningful for a `/Line` alone. `manifest::format` deliberately gives
+`/LE` is meaningful for a `/Line` alone. `ribbontabs::format` deliberately gives
 this item no condition and lets `markupband::endings` decide its own absence
 from the value it read — *"a control that decides its own absence from the
 value it reads, in the one place that has read it"* — so the only way to

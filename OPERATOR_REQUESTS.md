@@ -8611,6 +8611,12 @@ Expected behaviour (engineering reading, the dispatcher's, not Ken's words): the
 
 **Awaiting:** items 7 and 8 are being planned; the moves start after the engine v0.208.0 pin commit. Only Ken closes this row.
 
+**Follow-up, Ken, 2026-12-31, verbatim:** *"Great! The only thing I would investigate further is if some of the crates you made have logical splits of their own."* It came after the report that items 7 and 8 were both written, their full checks were running, and nothing else was known that was worth crating.
+
+Expected behaviour (engineering reading, the dispatcher's, not Ken's words): he asked for an investigation of the crates made so far, to find any that divide again along a logical seam. Given his 2026-12-30 standing answer, a split the investigation supports is built without asking again, and a crate that stays whole gets a written reason.
+
+**Follow-up status:** OPEN, investigating. A read-only survey is under way and writes its plan to `D:\scratch\crate-survey\second-level-plan.md`; it has no result yet and nothing is decided. Items 7 and 8 are written but not committed and their full verification has not finished, so neither is recorded as shipped here. Only Ken closes this row.
+
 ---
 
 ## O483 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — A setting for how long a flick glides before it stops

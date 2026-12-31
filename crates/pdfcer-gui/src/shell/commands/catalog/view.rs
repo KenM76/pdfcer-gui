@@ -164,7 +164,7 @@ pub(super) fn band() -> Vec<Command> {
         // Greying does NOT make the refusal redundant. A chord is dispatched
         // through the keymap without consulting enablement, so `Ctrl+X` reaches
         // the handler whatever the ribbon shows — which is why
-        // `dispatch::clipboard` still names the reason on the status row, and
+        // `pdfcer_gui_clipverbs::clipboard` still names the reason on the status row, and
         // why that sentence carries the SUBTYPE the greyed button cannot.
         command("edit.cut", t::edit_cut(), 403)
             .with_icon("cut")
@@ -482,7 +482,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         //
         // The panel it toggled no longer exists: its status is a permanent
-        // strip the right dock reserves (`crate::app::toolstatus`), its live
+        // strip the right dock reserves (`pdfcer_gui_bands::toolstatus`), its live
         // controls are in `pdfcer_gui_panels::properties::tool`, and its
         // disclosure block is in `pdfcer_gui_panels::properties::disclose`. A
         // toggle for a surface that is always drawn would be a control with
@@ -729,7 +729,7 @@ pub(super) fn band() -> Vec<Command> {
         // worse than a menu where none do.
         //
         // **What the refusal missed is that this command is on the ribbon
-        // too.** `manifest::view` places it on View ▸ Window, between two iconed
+        // too.** `ribbontabs::view` places it on View ▸ Window, between two iconed
         // neighbours, and it is there because
         // `every_menu_command_is_also_reachable_from_the_ribbon` holds that a
         // right-click-only command is undiscoverable. On a ribbon the un-iconed

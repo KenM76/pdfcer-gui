@@ -33,5 +33,5 @@ It asserts a `text-align-applied` line with `blocks=1/1`, and a
 
 - Bold: dropping `Key::B` from the style arm of `canvas::textedit::edits`.
   The global chord yields while a draft is open, so nothing restyles.
-- Align: removing `format.align_*` from `app::dispatch::textformat::handles`;
+- Align: removing `format.align_*` from `pdfcer_gui_formatverbs::textformat::handles`;
   the press then reaches `command-unimplemented`.

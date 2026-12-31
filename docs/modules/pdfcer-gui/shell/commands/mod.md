@@ -5,8 +5,8 @@ this build has. They reach the operator by three routes:
 
 | route | how the operator reaches it |
 |---|---|
-| on a tab, the QAT or the keymap | a control [`super::manifest::built_in`] names by id |
-| drawn by a **custom item** | `file.recent` and the Format ▸ Font controls — see [`super::manifest::CUSTOM_BACKED`] |
+| on a tab, the QAT or the keymap | a control [`crate::shell::built_in`] names by id |
+| drawn by a **custom item** | `file.recent` and the Format ▸ Font controls — see [`pdfcer_gui_chrome::manifest::CUSTOM_BACKED`] |
 | drawn on the **status bar** | `edit.find` — `RIBBON_IA.md` §6 |
 
 ⇒ **Do not write a command count into this prose.** The count lives in
@@ -18,7 +18,7 @@ The last two routes are the interesting ones, because both are reachable by
 an operator and neither is a button on a tab. They are kept honest by
 different mechanisms and the difference is worth knowing: a `Custom` item
 carries no command id, so `Shell::command_references()` cannot see
-`file.recent` at all and [`super::manifest::CUSTOM_BACKED`] is the
+`file.recent` at all and [`pdfcer_gui_chrome::manifest::CUSTOM_BACKED`] is the
 register that says why that is allowed; whereas the status bar is simply
 not part of the manifest, and `edit.find` needs no exemption because the
 keymap's `Ctrl+F` binding **is** a reference site — so the orphan check

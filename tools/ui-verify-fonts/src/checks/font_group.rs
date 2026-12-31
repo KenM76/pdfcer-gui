@@ -421,9 +421,9 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ THE FONT GROUP IS DRAWN AND {} OF ITS FIVE CONTROLS ARE MISSING: {}.\n\
              Three of the five — the face chooser, the size field and the colour swatch — are \
-             `Item::Custom`s drawn by `app::fontband`, and a custom kind the manifest names and \
+             `Item::Custom`s drawn by `pdfcer_gui_bands::fontband`, and a custom kind the manifest names and \
              no renderer matches draws NOTHING while the shell reserves its space. That is a \
-             gap in a band, which looks like a gap in a band; `manifest::COLOUR_SWATCH`'s own \
+             gap in a band, which looks like a gap in a band; `ribbontabs::COLOUR_SWATCH`'s own \
              note records it shipping that way for the whole of v0.1.0. The other two are \
              ordinary command items and their absence would mean the manifest lost them. Items \
              declared: {}. Trace: {}.",
@@ -462,12 +462,12 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              ★★ READ THE TWO NUMBERS BEFORE BLAMING EITHER SIDE. `enabled=0` is the command's \
              own predicate over the published conditions refusing, and points at \
              `app::conditions` and the `selection.text_runs` join. `enabled=1 live=0` is the \
-             renderer refusing AFTER the condition agreed, and points at `app::fontband`'s \
+             renderer refusing AFTER the condition agreed, and points at `pdfcer_gui_bands::fontband`'s \
              second predicate — the `resolved(doc, draft)` read-back — which is a text \
              extraction that can come back empty for a font the extractor cannot resolve while \
              every condition about the selection stays true. A missing entry altogether means \
              the control never published an enablement, which for the three custom ones means \
-             `app::fontband::draw` returned before its report.\n\
+             `pdfcer_gui_bands::fontband::draw` returned before its report.\n\
              Trace: {}.",
             FONT_COMMANDS.len(),
             unpressable.len(),
@@ -578,7 +578,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              The panel's Bold and this one raise the same action through different routes, so \
              the candidates are the parts they do NOT share. (1) **The control was greyed** — \
              `selection.text` is its enable predicate and the sweep above set it, so this would \
-             mean the condition and the sweep disagree. (2) **`dispatch::format` does not claim \
+             mean the condition and the sweep disagree. (2) **`pdfcer_gui_formatverbs::format` does not claim \
              the id**, in which case the token reached the dispatcher and fell through; \
              `handles` is the list. (3) **The click missed** — the region was declared, so the \
              screenshot beside this report settles it. Trace: {}.",

@@ -118,7 +118,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
     // the tab would SKIP with *"the tab strip is too narrow"*, which is a
     // confident wrong diagnosis of a build that is fine.
     //
-    // That is `shell::manifest::tools`' own recorded trap, from the other side:
+    // That is `pdfcer_gui_chrome::ribbontabs::tools`' own recorded trap, from the other side:
     // OCR was specified onto this tab and had to move to File, because *"a
     // command on the Tools tab is therefore not merely inconvenient in Read, it
     // is unreachable"*. The same sentence decides which mode this check has to

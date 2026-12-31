@@ -1,0 +1,36 @@
+# pdfcer-gui-bands: what the ribbon's Font and Markup groups draw, and the armed
+# tool's banner.
+#
+# Above the canvas, whose tools the banner names; never on `pdfcer-gui`, which
+# hands in the document and the slots an edit is parked in.
+[package]
+name = "pdfcer-gui-bands"
+description = "The pdfcer-gui ribbon's Font and Markup controls and the armed-tool banner."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
+pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
+pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
+pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
+pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+egui.workspace = true
+egui-shell.workspace = true
+pdfcer-annot.workspace = true
+pdfcer-dimension.workspace = true
+pdfcer-forms.workspace = true
+pdfcer-model.workspace = true
+pdfcer-settings.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
+# The width and layout tests measure real glyphs; alone, egui carries no font.
+egui = { workspace = true, features = ["default_fonts"] }

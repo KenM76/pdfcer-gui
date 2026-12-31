@@ -260,6 +260,9 @@ MARKER_ROOTS = (
     ROOT / "crates" / "pdfcer-gui-objects" / "src",
     ROOT / "crates" / "pdfcer-gui-export" / "src",
     ROOT / "crates" / "pdfcer-gui-annots" / "src",
+    ROOT / "crates" / "pdfcer-gui-bands" / "src",
+    ROOT / "crates" / "pdfcer-gui-clipverbs" / "src",
+    ROOT / "crates" / "pdfcer-gui-formatverbs" / "src",
     ROOT / "crates" / "pdfcer-align" / "src",
     ROOT / "crates" / "pdfcer-gui-align" / "src",
 )

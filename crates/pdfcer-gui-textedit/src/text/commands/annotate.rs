@@ -137,7 +137,7 @@ pub const fn markup_finish() -> CommandText {
 // these two: they are the only commands in the catalog whose operand is *the
 // place the operator was pointing at when they opened the menu*, and a label
 // that said "Add a point" would be describing a different, general command that
-// this build does not have. `manifest::TAB_SCOPED` carries the same fact from
+// this build does not have. `pdfcer_gui_chrome::commandregisters::TAB_SCOPED` carries the same fact from
 // the other side — it is why neither has a ribbon home.
 // ---------------------------------------------------------------------------
 

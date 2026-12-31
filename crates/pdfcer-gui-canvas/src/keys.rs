@@ -685,7 +685,7 @@ pub(super) fn canvas_keys(
     // The decision lives in [`crate::deleting::subject`], which the
     // ribbon's `format.delete` asks as well, so Delete-the-key and
     // Delete-the-command cannot act on different things. That divergence is not
-    // hypothetical — `app::dispatch::format`'s own arm carries the form-field
+    // hypothetical — `pdfcer_gui_formatverbs::format`'s own arm carries the form-field
     // case — and it is what `app::keyboard`'s header calls the defect the single
     // dispatcher exists to make impossible. A destructive rule stated in two
     // places is a rule that drifts, and the drift here removes a drawing view

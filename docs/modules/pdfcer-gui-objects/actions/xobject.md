@@ -57,7 +57,7 @@ there is no `ResizeSelection`.
 ## What this file does NOT do, and where it happens instead
 
 **It does not derive the operand.** The `ObjId` arrives already resolved,
-from `crate::app::dispatch::format`, which reads the first leaf of the
+from `pdfcer_gui_formatverbs::format`, which reads the first leaf of the
 selection and asks
 `panels::objects::provider::ObjectModelProvider::containing_form_object` for
 the **outermost** enclosing form. That method's doc comment carries the
@@ -149,7 +149,7 @@ recorded and the caller must do nothing at all.
 **nothing in its chain asked whether the form was invoked more than once.**
 `catalog/format.rs` gates the control on `selection.in_form`;
 `conditions.rs` defines that as *"a leaf id is in the selection for this
-page"*; `dispatch/format.rs` adds only *"the leaf resolves to a containing
+page"*; `pdfcer-gui-formatverbs/src/format.rs` adds only *"the leaf resolves to a containing
 form"*. And `EditSession::unshare_form` itself guards encryption,
 certification, `/Size` suppression, form-not-on-page and nesting — and has
 **no is-shared check**, by design: it is a verb, and a verb does what it is

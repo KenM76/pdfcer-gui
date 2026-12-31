@@ -377,7 +377,7 @@ fn delete_is_not_offered_in_a_mode_that_cannot_perform_it() {
         !app.conditions(&ctx).is_set("selection.delete_permitted"),
         "★ THE DEFECT. Read can select a picture (O71) and authors nothing, so Delete must \
          not be offered. Before 2026-09-03 this condition was set, the ribbon drew an \
-         ENABLED Delete, and `dispatch::format`'s object arm had no guard — so Format ▸ \
+         ENABLED Delete, and `pdfcer_gui_formatverbs::format`'s object arm had no guard — so Format ▸ \
          Delete removed page content from a read-only mode."
     );
 }
@@ -761,7 +761,7 @@ fn the_markup_style_group_follows_the_kind_of_annotation_and_the_mode() {
     // The LOCK is deliberately NOT in this condition. §12.5.3 Table 165 bit
     // 8 is a fact about one annotation rather than about the build or the
     // mode, which is R9's textbook greying case — so the group stays DRAWN and
-    // `app::markupband` greys it with `markup_locked`'s sentence. Folding the
+    // `pdfcer_gui_bands::markupband` greys it with `markup_locked`'s sentence. Folding the
     // lock in here would make the band flicker out of the ribbon on every
     // click that landed on a locked mark, with nothing left on screen to say
     // why.
@@ -769,7 +769,7 @@ fn the_markup_style_group_follows_the_kind_of_annotation_and_the_mode() {
     assert!(
         live(&app),
         "a locked mark GREYS with a reason and must not make the group vanish — see \
-         `manifest::format::MARKUP_VISIBLE_WHEN`, and `app::markupband`, which draws the \
+         `ribbontabs::format::MARKUP_VISIBLE_WHEN`, and `pdfcer_gui_bands::markupband`, which draws the \
          greying because the shell draws none for an `Item::Custom`"
     );
 }

@@ -9,7 +9,7 @@
 It should be unreachable. `pdfcer_gui_properties::formfield::refuses_delete` is
 asked by the panel's two delete buttons, by the condition behind the
 `canvas.field` menu's Delete, by the Delete key's rung 0 and by
-`app::dispatch::format`'s arm — four doors, one question. What is left is
+`pdfcer_gui_formatverbs::format`'s arm — four doors, one question. What is left is
 the residue a gate cannot cover: a **chord** bound to `format.delete`
 (a chord consults no `visible_when`), a condition gone stale within a frame,
 and any engine guard the query does not forecast.

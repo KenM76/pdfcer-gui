@@ -345,7 +345,7 @@ fn drive_order(
             "THE DEFECT. Ctrl+C over a selected form field produced no `{COPY_LINE}` line. The \
              field WAS selected — the assertion above proved it — so the chord did not reach the \
              field path. Two readings the trace can tell apart: a `command-declined … \
-             reason=text-owns-the-clipboard` line means rung 1 of `dispatch::clipboard`'s fork \
+             reason=text-owns-the-clipboard` line means rung 1 of `pdfcer_gui_clipverbs::clipboard`'s fork \
              took it; a `clipboard-copy kind=content` line means it fell through to the OBJECT \
              clipboard, which is the pre-2026-08-29 behaviour exactly. Trace: {}",
             session.trace_path().display()

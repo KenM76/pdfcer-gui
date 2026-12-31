@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/edit`
+# `pdfcer-gui-chrome/ribbontabs/edit`
 
 The **Edit** tab — *what am I changing about content that is already
 there?*

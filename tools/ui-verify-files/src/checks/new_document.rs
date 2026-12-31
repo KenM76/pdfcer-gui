@@ -136,7 +136,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
             "the application declared no `{SUBJECT}` region, so `{SUBJECT_ID}` has no control to \
              click. File is the tab pdfcer opens on, so this is not `the wrong tab is showing` — \
              it is a registered command with no reachable control, which is the state \
-             `shell::manifest::CUSTOM_BACKED` exists to make deliberate. Regions it did declare \
+             `pdfcer_gui_chrome::manifest::CUSTOM_BACKED` exists to make deliberate. Regions it did declare \
              under `{ITEM_PREFIX}file.`: {}.",
             driving::list(&driving::declared_names(
                 &trace,

@@ -21,5 +21,5 @@ the verdict (`os_image_paste::ClipGuard`). Ctrl+V, then Ctrl+Z.
 
 ## Falsification
 
-Removing the push-button branch from `dispatch::ospaste::picture` makes the
+Removing the push-button branch from `pdfcer_gui_clipverbs::ospaste::picture` makes the
 paste trace `as=content` and the check fails on the Ctrl+V row.

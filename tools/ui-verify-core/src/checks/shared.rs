@@ -86,7 +86,7 @@ fn control(trace: &Trace, ui_rect: &str, name: &str) -> Result<LRect> {
     let rect = declared(trace, ui_rect, name).ok_or_else(|| {
         Error::new(format!(
             "the active tab publishes its controls' rects and none of them is `{name}`. This \
-             build does not have that command on that tab — check `shell::manifest` and \
+             build does not have that command on that tab — check `pdfcer_gui_chrome::manifest` and \
              `shell::commands`. Controls declared: {}.",
             list(&declared_names(trace, ui_rect, ITEM_PREFIX))
         ))

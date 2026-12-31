@@ -137,7 +137,7 @@ fn control(trace: &Trace, ui_rect: &str, name: &str) -> Result<LRect> {
         Error::new(format!(
             "the Markup tab is active and its controls publish their rects, but none of them is \
              `{name}`. This build does not have that command on that tab — check \
-             `shell::manifest::markup` and `shell::commands`. Controls declared: {}.",
+             `pdfcer_gui_chrome::ribbontabs::markup` and `shell::commands`. Controls declared: {}.",
             list(&declared_names(trace, ui_rect, ITEM_PREFIX))
         ))
     })?;
@@ -167,7 +167,7 @@ fn arm(
             "`{region}` DID NOT TAKE THE CLICK. It was declared at {rect:?} and the click \
              produced no `{INVOKE_EVENT} id={id}`. It is registered `enabled_when(\"doc.pages\")` \
              and a document with pages is open, so a greyed control is the wrong reading — check \
-             that `shell::manifest::markup`'s Shapes group really lists it and that the id there \
+             that `pdfcer_gui_chrome::ribbontabs::markup`'s Shapes group really lists it and that the id there \
              matches the one in `shell::commands`. Commands the shell reported invoked this run: \
              {}.",
             list_str(

@@ -699,7 +699,7 @@ pub enum Action {
     ///   variant here that names *which* invocation was clicked, because that
     ///   would offer a granularity `unshare_form` does not implement.
     /// * **The operand is resolved before the action is raised.**
-    ///   `crate::app::dispatch::format` reads the selection's first leaf and
+    ///   `pdfcer_gui_formatverbs::format` reads the selection's first leaf and
     ///   asks for its **outermost** enclosing form's `ObjId`; the innermost one
     ///   is exactly what `EditError::FormNestedInAnotherForm` refuses. A
     ///   `TargetId` is not resolvable after the frame that raised it and an

@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/pages`
+# `pdfcer-gui-chrome/ribbontabs/pages`
 
 The **Pages** tab — *what am I doing to the set of pages?*
 

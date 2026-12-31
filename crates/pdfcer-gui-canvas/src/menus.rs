@@ -831,7 +831,7 @@ mod tests {
 
         // The fifth, added with the markup menu. Same argument as the third
         // and fourth, and one more that is specific to it: `markup.add_node`
-        // and `markup.remove_node` are in `manifest::TAB_SCOPED`, which means
+        // and `markup.remove_node` are in `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`, which means
         // this menu is their ONLY surface. A drifted context id would take the
         // two node verbs away entirely, with the ribbon showing nothing missing
         // because the ribbon never had them.

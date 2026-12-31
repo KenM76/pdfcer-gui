@@ -103,7 +103,7 @@ one than this feature is worth today.
 - **No "clear recent" command.** It would be one more registered command,
   one more manifest entry and one more surface, and the file is one line
   per entry in a folder the operator already owns. It is listed in
-  `crate::shell::manifest::PLANNED` when somebody wants it.
+  `pdfcer_gui_chrome::commandregisters::PLANNED` when somebody wants it.
 - **No pinning.** Same argument, and pinning needs a second field in the
   file format, which is the point at which "one path per line" stops
   being the right format.

@@ -118,7 +118,7 @@ pub mod pathedit;
 /// its logic in `pdfcer-gui-print` and is re-exported here.
 pub use pdfcer_gui_print::text::{print, printmarks, running};
 /// The ribbon's structural strings: tab labels and questions, group
-/// captions, mode labels. Consumed by `pdfcer_gui::shell::manifest`.
+/// captions, mode labels. Consumed by `pdfcer_gui_chrome::manifest`.
 pub mod ribbon;
 /// The formatting a rich-text body holds, named; shared by forms and comments.
 pub mod richtext;

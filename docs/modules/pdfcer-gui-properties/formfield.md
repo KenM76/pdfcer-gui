@@ -234,7 +234,7 @@ function is that they cannot disagree:
 | [`section`] | withholds both delete buttons and draws a sentence in their place |
 | `crate::app::conditions` | publishes `selection.delete_permitted`, which withholds `format.delete` on the `canvas.field` menu |
 | `pdfcer_gui_canvas::keys` (via `pdfcer_gui_canvas::interact`) | declines rung 0 of the Delete ladder |
-| `crate::app::dispatch::format` | declines the `format.delete` arm's form-field branch |
+| `pdfcer_gui_formatverbs::format` | declines the `format.delete` arm's form-field branch |
 
 Two further readers ask [`document_refuses_delete`] instead, and only
 because they hold a field that is **not** `doc.selected_field`:

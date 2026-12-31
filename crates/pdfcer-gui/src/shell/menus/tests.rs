@@ -21,7 +21,7 @@
 #![cfg(test)]
 
 use super::*;
-use crate::shell::{commands, manifest};
+use crate::shell::commands;
 use egui_shell::manifest::Item;
 use egui_shell::manifest::Shell;
 use egui_shell::{CommandRegistry, ConditionSet};
@@ -34,7 +34,7 @@ use std::collections::BTreeSet;
 fn shell_and_registry() -> (Shell, CommandRegistry) {
     let mut registry = CommandRegistry::new();
     commands::register(&mut registry);
-    (manifest::built_in(), registry)
+    (crate::shell::built_in(), registry)
 }
 
 /// Conditions for a document that is open, has pages, and has something
@@ -43,7 +43,7 @@ fn everything_open() -> ConditionSet {
     ConditionSet::new()
         .with("doc.open")
         .with("doc.pages")
-        .with(manifest::SELECTION_ANY)
+        .with(pdfcer_gui_chrome::ribbontabs::SELECTION_ANY)
         // 2026-08-28. Without it `canvas.object` stopped opening, and
         // the failure was correct: `format.delete` and `format.properties`
         // moved to the wider `selection.actionable` when a form field
@@ -58,7 +58,7 @@ fn everything_open() -> ConditionSet {
         // name here is the whole repair; the alternative, deriving the set
         // from the registry, would make the test assert that the registry
         // agrees with itself.
-        .with(manifest::SELECTION_ACTIONABLE)
+        .with(pdfcer_gui_chrome::ribbontabs::SELECTION_ACTIONABLE)
 }
 
 /// **Every command every menu names is registered.**
@@ -79,11 +79,11 @@ fn every_command_every_menu_names_is_registered() {
 /// only as a function nothing calls.
 #[test]
 fn the_shipped_shell_carries_the_menu_document() {
-    let shell = manifest::built_in();
+    let shell = crate::shell::built_in();
     let menus = shell
         .menus
         .as_ref()
-        .expect("`manifest::built_in` must set the `menus` field");
+        .expect("`shell::built_in` must set the `menus` field");
     assert_eq!(
         menus.len(),
         built_in().len(),
@@ -127,12 +127,15 @@ fn the_built_in_menu_document_is_valid() {
 /// no-placeholders rule, by name.**
 #[test]
 fn no_menu_offers_a_command_this_build_does_not_have() {
-    let planned: BTreeSet<&str> = manifest::PLANNED.iter().map(|(id, _)| *id).collect();
+    let planned: BTreeSet<&str> = pdfcer_gui_chrome::commandregisters::PLANNED
+        .iter()
+        .map(|(id, _)| *id)
+        .collect();
     for menu in built_in().iter() {
         for id in menu.command_ids() {
             assert!(
                 !planned.contains(id),
-                "menu `{}` offers `{id}`, which `manifest::PLANNED` records as absent \
+                "menu `{}` offers `{id}`, which `pdfcer_gui_chrome::commandregisters::PLANNED` records as absent \
                  from this build. P3: an unavailable capability renders NOTHING — not \
                  a greyed row, which is a promise the build cannot keep.",
                 menu.context
@@ -175,7 +178,7 @@ fn the_field_menu_opens_with_a_field_selected_and_nothing_else() {
     let field_only = ConditionSet::new()
         .with("doc.open")
         .with("doc.pages")
-        .with(manifest::SELECTION_ACTIONABLE);
+        .with(pdfcer_gui_chrome::ribbontabs::SELECTION_ACTIONABLE);
     let host = MenuHost::new(&shell, &registry, &field_only);
     assert!(
         host.would_open(CANVAS_FIELD),
@@ -245,8 +248,8 @@ fn correcting_the_selection_condition_is_what_opens_the_object_menu() {
     // would have this test passing on a build where `attach` forgot the
     // second, which is the exact hazard the test exists for one level up.
     let corrected = host.with_conditions(&[
-        (manifest::SELECTION_ANY, true),
-        (manifest::SELECTION_ACTIONABLE, true),
+        (pdfcer_gui_chrome::ribbontabs::SELECTION_ANY, true),
+        (pdfcer_gui_chrome::ribbontabs::SELECTION_ACTIONABLE, true),
     ]);
     assert!(
         host.would_open_with(CANVAS_OBJECT, &corrected),
@@ -266,8 +269,8 @@ fn correcting_the_selection_condition_is_what_opens_the_object_menu() {
     // forward direction set, or it is asserting about a state the forward
     // direction never produces.
     let cleared = MenuHost::new(&shell, &registry, &corrected).with_conditions(&[
-        (manifest::SELECTION_ANY, false),
-        (manifest::SELECTION_ACTIONABLE, false),
+        (pdfcer_gui_chrome::ribbontabs::SELECTION_ANY, false),
+        (pdfcer_gui_chrome::ribbontabs::SELECTION_ACTIONABLE, false),
     ]);
     assert!(!host.would_open_with(CANVAS_OBJECT, &cleared));
 }
@@ -275,15 +278,18 @@ fn correcting_the_selection_condition_is_what_opens_the_object_menu() {
 /// A command may appear in several menus, and on a tab as well.
 #[test]
 fn every_menu_command_is_also_reachable_from_the_ribbon() {
-    let shell = manifest::built_in();
+    let shell = crate::shell::built_in();
     let on_a_surface: BTreeSet<String> = shell
         .command_references()
         .into_iter()
         .map(|(_, id)| id)
         .collect();
     // The exemption register, and the assertion below consults it rather
-    // than being weakened. See `manifest::TAB_SCOPED`.
-    let tab_scoped: BTreeSet<&str> = manifest::TAB_SCOPED.iter().map(|(id, _)| *id).collect();
+    // than being weakened. See `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`.
+    let tab_scoped: BTreeSet<&str> = pdfcer_gui_chrome::commandregisters::TAB_SCOPED
+        .iter()
+        .map(|(id, _)| *id)
+        .collect();
     for menu in built_in().iter() {
         for id in menu.command_ids() {
             if tab_scoped.contains(id) {
@@ -445,7 +451,7 @@ fn each_menu_holds_exactly_the_documented_items() {
         // to no capability and cannot be a route to anything — there is
         // nothing for a sweep to miss — whereas `Item::Custom` carries a
         // *kind* the application draws, which can be a control that
-        // invokes something, and `manifest::COLOUR_SWATCH`'s own note
+        // invokes something, and `pdfcer_gui_chrome::ribbontabs::COLOUR_SWATCH`'s own note
         // records a custom kind that no renderer ever matched going
         // unreported for a whole release.
         //

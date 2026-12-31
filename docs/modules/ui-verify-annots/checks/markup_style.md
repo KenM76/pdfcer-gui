@@ -34,7 +34,7 @@ exists for, and it is worth naming beside the other two:
 | a linked crate with a refusing adapter | `pdfcer-print` | the adapter's own tests, which asserted the refusal |
 | **a declared item with no renderer** | `colour_swatch` | everything — the manifest test asserts the item is *declared* |
 
-The third is the quietest. `shell::manifest::mod`'s own test asserts
+The third is the quietest. `pdfcer_gui_chrome::manifest`'s own test asserts
 `assert_eq!(style, vec![Item::custom(COLOUR_SWATCH)])` and passes, correctly,
 for a build in which the item draws nothing: it is a claim about the
 manifest, and the manifest was right. The reachability check cannot help

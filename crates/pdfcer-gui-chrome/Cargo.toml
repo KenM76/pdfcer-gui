@@ -1,9 +1,8 @@
-# pdfcer-gui-chrome: the shell's chrome — the ribbon's tabs and the command
-# lists the manifest checks against, the left rail, the Recent files list, the
-# context menus' registry wiring, where and when the dock layout is written to
-# disk, and pdfcer's own canvas cursors. `pdfcer-gui` assembles the
-# manifest from these and re-exports the dock file at `app::persistence` and
-# the cursors at `canvas::cursor`.
+# pdfcer-gui-chrome: the shell's chrome — the manifest and the ribbon tabs it
+# assembles, the command lists it is checked against, the left rail, the Recent
+# files list, the context menus' registry wiring, where and when the dock layout
+# is written to disk, and pdfcer's own canvas cursors. `pdfcer-gui` supplies the
+# context menus.
 #
 # Depends on base, never on `pdfcer-gui`.
 [package]
@@ -22,5 +21,7 @@ egui.workspace = true
 egui-shell.workspace = true
 # pdfcer-gui-icons: the rail's, the menus' and the Recent list's glyphs.
 pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
+# pdfcer-gui-prefs: the shortcut and paste-chord preferences the manifest's keys follow.
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 # pdfcer-settings: where the dock file lives.
 pdfcer-settings.workspace = true

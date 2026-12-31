@@ -26,7 +26,7 @@ carry `visible_when: mode.author_markup` and are absent in Read rather than
 greyed: Read cannot change the document at all, which is a property of the
 mode, not a temporary state (R9). In Review they act on markup; on page
 content they refuse with the dispatcher's reason, because content editing is
-Edit's (`app::dispatch::clipboard`).
+Edit's (`pdfcer_gui_clipverbs::clipboard`).
 
 # The ids keep `edit.`
 

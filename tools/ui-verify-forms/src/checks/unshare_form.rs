@@ -387,7 +387,7 @@ fn no_measurement(trace_path: &std::path::Path) -> String {
          function that was already correct.\n\
          IF the verb WAS entered and still did not measure, the chain is: `catalog/format.rs` \
          (gates on `selection.in_form`) through `conditions.rs` (defines it as 'a leaf id is \
-         in the selection for this page') through `dispatch/format.rs` (adds 'the leaf \
+         in the selection for this page') through `pdfcer-gui-formatverbs/src/format.rs` (adds 'the leaf \
          resolves to a containing form') to the engine's `unshare_form` (guards encryption, \
          certification, /Size, form-not-on-page and nesting). None of those asks whether the \
          form is invoked more than once; that walk is `fanout`'s, and without it the command \

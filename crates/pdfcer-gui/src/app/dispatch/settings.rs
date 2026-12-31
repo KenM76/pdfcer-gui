@@ -36,8 +36,13 @@ pub(crate) fn dispatch(app: &mut crate::app::PdfcerApp, id: &str) {
     }
     let mut draft = Draft::focused_on(&app.settings, &app.prefs, focus(id));
     if let Some(shell) = app.shell.as_ref() {
-        let catalog =
-            crate::shell::manifest::keys::catalog(shell, &app.commands, app.prefs.paste_chords);
+        let catalog = pdfcer_gui_chrome::manifest::keys::catalog(
+            shell,
+            &app.commands,
+            app.prefs.paste_chords,
+            crate::app::keyboard::OWNED,
+            &pdfcer_gui_textedit::draftkeys::TYPING,
+        );
         draft.shortcuts = Arc::new(catalog);
     }
     app.settings_draft = Some(draft);

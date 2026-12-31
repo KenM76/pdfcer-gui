@@ -141,7 +141,7 @@ evidence rather than an absence of evidence.
   They are not unreachable. Synthetic keystrokes DO reach the target window,
   and [`crate::checks::chords`] presses `[` and `Alt+Down` and asserts the
   `chord-command` line each one resolves to. `]` and `Alt+Up` rest on
-  `shell::manifest`'s keymap test and on the single dispatcher every route
+  `pdfcer_gui_chrome::manifest`'s keymap test and on the single dispatcher every route
   shares, and that narrower gap is on the record rather than papered over by
   a green result.
 * **The page tile's context menu.** Reaching it means mounting the Pages

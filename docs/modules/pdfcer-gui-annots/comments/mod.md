@@ -361,7 +361,7 @@ be honoured, because P1 gives a command one tab:
 
 The migration map is the more specific statement — §5.2's row is a list of
 panel names, while §7 is a per-control ruling on this control — so Markup ▸
-Comments it is. `crate::shell::manifest::markup` already reached the same
+Comments it is. `pdfcer_gui_chrome::ribbontabs::markup` already reached the same
 conclusion in the same words when the tab was built, and the command is
 already registered and already on the ribbon; only the panel behind it was
 missing.

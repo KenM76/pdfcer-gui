@@ -42,7 +42,7 @@ pub mod disclose;
 pub mod drafts;
 /// The **face chooser**, which is one control drawn on two surfaces — this
 /// panel's text section and the ribbon's Format ▸ Font group in
-/// `pdfcer_gui::app::fontband`, which draw the one loop from the one place.
+/// `pdfcer_gui_bands::fontband`, which draw the one loop from the one place.
 pub mod face;
 pub mod fielddelete;
 /// The editable half of a placed form field's properties —

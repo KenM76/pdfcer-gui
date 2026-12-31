@@ -346,6 +346,12 @@ pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 # The dock's panel bodies and the panel host.
 pdfcer-gui-panels = { path = "../pdfcer-gui-panels" }
 pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar" }
+# pdfcer-gui-bands: the ribbon's Font and Markup controls and the tool banner.
+pdfcer-gui-bands = { path = "../pdfcer-gui-bands" }
+# pdfcer-gui-clipverbs: the clipboard commands.
+pdfcer-gui-clipverbs = { path = "../pdfcer-gui-clipverbs" }
+# pdfcer-gui-formatverbs: the Format tab's and the text formatting commands.
+pdfcer-gui-formatverbs = { path = "../pdfcer-gui-formatverbs" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
 
@@ -561,6 +567,8 @@ pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }
 pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
+# The stand-in machine clipboard.
+pdfcer-gui-clipverbs = { path = "../pdfcer-gui-clipverbs", features = ["test-hooks"] }
 # flate2 — used by ONE ignored test, `ocr::fixture::write_synthetic_image_only`,
 # which generates `fixtures/synthetic-image-only.pdf`: a genuinely image-only
 # PDF with no text layer, for verifying OCR end to end.

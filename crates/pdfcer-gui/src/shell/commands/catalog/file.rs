@@ -112,7 +112,7 @@ pub(super) fn band() -> Vec<Command> {
             .with_icon("close")
             .enabled_when("doc.open"),
         // Recent: its control is the `recent_files` custom item in File > File
-        // (see `super::manifest::CUSTOM_BACKED`); this is the verb that opens the
+        // (see `pdfcer_gui_chrome::manifest::CUSTOM_BACKED`); this is the verb that opens the
         // pick. No enable predicate: `app::recent::menu` greys itself on an empty
         // list. The clock glyph must stay apart from `open`'s folder, `undo`'s arc
         // and `info`'s dot-and-stem.
@@ -726,7 +726,7 @@ pub(super) fn band() -> Vec<Command> {
         // On the FILE tab, where `RIBBON_IA.md` §5.7 says Tools. Read's tab
         // list is `["file", "view"]`, so Tools would put OCR out of reach in
         // the one mode the operator asked for it in. Argued in full in
-        // `super::manifest::tools`'s header.
+        // `pdfcer_gui_chrome::ribbontabs::tools`'s header.
         command("file.ocr", t::file_ocr(), 160)
             .with_icon("recognise-text")
             .enabled_when("doc.pages"),

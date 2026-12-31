@@ -5,7 +5,7 @@ Diagnostics**.
 
 ## Why it is a dialog rather than a second status line
 
-The argument for the command, recorded in `shell::manifest::tools`' header,
+The argument for the command, recorded in `pdfcer_gui_chrome::ribbontabs::tools`' header,
 is about **placement** rather than capability: the renderer produces this
 report on every raster and the status bar already shows a one-line summary
 of it. The bar is the surface for controls an operator touches constantly,

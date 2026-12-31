@@ -54,7 +54,7 @@ impl PdfcerApp {
             return;
         };
         let copied = pdfcer_gui_canvas::clipboard::copy(ctx, doc);
-        if !crate::app::dispatch::clipboard::report_copy(doc, copied) {
+        if !pdfcer_gui_clipverbs::clipboard::report_copy(doc, copied) {
             return;
         }
         let then_cut = drop.shift.then(|| (doc.path.clone(), doc.edit_epoch));
@@ -115,6 +115,7 @@ impl PdfcerApp {
         let at = ctx.input(|i| i.viewport().inner_rect).map(|inner| {
             (egui::pos2(x, y).to_vec2() / ctx.pixels_per_point() - inner.min.to_vec2()).to_pos2()
         });
-        crate::app::dispatch::clipboard::paste_at(self, ctx, at, actions);
+        let caps = self.capabilities();
+        pdfcer_gui_clipverbs::clipboard::paste_at(&self.status, caps, ctx, at, actions);
     }
 }

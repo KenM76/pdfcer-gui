@@ -24,6 +24,6 @@ requested=bold` and fails.
 
 ## Falsification
 
-Making `app::dispatch::textformat::toggle` ask bold on whatever the text
+Making `pdfcer_gui_formatverbs::textformat::toggle` ask bold on whatever the text
 carries fails the second press with *"did not take bold off onto the page's
 own Helvetica"*.

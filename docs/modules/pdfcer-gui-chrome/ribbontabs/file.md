@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/file`
+# `pdfcer-gui-chrome/ribbontabs/file`
 
 The **File** tab — *what do I do with the file as a whole, or with
 pdfcer itself?*

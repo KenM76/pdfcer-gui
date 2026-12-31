@@ -17,7 +17,7 @@ pub enum Source {
     Object(usize),
     /// The line an open text edit was opened on: the I-beam's caret is in it,
     /// and a restyle goes to the selected characters or the word at the caret
-    /// (`app::dispatch::textformat::restyle`).
+    /// (`pdfcer_gui_formatverbs::textformat::restyle`).
     Caret,
 }
 

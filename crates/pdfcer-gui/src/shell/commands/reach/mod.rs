@@ -523,7 +523,7 @@ mod tests {
     /// overlap.**
     #[test]
     fn no_scaffolded_command_is_also_planned() {
-        let planned: BTreeSet<&str> = crate::shell::manifest::PLANNED
+        let planned: BTreeSet<&str> = pdfcer_gui_chrome::commandregisters::PLANNED
             .iter()
             .map(|(id, _)| *id)
             .collect();

@@ -122,7 +122,7 @@ impl PdfcerApp {
         // itself go stale.
         if let Some(shell) = self.shell.as_mut() {
             let prefs = &self.prefs;
-            crate::shell::manifest::keys::apply(shell, prefs.paste_chords, &prefs.shortcuts);
+            pdfcer_gui_chrome::manifest::keys::apply(shell, prefs.paste_chords, &prefs.shortcuts);
         }
         let _ = pdfcer_gui_textedit::installed::warm(&self.prefs);
 

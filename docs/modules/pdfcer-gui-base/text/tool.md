@@ -5,7 +5,7 @@
 
 | what | who says it now |
 |---|---|
-| the per-tool instructions and live stages | [`crate::app::toolstatus`] — the right dock's permanent one-line strip |
+| the per-tool instructions and live stages | [`pdfcer_gui_bands::toolstatus`] — the right dock's permanent one-line strip |
 | the second sentence of the stages that had one | the same strip, in its hover |
 | the text pen's labels, the measure pick list, the resize switches | [`crate::panels::properties::tool`] |
 | the disclosure heading | [`pdfcer_gui_properties::disclose`] |
@@ -22,7 +22,7 @@ Worth naming what that cost: those rows were the answer to a
 discoverability defect — *"The feature works. He could not find it."* The
 strip that replaced them cannot list what is NOT armed. That is a real
 subtraction and it is the operator's own call; it is recorded in
-`crate::app::toolstatus`'s header rather than argued here.
+`pdfcer_gui_bands::toolstatus`'s header rather than argued here.
 
 ## The three rules the whole file follows, unchanged
 
@@ -375,7 +375,7 @@ stay on and reasonably reports it as a bug.
 One of the two reasons it felt unreliable. The Points tool needs
 `Capabilities::edit_content`, which only Edit has, and its dispatch arm
 declined into the trace and said nothing on screen. The ribbon item is now
-withheld outside Edit (`shell::manifest::view`), so the only way left to
+withheld outside Edit (`pdfcer_gui_chrome::ribbontabs::view`), so the only way left to
 reach the decline is the bare `A` chord — a chord is filtered by TAB
 visibility, not by item visibility, and View is in every mode.
 

@@ -413,7 +413,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              that has no `/LE` to choose. R9 says an unavailable capability renders **nothing**, \
              not a greyed control — a greyed one claims the mark could have arrowheads if only \
              something were different, and nothing is. `markupband::endings` is where that \
-             decision is made, from the value it read; `manifest::format` deliberately gives the \
+             decision is made, from the value it read; `ribbontabs::format` deliberately gives the \
              item no condition so that this is the only place it can be made. ⚠ This is the same \
              shape as `menu::plan::resolve` ignoring `visible_condition` for the whole of this \
              project's life, which greyed every row that was meant to vanish and which no test \

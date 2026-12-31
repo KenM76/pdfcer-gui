@@ -64,7 +64,7 @@ only way to make a hand-written catalog self-defending.
 **This is the reachability contract.** Every panel names a command;
 `pdfcer-gui`'s `panels::tests::every_panel_is_reachable_from_the_ribbon`
 asserts every one is both registered in `shell::commands` and referenced by
-`shell::manifest::built_in`. A panel with no route from the ribbon cannot get
+`pdfcer_gui::shell::built_in`. A panel with no route from the ribbon cannot get
 past that.
 
 Besides those listed above:

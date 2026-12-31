@@ -10,6 +10,7 @@
 use egui_shell::manifest::Item;
 use egui_shell::menu::{Menu, Menus};
 
+use pdfcer_gui_chrome::ribbontabs;
 use pdfcer_gui_objects::OBJECTS_ROW;
 use pdfcer_gui_pages::PAGES_ROW;
 
@@ -111,7 +112,7 @@ pub fn built_in() -> Menus {
         // §6: "carrying the same commands as its Format tab section plus
         // Cut/Copy/Paste/Delete". The Format tab section is `format.delete`
         // and nothing else — every property editor in §5.8's table is **N**
-        // and sits in `manifest::PLANNED`, twenty-four entries from that one
+        // and sits in `pdfcer_gui_chrome::commandregisters::PLANNED`, twenty-four entries from that one
         // section. Cut, copy and paste need an **object clipboard**, which
         // this build does not have in any form:
         //
@@ -324,7 +325,7 @@ pub fn built_in() -> Menus {
             Item::command("edit.redact_selection"),
             // **Absent, not greyed, where the engine would refuse it.** The
             // same condition and the same constant the Format tab's Delete
-            // carries — `manifest::format::DELETE_VISIBLE_WHEN` — so this menu
+            // carries — `ribbontabs::format::DELETE_VISIBLE_WHEN` — so this menu
             // and that ribbon group cannot disagree about whether the operator
             // is offered a Delete on a certified drawing.
             //
@@ -335,7 +336,7 @@ pub fn built_in() -> Menus {
             // nothing. `panels::properties::annotdelete` carries the finding and
             // the sentence that replaces the control.
             Item::command("format.move_to_layer").shown_when(LAYER_ASSIGNABLE),
-            Item::command("format.delete").shown_when(super::manifest::DELETE_PERMITTED),
+            Item::command("format.delete").shown_when(ribbontabs::DELETE_PERMITTED),
         ]))
         // -------------------------------------------------------------------
         // canvas.read-object — a picture, while reading.
@@ -434,7 +435,7 @@ pub fn built_in() -> Menus {
         //
         // `format.delete` removes THIS BOX, not the whole field. A field with
         // two widgets on two pages is one field selectable from either place,
-        // and the panel offers both deletions labelled. See `dispatch::format`.
+        // and the panel offers both deletions labelled. See `pdfcer_gui_formatverbs::format`.
         //
         // **`shown_when` — and its absence here was the second half of the
         // R83 forms defect, left open for a day by the fix that closed the
@@ -445,7 +446,7 @@ pub fn built_in() -> Menus {
         // is correct for both because `app::conditions` publishes it from a
         // ladder that asks the forms query when a field is selected and the
         // annotation query otherwise — the same precedence
-        // `app::dispatch::format` resolves the command by. One name, one
+        // `pdfcer_gui_formatverbs::format` resolves the command by. One name, one
         // meaning: *deleting what is selected would not be refused*.
         .with(Menu::new(CANVAS_FIELD).with_items([
             Item::command("format.properties"),
@@ -458,7 +459,7 @@ pub fn built_in() -> Menus {
             Item::Separator,
             Item::command("edit.form_manage_fields"),
             Item::command("format.move_to_layer").shown_when(LAYER_ASSIGNABLE),
-            Item::command("format.delete").shown_when(super::manifest::DELETE_PERMITTED),
+            Item::command("format.delete").shown_when(ribbontabs::DELETE_PERMITTED),
         ]))
         // -------------------------------------------------------------------
         // canvas.markup — a placed markup shape's menu.
@@ -535,7 +536,7 @@ pub fn built_in() -> Menus {
         //
         //
         // `edit.paste_duplicate` is deliberately absent even though it is
-        // registered: over a markup clipboard `dispatch::clipboard` falls it
+        // registered: over a markup clipboard `pdfcer_gui_clipverbs::clipboard` falls it
         // through to plain paste, so the row would be a second Paste under a
         // different name. Its subject is a form field, and `canvas.field` is
         // where it would belong the day that menu grows a clipboard group.
@@ -565,7 +566,7 @@ pub fn built_in() -> Menus {
             // is exactly what Review is for.
             Item::command("markup.flatten").shown_when(FLATTEN_OFFERED),
             Item::command("format.move_to_layer").shown_when(LAYER_ASSIGNABLE),
-            Item::command("format.delete").shown_when(super::manifest::DELETE_PERMITTED),
+            Item::command("format.delete").shown_when(ribbontabs::DELETE_PERMITTED),
         ]))
         // -------------------------------------------------------------------
         // canvas.text — the caret's menu.
@@ -591,7 +592,7 @@ pub fn built_in() -> Menus {
             Item::command("format.dimension_perimeter").shown_when(DIMENSION_PERIMETER_OFFERED),
             Item::Separator,
             Item::command("format.move_to_layer").shown_when(LAYER_ASSIGNABLE),
-            Item::command("format.delete").shown_when(super::manifest::DELETE_PERMITTED),
+            Item::command("format.delete").shown_when(ribbontabs::DELETE_PERMITTED),
         ]))
         .with(Menu::new(CANVAS_TEXT).with_items([
             Item::command("edit.reflow_block"),
@@ -609,7 +610,7 @@ pub fn built_in() -> Menus {
         // `Close` is deliberately absent. The dock's own hard-coded button
         // closes a tab through `dock::ctx::Intent::Close`, which is a dock
         // mechanism and not a pdfcer command: there is no `dock.close_panel`
-        // in the registry, it is listed in `manifest::PLANNED`, and inventing
+        // in the registry, it is listed in `pdfcer_gui_chrome::commandregisters::PLANNED`, and inventing
         // one here would name an id that resolves to nothing.
         //
         //

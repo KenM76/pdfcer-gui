@@ -103,7 +103,7 @@ impl PdfcerApp {
         // ever want it.
         let mut blend: Option<f32> = None;
         // The word-gap band's committed settings, consumed below like `blend`.
-        let gap_at = crate::app::wordgapband::WordGap {
+        let gap_at = pdfcer_gui_bands::wordgapband::WordGap {
             ratio: self.settings.word_gap_ratio,
             auto: self.settings.word_gap_auto,
         };
@@ -113,7 +113,7 @@ impl PdfcerApp {
                 .map(|text| (text.word_gap_ratio, text.word_gap_measured)),
             _ => None,
         };
-        let mut word_gap: Option<crate::app::wordgapband::WordGap> = None;
+        let mut word_gap: Option<pdfcer_gui_bands::wordgapband::WordGap> = None;
         // The pen, borrowed for the closure. `Pen` is `Copy`, so the
         // closure takes a `&mut` to the field rather than a copy — a copy would
         // let the operator move a slider and have the change discarded when the
@@ -163,12 +163,12 @@ impl PdfcerApp {
             // next gesture will use, which is application state with no undo
             // log to order against. `None` is what tells the ribbon nothing was
             // invoked, which is true.
-            if item.kind == crate::shell::manifest::COLOUR_SWATCH {
+            if item.kind == pdfcer_gui_chrome::ribbontabs::COLOUR_SWATCH {
                 pdfcer_gui_annots::markup::swatch::show(ui, pen);
                 return None;
             }
             // Forms ▸ Style: the next field's look, a tool setting like the pen.
-            if item.kind == crate::shell::manifest::FORM_LOOK {
+            if item.kind == pdfcer_gui_chrome::ribbontabs::FORM_LOOK {
                 pdfcer_gui_forms::formlookband::show(ui, form_defaults);
                 return None;
             }
@@ -179,13 +179,13 @@ impl PdfcerApp {
             // than writing it, because `doc` is a SHARED borrow here and
             // every other control in this closure needs it that way.
             if let Some(moved) =
-                crate::app::ocrband::draw(ui, item.kind, doc.and_then(|d| d.view.ocr_overlay))
+                pdfcer_gui_bands::ocrband::draw(ui, item.kind, doc.and_then(|d| d.view.ocr_overlay))
             {
                 blend = Some(moved);
                 return None;
             }
             if let Some(set) =
-                crate::app::wordgapband::draw(ui, item.kind, registry, gap_at, gap_page)
+                pdfcer_gui_bands::wordgapband::draw(ui, item.kind, registry, gap_at, gap_page)
             {
                 word_gap = Some(set);
                 return None;
@@ -204,7 +204,7 @@ impl PdfcerApp {
             // The operand is parked in `self.font_change` for the length of
             // this frame, in `file.recent`'s shape and for its reason: a
             // `HandlerToken` has no room for "Helvetica-Bold".
-            if let Some(token) = crate::app::fontband::draw(
+            if let Some(token) = pdfcer_gui_bands::fontband::draw(
                 ui,
                 item.kind,
                 registry,
@@ -227,10 +227,10 @@ impl PdfcerApp {
             // are not its, exactly as `fontband` above does. The two renderers
             // are asked in sequence rather than matched in one place because
             // each owns its own kind → command id mapping and each asserts that
-            // mapping against `manifest::CUSTOM_BACKED` in its own tests; a
+            // mapping against `CUSTOM_BACKED` in `app::bands_tests`; a
             // dispatch table here would be a third statement of the pairing and
             // the one no test reads.
-            if let Some(token) = crate::app::markupband::draw(
+            if let Some(token) = pdfcer_gui_bands::markupband::draw(
                 ui,
                 item.kind,
                 registry,
@@ -240,7 +240,7 @@ impl PdfcerApp {
             ) {
                 return Some(token);
             }
-            if item.kind != crate::shell::manifest::RECENT_FILES {
+            if item.kind != pdfcer_gui_chrome::ribbontabs::RECENT_FILES {
                 return None;
             }
             // A build whose registry has no `file.recent` draws no menu at
@@ -557,7 +557,16 @@ impl PdfcerApp {
             .pick_filter
             .allows(pdfcer_gui_base::pick::PickClass::Characters);
         let mut tool_banner = |ui: &mut egui::Ui| {
-            crate::app::toolstatus::banner(ui, doc, host.as_ref(), sweeps_text);
+            pdfcer_gui_bands::toolstatus::banner(
+                ui,
+                doc,
+                host.as_ref(),
+                sweeps_text,
+                pdfcer_gui_bands::toolstatus::ArmingCommands {
+                    markup: crate::shell::commands::markup_command,
+                    measure: crate::shell::commands::measure_command,
+                },
+            );
         };
         // **The left rail** — `OPERATOR_REQUESTS.md` O123 part 7 and O126.
         //
@@ -620,7 +629,7 @@ impl PdfcerApp {
                 .with_tab_menu(&mut tab_menu)
                 .with_side_banner(
                     egui_shell::dock::DockSide::Right,
-                    crate::app::toolstatus::BANNER_HEIGHT_PTS,
+                    pdfcer_gui_bands::toolstatus::BANNER_HEIGHT_PTS,
                     &mut tool_banner,
                 )
                 .with_side_rail(egui_shell::dock::DockSide::Left, &mut rail_strip)
@@ -635,7 +644,7 @@ impl PdfcerApp {
                                 doc,
                                 panels,
                                 host.as_ref(),
-                                crate::app::dispatch::textformat::TEXT_HOST,
+                                pdfcer_gui_formatverbs::textformat::TEXT_HOST,
                                 actions,
                             ));
                             trace_panel_cost(panel, started.elapsed());

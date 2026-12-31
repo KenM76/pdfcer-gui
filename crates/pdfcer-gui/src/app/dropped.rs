@@ -124,7 +124,7 @@ fn documents(
         let offer = crate::dialogs::drop_pdf::Offer {
             insert_after: caps.edit_content.then_some(doc.view.page_index),
             place_at: (caps.author_markup || caps.edit_content)
-                .then(|| crate::app::dispatch::ospaste::target_at(app, ctx, at))
+                .then(|| pdfcer_gui_clipverbs::ospaste::target_at(&app.status, ctx, at))
                 .flatten(),
             as_content: caps.edit_content,
         };
@@ -191,7 +191,8 @@ fn place(
         );
         return;
     }
-    let Some((page, point, crop)) = crate::app::dispatch::ospaste::target_at(app, ctx, at) else {
+    let Some((page, point, crop)) = pdfcer_gui_clipverbs::ospaste::target_at(&app.status, ctx, at)
+    else {
         return;
     };
     for (i, path) in images.iter().enumerate() {

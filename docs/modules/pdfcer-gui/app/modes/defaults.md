@@ -331,7 +331,7 @@ failing test rather than a stale comment.
 ### `const ABSENT_PANELS`
 
 `(id, reason)`, in the shape and for the reasons
-`crate::shell::manifest::PLANNED` uses for absent *commands*: an
+`pdfcer_gui_chrome::commandregisters::PLANNED` uses for absent *commands*: an
 omission that is data can be tested, enumerated and grepped, whereas an
 omission that is a comment becomes stale the day it stops being true.
 

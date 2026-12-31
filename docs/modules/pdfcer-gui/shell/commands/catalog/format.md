@@ -40,9 +40,9 @@ reason: a typo in one of five copies produces a permanently greyed control
 and no error at all, because an unset condition and a false condition are
 the same value.
 
-It is **not** shared with `manifest::format`'s `MARKUP_VISIBLE_WHEN`,
+It is **not** shared with `ribbontabs::format`'s `MARKUP_VISIBLE_WHEN`,
 which holds the same string. That is the same deliberate de-aliasing
-`manifest::SELECTION_ANY` records the cost of: while `SELECTION_ANY` read
+`pdfcer_gui_chrome::ribbontabs::SELECTION_ANY` records the cost of: while `SELECTION_ANY` read
 `= format::VISIBLE_WHEN`, editing the Format tab's condition would have
 silently retargeted the canvas context menu's Delete. Two readers, two
 spellings, and the manifest side carries the full account of what the

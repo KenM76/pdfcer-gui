@@ -254,7 +254,7 @@ subtype has no border* — the engine's, and permanent. A `None` width
 under a `takes_border` that is true is *this build cannot read this
 arm's width*, which `MarkupSpec` being `#[non_exhaustive]` makes
 reachable; a spinner with no value to show is what R9 and
-`app::markupband::placeholder` both forbid.
+`pdfcer_gui_bands::markupband::placeholder` both forbid.
 
 ### `fn offers_dash`
 

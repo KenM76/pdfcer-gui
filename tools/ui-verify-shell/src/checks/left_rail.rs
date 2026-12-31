@@ -231,7 +231,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  ⚠ This is the assertion that guards an operator decision against being \
                  quietly reversed by a later reader who notices that rotate writes `/Rotate` \
                  and \"fixes\" Read to author nothing. It is his call and it is recorded in \
-                 `crate::shell::manifest::rail`'s header. Rail regions reachable in read: {}.",
+                 `pdfcer_gui_chrome::railmanifest`'s header. Rail regions reachable in read: {}.",
                 list(&read.regions)
             )));
         }

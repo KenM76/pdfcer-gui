@@ -338,7 +338,7 @@ pub(crate) fn stop(doc: &StyleDoc<'_>, applied: usize, why: t::TextStyleRefusal)
 /// * **A MIXED outcome** — a real face bound for one axis while the other was
 ///   synthesised. The engine supports it per axis (an exceed over Acrobat) and
 ///   it is **unreachable from this shell**, because both controls send exactly
-///   one axis: `dispatch::format` sends `{bold: true, italic: false}` and the
+///   one axis: `pdfcer_gui_formatverbs::format` sends `{bold: true, italic: false}` and the
 ///   properties panel sends `{bold: false, italic: true}`. A sentence for a
 ///   state no gesture can produce is a sentence no test can falsify.
 ///

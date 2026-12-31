@@ -40,4 +40,6 @@ pdfcer-vector.workspace = true
 test-fixtures = ["pdfcer-gui-base/test-fixtures"]
 
 [dev-dependencies]
+# The key tests lay text out, which needs a font when this crate is tested alone.
+egui = { workspace = true, features = ["default_fonts"] }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

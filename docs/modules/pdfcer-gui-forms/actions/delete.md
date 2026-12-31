@@ -54,7 +54,7 @@ these two verbs already asks
 [`pdfcer_gui_properties::formfield::refuses_delete`] and withholds
 itself where it answers `true`: the Properties panel's two buttons, the
 condition behind the `canvas.field` menu's Delete, `canvas::keys`' Delete
-rung 0, and `app::dispatch::format`'s arm. A gate is a **forecast** of the
+rung 0, and `pdfcer_gui_formatverbs::format`'s arm. A gate is a **forecast** of the
 engine's guard, though, and there are three ways past all four of them — a
 chord bound to `format.delete` (a chord consults no `visible_when`), a
 condition gone stale within a frame, and a refusal the query does not

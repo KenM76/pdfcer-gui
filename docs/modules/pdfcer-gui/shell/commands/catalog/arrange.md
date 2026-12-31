@@ -60,7 +60,7 @@ fact
 
 Its name says *restylable* because restyling was its only client when it was
 coined that morning. Arranging is not restyling. Renaming it is a change to
-`app::conditions`, `shell::commands`' `KNOWN` list and `manifest::format` —
+`app::conditions`, `shell::commands`' `KNOWN` list and `ribbontabs::format` —
 three files with three other tracks in them today — so it is **recorded here
 rather than done**: the name is a client's, the fact is general, and the next
 session that touches that condition should widen the name to

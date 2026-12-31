@@ -7,7 +7,7 @@ to have an opinion; these two exist because a machine has a speed.
 ## Two settings, out of seven commissioned
 
 `RIBBON_IA.md` §5.2 specified a View ▸ Render group of five, plus two
-behaviour settings on the same tab, and `shell::manifest::DIRECTED` carried
+behaviour settings on the same tab, and `pdfcer_gui_chrome::commandregisters::DIRECTED` carried
 all seven as *"named individually, with their value sets and their defaults,
 when this shell was commissioned"* — which is a stronger statement of intent
 than a status mark, and is why they were emitted despite carrying no `G`.

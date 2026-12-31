@@ -27,7 +27,7 @@ manifest's side — *Read/Review/Edit is a configuration, not a built-in*.
 
 That rule binds **here** too, and this module honours it in the one way
 that matters: [`Modes`] holds whatever mode ids
-`crate::shell::manifest::built_in` declares, in that order, and has no
+`crate::shell::built_in` declares, in that order, and has no
 opinion about how many there are or what they are called. Adding a
 fourth mode to the manifest is one line in the manifest; nothing here
 changes, and nothing here needs to.

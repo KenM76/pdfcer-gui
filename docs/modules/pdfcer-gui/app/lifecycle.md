@@ -499,7 +499,7 @@ argument and the live consumer that would break —
 `dialogs::ocr`'s `UnsavedEdits` refusal reads `edit_epoch != 0`.
 
 What is still absent is an **asynchronous** save. `file.save` is in
-`crate::shell::manifest::PLANNED`, blocked on autosave and crash
+`pdfcer_gui_chrome::commandregisters::PLANNED`, blocked on autosave and crash
 recovery, and it is the one that will make this predicate live.
 
 What this is instead is the **seam**: one predicate, consulted by

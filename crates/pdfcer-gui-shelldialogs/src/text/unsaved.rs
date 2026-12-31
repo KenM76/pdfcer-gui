@@ -17,7 +17,7 @@
 //!
 //! ## And nothing here says "Save"
 //!
-//! This build has no Save. `file.save` is in `pdfcer_gui::shell::manifest::PLANNED`,
+//! This build has no Save. `file.save` is in `pdfcer_gui_chrome::commandregisters::PLANNED`,
 //! blocked on autosave and crash recovery; the only writer is `file.save_copy`,
 //! which writes a **different file** and leaves the open document exactly as
 //! unsaved as it was. A button labelled *Save* would be the same lie as the

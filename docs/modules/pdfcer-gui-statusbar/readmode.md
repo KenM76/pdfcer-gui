@@ -107,7 +107,7 @@ false statement for every minute the mode is off.
 The vacuous shape this forbids: a test that asserts a sentence exists
 passes on a sentence naming the wrong key. What is asserted is the
 identity of two derivations — the one this module draws, and the one
-taken from `shell::manifest::built_in`'s keymap — so a rebind moves both
+taken from `pdfcer_gui::shell::built_in`'s keymap — so a rebind moves both
 or fails here.
 
 ### `fn an_unpublished_context_names_no_key`

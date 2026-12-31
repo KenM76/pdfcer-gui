@@ -40,7 +40,7 @@ of how many it has, and asserts the arithmetic.
 Steps 2 and 3 are invoked by **command id**, not by clicking the ribbon,
 and that is deliberate rather than lazy. The subject here is whether the
 page clipboard works; whether the Pages ▸ Clipboard band is drawn where the
-manifest says is `shell::manifest`'s own assertion and a different question.
+manifest says is `pdfcer_gui_chrome::manifest`'s own assertion and a different question.
 A check that clicked the band would fail for two unrelated reasons and its
 message could not tell them apart.
 

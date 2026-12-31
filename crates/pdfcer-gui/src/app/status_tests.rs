@@ -45,7 +45,7 @@ fn nothing_sheddable_loses_its_last_route() {
 /// **The line names the chord the keymap actually holds.**
 #[test]
 fn the_sentence_names_the_binding_the_keymap_holds() {
-    let shell = crate::shell::manifest::built_in();
+    let shell = crate::shell::built_in();
     let bound = crate::app::window::chord_for(shell.keymap.as_ref(), "view.read_mode")
         .expect("the built-in manifest binds a chord to view.read_mode");
 
@@ -339,8 +339,8 @@ fn os_picture() -> pdfcer_gui_base::clippaste::Incoming {
 /// as a comment in Review.
 #[test]
 fn a_drawing_pasted_in_read_reaches_the_bar() {
-    use crate::app::dispatch::ospaste::tests_fake;
     use crate::text::clipboard::ModeRefusal;
+    use pdfcer_gui_clipverbs::ospaste::tests_fake;
 
     let ctx = Context::default();
     let mut app = crate::app::tests::opened();
@@ -366,8 +366,8 @@ fn a_drawing_pasted_in_read_reaches_the_bar() {
 #[test]
 fn an_os_paste_the_app_cannot_place_reaches_the_bar() {
     use crate::app::actions::Action;
-    use crate::app::dispatch::ospaste::tests_fake;
     use crate::text::clipboard::ModeRefusal;
+    use pdfcer_gui_clipverbs::ospaste::tests_fake;
 
     let ctx = Context::default();
     let mut app = crate::app::tests::opened();

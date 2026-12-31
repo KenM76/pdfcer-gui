@@ -1,4 +1,4 @@
-# `pdfcer-gui/shell/manifest/measure`
+# `pdfcer-gui-chrome/ribbontabs/measure`
 
 The **Measure** tab — *what am I measuring, and in what units?*
 

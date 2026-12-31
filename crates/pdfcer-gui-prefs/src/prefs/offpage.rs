@@ -12,7 +12,7 @@ use crate::viewchrome::ViewChrome;
 ///
 /// It is a **prefix**, not three fixed keys, and that is deliberate. Ribbon
 /// modes come from the shell manifest, which an operator may customize (see
-/// `crate::shell::manifest`), so this family cannot be closed over the three
+/// `pdfcer_gui_chrome::manifest`), so this family cannot be closed over the three
 /// modes that ship. A build whose manifest grows a fourth mode remembers that
 /// mode's answer with no change here and no new key list to keep in step.
 // ui-text-exempt: a file KEY prefix, written into preferences.txt and parsed

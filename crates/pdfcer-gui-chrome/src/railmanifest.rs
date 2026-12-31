@@ -148,7 +148,7 @@ pub fn groups() -> Vec<RailGroup> {
         // from a ribbon tab that is not open, because the pinning reads
         // `selected:<id>`, which is application state rather than a property
         // of the visible tab. A rail that cannot say what you are holding has
-        // given up the job `pdfcer_gui::app::toolstatus` handed it.
+        // given up the job `pdfcer_gui_bands::toolstatus` handed it.
         // -------------------------------------------------------------------
         RailGroup::new(
             "navigate",

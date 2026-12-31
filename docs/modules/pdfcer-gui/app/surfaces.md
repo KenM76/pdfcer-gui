@@ -52,7 +52,7 @@ therefore draws and reports, nothing else: the path is parked in
 [`Self::recent_choice`] and the `file.recent` token is returned, so the
 command goes through [`Self::dispatch_command`] exactly as a ribbon
 click does. See [`crate::app::recent::menu`] for the control itself and
-[`crate::shell::manifest::CUSTOM_BACKED`] for why the command is on no
+[`pdfcer_gui_chrome::manifest::CUSTOM_BACKED`] for why the command is on no
 tab. An unknown `kind` draws **nothing** and returns `None`, which is
 why the manifest's unbuilt `colour_swatch` leaves a gap rather than a
 mystery widget.

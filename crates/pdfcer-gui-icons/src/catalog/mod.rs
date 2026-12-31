@@ -615,7 +615,7 @@ pub enum Icon {
     /// Adopting this retires half of a recorded refusal rather than ignoring it.
     /// The registration declines an icon on the ground that a context-menu row's
     /// glyph is decoration — sound for the menu, and the menu may still draw none.
-    /// But `manifest::view` also places this command on the View ▸ Window ribbon,
+    /// But `ribbontabs::view` also places this command on the View ▸ Window ribbon,
     /// between two iconed neighbours, because
     /// `every_menu_command_is_also_reachable_from_the_ribbon` holds that a
     /// right-click-only command is undiscoverable. On a ribbon the un-iconed row is

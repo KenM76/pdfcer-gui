@@ -237,7 +237,7 @@ pub const PLANNED: &[(&str, &str)] = &[
     // — so what kept those tools absent was the multi-click and freehand
     // gestures, now `canvas::markup::vertex` and `canvas::markup::ink`.
     // `markup.finish` was never a row here, because the problem it solves did
-    // not exist until those gestures did. `manifest::markup`'s header describes
+    // not exist until those gestures did. `ribbontabs::markup`'s header describes
     // the bands that carry them.
     (
         "markup.line_width",

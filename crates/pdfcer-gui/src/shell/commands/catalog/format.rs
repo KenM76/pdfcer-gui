@@ -89,7 +89,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // ## NO RIBBON HOME — and the register that makes that legible
         //
-        // `manifest::registers::TAB_SCOPED`. O53's ruling is that a command
+        // `pdfcer_gui_chrome::commandregisters::TAB_SCOPED`. O53's ruling is that a command
         // must not exist only on a context menu, and the bar for an exemption
         // is one sentence: **the command needs an OPERAND a ribbon control
         // cannot ask for.** This one needs *the line under the pointer*, which
@@ -272,7 +272,7 @@ pub(super) fn band() -> Vec<Command> {
         // `selection.text_runs` is the union — swept range, or the single
         // selected text object — published from the cheap half of
         // `app::textoperand`, which is the same resolver
-        // `app::dispatch::format` derives the operand from. One rule, one
+        // `pdfcer_gui_formatverbs::format` derives the operand from. One rule, one
         // place; see that module's header for why the expensive half may never
         // be called from here.
         //
@@ -298,7 +298,7 @@ pub(super) fn band() -> Vec<Command> {
         // registered command is how this shell learns a capability exists
         // (R8), because the a11y name and the reachability check both read the
         // registry, and because the custom renderer draws the registered label
-        // rather than a second copy of it. See `manifest::CUSTOM_BACKED`.
+        // rather than a second copy of it. See `pdfcer_gui_chrome::manifest::CUSTOM_BACKED`.
         //
         //
         //
@@ -346,7 +346,7 @@ pub(super) fn band() -> Vec<Command> {
         // supply**, which is why they are not corrected alongside their two
         // neighbours. A face chooser, a size field and a colour swatch are drawn
         // by an `Item::Custom` — an `egui::ComboBox`, an `egui::DragValue` and
-        // `Ui::color_edit_button_srgb` (see `app::fontband`) — and none of those
+        // `Ui::color_edit_button_srgb` (see `pdfcer_gui_bands::fontband`) — and none of those
         // widgets has an icon slot to draw into. The refusal is **structural**:
         // there is nowhere to put a glyph, not nowhere to get one. Word agrees on
         // the first two and its own font-name and size boxes carry no icon; the
@@ -420,7 +420,7 @@ pub(super) fn band() -> Vec<Command> {
         // and the honest sentence for a locked mark is
         // `text::panels::properties::markup_locked` — the same string the
         // Properties panel shows, so the two surfaces cannot refuse for
-        // different reasons. `app::markupband` draws that greying itself, which
+        // different reasons. `pdfcer_gui_bands::markupband` draws that greying itself, which
         // it has to anyway: the shell evaluates no predicate, draws no greying
         // and shows no tooltip for an `Item::Custom`.
         //

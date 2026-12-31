@@ -14,7 +14,7 @@ current page when there are none.** That fallback is right for Delete,
 Rotate and Extract — with nothing picked they act on the sheet you are
 looking at, which is a defined answer rather than a disabled state.
 
-It is fatal for a chord. A rung in `dispatch::clipboard`'s fork that asked
+It is fatal for a chord. A rung in `pdfcer_gui_clipverbs::clipboard`'s fork that asked
 *"is there a page operand?"* would get **yes, always** — there is always a
 current page — so `Ctrl+C` would copy a page instead of the shape the
 operator had selected, for ever, and no state they could reach would give
@@ -102,6 +102,6 @@ route it back into this module — a loop that compiles.
 
 ### `fn handles`
 
-Listed rather than prefix-matched, for `dispatch::clipboard::handles`'
+Listed rather than prefix-matched, for `pdfcer_gui_clipverbs::clipboard::handles`'
 reason: the `pages.` prefix also covers the verbs [`super::pages`] owns and
 the two that stay in [`super`], none of which belong here.

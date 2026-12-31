@@ -34,7 +34,7 @@
 #    they stop.
 #
 # 2. **The constant is named again, outside the manifest, in code.** That is
-#    the renderer — `app::ocrband`'s `if kind != OCR_BLEND`, `app::fontband`'s
+#    the renderer — `ocrband`'s `if kind != OCR_BLEND`, `fontband`'s
 #    `command_for`, `app::surfaces`' two inline arms. It does not matter which
 #    file, and this gate deliberately does not say: naming the file would make
 #    the gate a second, staler statement of the dispatch chain.
@@ -122,7 +122,7 @@ scan() {
         esac
 
         # Strip whatever path the call site used to reach the constant —
-        # `super::`, `crate::shell::manifest::`, `egui_shell::manifest::` — so
+        # `super::`, `pdfcer_gui_chrome::ribbontabs::`, `egui_shell::manifest::` — so
         # that the same constant reached two ways is one entry.
         id="${raw##*::}"
 
@@ -140,8 +140,14 @@ scan() {
         esac
         seen="$seen $id"
 
-        # Half two.
-        if ! grep -rh --include='*.rs' -w "$id" "$tree" --exclude-dir="$mdirname" 2>/dev/null |
+        # Half two. A test naming a kind draws nothing, so test files and the
+        # `mod tests` that ends a file are not read: the bands' foreign-kind
+        # tests list each other's kinds.
+        # shellcheck disable=SC2086 # a space-separated list of scan roots
+        if ! grep -rlZ --include='*.rs' --exclude='*tests.rs' -w "$id" $tree \
+            --exclude-dir="$mdirname" 2>/dev/null |
+            xargs -0 -r awk '/^mod tests [{]/ { nextfile } { print }' |
+            grep -w "$id" |
             sed -E 's/^[[:space:]]+//' |
             grep -qvE '^(//|\*|/\*)'; then
             printf '  %s  — emitted by the manifest, named by no code outside it\n' "$id"
@@ -193,6 +199,15 @@ RS
 fn unrelated() {}
 RS
 
+    # A renderer's own tests naming another band's kind.
+    cat > "$tmp/src/app/foreign.rs" <<'RS'
+fn draw() {}
+#[cfg(test)]
+mod tests {
+    const FOREIGN: &[&str] = &[GHOST_WIDGET];
+}
+RS
+
     out=$(scan "$tmp/src/shell/manifest" "$tmp/src" "manifest")
     rc=$?
 
@@ -237,9 +252,10 @@ RS
     exit 0
 fi
 
-# The View tab stays in the app; the other tabs are in the base crate.
-MDIR="crates/pdfcer-gui/src/shell/manifest crates/pdfcer-gui-chrome/src/ribbontabs"
-TREE="crates/pdfcer-gui/src"
+# The manifest is in the chrome crate. Its renderers are the band crate and the
+# app's own custom-item closure.
+MDIR="crates/pdfcer-gui-chrome/src/manifest crates/pdfcer-gui-chrome/src/ribbontabs"
+TREE="crates/pdfcer-gui/src crates/pdfcer-gui-bands/src"
 
 echo "check-custom-kind-drawn: checking every Item::custom kind has a renderer…"
 out=$(scan "$MDIR" "$TREE" "manifest")
@@ -264,12 +280,12 @@ That shipped once, for the whole of v0.1.0, as `"colour_swatch"`.
 
 To fix:
 
-  · A kind is a CONSTANT in `shell::manifest`, never a string literal. The
+  · A kind is a CONSTANT in the manifest crate, never a string literal. The
     constant is what a renderer matches on, and it is what makes the two sides
     fail to compile when they stop agreeing.
 
   · Something outside the manifest must name that constant in CODE. A doc
-    comment explaining the control is not a control. See `app::ocrband` for
+    comment explaining the control is not a control. See `pdfcer_gui_bands::ocrband` for
     the smallest complete example: a kind guard, a renderer, and a test that
     a foreign kind draws nothing.
 

@@ -242,7 +242,7 @@ must not be satisfied by a `2` with nothing held.
 
 ### `fn built_in_keymap`
 
-Read from [`crate::shell::manifest::built_in`] rather than hand-built,
+Read from [`crate::shell::built_in`] rather than hand-built,
 because a guard that checks an invented keymap guards an invented
 defect.
 

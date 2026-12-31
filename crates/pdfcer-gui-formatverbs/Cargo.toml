@@ -1,0 +1,29 @@
+# pdfcer-gui-formatverbs: the bodies of the Format tab's commands and of the
+# text formatting commands.
+#
+# Above the canvas and the status bar, whose selection and declines it uses;
+# never on `pdfcer-gui`, which hands in the edits its ribbon parked.
+[package]
+name = "pdfcer-gui-formatverbs"
+description = "The pdfcer-gui Format tab and text formatting commands."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
+pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+egui.workspace = true
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-forms.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
+pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
+pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit", features = ["test-fixtures"] }

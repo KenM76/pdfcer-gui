@@ -150,7 +150,7 @@ and that is why these doc comments name the route rather than the promise.
 drawn by the `recent_files` custom item in File ▸ File — a menu of the
 documents the operator had open — so this label and tooltip are what the
 *menu button* says, and the rows inside it are file names from
-[`crate::text::files`]. See `crate::shell::manifest::CUSTOM_BACKED`.
+[`crate::text::files`]. See `pdfcer_gui_chrome::manifest::CUSTOM_BACKED`.
 
 The tooltip names the two behaviours an operator would otherwise have to
 discover: the cap, and the fact that a document on a drive which is not
@@ -288,7 +288,7 @@ command does changes when its tab does, and a tooltip rewritten during a
 move is a change nobody asked for arriving inside one they did.
 
 The chord is `Ctrl+Shift+C`, bound to this id in
-`crate::shell::manifest`'s keymap. The sentence about inferred word and
+`pdfcer_gui_chrome::manifest`'s keymap. The sentence about inferred word and
 line breaks is the thing an operator cannot guess: a PDF is under no
 obligation to record where a word ends, so pdfcer infers it from letter
 positions and says how much of the copy that was.

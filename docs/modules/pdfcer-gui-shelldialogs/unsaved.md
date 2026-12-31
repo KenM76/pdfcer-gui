@@ -44,7 +44,7 @@ ask. See [`PendingIntent`].
 
 Every three-way close prompt an operator has ever seen offers *Save · Don't
 save · Cancel*, and this one **cannot**, because this build has no Save.
-`file.save` is in `crate::shell::manifest::PLANNED`, blocked on autosave and
+`file.save` is in `pdfcer_gui_chrome::commandregisters::PLANNED`, blocked on autosave and
 crash recovery; the only writer is `file.save_copy`, which writes a **new
 file somewhere else** and leaves the open document untouched and still
 unsaved.

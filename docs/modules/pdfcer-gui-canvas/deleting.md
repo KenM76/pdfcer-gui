@@ -55,7 +55,7 @@ No egui, no pointer, no document, no `&mut` anything. It takes the selection
 and the page's object model and returns either the one verb to raise or the
 one reason none applies. That is what lets every rule below be a unit test
 rather than something to be hoped for in a running window — and it is what
-lets `canvas::keys` and `app::dispatch::format` ask the identical question,
+lets `canvas::keys` and `pdfcer_gui_formatverbs::format` ask the identical question,
 which is the property the ribbon's Delete had already been found to have
 lost once.
 
@@ -127,7 +127,7 @@ when a key does nothing is the founding defect of this project.
 ### `fn subject`
 
 Asked from exactly two places — `canvas::keys`' Delete/Backspace and
-`app::dispatch::format`'s `format.delete` — because a destructive rule
+`pdfcer_gui_formatverbs::format`'s `format.delete` — because a destructive rule
 stated twice is a rule that drifts, and the drift here removes a drawing
 view instead of a line.
 
