@@ -32,7 +32,7 @@ through `pdfcer_dimension::format_measurement`.
 
 | # | Surface | Where | Unit behaviour |
 |---|---|---|---|
-| 1 | Ruler tick labels | `pdfcer_gui_measure::rulers` — `Scale::label` | follows `DEFAULT_GROUP_ID`'s unit; falls back to raw `pt` under `ScaleState::NeverSet` |
+| 1 | Ruler tick labels | `pdfcer_gui_rulers::rulers` — `Scale::label` | follows `DEFAULT_GROUP_ID`'s unit; falls back to raw `pt` under `ScaleState::NeverSet` |
 | 35 | Measure tool, live perimeter total | `pdfcer-gui-bands/src/toolstatus.rs` — `perimeter_stage` | follows the pick's group |
 | 36 | Measure tool, live radius / diameter | `pdfcer-gui-bands/src/toolstatus.rs` — `circular_stage` | follows the pick's group |
 
@@ -82,7 +82,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 45 | Widget border-width spinner | `pdfcer-gui-properties/src/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
 | 40 | Stamp text size | `pdfcer-gui-properties/src/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 41 | Font size on the ribbon | `pdfcer-gui-bands/src/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |
-| 42 | Font size in properties | `pdfcer_gui_textedit::props::text` — `section` | fixed `" pt"` — excluded, §4 |
+| 42 | Font size in properties | `pdfcer_gui_textprops::selected` — `section` | fixed `" pt"` — excluded, §4 |
 | 43 | Text-pen size | `panels/properties/tool.rs` — `block_for`; `text/tool.rs` — `text_pen_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 44 | Form-field font size | `text/forms/mod.rs` — `form_field_rich_text_summary` and the auto-size notes | `"{sz} pt"` — excluded, §4 |
 
@@ -126,7 +126,7 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 
 | # | Surface | Where | Why it is here |
 |---|---|---|---|
-| 46 | Guides | `pdfcer_gui_measure::guides` (module) | a guide's position is never shown to the operator, so there is no readout to put a unit on. A missing feature, not a missing unit |
+| 46 | Guides | `pdfcer_gui_rulers::guides` (module) | a guide's position is never shown to the operator, so there is no readout to put a unit on. A missing feature, not a missing unit |
 | 47 | Grid | `crates/pdfcer-gui-canvas/src/grid.rs` — `draw`, `lines` | spacing is derived from the ruler ladder; there is no spacing entry to unit-switch |
 
 ### 1g. Adjacent, deliberately out of scope — 7
@@ -328,7 +328,7 @@ nonsense DPI, the zero returned instead, and the round-to-nearest that keeps a
 in millimetres is not a thing any drawing or publishing program offers, and
 Acrobat does not:
 
-`pdfcer-gui-bands/src/fontband.rs` · `pdfcer_gui_textedit::props::text` · `panels/properties/tool.rs` ·
+`pdfcer-gui-bands/src/fontband.rs` · `pdfcer_gui_textprops::selected` · `panels/properties/tool.rs` ·
 `pdfcer-gui-properties/src/markup/textannot.rs` · `text/forms/mod.rs` ·
 `text/textannot.rs`
 

@@ -139,13 +139,13 @@ is published, delete the copy and call it.
 | Grid pitch | no spacing variable — ladder-derived, floor 8.0 pt | `crates/pdfcer-gui-canvas/src/grid.rs:73` | none |
 | Grid minor and major alpha | 26 and 56 of 255 | `crates/pdfcer-gui-canvas/src/grid.rs:82,92` | none |
 | Guide catch radius | 4.0 pt, screen space | `pdfcer_gui_base::guidemodel::CATCH_PTS` | none |
-| Guide and discard alpha | 170 and 60 of 255 | `pdfcer_gui_measure::guides` `GUIDE_ALPHA`, `DISCARD_ALPHA` | none |
+| Guide and discard alpha | 170 and 60 of 255 | `pdfcer_gui_rulers::guides` `GUIDE_ALPHA`, `DISCARD_ALPHA` | none |
 | Guides per document, and the store's cap | 256, store 200 | `pdfcer_gui_base::guidemodel::MAX_PER_DOCUMENT`, `pdfcer_gui_base::guidestore::CAP` | none |
-| Ruler thickness | 22.0 pt | `pdfcer_gui_measure::rulers` `THICKNESS_PTS` | none |
-| Ruler minimum major pitch | 76.0 pt | `pdfcer_gui_measure::rulers` `MIN_MAJOR_PITCH_PTS` | none |
-| Ruler major and minor tick | 6.0 and 2.5 pt | `pdfcer_gui_measure::rulers` `MAJOR_TICK_PTS`, `MINOR_TICK_PTS` | none |
-| Ruler page-span alpha | 40 of 255 | `pdfcer_gui_measure::rulers` `PAGE_SPAN_ALPHA` | none |
-| Ruler fallback number format | millimetres at precision 2 | `pdfcer_gui_measure::rulers` `Scale::default` | none — the scale dialog can set a format, the fallback's precision cannot be reached |
+| Ruler thickness | 22.0 pt | `pdfcer_gui_rulers::rulers` `THICKNESS_PTS` | none |
+| Ruler minimum major pitch | 76.0 pt | `pdfcer_gui_rulers::rulers` `MIN_MAJOR_PITCH_PTS` | none |
+| Ruler major and minor tick | 6.0 and 2.5 pt | `pdfcer_gui_rulers::rulers` `MAJOR_TICK_PTS`, `MINOR_TICK_PTS` | none |
+| Ruler page-span alpha | 40 of 255 | `pdfcer_gui_rulers::rulers` `PAGE_SPAN_ALPHA` | none |
+| Ruler fallback number format | millimetres at precision 2 | `pdfcer_gui_rulers::rulers` `Scale::default` | none — the scale dialog can set a format, the fallback's precision cannot be reached |
 | Zoom minimum and maximum | 0.10 and 8.0 | `viewer/mod.rs:164,169` | none |
 | Zoom-region minimum extent | 8.0 px | `crates/pdfcer-gui-canvas/src/zoom.rs:121` | none |
 | Canvas fit margin | 16.0 | `crates/pdfcer-gui-canvas/src/present.rs:82` | none |
@@ -232,7 +232,7 @@ roll-fed plotter operator is the likely reporter.
 | Form editor text ratio and range | 0.62, clamped 9 to 22 pt | `pdfcer-gui-forms/src/canvas/boxes/editortext.rs:9,12` | none |
 | Maximum traced form boxes | 64 | `pdfcer-gui-forms/src/canvas.rs:261` | none |
 | Glyph ascent and descent | 0.85 and 0.22 | `crates/pdfcer-gui-canvas/src/textsel.rs:415,419` | none |
-| Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `pdfcer_gui_textedit::props::text::shorten`, the Fonts panel `body` | none — and the three must agree |
+| Font subset tag in a displayed name | always stripped | `without_subset_tag` (base `text/panels/objects.rs`), `pdfcer_gui_textprops::selected::shorten`, the Fonts panel `body` | none — and the three must agree |
 
 ### The subset tag is one decision taken in three places
 
@@ -246,7 +246,7 @@ neither surface wrong, which is the failure no reader can attribute.
 The Fonts panel is the model for a surface that strips: the row shows the
 de-prefixed name and the header tooltip resurfaces the full `/BaseFont`, so two
 identical adjacent rows read as *this document subsetted the face twice* rather
-than as a rendering fault. `pdfcer_gui_textedit::props::text::shorten` strips for
+than as a rendering fault. `pdfcer_gui_textprops::selected::shorten` strips for
 display only and pushes the **full** name on the action, because `set_font`
 accepts either and the shell is better off not owning the stripping rule.
 

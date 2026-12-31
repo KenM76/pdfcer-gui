@@ -4314,7 +4314,7 @@ window constructed across the whole calibration — because *"the window is back
 afterwards"* is satisfied by the broken build as well as the fixed one and would
 have passed quietly for the defect's entire life.
 
-Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `pdfcer_gui_pages::dialogs::page_size::PageSizeDialog`, `pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
+Cited: `dialogs/scale.rs:183-199`, `dialogs/open.rs:274-282`, `canvas/measure/scale.rs:204-209`, `pdfcer_gui_pagedialogs::dialogs::page_size::PageSizeDialog`, `pdfcer_gui_export::dialogs::export_dxf::ExportDxfDialog`, `app/frame.rs:1186-1198`, `scale.rs:220-236`, `panels/dimension_groups/mod.rs:550`.
 
 ## O193 — ◑ **FILED; BUILT AND DRIVEN (, shipped in `v0.5.0-dev.20260913.4`) — NOT CLOSED, that is yours** — the Set Scale window has no way to choose which dimension group you are scaling
 
@@ -4363,7 +4363,7 @@ defect, and the harness said so in its own words rather than going green.
  two others: a bare `/ 72.0` with no `25.4` beside it, and a positional
  `{:.0}` whose argument is a millimetre.
 
-Cited: `text/panels/properties.rs:415-417`, `panels/pages/mod.rs:203`, the `pdfcer_gui_docprops` crate root, `text/new_document.rs:180-197`, `app/fontband.rs:356`, `pdfcer_gui_textedit::props::text`, `panels/properties/tool.rs:212`, `text/forms/mod.rs:583`.
+Cited: `text/panels/properties.rs:415-417`, `panels/pages/mod.rs:203`, the `pdfcer_gui_docprops` crate root, `text/new_document.rs:180-197`, `app/fontband.rs:356`, `pdfcer_gui_textprops::selected`, `panels/properties/tool.rs:212`, `text/forms/mod.rs:583`.
 
 ## O195 — ◑ **FILED 2026-09-13** — smart select is not available in Review mode
 
@@ -4498,7 +4498,7 @@ design problem.
 | twelve export preferences, read and written | `pdfcer-gui-base/src/prefs/exporting.rs`, `ExportImagePrefs` / `ExportTextPrefs` / `ExportDxfPrefs` |
 | each window seeded from them | `ExportImageDialog`, `ExportTextDialog`, `ExportDxfDialog` (`pdfcer_gui_export::dialogs`), each `open(doc, remembered)` |
 | each window traces the values it **built with** | `export-image-open`, `export-text-open`, `export-dxf-open` |
-| the driven check | `tools/ui-verify-files/src/checks/export_remembered.rs` |
+| the driven check | `tools/ui-verify-export/src/checks/export_remembered.rs` |
 
 **Driven and falsified** against the release binary over
 `fixtures/a1-titleblock.pdf`, `--no-input`: twelve of twelve came back, and a
@@ -7090,7 +7090,7 @@ selecting a page-sized object. It just was not the one I guessed.
 
 Cited, engine: `pdfcer_core::vector::FormLeaf::is_editable`,
 `vector::linepick::pick_line_in_page`, `vector::hit_test_point_deep`, and
-`pdfcer object-list --hit` in the CLI. Shell: `pdfcer_gui_objects::actions::vector`,
+`pdfcer object-list --hit` in the CLI. Shell: `pdfcer_gui_objectverbs::actions::vector`,
 `canvas::clicking`, `canvas::smart`, `canvas::measure`, `canvas::target`,
 `canvas::moving::refusal`.
 
@@ -7583,7 +7583,7 @@ had re-published it an hour earlier — see `O20`.
 
 Cited, engine: `pdfcer_core::vector::edit::plan_transform_many`, whose doc
 carries the kind-agnostic `q…cm…Q` argument this row turns on. Shell:
-`canvas::moving`, `pdfcer_gui_objects::actions::vector`, `canvas::resizing`.
+`canvas::moving`, `pdfcer_gui_objectverbs::actions::vector`, `canvas::resizing`.
 
 ## O20 — Dragging and rotating TEXT on the canvas
 
@@ -8597,7 +8597,7 @@ Remedy (to be built):
 
 Expected behaviour (engineering reading, the librarian's wording of the dispatcher's reading): the crate-split work no longer stops at the 40,000-line cap. It continues until what remains in the app crate and the base crate is wiring or genuinely shared, and each remaining unsplit piece has a written reason (recorded where the crate-size baseline lives or in `DESIGNS.md`).
 
-**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 35,372 production lines (baseline entry deleted; 75 crates, none over the cap), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut`, the measure models and `pdfcer-gui-icons` (the icon set, above base) moved out; rail, recent files and menu wiring are in chrome. The canvas is a crate: `pdfcer-gui-canvas` (17,452 production lines). The panels crate (`pdfcer-gui-panels`, 3,331) and the status-bar crate (`pdfcer-gui-statusbar`, 1,632) are built, and the base modules only the app consumed moved to canvas, chrome, statusbar and outward (`DESIGNS.md` "Stage 4 end point", items 1 to 6 done or closed with a reason; the planned clipboard crate was not made, the clipboard cluster being cyclic with base wording). Items 7 and 8 are built: the manifest and the View tab are in `pdfcer-gui-chrome`, the ribbon bands in `pdfcer-gui-bands`, the clipboard bodies in `pdfcer-gui-clipverbs` and the format bodies in `pdfcer-gui-formatverbs` (the app crate is at 14,950 code lines, `python tools/gates/check-crate-size.py`). Harness debt in progress: one five-crate `cargo test -p` command fails to compile in `pdfcer-gui-objects` (`svg-import` feature unification). Verify: `python tools/gates/check-crate-size.py`. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays. The second-level survey (does a crate made so far divide again along a logical seam, Ken 2026-12-31) is finished and static, nothing compiled: 32 splits making 38 crates in batches 0 to 5; batch 0 has started and nothing is committed. It is in `DESIGNS.md` "Second-level survey" with its ranking and the crates kept whole. This row stays OPEN.
+**Extension status:** OPEN, in progress. BUILT so far: `pdfcer-gui-base` is at 35,372 production lines (baseline entry deleted; the crate count and sizes are from `python tools/gates/check-crate-size.py`, 94 crates and none over the cap at the last measure; base is now 35,252), with `pdfcer-gui-chrome`, `pdfcer-gui-xcut`, the measure models and `pdfcer-gui-icons` (the icon set, above base) moved out; rail, recent files and menu wiring are in chrome. The canvas is a crate: `pdfcer-gui-canvas` (17,452 production lines). The panels crate (`pdfcer-gui-panels`, 3,331) and the status-bar crate (`pdfcer-gui-statusbar`, 1,632) are built, and the base modules only the app consumed moved to canvas, chrome, statusbar and outward (`DESIGNS.md` "Stage 4 end point", items 1 to 6 done or closed with a reason; the planned clipboard crate was not made, the clipboard cluster being cyclic with base wording). Items 7 and 8 are built: the manifest and the View tab are in `pdfcer-gui-chrome`, the ribbon bands in `pdfcer-gui-bands`, the clipboard bodies in `pdfcer-gui-clipverbs` and the format bodies in `pdfcer-gui-formatverbs` (the app crate is at 14,950 code lines, `python tools/gates/check-crate-size.py`). Harness debt in progress: one five-crate `cargo test -p` command fails to compile in `pdfcer-gui-objects` (`svg-import` feature unification). Verify: `python tools/gates/check-crate-size.py`. The survey of what is left is written into `DESIGNS.md` "Stage 4 end point" with a ranked work list and a reason for every module that stays. The second-level survey (does a crate made so far divide again along a logical seam, Ken 2026-12-31) proposes 32 splits making 38 crates in batches 0 to 5. Batches 0 and 1 are committed (14 product crates: pagescope, prepress, printlayout, commandtext, find, textprops, formdialogs, pagedialogs, decline, deskew, objectverbs, rulers, fontembed, privacy; and the `ui-verify` families navigation, optimize, export, clipboard, prepress), not pushed and their surfaces undriven. Batch 2 lanes A8 (fieldprops), A14 (protect) and B9 (model files) are running; A10 waits for the O490 deep-zoom work; batches 3 to 5 follow. It is in `DESIGNS.md` "Second-level survey" with its ranking and the crates kept whole. This row stays OPEN.
 
 **Verify (extension):** `python tools/gates/check-crate-size.py` shows `pdfcer-gui` and `pdfcer-gui-base` at or under the cap; every remaining unsplit module in either crate is wiring or shared, with a written reason (`DESIGNS.md` "Stage 4 end point").
 
@@ -8746,8 +8746,8 @@ The owner's own observation of the running app, as the engine channel carries it
 
 Expected behaviour (engineering reading): at any zoom the drawing, its handles and marks stay under the pointer and aligned to each other, and a point drag follows the pointer without stepping. Neither is a limit of the file format: PDF coordinates are real numbers and the view anchor is f64.
 
-**Status:** OPEN. The engine half is shipped but untagged (X195, Pass 996.0: f64 `RegionGeometry::page_to_device` and `::device_to_page`; lands in v0.209.0; pin is v0.208.0). The GUI half, the f32 `PageMapping` overlay and pointer maths (`strip_placement`, the pointer-to-page conversion a drag uses), is claimed by the request and being traced now, plan in `D:\scratch\level2\deepzoom-plan.md`. Cause not confirmed: the requester modelled the code and did not run the app, and the jumpy drag is an unverified hypothesis (the drag's pointer-to-page conversion on the f32 grid).
+**Status:** OPEN. The engine half is shipped but untagged (X195, Pass 996.0: f64 `RegionGeometry::page_to_device` and `::device_to_page`; lands in v0.209.0; pin is v0.208.0). GUI half, built and committed, NOT seen on screen: a region picture is placed in the rectangle the engine drew (grown outward to whole device pixels) on the canvas, OCR ink, coverage, print preview detail, dimension underlay and poster tiles; Bezier handles, paragraph width handles and ruler guides move by the pointer's travel, so an off-centre grab does not jump. Two new checks, `a_handle_grabbed_off_centre_does_not_jump` and `the_picture_stays_under_its_marks_at_deep_zoom`, are registered and have never been driven. In progress: the f64 mapping, the continuous strip and the zoom targets. Known limit: a poster sheet with cut marks or a label places its picture to the nearest whole pixel. Cause of the jumpy drag was a hypothesis (the pointer-to-page conversion on the f32 grid); the pointer-travel change addresses the off-centre grab and is not yet confirmed against the running app.
 
 **Verify:** at high zoom on a corner, zoom with the pointer on it and the corner stays under the pointer; handles and marks sit on the drawing; drag a point and it follows without stepping. Driven off-screen with `--no-input`.
 
-**Awaiting:** the GUI trace and fix, the pin move to v0.209.0, then Ken. Only Ken closes this row.
+**Awaiting:** the f64 mapping, strip and zoom-target work, driving the two new checks, the pin move to v0.209.0, then Ken. Only Ken closes this row.

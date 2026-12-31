@@ -383,7 +383,7 @@ happened tells the operator a small lie confidently. **A sentence in the wrong s
 is indistinguishable, from the operator's chair, from no sentence at all.**
 
 `crate::text::textedit::ReflowRefusal` carries one sentence per cause, routed
-through `pdfcer_gui_statusbar::decline::record_reflow` so they read as *nothing happened*.
+through `pdfcer_gui_decline::record_reflow` so they read as *nothing happened*.
 The engine's `ReflowApplyError` is mapped into the same enum through
 `Result::inspect_err` **inside** the funnel's closure, which works because
 `vector_edit` takes the decline floor *before* running it and `BeforeTheVerb`
@@ -530,7 +530,7 @@ measures that centring instead of the operator.
 Enforced by `canvas::destscroll`'s unit tests — planting the pre-repair
 behaviour turns `a_point_destination_can_only_answer_with_a_position` and
 `a_visible_point_holds_the_horizontal_where_the_operator_left_it` red, and
-nothing else — and by `tools/ui-verify-pages/src/checks/point_destination.rs` over
+nothing else — and by `tools/ui-verify-navigation/src/checks/point_destination.rs` over
 `fixtures/xyz-null-zoom.pdf`, whose two links differ only in the destination's
 `left`, so "held" has a control and "moved" has a witness.
 
@@ -952,7 +952,7 @@ that needs an ordering the filter does not have.
 `crates/pdfcer-gui/src/app/actions/apply.rs` calls
 `doc.selection.select_placed(..)` after a place, so the operator can move or
 style what they just put down. `VectorAction::PasteObjects`
-(`crates/pdfcer-gui-objects/src/actions/vector.rs`) never touches `doc.selection`,
+(`crates/pdfcer-gui-objectverbs/src/actions/vector.rs`) never touches `doc.selection`,
 so a paste lands unselected and the next gesture starts from nothing.
 
 Every application in the class selects what it just pasted. The engine returns
