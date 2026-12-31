@@ -1827,8 +1827,8 @@ the text catalogue, so they are `text::glyphs`. Base takes `egui-shell` and
 `native-gl`.
 `stamps` is in base on the `sign` pattern: `Plan::new` takes the default
 page name and `folder::suggested_file_name` the fallback stem, so both
-wordings stay in `text`. `protect` and `clipboard` hold an `app::state::OpenDoc`
-and wait for Stage 3.
+wordings stay in `text`. `clipboard` holds an `app::state::OpenDoc`
+and waits for Stage 3.
 
 **Stage 3 — the one that pays, and the one with real risk.** Cut
 `app` ↔ {`canvas`, `text`, `panels`, `dialogs`} by extracting the *state* the
@@ -1843,7 +1843,7 @@ crate recompiles it and everything above it. Put `canvas` beneath a 32,000-line
 must end up thin, or Stage 3 buys a directory rearrangement and no seconds.
 
 **Where Stage 3 stands.** `OpenDoc` and every type its fields name are in
-`pdfcer-gui-base`, with `prefs`, `clipboard` and `protect`. Behaviour that
+`pdfcer-gui-base`, with `prefs` and `clipboard`. Behaviour that
 must stay in the gui is a `pub(crate)` trait implemented for `OpenDoc`
 (`app::settle`'s `ZoomSettle`, `prefetch`'s `Prefetch`): an inherent
 `impl` can only live in the defining crate. Test fixtures cross the seam
@@ -1880,8 +1880,8 @@ wording, when the engine splits the matching capability into its own crate
   `model3dreadout` and `model3dselect`, which `pdfcer-gui`'s `text`
   re-exports. `pdfcer-gui` takes it behind `3d`; `pdfcer_gui_3d::model3d`
   imports each module at its old path. The window itself, `dialogs/model3d`
-  (`ModelView` and its files), is `pdfcer_gui_3d::model3d`, and the assembly
-  the assembly half of the old models verbs is `pdfcer_gui_3d::assembly`, the rest `pdfcer_gui_attachments::models`; `pdfcer-gui`
+  (`ModelView` and its files), is `pdfcer_gui_3d::model3d`. The assembly
+  half of the old models verbs is `pdfcer_gui_modelfile::assembly`, the rest `pdfcer_gui_attachments::models`; `pdfcer-gui`
   re-exports both at their old paths (`dialogs::model3d` under `3d`). The
   seams are arguments: `ModelView::open` takes `own_poster` (the app computes
   `has_own_poster`), the close question's `Closing` is `{Tab, Quit}` with the
@@ -2946,7 +2946,7 @@ panel modules.
 | Page-set verbs: reorder (`/Annots` order, Tab order, `/Tabs`) | `pdfcer-gui-forms` | 168 | moved (`pdfcer_gui_formdialogs::actions::reorder`; the app keeps `app::actions::reorder`, which binds it to the funnel) |
 | Shared edit funnel | `pdfcer-gui-funnel` (new, below every feature crate) | 81 | done |
 | Signing (sign, hand sign, evidence, archive timestamp) | `pdfcer-gui-signdialog` (above base; `pdfcer-gui-sign` is below it), `verbs` behind `verbs::Host` | 715 | moved (`verbs::{sign, handsign, evidence, archive}`; the Signatures panel is `pdfcer_gui_signdialog::signatures`; the app keeps the claims and apply arm `app::actions::sign`, which reaches `app.dialogs`, and the `HOST` const) |
-| 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_3d::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
+| 3D models and attachments | `pdfcer-gui-attachments` (new, above base and funnel; optional `3d` feature forwarded by the app; the models verbs are not 3D-gated, so `pdfcer-gui-3d` would have dropped them from a no-3D build); glTF conversion to `pdfcer_gui_modelfile::gltf` | 844 | moved (`attachments`, `models`, `model_insert`, `gltf`) |
 | Redaction (`redact`, `redactsel`, `redactimg`, the region verb) and the rest of the redaction panel with its appearance section | `pdfcer-gui-redact` | ~330 | moved (`pdfcer_gui_redact::{actions, panel}`; `actions::Host` has three fields the app fills in `app/actions/redaction.rs`, so edits stay behind the funnel and undo) |
 | Comments, links, stamps, outward comparison (`annots`, `stamps`, `links`, `comparemark`) | `pdfcer-gui-annots` | ~410 | moved (`pdfcer_gui_annots::{stamps, links, comparemark}` and the stamp-collection window; links and comparemark take a funnel argument; their refusal wording and the links unit tests stay in the app) |
 | Remove-metadata window, OCR-models window, output-preview proof section, Import text window | `pdfcer-gui-docprops`, `-ocrdialog` (its model-download feature forwarded by the app), `-printdialog`, `-pages` | | moved |
@@ -3012,34 +3012,32 @@ Other crates: `pdfcer-gui-3d` and `ui-verify-objects` are each one feature or on
 
 #### Second-level survey
 
-A static survey of the working tree (nothing compiled; edges are path references counted by script, a lower bound, so the compiler still has to confirm each seam). It proposed 32 splits making 38 new crates, plus one dependency to delete and two clusters to move into existing crates; 14 crates and the five `ui-verify` families of batches 0 and 1 are built, and the table lists what is not. No crate is over the cap; the case is ownership and rebuild fan-out, not size. Lines are production code lines (`python tools/gates/check-crate-size.py`, `measure`).
+A static survey of the working tree (nothing compiled; edges are path references counted by script, a lower bound, so the compiler still has to confirm each seam). It proposed 32 splits making 38 new crates, plus one dependency to delete and two clusters to move into existing crates; 17 crates (batches 0 and 1: 14, with the five `ui-verify` families; batch 2: `-fieldprops`, `-protect`, `-modelfile`) are built, and the table lists what is not. No crate is over the cap; the case is ownership and rebuild fan-out, not size. Lines are production code lines (`python tools/gates/check-crate-size.py`, `measure`).
 
-The batch-0 prerequisites (the canvas no longer depends on `-attachments`, and the gates' crate lists read the workspace members through `tools/gates/workspace.{py,sh}`) and every split of batches 0 and 1 are built: `pdfcer-gui-pagescope`, `-prepress`, `-printlayout`, `-commandtext`, `-find`, `-textprops`, `-formdialogs`, `-pagedialogs`, `-decline`, `-deskew`, `-objectverbs`, `-rulers`, `-fontembed`, `-privacy`, and the `ui-verify` families navigation, optimize, export, clipboard and prepress.
+The batch-0 prerequisites (the canvas no longer depends on `-attachments`, and the gates' crate lists read the workspace members through `tools/gates/workspace.{py,sh}`) and every split of batches 0 and 1 are built: `pdfcer-gui-pagescope`, `-prepress`, `-printlayout`, `-commandtext`, `-find`, `-textprops`, `-formdialogs`, `-pagedialogs`, `-decline`, `-deskew`, `-objectverbs`, `-rulers`, `-fontembed`, `-privacy`, and the `ui-verify` families navigation, optimize, export, clipboard and prepress. Batch 2 built three more: `pdfcer-gui-fieldprops` (the form-field rows of Properties, A8), `pdfcer-gui-protect` (the Protect window, job and wording, A14) and `pdfcer-gui-modelfile` (glTF conversion and model assembly, B9).
 
 | Rank | Split | Lines moved | Risk, effort |
 |---|---|---|---|
-| A8 | properties: form-field rows to `pdfcer-gui-fieldprops` | 3,608 | low, medium |
 | A9 | base clipboard to `pdfcer-gui-clipboard`; canvas clipboard to `pdfcer-gui-objectclip` | 1,820 and 671 | medium, medium |
 | A10 | annots: `pdfcer-gui-markuptools` and `pdfcer-gui-comments` | 1,467 and about 2,460 | low to medium, medium |
 | A11 | canvas: `pdfcer-gui-tools`, `-pageview`, `-canvasedits` | 991, 1,860, 2,966 | medium, large, serial |
 | A12 | canvas and panels: ink preview to `pdfcer-gui-inkview` (needs A1, A11) | 1,447 | medium, medium |
-| A14 | signdialog and base: Protect to `pdfcer-gui-protect` | about 1,170 | low, small |
 | A15 | base: `dialoghost` and `pointerscripted` to `pdfcer-gui-dialoghost` | 992 | low, small |
 | A16 | base: render worker, raster, memory pressure to `pdfcer-gui-render` | 2,031 | medium, medium |
-| B3, B6 to B9 | doubtful, crated under Ken's preference: alignpanel (838), trust (651), colourpick (731), acrobat (588), modelfile (236) | each small | each with a stated catch |
+| B3, B6 to B8 | doubtful, crated under Ken's preference: alignpanel (838), trust (651), colourpick (731), acrobat (588) | each small | each with a stated catch |
 | B10 | base wording to `pdfcer-gui-text`, egui-shell `theme` to `egui-theme`: conditional, decided last | 14,035 and 784 | see below |
 
-Remaining batches: 2 is A8 (`pdfcer-gui-fieldprops`), A14 (`pdfcer-gui-protect`) and B9 (model files), running, with A10 markuptools waiting for the deep-zoom work; 3 is serial in base (A15, A16, A9, B6 to B8, M2); 4 is serial in the canvas (A9 objectclip, M1, A11, then A10 comments, B3, A12); 5 re-measures and then decides B10. One integrator edits `Cargo.toml`, the app's import sites, the gate lists, the baselines and shared documents; gates run between batches. The full plan is `D:/scratch/crate-survey/second-level-plan.md`.
+Remaining batches: 2 has one lane left, A10's `pdfcer-gui-markuptools`; 3 is serial in base (A15, A16, A9, B6 to B8, M2); 4 is serial in the canvas (A9 objectclip, M1, A11, then A10 comments, B3, A12); 5 re-measures and then decides B10. One integrator edits `Cargo.toml`, the app's import sites, the gate lists, the baselines and shared documents; gates run between batches. The full plan is `D:/scratch/crate-survey/second-level-plan.md`.
 
 Every new crate also updates: `members`, the app's `Cargo.toml`, the path-pinned gate lists (`code-structure-baseline.txt`, `conventions.list`, `completeness-snapshot.txt`, `engine-api-snapshot.txt`, `core-placement-wiring.txt`, `core-facades-going.txt`, `unreachable-refusals.txt`, `check-scroll-row-wrapping.sh`, `check-orphan-docs.py`), `docs/modules/<crate>/`, `THIRD_PARTY_LICENSES.md`, `PROJECT_PLAN.md`'s fold-in list, and this document's "What stays, and why". Baseline entries change path only; sizes must not rise.
 
 What stays whole, and why:
 
-- **The 3D viewer (15,648 lines), except `assembly` and `gltf` (B9).** About 35 `impl ModelView` blocks across the model files share private fields, and an inherent impl cannot leave the crate that defines the type. Splitting measuring, navigation and GPU drawing needs `ModelView` broken into per-feature state first, which is a rewrite and not a crate move.
+- **The 3D viewer (15,410 lines; `assembly` and `gltf` are `pdfcer-gui-modelfile`).** About 35 `impl ModelView` blocks across the model files share private fields, and an inherent impl cannot leave the crate that defines the type. Splitting measuring, navigation and GPU drawing needs `ModelView` broken into per-feature state first, which is a rewrite and not a crate move.
 - **egui-shell's dock apart from the ribbon (dock, tabstrip and layout, 5,137 of 12,279).** The dock reaches the ribbon side 38 times, including `manifest::{Item, Rail, RailFold}`, `commands::ConditionSet`, `ribbon::{IconPainter, IconRequest}` and `ribbon::band::selected_condition`, because the rail in the dock is drawn from the ribbon's manifest; the app and chrome use both.
-- **The app crate (14,950).** 14,526 lines are one cycle through `impl PdfcerApp`: wiring.
+- **The app crate (14,923).** Nearly all of it is one cycle through `impl PdfcerApp`: wiring.
 - **The base wording split (B10).** The shared wording (14,035 lines, 40% of base) would sit below base, so a wording edit still rebuilds everything, and it names about 271 base items (annotation kinds, object summaries, protect, redact and clipboard refusals, constraint and colour types) that would need a further types crate beneath it. It waits for a re-measure at the end of batch 5, after the other splits have taken their wording with them.
-- **Other whole crates**, each with its reason: export (5,126; only the app uses the families), prefs (4,749; one settings record), signdialog less A14 (`sign` and `handsign` share `Host` and base's signing state), settings (one window, one user), layers (panel and verbs reference each other through wording), redact (one feature), ocr (model types and wording interlock), icons (drawing depends on `IconWeight`), chrome less M1 (one job), `ui-verify-core` (42 modules in one cycle), `ui-verify-model3d` (57 of 60 modules join through the shared viewer window). Merges considered and rejected: funnel into base, treedrop, moves, readmode.
+- **Other whole crates**, each with its reason: export (5,126; only the app uses the families), prefs (4,749; one settings record), signdialog without Protect (`sign` and `handsign` share `Host` and base's signing state), settings (one window, one user), layers (panel and verbs reference each other through wording), redact (one feature), ocr (model types and wording interlock), icons (drawing depends on `IconWeight`), chrome less M1 (one job), `ui-verify-core` (42 modules in one cycle), `ui-verify-model3d` (57 of 60 modules join through the shared viewer window). Merges considered and rejected: funnel into base, treedrop, moves, readmode.
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all

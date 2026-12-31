@@ -56,7 +56,7 @@ D:\Dev\pdfcer-gui\                  this workspace
 │   ├── native-window\              Win32 window ownership
 │   └── native-clipboard\           the ordered clipboard transaction
 ├── tools\
-│   ├── ui-verify*\                 drives the release binary: a wiring bin, a core, pixels and 14 check-family crates
+│   ├── ui-verify*\                 drives the release binary: a wiring bin, a core, pixels and 19 check-family crates
 │   └── gates\                      the CI gates; run-all.sh runs every one
 ├── fixtures\                       built by tools/gen-*.py, each with PROVENANCE.md
 └── *.md                            the reference documents
