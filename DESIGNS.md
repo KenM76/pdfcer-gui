@@ -2987,7 +2987,7 @@ Canvas crate (item 1) was built in six stages, each compiling: the move-downs li
 
 Harness debt: `verb-coverage.py` reports 0 `EditSession` verbs whatever it scans, because it reads `pdfcer-core/src/edit.rs` and the verbs live in the engine's session crate; `check-design-pointers.py` scans `tools/*/` and not `crates/`; `security-coverage.py` crashes on the Windows console encoding unless `PYTHONIOENCODING=utf-8` is set; the app tests `no_call_site_builds_its_own_options` and the settings walks cover app, base, print, forms, canvas, panels, statusbar, chrome and outward from a hand list, so other feature crates are outside them. The command `cargo test -p pdfcer-gui-base -p pdfcer-gui-canvas -p pdfcer-gui-chrome -p pdfcer-gui-outward -p pdfcer-gui-statusbar` fails to compile in `pdfcer-gui-objects` `actions/picture.rs`: the `svg-import` feature reaches base by feature unification but the objects crate's own match arms do not cover it, and the whole-workspace run compiles; being fixed. `pdfcer-gui-canvas` has a `test-hooks` feature under which (or `cfg(test)`) `clipshared::read` returns no clipboard; the app enables it from its dev-dependencies, so its paste tests do not read the machine's clipboard. The coverage scanners (`security-coverage.py`, `check-backlog-verdict-drift.py`, settings-funnel, ui-strings, theme-colors, unit-conversion, unreachable-refusals, trace-names, texture-census, engine-api-drift) glob every `pdfcer-gui*` crate. Doc debt: six "Design and rationale" pointers under `crates/` name a missing file (base `regionaction.rs` and `stripcache.rs`, the three `printpresets.rs` files, redact `text/region.rs`; found by a manual scan, since the gate does not read `crates/`).
 
-Items 7 and 8 are built (Ken, 2026-12-30: the two pieces are to be crated). Item 7 moved the ribbon bands to `pdfcer-gui-bands` and `shell::manifest` to `pdfcer-gui-chrome`; item 8 moved the clipboard dispatch bodies to `pdfcer-gui-clipverbs` and the text and markup format bodies to `pdfcer-gui-formatverbs`. The argument for each destination is in the rows above and in the new crates' module docs. The second-level question (does a crate made so far divide again along a logical seam) is open under O482 in `OPERATOR_REQUESTS.md`.
+Items 7 and 8 are built (Ken, 2026-12-30: the two pieces are to be crated). Item 7 moved the ribbon bands to `pdfcer-gui-bands` and `shell::manifest` to `pdfcer-gui-chrome`; item 8 moved the clipboard dispatch bodies to `pdfcer-gui-clipverbs` and the text and markup format bodies to `pdfcer-gui-formatverbs`. The argument for each destination is in the rows above and in the new crates' module docs. The second-level question (does a crate made so far divide again along a logical seam) is open under O482 in `OPERATOR_REQUESTS.md`; the survey is the next section.
 
 #### What stays, and why
 
@@ -3011,6 +3011,47 @@ The base crate:
 - `editlatency`, `hairline` and `rasteroffpage` have no production lines.
 
 Other crates: `pdfcer-gui-3d` and `ui-verify-objects` are each one feature or one check family under half the cap; the rest are under 13,500 lines and single-purpose.
+
+#### Second-level survey
+
+A static survey of the working tree (nothing compiled; edges are path references counted by script, a lower bound, so the compiler still has to confirm each seam). It proposes 32 splits making 38 new crates, plus one dependency to delete and two clusters to move into existing crates. No crate is over the cap; the case is ownership and rebuild fan-out, not size. Lines are production code lines (`python tools/gates/check-crate-size.py`, `measure`).
+
+Batch 0, serial, first: the canvas depends on `-attachments` for one name (`AttachmentAction`, which is a base type), so repoint it and drop the dependency; make the four hand-kept crate lists in the gates (`check-engine-api-drift.py`, `check-settings-funnel.py`, `check-trace-names.py`, `check-unreachable-refusals.py`) read the workspace members, since a crate missing from them is silently unchecked; then A7 page scope.
+
+| Rank | Split | Lines moved | Risk, effort |
+|---|---|---|---|
+| A1 | printdialog: prepress and preflight to `pdfcer-gui-prepress` | 3,214 | low, small |
+| A2 | textedit: command wording to `pdfcer-gui-commandtext` | 2,189 | low, small |
+| A3 | forms: dialogs and actions to `pdfcer-gui-formdialogs` | 3,873 | low, medium |
+| A4 | pages: dialogs and actions to `pdfcer-gui-pagedialogs` | 5,999 | low, medium |
+| A5 | objects: verbs to `pdfcer-gui-objectverbs` | 3,114 | low, medium |
+| A6 | statusbar: `decline` to `pdfcer-gui-decline` | about 370 | low, small |
+| A7 | ocrdialog: `pdfcer-gui-pagescope` and `pdfcer-gui-deskew` | about 224 and 1,063 | low, small |
+| A8 | properties: form-field rows to `pdfcer-gui-fieldprops` | 3,608 | low, medium |
+| A9 | base clipboard to `pdfcer-gui-clipboard`; canvas clipboard to `pdfcer-gui-objectclip` | 1,820 and 671 | medium, medium |
+| A10 | annots: `pdfcer-gui-markuptools` and `pdfcer-gui-comments` | 1,467 and about 2,460 | low to medium, medium |
+| A11 | canvas: `pdfcer-gui-tools`, `-pageview`, `-canvasedits` | 991, 1,860, 2,966 | medium, large, serial |
+| A12 | canvas and panels: ink preview to `pdfcer-gui-inkview` (needs A1, A11) | 1,447 | medium, medium |
+| A13 | textedit: find to `pdfcer-gui-find` | 1,282 | low, small |
+| A14 | signdialog and base: Protect to `pdfcer-gui-protect` | about 1,170 | low, small |
+| A15 | base: `dialoghost` and `pointerscripted` to `pdfcer-gui-dialoghost` | 992 | low, small |
+| A16 | base: render worker, raster, memory pressure to `pdfcer-gui-render` | 2,031 | medium, medium |
+| A17 | print: layout, dialog and wording to `pdfcer-gui-printlayout`; the largest rebuild saving (a print wording edit rebuilds 39 packages today) | about 3,650 | medium, medium |
+| B1 to B9 | doubtful, crated under Ken's preference: fontembed (802), privacy (823), alignpanel (838), rulers (586), textprops (1,133), trust (651), colourpick (731), acrobat (588), modelfile (236) | each small | each with a stated catch |
+| B10 | base wording to `pdfcer-gui-text`, egui-shell `theme` to `egui-theme`: conditional, decided last | 14,035 and 784 | see below |
+| C1 to C5 | `ui-verify` families: navigation (7,831), optimize (3,644), export (3,701), clipboard (3,436), prepress (2,649) | 21,261 | 0 edges each |
+
+Batches: 1 is ten parallel lanes (A1, A2 then A13 then B5, A3, A4, A6, A7 deskew, A5, B4 B1 B2, A17, C1 to C5); 2 is A8, A10 markuptools, A14 and B9; 3 is serial in base (A15, A16, A9, B6 to B8, M2); 4 is serial in the canvas (A9 objectclip, M1, A11, then A10 comments, B3, A12); 5 re-measures and then decides B10. One integrator edits `Cargo.toml`, the app's import sites, the gate lists, the baselines and shared documents; gates run between batches. If only some is wanted, the best return per edit is item 0, A1, A2, A3, A4, A6, A7 and A17.
+
+Every new crate also updates: `members`, the app's `Cargo.toml`, the path-pinned gate lists (`code-structure-baseline.txt`, `conventions.list`, `completeness-snapshot.txt`, `engine-api-snapshot.txt`, `core-placement-wiring.txt`, `core-facades-going.txt`, `unreachable-refusals.txt`, `check-scroll-row-wrapping.sh`, `check-orphan-docs.py`), `docs/modules/<crate>/`, `THIRD_PARTY_LICENSES.md`, `PROJECT_PLAN.md`'s fold-in list, and this document's "What stays, and why". Baseline entries change path only; sizes must not rise.
+
+What stays whole, and why:
+
+- **The 3D viewer (15,648 lines), except `assembly` and `gltf` (B9).** About 35 `impl ModelView` blocks across the model files share private fields, and an inherent impl cannot leave the crate that defines the type. Splitting measuring, navigation and GPU drawing needs `ModelView` broken into per-feature state first, which is a rewrite and not a crate move.
+- **egui-shell's dock apart from the ribbon (dock, tabstrip and layout, 5,137 of 12,279).** The dock reaches the ribbon side 38 times, including `manifest::{Item, Rail, RailFold}`, `commands::ConditionSet`, `ribbon::{IconPainter, IconRequest}` and `ribbon::band::selected_condition`, because the rail in the dock is drawn from the ribbon's manifest; the app and chrome use both.
+- **The app crate (14,950).** 14,526 lines are one cycle through `impl PdfcerApp`: wiring.
+- **The base wording split (B10).** The shared wording (14,035 lines, 40% of base) would sit below base, so a wording edit still rebuilds everything, and it names about 271 base items (annotation kinds, object summaries, protect, redact and clipboard refusals, constraint and colour types) that would need a further types crate beneath it. It waits for a re-measure at the end of batch 5, after the other splits have taken their wording with them.
+- **Other whole crates**, each with its reason: export (5,126; only the app uses the families), prefs (4,749; one settings record), signdialog less A14 (`sign` and `handsign` share `Host` and base's signing state), settings (one window, one user), layers (panel and verbs reference each other through wording), redact (one feature), ocr (model types and wording interlock), icons (drawing depends on `IconWeight`), chrome less M1 (one job), `ui-verify-core` (42 modules in one cycle), `ui-verify-model3d` (57 of 60 modules join through the shared viewer window). Merges considered and rejected: funnel into base, treedrop, moves, readmode.
 
 The shared funnel is `pdfcer-gui-funnel` (81 code lines, depends on
 `pdfcer-gui-base`). It sits below every feature crate because a type they all
