@@ -110,6 +110,8 @@ Three more checks the harness cannot yet drive: `print_draws_sharp_edges_at_prin
 
 **Findings, 2026-12-12 (`--affected` sweep against the 9739c7bfa build):** the three print checks above skip identically on the previous release `v0.5.0-dev.20261210.2` driven as a control, so they predate O487. `ocr_models_set_default_and_remove_down_to_none` skips on a different cause: after *Remove all* there is no `ribbon.item.file.ocr` region although the ribbon declares it; fix the region, not the app. `reading_by_layout_layers_each_region_apart` skips only because the paddle-vl models are absent on this machine. `ocr_models_download_into_the_models_folder` fails on HTTP 403 from the upstream model host (engine-owned, G354, open in `ENGINE_BACKLOG.md`), not a harness fault. Re-driven with models beside the binary, 7 of the 10 OCR checks PASS.
 
+Release `v0.5.0-dev.20261231.1` sweep: eight checks that name a missing surface SKIP on both that build and the one before, so they verify nothing: `print_draws_sharp_edges_at_print_resolution` and `print_shop` (above) plus `remove_metadata_writes_a_copy_without_the_items_ticked`, `removing_embedded_fonts_reaches_the_document`, `a_copied_picture_pastes_as_a_stamp_in_review`, `the_model_viewer_zooms_at_the_pointer_and_fills_the_screen`, `the_context_menu_gives_this_page_its_own_copy_of_a_shared_form`, `every_theme_preset_keeps_the_page_white`. `the_3d_viewer_measures_between_surfaces` fails alone on that build and the one before (all picks have normal +Z); the cause, viewer or check, is not found.
+
 ## Housekeeping left open by the crate cuts
 
 - Two self-checks, the display-settings guard and the glyph-catalog test, do not scan the OCR, sign or 3D feature crates.
