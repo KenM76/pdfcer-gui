@@ -80,8 +80,8 @@ pub const fn opacity_hint() -> &'static str {
 /// The status line after an opacity change below 100 %.
 #[must_use]
 pub const fn opacity_disclosed() -> &'static str {
-    "Some readers ignore a form field's opacity when they draw it, so it can look solid \
-     elsewhere."
+    "The opacity is saved, but readers that follow the standard, pdfcer included, ignore a \
+     form field's opacity when they draw it, so it still looks solid."
 }
 
 /// An angle in degrees, to one place when it has a fraction.

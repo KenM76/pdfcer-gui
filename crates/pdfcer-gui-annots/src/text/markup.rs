@@ -56,6 +56,21 @@ pub const fn pen_opacity_tooltip() -> &'static str {
      listed in the Comments panel."
 }
 
+/// Said after an opacity change the annotation's stored picture does not
+/// draw: the value is saved, but a reader following the standard, pdfcer
+/// included, still shows the mark at its old opacity.
+/// `states` is true when the picture is a set of states, false when it
+/// already fades itself.
+#[must_use]
+pub fn opacity_not_drawn(states: bool) -> String {
+    let why = if states {
+        "its picture is a set of states pdfcer does not redraw"
+    } else {
+        "its picture already sets its own transparency"
+    };
+    format!("The opacity is saved, but the mark still shows as before: {why}.")
+}
+
 /// The draw-on-the-page switch's label.
 #[must_use]
 pub const fn pen_on_page_label() -> &'static str {

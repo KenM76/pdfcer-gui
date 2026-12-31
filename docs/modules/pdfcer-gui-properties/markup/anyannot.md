@@ -8,8 +8,8 @@ redraw offer, which is drawn for any selected annotation.
 
 `opacity_row` shows `/CA` as a percentage and raises
 `AnnotAction::SetOpacity`, which calls `EditSession::set_annot_opacity`. The
-verb writes the dictionary only and leaves the appearance bytes alone, so it
-takes any subtype — a sticky note, a stamp, a text box, a caret. Clear removes
+verb takes any subtype — a sticky note, a stamp, a text box, a caret — and
+redraws the appearance at the new value, keeping its look. Clear removes
 `/CA` (fully opaque). `set_markup_style`'s own opacity row serves the markup
 family; the two never draw together.
 

@@ -14,7 +14,7 @@ Driven by `tools/ui-verify-annots/src/checks/annot_restyle.rs`. One 400 x 400 pa
                   rectangle and words, not pdfcer's re-bake, so a restyle is
                   refused as foreign until the operator asks for a redraw
     1  /Stamp     [40 180 200 240]  `/Name /Draft`, no `/CA`; its `/AP` shows
-                  the word DRAFT, so opacity (dictionary only) applies directly
+                  the word DRAFT in one plain stream, redrawn at a new opacity
     2  /Caret     [280 300 300 320] `/C` red; its `/AP` is a hand-drawn
                   triangle, so a recolour is refused as foreign until redrawn
 """

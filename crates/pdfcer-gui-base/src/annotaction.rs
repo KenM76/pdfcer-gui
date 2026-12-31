@@ -756,7 +756,7 @@ pub enum AnnotAction {
         style: Box<pdfcer_forms::annot_author::restyle::TextAnnotStyle>,
     },
     /// **Set or remove any annotation's `/CA`** through
-    /// `EditSession::set_annot_opacity`, which writes the dictionary only.
+    /// `EditSession::set_annot_opacity`, which redraws the appearance at it.
     SetOpacity {
         /// The annotation, by stable object id.
         id: pdfcer_model::object::ObjId,

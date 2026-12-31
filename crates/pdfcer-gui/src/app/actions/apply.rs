@@ -824,8 +824,9 @@ impl PdfcerApp {
                 // reason and off the same pen. A translucent HIGHLIGHT is the
                 // case that matters most here: a highlight is the one markup
                 // whose whole job is to sit over text and let it show through,
-                // and `/CA` is the only key that does that — a highlighter's
-                // yellow is otherwise a solid band over the words.
+                // and the pen's opacity, drawn into its appearance, is what
+                // does that; a highlighter's yellow is otherwise a solid band
+                // over the words.
                 let options = pdfcer_vector::markup_options::MarkupOptions {
                     opacity: pen.opacity_option(),
                     ..Default::default()

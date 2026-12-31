@@ -6,6 +6,15 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-docprops/text/panels/fonts.md`.
 
+/// Heading over the substitute faces found for Chinese, Japanese and Korean
+/// text, which pdfcer draws with a face from this machine when the document
+/// does not embed one.
+#[must_use]
+pub const fn fonts_cjk_heading() -> &'static str {
+    "Chinese, Japanese and Korean text without an embedded font is drawn with these faces \
+     from this computer:"
+}
+
 /// Summary line above the list.
 #[must_use]
 pub fn fonts_count(total: usize) -> String {

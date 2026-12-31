@@ -1,0 +1,62 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Pages /Count 1 /Kids [2 0 R] >>
+endobj
+2 0 obj
+<< /Type /Page /Parent 1 0 R /MediaBox [0 0 200 200] /Resources << >> >>
+endobj
+3 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 6 /CreationDate (D:20260101000000Z) /ModDate (D:20260810123000Z) >> /Length 6 >>
+stream
+first
+
+endstream
+endobj
+4 0 obj
+<< /Type /Filespec /F (dup.txt) /UF (dup.txt) /EF << /F 3 0 R >> >>
+endobj
+5 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 14 /CreationDate (D:20260101000000Z) /ModDate (D:20260810123000Z) >> /Length 14 >>
+stream
+second-longer
+
+endstream
+endobj
+6 0 obj
+<< /Type /Filespec /F (dup.txt) /UF (dup.txt) /EF << /F 5 0 R >> >>
+endobj
+7 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 9 /CreationDate (D:20260101000000Z) /ModDate (D:20260810123000Z) >> /Length 9 >>
+stream
+only one
+
+endstream
+endobj
+8 0 obj
+<< /Type /Filespec /F (unique.txt) /UF (unique.txt) /EF << /F 7 0 R >> >>
+endobj
+9 0 obj
+<< /EmbeddedFiles << /Names [(dup.txt) 4 0 R (dup.txt) 6 0 R (unique.txt) 8 0 R] >> >>
+endobj
+10 0 obj
+<< /Type /Catalog /Pages 1 0 R /Names 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000072 00000 n 
+0000000160 00000 n 
+0000000343 00000 n 
+0000000426 00000 n 
+0000000619 00000 n 
+0000000702 00000 n 
+0000000888 00000 n 
+0000000977 00000 n 
+0000001079 00000 n 
+trailer
+<< /Size 11 /Root 10 0 R >>
+startxref
+1142
+%%EOF

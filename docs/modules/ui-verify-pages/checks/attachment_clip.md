@@ -85,3 +85,5 @@ and this reproduced it within the hour.
 whole of the ask-then-toggle rule above: *"the panel is not on screen"* and
 *"the panel is on screen and this document has no attachments"* look
 identical to any check that collapses them, and the remedies are opposite.
+
+Step B2 (X194): with the attached file on the clipboard, Ctrl+V on the page must write `command-declined id=edit.paste reason=attachment-on-clipboard` and no `paste-attachment-requested` line; the status row names the Attachments panel.

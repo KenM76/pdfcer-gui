@@ -138,6 +138,21 @@ pub(super) fn paste_control(ui: &mut Ui, existing: &[String], actions: &mut Vec<
     }
 }
 
+/// The page's Paste (Ctrl+V) with an attached file on the clipboard: declined
+/// with a status line naming the Attachments panel, the document untouched.
+/// `true` when it declined, so the caller pastes nothing.
+pub fn declines_page_paste(clipped: Option<&Clipped>, epoch: u64) -> bool {
+    let Some(Clipped::Attachment(clip)) = clipped else {
+        return false;
+    };
+    pdfcer_gui_base::diag::trace(|| {
+        // ui-text-exempt: diagnostic trace, never displayed
+        "command-declined id=edit.paste reason=attachment-on-clipboard".to_owned()
+    });
+    pdfcer_gui_base::editdisclosure::record_note(epoch, t::paste_in_the_panel(&clip.name));
+    true
+}
+
 /// Put a clip on the clipboard. Called from the apply phase, where the session
 /// is reachable.
 pub(crate) fn put(ctx: &egui::Context, clip: pdfcer_attach::AttachmentClip) {
@@ -154,6 +169,49 @@ pub(crate) fn put(ctx: &egui::Context, clip: pdfcer_attach::AttachmentClip) {
 
 #[cfg(test)]
 mod tests {
+    use pdfcer_gui_base::editdisclosure::last_edit_disclosure;
+    use pdfcer_gui_base::opendoc::fixtures::open_local_fixture;
+    use pdfcer_gui_canvas::clipboard::{Clipped, read};
+
+    /// A name-tree key two entries share is refused by the engine
+    /// (`AttachmentKeyRefusal::SharedTreeKey`); its own sentence reaches the
+    /// status row and nothing goes on the clipboard. The unique key copies.
+    #[test]
+    fn a_shared_tree_key_is_refused_in_the_engines_words() {
+        let ctx = egui::Context::default();
+        let doc = open_local_fixture("attachments-duplicate-tree-key.pdf");
+        let refusal = doc
+            .session
+            .attachments()
+            .copy_attachment(b"dup.txt")
+            .expect_err("a shared key is refused")
+            .to_string();
+        assert!(!super::take(&ctx, &doc, b"dup.txt", "dup.txt"));
+        assert!(
+            read(&ctx).is_none(),
+            "a refused copy puts nothing on the clipboard"
+        );
+        let shown = last_edit_disclosure(doc.edit_epoch).expect("the refusal is shown");
+        assert_eq!(shown.notes, vec![refusal]);
+        assert!(super::take(&ctx, &doc, b"unique.txt", "unique.txt"));
+        assert!(matches!(read(&ctx), Some(Clipped::Attachment(_))));
+    }
+
+    /// The page's Paste with an attached file held declines and names the
+    /// panel (X194); any other clip, or none, is left to the page paste.
+    #[test]
+    fn the_page_paste_declines_an_attached_file_and_names_the_panel() {
+        let ctx = egui::Context::default();
+        let doc = open_local_fixture("attachments-duplicate-tree-key.pdf");
+        assert!(super::take(&ctx, &doc, b"unique.txt", "unique.txt"));
+        assert!(!super::declines_page_paste(None, 7));
+        let held = read(&ctx);
+        assert!(super::declines_page_paste(held.as_ref(), 7));
+        let shown = last_edit_disclosure(7).expect("the decline is shown");
+        assert!(shown.notes[0].contains("Attachments panel"), "{shown:?}");
+        assert!(shown.notes[0].contains("unique.txt"), "{shown:?}");
+    }
+
     /// The five regions are named apart, so a driven check aiming at one
     /// cannot match another by prefix.
     #[test]

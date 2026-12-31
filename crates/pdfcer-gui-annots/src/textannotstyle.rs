@@ -9,7 +9,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannotstyle.md`.
 
-use pdfcer_core::edit::MarkerStyle;
+use pdfcer_core::edit::{MarkerStyle, OpacityAppearance, OpacityNotDrawn};
 use pdfcer_edit_error::EditError;
 use pdfcer_forms::annot_author::restyle::{StyleEdit, TextAnnotStyle};
 use pdfcer_forms::annot_author::{Color, StampLabelFit};
@@ -96,7 +96,9 @@ fn disclosures(change: &pdfcer_vector::annot_review::TextAnnotStyleChange) -> Ve
 }
 
 /// **Set or remove an annotation's opacity.** `EditSession::set_annot_opacity`,
-/// which takes any subtype and leaves the appearance bytes alone.
+/// which takes any subtype and redraws its appearance at the new `/CA`; when
+/// it leaves the appearance as it is (`OpacityAppearance::NotDrawn`) the
+/// mark does not change on any page, and the operator is told so.
 pub fn set_annot_opacity(doc: &mut AnnotDoc<'_>, id: ObjId, opacity: StyleEdit<f64>) {
     vector_edit(doc, "set-annot-opacity", 0, 1, |session| {
         session
@@ -106,7 +108,7 @@ pub fn set_annot_opacity(doc: &mut AnnotDoc<'_>, id: ObjId, opacity: StyleEdit<f
                 crate::diag::trace(|| {
                     // ui-text-exempt: diagnostic trace, never displayed.
                     format!(
-                        "set-annot-opacity-applied id={} previous={} current={} clamped={}",
+                        "set-annot-opacity-applied id={} previous={} current={} clamped={} appearance={}",
                         id.num,
                         change
                             .previous
@@ -114,12 +116,34 @@ pub fn set_annot_opacity(doc: &mut AnnotDoc<'_>, id: ObjId, opacity: StyleEdit<f
                         change
                             .current
                             .map_or_else(|| "none".to_owned(), |a| a.to_string()),
-                        change.clamped
+                        change.clamped,
+                        appearance_token(change.appearance)
                     )
                 });
-                Vec::new()
+                opacity_notes(change.appearance)
             })
     });
+}
+
+/// The trace token for where an opacity change shows.
+fn appearance_token(a: OpacityAppearance) -> &'static str {
+    match a {
+        OpacityAppearance::NoAppearance => "none",
+        OpacityAppearance::Drawn => "drawn",
+        OpacityAppearance::NotDrawn(OpacityNotDrawn::AppearanceStates) => "not-drawn-states",
+        OpacityAppearance::NotDrawn(_) => "not-drawn-own-transparency",
+        _ => "other",
+    }
+}
+
+/// The disclosure for an opacity change the appearance does not draw.
+fn opacity_notes(a: OpacityAppearance) -> Vec<String> {
+    match a {
+        OpacityAppearance::NotDrawn(why) => vec![crate::text::markup::opacity_not_drawn(
+            why == OpacityNotDrawn::AppearanceStates,
+        )],
+        _ => Vec::new(),
+    }
 }
 
 /// **Recolour a marker's icon.** `EditSession::set_marker_style`.
@@ -176,5 +200,35 @@ fn settle_offer(
                 doc.redraw_offer = None;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only an appearance left undrawn is disclosed, and each cause has its
+    /// own sentence and trace token.
+    #[test]
+    fn an_opacity_the_appearance_does_not_draw_is_disclosed() {
+        assert!(opacity_notes(OpacityAppearance::Drawn).is_empty());
+        assert!(opacity_notes(OpacityAppearance::NoAppearance).is_empty());
+        let states = opacity_notes(OpacityAppearance::NotDrawn(
+            OpacityNotDrawn::AppearanceStates,
+        ));
+        let own = opacity_notes(OpacityAppearance::NotDrawn(
+            OpacityNotDrawn::OwnTransparency,
+        ));
+        assert_eq!(states.len(), 1);
+        assert_eq!(own.len(), 1);
+        assert_ne!(states, own);
+        assert!(states[0].contains("set of states"), "{states:?}");
+        assert_eq!(appearance_token(OpacityAppearance::Drawn), "drawn");
+        assert_eq!(
+            appearance_token(OpacityAppearance::NotDrawn(
+                OpacityNotDrawn::OwnTransparency
+            )),
+            "not-drawn-own-transparency"
+        );
     }
 }

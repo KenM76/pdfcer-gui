@@ -9,6 +9,7 @@ use crate::error::{Error, Result};
 use crate::input::Driver;
 use crate::launch::{LaunchSpec, Session};
 use crate::report::CheckReport;
+use crate::sys::vk;
 
 /// Edit mode, then the panel, through the harness seam.
 const INVOKE: &str = "mode.edit,edit.attachments";
@@ -22,6 +23,10 @@ const ATTACHED: &str = "attach-file"; // ui-text-exempt: a trace event name, nev
 const COPIED: &str = "attachment-copied"; // ui-text-exempt: a trace event name, never displayed
 /// The line this check exists to read.
 const PASTED: &str = "paste-attachment-requested"; // ui-text-exempt: a trace event name
+/// The line a declined command writes; X194's page paste is one.
+const DECLINED: &str = "command-declined"; // ui-text-exempt: a trace event name
+/// Why the page paste declines an attached file.
+const DECLINE_REASON: &str = "attachment-on-clipboard"; // ui-text-exempt: a trace token
 /// The Attach control, used to put a file in document 1 in the first place.
 const ATTACH_REGION: &str = "attachments.attach"; // ui-text-exempt: a trace region name
 /// The Copy control.
@@ -210,6 +215,29 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         )));
     };
     report.note(format!("★★ the copy happened: `{}`", copied.raw));
+
+    // --- B2: Ctrl+V on the page declines, and says where to paste -----------
+    //
+    // X194: an attached file has no place on a page. The page paste must
+    // decline before the canvas paste sees the clip, and name the panel.
+    driver.press_chord(&[vk::CONTROL], vk::V)?;
+    session.settle(30);
+    let trace = session.trace()?;
+    let declined = trace
+        .events(DECLINED)
+        .any(|l| l.get("id") == Some("edit.paste") && l.get("reason") == Some(DECLINE_REASON));
+    if !declined || trace.last(PASTED).is_some() {
+        return Ok(Some(format!(
+            "★★ CTRL+V ON THE PAGE DID NOT DECLINE THE ATTACHED FILE: no `{DECLINED} \
+             id=edit.paste reason={DECLINE_REASON}` line (found: {declined}), or a `{PASTED}` \
+             line followed. An attached file goes in through the panel; the page paste must \
+             say so rather than reach the canvas paste. With no `edit.paste` line of any \
+             kind, the chord raised no event: `egui-winit` raises a paste only when the OS \
+             clipboard holds text. Trace: {}.",
+            session.trace_path().display()
+        )));
+    }
+    report.note("★★ Ctrl+V on the page declined the attached file and named the panel");
 
     // --- C: open the second document ---------------------------------------
     //

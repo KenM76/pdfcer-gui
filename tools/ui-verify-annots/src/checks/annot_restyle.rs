@@ -229,6 +229,14 @@ fn stamp(
     if line.get("current") != Some("0.4") {
         return Ok(Some(format!("`{}` must read current=0.4.", line.raw)));
     }
+    // The stamp's look is one direct stream with no transparency of its own,
+    // so the engine redraws it at the new opacity and the canvas shows it.
+    if line.get("appearance") != Some("drawn") {
+        return Ok(Some(format!(
+            "`{}` must read appearance=drawn: a single plain stream is redrawn at the new /CA.",
+            line.raw
+        )));
+    }
 
     let mark = session.trace()?.mark();
     type_into(ctx, session, pointer, WORDS, "CHECKED")?;

@@ -147,7 +147,7 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
         out.push(t::diagnostics_resources_defaulted().to_owned());
     }
 
-    let entries: [NoteEntry; 13] = [
+    let entries: [NoteEntry; 14] = [
         (
             d.contents_streams_unresolved,
             t::diagnostics_contents_missing,
@@ -164,6 +164,10 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
         // Drawn, so below the invisible ones; still above the font lines,
         // because it is the one finding about what ANOTHER viewer will show.
         (geometry_drawn(d), t::diagnostics_annots_drawn_from_shape),
+        (
+            d.annotations_opacity_not_applied,
+            t::diagnostics_annots_opacity_not_applied,
+        ),
         (d.jxl_nonstandard_images, t::diagnostics_images_jxl),
         (d.fonts_unsupported, t::diagnostics_fonts_skipped),
         (d.images_unsupported, t::diagnostics_images_skipped),
@@ -192,6 +196,7 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
             .map_or(out.len(), |i| i + 1);
         out.insert(at, line);
     }
+    out.extend(reduced(d));
     out.extend(ink::findings(d));
     out
 }
@@ -217,6 +222,17 @@ fn over_limit(d: &pdfcer_render::Diagnostics) -> Option<String> {
         is_memory(&largest),
         largest.needed,
         largest.allowed,
+    ))
+}
+
+/// The images drawn whole from a smaller decode to fit the memory budget,
+/// naming the largest so the operator can judge whether to raise it.
+fn reduced(d: &pdfcer_render::Diagnostics) -> Option<String> {
+    let largest = d.largest_reduction.filter(|_| d.images_reduced > 0)?;
+    Some(t::diagnostics_images_reduced(
+        d.images_reduced,
+        largest.declared,
+        largest.decoded,
     ))
 }
 
@@ -407,6 +423,51 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(over_limit(&d), None);
+    }
+
+    /// A reduced decode is drawn, so it is named apart from the images not
+    /// drawn, with the largest's sizes; a count without a largest says nothing.
+    #[test]
+    fn a_picture_drawn_from_a_smaller_decode_names_the_largest() {
+        let d = pdfcer_render::Diagnostics {
+            images_reduced: 3,
+            largest_reduction: Some(pdfcer_render::image::ReducedDecode {
+                declared: (40_000, 30_000),
+                decoded: (10_000, 7_500),
+            }),
+            ..Default::default()
+        };
+        let lines = findings(&d);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(
+            lines[0].starts_with("3 images drawn at reduced size"),
+            "{lines:?}"
+        );
+        assert!(
+            lines[0].contains("40000x30000, was decoded at 10000x7500"),
+            "{lines:?}"
+        );
+        assert!(!lines[0].contains("not drawn"), "{lines:?}");
+        let bare = pdfcer_render::Diagnostics {
+            images_reduced: 1,
+            ..Default::default()
+        };
+        assert_eq!(reduced(&bare), None);
+    }
+
+    /// An opacity the stored picture does not draw is reported; the render
+    /// shows the mark opaque, so the page alone cannot tell him.
+    #[test]
+    fn an_opacity_the_picture_does_not_draw_is_reported() {
+        let d = pdfcer_render::Diagnostics {
+            annotations_opacity_not_applied: 2,
+            ..Default::default()
+        };
+        assert_eq!(
+            findings(&d),
+            vec![t::diagnostics_annots_opacity_not_applied(2)]
+        );
+        assert!(t::diagnostics_annots_opacity_not_applied(1).starts_with("1 annotation has"));
     }
 
     /// Every reported field reaches the line, and none of them wraps it.

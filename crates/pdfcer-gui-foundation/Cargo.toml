@@ -26,3 +26,9 @@ pdfcer-dimension.workspace = true
 pdfcer-model.workspace = true
 pdfcer-edit-error.workspace = true
 pdfcer-session.workspace = true
+# pdfcer-host — this machine's memory and font folders (`machine`); the
+# engine never queries the machine itself.
+pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
+# pdfcer-render: `machine::lend` completes a `RenderOptions`. Same spec as
+# `pdfcer-gui-base`'s, so cargo unifies them.
+pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }

@@ -9,7 +9,7 @@
 
 /// Copy, cut and paste an embedded file. Its own module because the paste
 /// carries a disclosure obligation the rest of this panel does not.
-pub(crate) mod clip;
+pub mod clip;
 
 use egui::Ui;
 use pdfcer_attach::{Attachment, AttachmentKind, NameSource};

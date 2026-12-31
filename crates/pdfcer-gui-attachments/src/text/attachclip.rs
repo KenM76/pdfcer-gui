@@ -75,6 +75,17 @@ pub fn nothing_to_paste() -> String {
         .to_owned()
 }
 
+/// Said when the page's Paste (Ctrl+V) finds an attached file on the
+/// clipboard: an embedded file has no place on a page, so it is pasted from
+/// the panel.
+#[must_use]
+pub fn paste_in_the_panel(name: &str) -> String {
+    format!(
+        "{name} is an attached file, and it does not go on a page. Paste it from the Attachments \
+         panel of the document you want it in."
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

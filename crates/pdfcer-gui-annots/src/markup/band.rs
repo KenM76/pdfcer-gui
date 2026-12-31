@@ -193,10 +193,10 @@ fn arrowhead(tail: Pos2, head: Pos2) -> [Pos2; 2] {
 fn highlight_wash(kind: MarkupKind, pen: super::pen::Pen) -> egui::Color32 {
     let c = super::pen_color(kind, pen);
     // DOCUMENT COLOUR: arithmetic on the pen colour above, not a second choice
-    // of colour. The alpha is a legibility figure for the *preview* — the
-    // committed annotation's translucency is the engine's `/CA`, which pdfcer
-    // does not yet write (filed in `open/`), so this states "a highlight" and
-    // does not promise a specific opacity.
+    // of colour. The alpha is a legibility figure for the *preview*; the
+    // committed annotation's translucency is the pen's opacity, which the
+    // engine draws into its appearance, so this states "a highlight" and does
+    // not promise a specific opacity.
     egui::Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), 90)
 }
 

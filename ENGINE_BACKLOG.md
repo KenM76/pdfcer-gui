@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **41 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `wanted` — a real gap — **41 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -167,7 +167,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `blocked` — waiting on something named — **2 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -190,7 +190,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 |---|---|
 | **Non-embedded CJK text draws through a system or supplied face, disclosed** … | **blocked — on G358.** The engine takes a face (`pdfcer_render::font::cjk`, `FontEnvironment::insert_cjk`, `set_cjk_loader`) and never looks for one; the search (the `fonts/cjk/` add-in folder, then the Windows system faces) is in `pdfcer-cli` only. A copy in the GUI would be a second implementation, so G358 asks for it in a library. Until then such text draws as it did at v0.206.0; the glyphs a substitute lacks are counted in the notes dialog. |
 
-## `unknown` — no opinion formed yet — **0 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -201,7 +201,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **23 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `declined` — deliberately no surface — **23 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -250,7 +250,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **660 of 726** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **664 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -502,6 +502,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **An annotation's `/CA` is not painted over its appearance stream** | **shipped — the engine default (`AnnotationOpacity::AppearanceStreamOnly`) is what the screen renders, and `Diagnostics::annotations_opacity_not_applied` is a render note (`pdfcer_gui_shelldialogs::notes`).** `AnnotationOpacity::OverAppearanceStream` (`over_appearance_stream`; carried as `RenderOptions::annotation_opacity` and `RenderPolicy::annotation_opacity`, set by `with_annotation_opacity` in `pdfcer_render::font::annotation_knobs`) has no surface: it departs from the standard and awaits an operator decision. The module's other builders (`with_free_text_c`, `with_markup_without_ap`, `with_missing_as`) moved there unchanged; their rows stand. |
+| **pdfcer-authored annotations draw their opacity into the appearance stream** | **shipped — `set_annot_opacity` (`pdfcer_gui_annots::textannotstyle`) reads `AnnotOpacityChange::appearance` (`pdfcer_vector::verbs::annot_opacity`, re-exported as `pdfcer_core::edit::OpacityAppearance`): the trace carries `appearance=`, and `OpacityAppearance::NotDrawn` is disclosed on the status row.** Widget opacity is still dictionary-only at the engine: request G360. |
 | **Place the typing caret inside a callout's inner box** — `FreeTextPreview::layout_box` | **shipped — `pdfcer_gui_textedit::freetext::paint` lays the draft's lines, selection and caret out from `layout_box` (G350, consumed at v0.200.0).** The outline stays on the authored rectangle. Not driven at this pin. O475 (double-click an existing box to retype it in place) is still unbuilt; this was its engine blocker. |
 | **Edit verbs on the `AnnotationsMut` handle** — `add_emf_stamp`, `add_svg_stamp`, `delete_annotations`, `group_annotations`, `merge_annotation_groups`, `move_annotations_each`, `resize_annotations`, `resize_annotations_preview`, `respan_text_markup`, `rotate_annotations`, `rotate_annotations_preview`, `set_annot_opacity`, `set_marker_style`, `ungroup_annotations` | **shipped — every call site reaches them through `session.annotations_mut()`.** The engine moved these verbs off `EditSession` onto feature handles (X166); the shell calls none through the deprecated forwarders. |
 | **A callout is redrawn with its line and arrowhead when restyled** | **shipped — no change here, and its one disclosure is wired.** Restyling a `/FreeText` from Properties goes through `restyle_text_annot`, so a callout keeps its line and `/LE` at the pin. What the redraw still does not depict, `TextAnnotStyleChange::keys_not_drawn`, is appended to the restyle's status line; `border_style_added` is not, because adding `/BS` for a width the operator chose changes nothing he can see. |
@@ -709,6 +711,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 | Row (`FEATURES.md`, shipped) | Why |
 |---|---|
+| **CJK font discovery as a library** — finding system CJK faces | **shipped — `pdfcer_host::cjk_fonts::CjkFaces`, attached to every render in `pdfcer_gui_foundation::machine::lend` (the render funnel, `SettingsExt::render_options`).** One per-process `CjkFaces` from `CjkSearch::for_this_machine()`, so a collection is searched once on the first page that needs it; the Fonts panel lists `CjkFaces::report().lines()` in the engine's wording. G358. Not driven. |
+| **A count of images drawn from a reduced decode** — `Diagnostics::images_reduced` | **shipped — `Diagnostics::images_reduced` and `largest_reduction`, in the render notes (`pdfcer_gui_shelldialogs::notes`), off the canvas.** One line naming the count and the largest reduction's declared and decoded sizes. G359. Not driven. |
 | **Glyph raster mode (fast / exact)** — `GlyphRaster { Fast, Exact }`, Fast is the default (engine decision 238) | **shipped — `pdfcer_render::GlyphRaster`, through `RenderOptions::with_glyph_raster`.** The screen keeps the default Fast (the engine's figure for a page turn, 92 ms to 27 ms, is its measurement, not ours). Image export (`pdfcer_gui_export` `image.rs`), every print render (`pdfcer_gui_printdialog` `print/commit.rs`; test `a_print_leaves_out_the_layers_hidden_on_screen`) and the OCR input raster (`pdfcer_gui_ocr` `ocr/raster.rs`) ask for `GlyphRaster::Exact`, byte-identical to v0.205.0. No operator control: the mode follows where the pixels go, and a switch would let a print come out Fast. The GPU card's `record_page` call keeps Fast (see *Engine arrivals at v0.206.0*). Engine note X190 (`note_X190_glyph_raster_fast_default.md`), consumed. |
 | **A page past its work limits is finished at reduced quality, not cut short** — a repeated identical paint is checked once … | **shipped — the notes dialog and the ink report.** `Diagnostics::content_approximated` is worded by `pdfcer_gui_shelldialogs::text::status::ink_content_approximated`, keyed `"content_approximated"` in `pdfcer_gui_shelldialogs::notes::ink`; unit test `roughly_drawn_content_is_reported_in_words` (before this pin the count was disclosed under its raw key by the unworded fallback). Not driven: no ui-verify check draws a page past the ceiling. |
 | **Soft-mask backdrop colour in the group's colour space** — a luminosity mask's `/BC` read in the group's `/CS` | **shipped — every page view.** A render fix; the canvas draws through `pdfcer_render`, so no control is owed. |

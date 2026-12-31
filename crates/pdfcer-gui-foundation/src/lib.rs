@@ -53,3 +53,6 @@ pub mod pagefracs;
 ///
 /// [`Unit`]: pdfcer_dimension::Unit
 pub mod units;
+
+/// The decode budget and the CJK faces this computer lends the renderer.
+pub mod machine;

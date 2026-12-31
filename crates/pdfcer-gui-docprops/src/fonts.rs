@@ -38,12 +38,30 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
     }
     summary(ui, &inv);
     rows(ui, &inv);
+    cjk_substitutes(ui);
 
     let (count, embedded, bytes) = (inv.fonts.len(), inv.embedded_count(), inv.embedded_bytes());
     let verdicts = inv.verdict_counts();
     pdfcer_gui_base::diag::trace(|| {
         format!("fonts-panel rows={count} embedded={embedded} bytes={bytes} verdicts={verdicts:?}")
     });
+}
+
+/// Which file serves each Chinese, Japanese or Korean collection a page has
+/// needed so far, and the candidates passed over, in the engine's words
+/// (`pdfcer_host::cjk_fonts::CjkAttachReport::lines`). Nothing until a page
+/// needs one: the search runs per collection, on first use.
+fn cjk_substitutes(ui: &mut egui::Ui) {
+    let lines = pdfcer_gui_foundation::machine::cjk_faces().report().lines();
+    if lines.is_empty() {
+        return;
+    }
+    ui.separator();
+    ui.label(t::fonts_cjk_heading());
+    for line in &lines {
+        ui.label(egui::RichText::new(line).small());
+    }
+    pdfcer_gui_base::diag::trace(|| format!("fonts-panel-cjk lines={}", lines.len()));
 }
 
 /// The counts above the rows: fonts, their total size, what is missing.

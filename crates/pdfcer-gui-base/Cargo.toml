@@ -125,9 +125,6 @@ pdfcer-ocr-host = { git = "file:///D:/Dev/pdfcer", branch = "main", default-feat
 # pdfcer-print: the print preferences (`prefs::print_*`) store its imposition
 # and output-intent types.
 pdfcer-print = { git = "file:///D:/Dev/pdfcer", branch = "main" }
-# pdfcer-host — this machine's physical memory, for the image-decode budget the
-# renderer is handed; the engine never queries the machine itself.
-pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-edit-error.workspace = true
 pdfcer-encrypt.workspace = true
 pdfcer-metadata.workspace = true

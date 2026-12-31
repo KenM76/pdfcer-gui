@@ -61,9 +61,15 @@ inference a screenshot cannot show, so it is reported off-canvas.
 
 ### `fn set_annot_opacity`
 
-`EditSession::set_annot_opacity`: any subtype, dictionary only, so it never
-re-bakes and never refuses for a foreign look. The trace carries the
-engine's `previous`, `current` and `clamped`.
+`EditSession::set_annot_opacity`: any subtype, and it never refuses for a
+foreign look. The engine redraws the appearance at the new `/CA` and says in
+`AnnotOpacityChange::appearance` whether it did. A reader following the
+standard does not apply `/CA` over an appearance, pdfcer included, so
+`OpacityAppearance::NotDrawn` (a set of appearance states, or a look that
+fades itself) means the mark looks unchanged everywhere. That case gets a
+status note (`text::markup::opacity_not_drawn`). The trace carries the
+engine's `previous`, `current` and `clamped`, and `appearance` as `none`,
+`drawn`, `not-drawn-states` or `not-drawn-own-transparency`.
 
 ### `fn set_marker_colour`
 

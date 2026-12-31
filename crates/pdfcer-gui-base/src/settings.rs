@@ -8,20 +8,11 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settings.md`.
 
+use pdfcer_gui_foundation::machine;
 use pdfcer_model::writer::SaveOptions;
 use pdfcer_render::RenderOptions;
 use pdfcer_settings::Settings;
 use pdfcer_text::text_extract::ExtractOptions;
-
-/// The image-decode budget and pixel cap the renderer checks every picture
-/// against: the operator's figures, else half this machine's physical memory
-/// (read once per process), else the engine's fallback. Without this the
-/// renderer uses its fixed library fallback whatever the machine has.
-fn decode_limits(s: &Settings) -> pdfcer_host::DecodeLimits {
-    static PHYSICAL: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
-    let physical = *PHYSICAL.get_or_init(pdfcer_host::physical_memory_bytes);
-    pdfcer_host::resolve_decode_limits(s.max_image_memory, s.max_image_pixels, physical).limits
-}
 
 /// The application's view of the operator's configuration.
 pub trait SettingsExt {
@@ -68,7 +59,7 @@ impl SettingsExt for Settings {
 
     /// Every rasterisation in the application starts here.
     fn render_options(&self) -> RenderOptions {
-        RenderOptions::default()
+        let options = RenderOptions::default()
             .with_cmyk_intent(self.cmyk_intent)
             .with_mask_resample(self.mask_resample)
             .with_image_minify(self.image_minify)
@@ -90,8 +81,8 @@ impl SettingsExt for Settings {
             // shape, so there is nothing for this shell to resolve and no
             // second place for a default to be decided.
             .with_max_cmyk_buffer_bytes(self.max_cmyk_buffer_bytes)
-            .with_free_text_c(self.free_text_c)
-            .with_decode_limits(decode_limits(self))
+            .with_free_text_c(self.free_text_c);
+        machine::lend(options, self.max_image_memory, self.max_image_pixels)
     }
 
     /// Every save in the application starts here — **except one, on purpose.**
@@ -153,5 +144,21 @@ mod tests {
         assert!((options.word_gap_ratio - 0.35).abs() < f32::EPSILON);
         assert!(options.word_gap_auto);
         assert!(!Settings::default().extract_options().word_gap_auto);
+    }
+
+    /// Every render's fonts ask the shared CJK search (G358): a page needing
+    /// a collection resolves it there, so the Fonts panel's report has it.
+    #[test]
+    fn a_render_asks_the_shared_cjk_search() {
+        use pdfcer_render::CidCollection;
+        let options = Settings::default().render_options();
+        let _ = options.fonts.cjk(CidCollection::Korea1);
+        assert!(
+            pdfcer_gui_foundation::machine::cjk_faces()
+                .report()
+                .script(CidCollection::Korea1)
+                .is_some(),
+            "the funnel attaches the shared faces"
+        );
     }
 }

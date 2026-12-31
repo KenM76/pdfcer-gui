@@ -315,6 +315,37 @@ pub fn diagnostics_annots_drawn_from_shape(n: usize) -> String {
     }
 }
 
+/// Annotations whose opacity their stored picture does not draw. The render
+/// follows the standard and shows the picture as it is drawn, so they appear
+/// opaque.
+#[must_use]
+pub fn diagnostics_annots_opacity_not_applied(n: usize) -> String {
+    if n == 1 {
+        "1 annotation has an opacity its stored picture does not draw, so it is shown opaque"
+            .to_owned()
+    } else {
+        format!(
+            "{n} annotations have an opacity their stored picture does not draw, so they are shown opaque"
+        )
+    }
+}
+
+/// Images drawn whole but from a smaller decode, to fit the memory budget
+/// (Settings > Images), with the largest's declared and decoded sizes in
+/// pixels.
+#[must_use]
+pub fn diagnostics_images_reduced(n: usize, declared: (u32, u32), decoded: (u32, u32)) -> String {
+    let lead = if n == 1 {
+        "1 image drawn at reduced size to fit the memory budget:".to_owned()
+    } else {
+        format!("{n} images drawn at reduced size to fit the memory budget; the largest,")
+    };
+    format!(
+        "{lead} {}x{}, was decoded at {}x{} (Settings > Images)",
+        declared.0, declared.1, decoded.0, decoded.1
+    )
+}
+
 /// Operators recognised but not yet implemented.
 #[must_use]
 pub fn diagnostics_ops_deferred(n: usize) -> String {

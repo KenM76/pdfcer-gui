@@ -426,6 +426,7 @@ MANIFESTS = [
     ROOT / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-base" / "Cargo.toml",
+    ROOT / "crates" / "pdfcer-gui-foundation" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-sign" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-ocr" / "Cargo.toml",
     ROOT / "crates" / "pdfcer-gui-3d" / "Cargo.toml",

@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: f7ed5a1e6edb259918b6055d37b53906cacc1117
+# baseline: b585e28a5afa72584f9e8a6de86e1c34635f6781
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-edit-error pdfcer-encrypt pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-metadata pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-pageops pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-region pdfcer-session pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-text-edit pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 17663
+# items: 17731
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_3d::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -84,6 +84,7 @@ exempt pdfcer-annot module pdfcer_annot::outline::dest_reader -- relocated whole
 exempt pdfcer-annot module pdfcer_annot::outline::destination -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-annot module pdfcer_annot::outline::diagnostics -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-annot module pdfcer_annot::outline::read -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
+exempt pdfcer-annot module pdfcer_annot::verbs::ap_opacity -- the helpers the annotation verbs use to draw /CA into an appearance stream; the shell reads only the outcome, `AnnotOpacityChange::appearance`, in `pdfcer_gui_annots::textannotstyle`.
 exempt pdfcer-attach module pdfcer_attach::verbs::key_refusal -- the attachment verbs' refusal on a file opened without its key; it reaches the operator inside `EditError::AttachmentKey`, whose engine sentence the edit funnel shows, and the shell builds no attachment it would refuse.
 exempt pdfcer-attach variant pdfcer_attach::verbs::AttachEditError::AttachmentKey -- the attach verbs' refusal on a file opened without its key; it surfaces as `EditError::AttachmentKey`, shown by its engine sentence through the edit funnel.
 exempt pdfcer-core const pdfcer_core::ocr::engine_paddle::DETECTION_CONFIG -- PaddleOCR detection post-processing tuning read by the engine from the model's own det.yml; nothing here chooses it, and a recognised page arrives through OcrRunner.
@@ -252,6 +253,7 @@ exempt pdfcer-emf field pdfcer_emf::vector_census::EmfNotFlat::soft_mask_image -
 exempt pdfcer-emf module pdfcer_emf::text -- the planner under EMF export with text kept as text; the shell sets EmfOptions and words the export's outcome, and never plans a run itself.
 exempt pdfcer-encrypt variant pdfcer_encrypt::EncryptError::StreamLocked -- a security change refused on a file opened without its key; the protect dialogs pass the engine's sentence for an error they do not map.
 exempt pdfcer-fontsub module pdfcer_fontsub::verbs::handle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-forms field pdfcer_forms::verbs::markup_author::icon::StagedIcon::ap_writes -- the staged icon's appearance writes, read by the engine's own authoring verbs; the shell calls those verbs and never stages an icon.
 exempt pdfcer-forms method pdfcer_forms::verbs::form_handle::FormsHost::plan_adopt_preview -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::field_set -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::guards -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
@@ -259,6 +261,7 @@ exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::maintain -- a Pass 
 exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::regroup -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::rich_runs -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
 exempt pdfcer-forms module pdfcer_forms::verbs::form_handle::widget_angle -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-host module pdfcer_host::font_folders -- the font folders `CjkSearch::for_this_machine` searches; the shell takes the search whole (`pdfcer_gui_foundation::machine`) and lists no folder itself.
 exempt pdfcer-image-codec module pdfcer_image_codec::codec -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-image-codec module pdfcer_image_codec::error -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-import method pdfcer_import::verbs::place::PlaceHost::on_layer_if -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
@@ -383,6 +386,7 @@ exempt pdfcer-settings module pdfcer_settings::report -- relocated whole in the 
 exempt pdfcer-settings module pdfcer_settings::store -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-settings module pdfcer_settings::write -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-sign module pdfcer_sign::signing_read -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-vector fn pdfcer_vector::verbs::bake_appearances::bake_missing_appearances_opaque -- the opaque bake the engine's PDF/A conversion calls (`pdfcer-pdfa-convert` steps); the shell reaches it only through that conversion.
 exempt pdfcer-vector method pdfcer_vector::verbs::host::ObjectHost::page_generation -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-vector method pdfcer_vector::verbs::objects_handle::ObjectsHost::paste_on_layer -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-vector method pdfcer_vector::verbs::objects_handle::ObjectsMut::nodes -- a Pass 946 facade handle or its accessor on `EditSession`; the shell calls the verbs through `session.<handle>()` and never names the handle's type, so the alias adds nothing to consume.
@@ -1150,6 +1154,7 @@ pdfcer-annot enum pdfcer_annot::annot_change::ArrayOrderGoverns
 pdfcer-annot enum pdfcer_annot::annot_change::PageTabs
 pdfcer-annot enum pdfcer_annot::annot_change::RectDerivation
 pdfcer-annot enum pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason
+pdfcer-annot enum pdfcer_annot::options::AnnotationOpacity
 pdfcer-annot enum pdfcer_annot::options::FreeTextC
 pdfcer-annot enum pdfcer_annot::options::MissingAppearanceState
 pdfcer-annot enum pdfcer_annot::options::QuadPointOrder
@@ -1362,6 +1367,7 @@ pdfcer-annot method pdfcer_annot::markup_note::MarkupNote::by
 pdfcer-annot method pdfcer_annot::markup_note::MarkupNote::new
 pdfcer-annot method pdfcer_annot::markup_note::MarkupNote::validate
 pdfcer-annot method pdfcer_annot::markup_note::MarkupStyleSupport::for_subtype
+pdfcer-annot method pdfcer_annot::options::AnnotationOpacity::over_appearance_stream
 pdfcer-annot method pdfcer_annot::options::FreeTextC::settings_token
 pdfcer-annot method pdfcer_annot::options::MissingAppearanceState::settings_token
 pdfcer-annot method pdfcer_annot::options::QuadPointOrder::settings_token
@@ -1477,6 +1483,8 @@ pdfcer-annot variant pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::P
 pdfcer-annot variant pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::Redact
 pdfcer-annot variant pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::StateUnresolved
 pdfcer-annot variant pdfcer_annot::flatten_refusal::AnnotFlattenRefusalReason::Widget
+pdfcer-annot variant pdfcer_annot::options::AnnotationOpacity::AppearanceStreamOnly
+pdfcer-annot variant pdfcer_annot::options::AnnotationOpacity::OverAppearanceStream
 pdfcer-annot variant pdfcer_annot::options::FreeTextC::Border
 pdfcer-annot variant pdfcer_annot::options::FreeTextC::Fill
 pdfcer-annot variant pdfcer_annot::options::MissingAppearanceState::FirstEntry
@@ -4293,7 +4301,6 @@ pdfcer-forms field pdfcer_forms::verbs::markup_author::FreeTextRebake::ap_stream
 pdfcer-forms field pdfcer_forms::verbs::markup_author::FreeTextRebake::updated
 pdfcer-forms field pdfcer_forms::verbs::markup_author::icon::StagedIcon::annot
 pdfcer-forms field pdfcer_forms::verbs::markup_author::icon::StagedIcon::annot_id
-pdfcer-forms field pdfcer_forms::verbs::markup_author::icon::StagedIcon::ap_write
 pdfcer-forms field pdfcer_forms::verbs::markup_author::options::MarkupAuthorOptions::dash
 pdfcer-forms field pdfcer_forms::verbs::markup_author::options::MarkupAuthorOptions::highlighter
 pdfcer-forms field pdfcer_forms::verbs::markup_author::options::MarkupAuthorOptions::note
@@ -5671,17 +5678,36 @@ pdfcer-forms variant pdfcer_forms::widget_draw::SynthesizedKind::Text
 pdfcer-forms variant pdfcer_forms::widget_draw::signature::SignatureAppearanceError::DoesNotFit
 pdfcer-forms variant pdfcer_forms::widget_draw::signature::SignatureLabels::Described
 pdfcer-forms variant pdfcer_forms::widget_draw::signature::SignatureLabels::Plain
+pdfcer-host const pdfcer_host::cjk_fonts::ADDON_DIR
+pdfcer-host const pdfcer_host::cjk_fonts::COLLECTIONS
+pdfcer-host const pdfcer_host::cjk_fonts::MAX_FACE_BYTES
 pdfcer-host const pdfcer_host::clipboard::CF_DIBV5
 pdfcer-host const pdfcer_host::clipboard::CF_UNICODETEXT
 pdfcer-host const pdfcer_host::clipboard::DIB_V5_HEADER_LEN
 pdfcer-host const pdfcer_host::clipboard::OPEN_ATTEMPTS
 pdfcer-host const pdfcer_host::clipboard::OPEN_WAIT
 pdfcer-host enum pdfcer_host::BudgetSource
+pdfcer-host enum pdfcer_host::cjk_fonts::CjkOrigin
+pdfcer-host enum pdfcer_host::cjk_fonts::CjkSkipReason
 pdfcer-host enum pdfcer_host::clipboard::ClipboardError
 pdfcer-host enum pdfcer_host::clipboard::EntryKind
 pdfcer-host field pdfcer_host::DerivedLimits::limits
 pdfcer-host field pdfcer_host::DerivedLimits::physical_bytes
 pdfcer-host field pdfcer_host::DerivedLimits::source
+pdfcer-host field pdfcer_host::cjk_fonts::CjkAttachReport::scripts
+pdfcer-host field pdfcer_host::cjk_fonts::CjkChosen::bytes
+pdfcer-host field pdfcer_host::cjk_fonts::CjkChosen::label
+pdfcer-host field pdfcer_host::cjk_fonts::CjkChosen::origin
+pdfcer-host field pdfcer_host::cjk_fonts::CjkChosen::path
+pdfcer-host field pdfcer_host::cjk_fonts::CjkScriptReport::chosen
+pdfcer-host field pdfcer_host::cjk_fonts::CjkScriptReport::collection
+pdfcer-host field pdfcer_host::cjk_fonts::CjkScriptReport::skipped
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSearch::addon_dir
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSearch::max_face_bytes
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSearch::system_dirs
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSkipped::origin
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSkipped::path
+pdfcer-host field pdfcer_host::cjk_fonts::CjkSkipped::reason
 pdfcer-host field pdfcer_host::clipboard::ClipboardEntry::bytes
 pdfcer-host field pdfcer_host::clipboard::ClipboardEntry::kind
 pdfcer-host field pdfcer_host::clipboard::ClipboardEntry::name
@@ -5692,6 +5718,10 @@ pdfcer-host field pdfcer_host::clipboard::ClipboardPayload::pixmap
 pdfcer-host field pdfcer_host::clipboard::ClipboardPayload::png
 pdfcer-host field pdfcer_host::clipboard::ClipboardPayload::svg
 pdfcer-host field pdfcer_host::clipboard::Placed::formats
+pdfcer-host fn pdfcer_host::cjk_fonts::addon_dir_in
+pdfcer-host fn pdfcer_host::cjk_fonts::attach_cjk_faces
+pdfcer-host fn pdfcer_host::cjk_fonts::exe_addon_dir
+pdfcer-host fn pdfcer_host::cjk_fonts::system_candidates
 pdfcer-host fn pdfcer_host::clipboard::dib_v5
 pdfcer-host fn pdfcer_host::clipboard::dib_v5_header
 pdfcer-host fn pdfcer_host::clipboard::entries
@@ -5708,10 +5738,32 @@ pdfcer-host fn pdfcer_host::memory::parse_meminfo_total
 pdfcer-host fn pdfcer_host::memory::physical_memory_bytes
 pdfcer-host fn pdfcer_host::resolve_decode_limits
 pdfcer-host method pdfcer_host::BudgetSource::describe
+pdfcer-host method pdfcer_host::cjk_fonts::CjkAttachReport::lines
+pdfcer-host method pdfcer_host::cjk_fonts::CjkAttachReport::script
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::attach
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::face
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::file_reads
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::new
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::report
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::resolve_all
+pdfcer-host method pdfcer_host::cjk_fonts::CjkFaces::search
+pdfcer-host method pdfcer_host::cjk_fonts::CjkOrigin::as_str
+pdfcer-host method pdfcer_host::cjk_fonts::CjkScriptReport::lines
+pdfcer-host method pdfcer_host::cjk_fonts::CjkSearch::for_this_machine
+pdfcer-host method pdfcer_host::cjk_fonts::CjkSearch::new
+pdfcer-host method pdfcer_host::cjk_fonts::CjkSearch::with_addon_dir
+pdfcer-host method pdfcer_host::cjk_fonts::CjkSearch::with_max_face_bytes
+pdfcer-host method pdfcer_host::cjk_fonts::CjkSearch::with_system_dirs
 pdfcer-host method pdfcer_host::clipboard::ClipboardEntry::registered
 pdfcer-host method pdfcer_host::clipboard::ClipboardSink::empty
 pdfcer-host method pdfcer_host::clipboard::ClipboardSink::set
 pdfcer-host struct pdfcer_host::DerivedLimits
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkAttachReport
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkChosen
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkFaces
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkScriptReport
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkSearch
+pdfcer-host struct pdfcer_host::cjk_fonts::CjkSkipped
 pdfcer-host struct pdfcer_host::clipboard::ClipboardEntry
 pdfcer-host struct pdfcer_host::clipboard::ClipboardPayload
 pdfcer-host struct pdfcer_host::clipboard::Placed
@@ -5719,6 +5771,12 @@ pdfcer-host trait pdfcer_host::clipboard::ClipboardSink
 pdfcer-host variant pdfcer_host::BudgetSource::Fallback
 pdfcer-host variant pdfcer_host::BudgetSource::Operator
 pdfcer-host variant pdfcer_host::BudgetSource::PhysicalMemory
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkOrigin::AddOn
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkOrigin::System
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkSkipReason::Missing
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkSkipReason::TooLarge
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkSkipReason::TooSmall
+pdfcer-host variant pdfcer_host::cjk_fonts::CjkSkipReason::Unreadable
 pdfcer-host variant pdfcer_host::clipboard::ClipboardError::DibHeaderLength
 pdfcer-host variant pdfcer_host::clipboard::ClipboardError::DibTooLarge
 pdfcer-host variant pdfcer_host::clipboard::ClipboardError::NotCleared
@@ -11436,6 +11494,7 @@ pdfcer-render field pdfcer_render::font::InkProbe::spots
 pdfcer-render field pdfcer_render::font::InkProbe::srgb
 pdfcer-render field pdfcer_render::font::InkProbe::x
 pdfcer-render field pdfcer_render::font::InkProbe::y
+pdfcer-render field pdfcer_render::font::RenderOptions::annotation_opacity
 pdfcer-render field pdfcer_render::font::RenderOptions::annotation_scope
 pdfcer-render field pdfcer_render::font::RenderOptions::annotations
 pdfcer-render field pdfcer_render::font::RenderOptions::appearance_states
@@ -11475,6 +11534,7 @@ pdfcer-render field pdfcer_render::font::RenderOptions::subpixel_culling
 pdfcer-render field pdfcer_render::font::RenderOptions::view_magnification
 pdfcer-render field pdfcer_render::font::RenderOptions::widget_state
 pdfcer-render field pdfcer_render::font::RenderOptions::widgets_without_ap
+pdfcer-render field pdfcer_render::font::RenderPolicy::annotation_opacity
 pdfcer-render field pdfcer_render::font::RenderPolicy::appearance_states
 pdfcer-render field pdfcer_render::font::RenderPolicy::black_point_compensation
 pdfcer-render field pdfcer_render::font::RenderPolicy::cmyk_intent
@@ -11595,6 +11655,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_appearanc
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_geometry_drawn
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_hidden
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_icon_painted
+pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_opacity_not_applied
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_out_of_scope
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_painted
 pdfcer-render field pdfcer_render::interpret::Diagnostics::annotations_placement_degenerate
@@ -11653,6 +11714,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::images_culled
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_mask_unsupported
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_masked
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_over_limit
+pdfcer-render field pdfcer_render::interpret::Diagnostics::images_reduced
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_rendered
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_reused
 pdfcer-render field pdfcer_render::interpret::Diagnostics::images_uncalibrated_colorimetry
@@ -11665,6 +11727,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::inks_unmatched
 pdfcer-render field pdfcer_render::interpret::Diagnostics::jpx_smask_in_data_preblended
 pdfcer-render field pdfcer_render::interpret::Diagnostics::jxl_nonstandard_images
 pdfcer-render field pdfcer_render::interpret::Diagnostics::largest_over_limit
+pdfcer-render field pdfcer_render::interpret::Diagnostics::largest_reduction
 pdfcer-render field pdfcer_render::interpret::Diagnostics::lzw_framing_anomalies
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_applied
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_refused
@@ -12066,7 +12129,6 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_cmyk_jpeg_polarity
 pdfcer-render method pdfcer_render::font::RenderOptions::with_decode_limits
 pdfcer-render method pdfcer_render::font::RenderOptions::with_edge_antialiasing
 pdfcer-render method pdfcer_render::font::RenderOptions::with_field_highlight
-pdfcer-render method pdfcer_render::font::RenderOptions::with_free_text_c
 pdfcer-render method pdfcer_render::font::RenderOptions::with_glyph_raster
 pdfcer-render method pdfcer_render::font::RenderOptions::with_image_magnify
 pdfcer-render method pdfcer_render::font::RenderOptions::with_image_minify
@@ -12074,11 +12136,9 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_image_texel_dpi
 pdfcer-render method pdfcer_render::font::RenderOptions::with_ink_probe
 pdfcer-render method pdfcer_render::font::RenderOptions::with_invisible_text
 pdfcer-render method pdfcer_render::font::RenderOptions::with_layers
-pdfcer-render method pdfcer_render::font::RenderOptions::with_markup_without_ap
 pdfcer-render method pdfcer_render::font::RenderOptions::with_mask_resample
 pdfcer-render method pdfcer_render::font::RenderOptions::with_max_cmyk_buffer_bytes
 pdfcer-render method pdfcer_render::font::RenderOptions::with_mesh_patch_padding
-pdfcer-render method pdfcer_render::font::RenderOptions::with_missing_as
 pdfcer-render method pdfcer_render::font::RenderOptions::with_need_appearances
 pdfcer-render method pdfcer_render::font::RenderOptions::with_omit_annotations
 pdfcer-render method pdfcer_render::font::RenderOptions::with_overprint_preview
@@ -12091,6 +12151,10 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_spot_colorant_devi
 pdfcer-render method pdfcer_render::font::RenderOptions::with_view_magnification
 pdfcer-render method pdfcer_render::font::RenderOptions::with_widget_state
 pdfcer-render method pdfcer_render::font::RenderOptions::with_widgets_without_ap
+pdfcer-render method pdfcer_render::font::annotation_knobs::RenderOptions::with_annotation_opacity
+pdfcer-render method pdfcer_render::font::annotation_knobs::RenderOptions::with_free_text_c
+pdfcer-render method pdfcer_render::font::annotation_knobs::RenderOptions::with_markup_without_ap
+pdfcer-render method pdfcer_render::font::annotation_knobs::RenderOptions::with_missing_as
 pdfcer-render method pdfcer_render::font::augment::installed::InstalledFaceAugmenter::from_environment
 pdfcer-render method pdfcer_render::font::augment::installed::InstalledFaceAugmenter::insert
 pdfcer-render method pdfcer_render::font::augment::installed::InstalledFaceAugmenter::is_empty
@@ -16173,6 +16237,8 @@ pdfcer-vector enum pdfcer_vector::style_wrap::merge::StyleOp
 pdfcer-vector enum pdfcer_vector::text_locate::TextRunRef
 pdfcer-vector enum pdfcer_vector::verbs::ObjectEditError
 pdfcer-vector enum pdfcer_vector::verbs::annot_handle::batch::AnnotationBatchMove
+pdfcer-vector enum pdfcer_vector::verbs::annot_opacity::OpacityAppearance
+pdfcer-vector enum pdfcer_vector::verbs::annot_opacity::OpacityNotDrawn
 pdfcer-vector enum pdfcer_vector::verbs::annot_restyle::RestyleError
 pdfcer-vector enum pdfcer_vector::verbs::cut::CutSelectionError
 pdfcer-vector enum pdfcer_vector::verbs::markup_reshape::ReshapeError
@@ -16541,6 +16607,7 @@ pdfcer-vector field pdfcer_vector::text_inherited::TextInherited::text_state
 pdfcer-vector field pdfcer_vector::verbs::annot_handle::AnnotationsMut::session
 pdfcer-vector field pdfcer_vector::verbs::annot_handle::batch_transform::AnnotationBatchOutcome::results
 pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::annot_id
+pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::appearance
 pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::clamped
 pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::current
 pdfcer-vector field pdfcer_vector::verbs::annot_restyle::AnnotOpacityChange::previous
@@ -17477,6 +17544,11 @@ pdfcer-vector variant pdfcer_vector::verbs::ObjectEditError::VectorEditContent
 pdfcer-vector variant pdfcer_vector::verbs::ObjectEditError::VectorEditNoContents
 pdfcer-vector variant pdfcer_vector::verbs::annot_handle::batch::AnnotationBatchMove::Annotation
 pdfcer-vector variant pdfcer_vector::verbs::annot_handle::batch::AnnotationBatchMove::Dimension
+pdfcer-vector variant pdfcer_vector::verbs::annot_opacity::OpacityAppearance::Drawn
+pdfcer-vector variant pdfcer_vector::verbs::annot_opacity::OpacityAppearance::NoAppearance
+pdfcer-vector variant pdfcer_vector::verbs::annot_opacity::OpacityAppearance::NotDrawn
+pdfcer-vector variant pdfcer_vector::verbs::annot_opacity::OpacityNotDrawn::AppearanceStates
+pdfcer-vector variant pdfcer_vector::verbs::annot_opacity::OpacityNotDrawn::OwnTransparency
 pdfcer-vector variant pdfcer_vector::verbs::annot_restyle::RestyleError::Annot
 pdfcer-vector variant pdfcer_vector::verbs::annot_restyle::RestyleError::AnnotationIsCeDimension
 pdfcer-vector variant pdfcer_vector::verbs::annot_restyle::RestyleError::MarkerAppearanceForeign

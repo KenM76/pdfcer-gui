@@ -424,3 +424,39 @@ b"
         }
     }
 }
+
+/// **Ctrl+V with an attached file on the clipboard declines through the
+/// real dispatcher** (X194): no assertion fires, nothing is raised, the
+/// document is untouched, and the status row names the Attachments panel.
+#[test]
+fn a_page_paste_with_an_attached_file_held_names_the_panel() {
+    let ctx = Context::default();
+    let mut app = crate::app::tests::opened();
+    let source = pdfcer_gui_base::opendoc::fixtures::open_local_fixture(
+        "attachments-duplicate-tree-key.pdf",
+    );
+    let clip = source
+        .session
+        .attachments()
+        .copy_attachment(b"unique.txt")
+        .expect("a unique key copies");
+    pdfcer_gui_canvas::clipboard::store(
+        &ctx,
+        pdfcer_gui_canvas::clipboard::Clipped::Attachment(Box::new(clip)),
+    );
+    let Status::Open(doc) = &app.status else {
+        unreachable!("the fixture is open")
+    };
+    let epoch = doc.edit_epoch;
+
+    let mut actions = Vec::new();
+    app.dispatch_command(&ctx, "edit.paste", &mut actions);
+    assert!(actions.is_empty(), "nothing is pasted: {actions:?}");
+    let Status::Open(doc) = &app.status else {
+        unreachable!("the fixture is open")
+    };
+    assert_eq!(doc.edit_epoch, epoch, "the document is untouched");
+    let shown = pdfcer_gui_base::editdisclosure::last_edit_disclosure(epoch)
+        .expect("the decline reaches the status row");
+    assert!(shown.notes[0].contains("Attachments panel"), "{shown:?}");
+}

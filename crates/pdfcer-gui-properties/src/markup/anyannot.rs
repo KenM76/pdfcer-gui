@@ -30,8 +30,8 @@ pub(super) const FACTS_REGION: &str = "properties.markup.any.facts"; // ui-text-
 /// The redraw button's region.
 pub(super) const REDRAW_REGION: &str = "properties.markup.any.redraw"; // ui-text-exempt: trace region name, never displayed
 
-/// **The annotation's `/CA`**, through `set_annot_opacity`, which writes the
-/// dictionary only and leaves the appearance bytes alone.
+/// **The annotation's `/CA`**, through `set_annot_opacity`, which takes any
+/// subtype and redraws the appearance at the new value.
 pub(super) fn opacity_row(
     ui: &mut Ui,
     alpha: Option<f64>,

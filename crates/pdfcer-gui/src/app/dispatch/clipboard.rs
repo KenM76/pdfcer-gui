@@ -331,6 +331,11 @@ fn paste(
         super::ospaste::paste(app, ctx, id, incoming, actions);
         return;
     }
+    // Newer OS text or a picture wins over an attached file (above); an
+    // attached file has no place on a page and is pasted from its panel.
+    if pdfcer_gui_panels::attachments::clip::declines_page_paste(clipped.as_ref(), doc.edit_epoch) {
+        return;
+    }
 
     // The gate follows WHAT IS ON THE CLIPBOARD, for the same reason the
     // cut's follows what is selected: a paste has no operand on the page to
@@ -344,19 +349,11 @@ fn paste(
         // is one act, so a mode that may not add a line to a drawing may not
         // add three lines and a cloud either. Asking `author_markup` for the
         // whole thing would let Review paste geometry.
-        Some(pdfcer_gui_canvas::clipboard::Clipped::Selection { count, .. }) => {
-            if *count > 0 {
-                (
-                    caps.edit_content,
-                    crate::text::clipboard::ModeRefusal::PasteContent,
-                )
-            } else {
-                (
-                    caps.author_markup,
-                    crate::text::clipboard::ModeRefusal::PasteMarkup,
-                )
-            }
-        }
+        // A clip of markup only falls to the markup gate below.
+        Some(pdfcer_gui_canvas::clipboard::Clipped::Selection { count, .. }) if *count > 0 => (
+            caps.edit_content,
+            crate::text::clipboard::ModeRefusal::PasteContent,
+        ),
         // A form field is document content, not a comment on it, so it takes
         // the content gate rather than the markup one. Review may annotate a
         // drawing; it may not add a fillable box to it.

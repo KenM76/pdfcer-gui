@@ -335,10 +335,8 @@ impl Current {
             return Self::default();
         };
         // `/CA` straight off the dictionary rather than through the spec: it is
-        // not part of `MarkupSpec` at all — the engine's own note says it
-        // composites the annotation onto the page rather than affecting what
-        // the appearance draws, which is why `set_markup_style` applies it to
-        // the dictionary directly.
+        // not part of `MarkupSpec` at all: `set_markup_style` writes it on the
+        // dictionary and draws it into the appearance itself.
         // `ObjectGraph::resolve` comes from the TRAIT, so it has to be in
         // scope. Reaching for the inherent method — there is none — is the
         // error a reader will hit first, and importing the trait beside the use
