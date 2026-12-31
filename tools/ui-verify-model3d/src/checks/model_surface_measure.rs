@@ -124,20 +124,22 @@ fn pairs(picked: &[Picked]) -> (Option<Pair<'_>>, Option<Pair<'_>>) {
     (parallel, square)
 }
 
-/// The prefix of the gimbal's regions, drawn over the picture's top right.
-const GIMBAL: &str = "model3d.gimbal";
+/// The prefix of every region the viewer declares, its controls included.
+const VIEWER: &str = "model3d.";
 
-/// Whether `at` lies on the gimbal drawn over the picture. A click there
-/// turns the view to a face instead of picking (`model-gimbal zone=`), and
-/// the grid reaches it when the picture is short: drawn inside the main
-/// window, as in the private station, the viewer's content is the window's
-/// size less its title bar.
-pub(crate) fn on_gimbal(trace: &crate::trace::Trace, ui_rect: &str, at: WindowPoint) -> bool {
-    live_names(trace, ui_rect, GIMBAL).iter().any(|name| {
-        declared(trace, ui_rect, name).is_some_and(|r| {
-            (r.min.x..=r.max.x).contains(&at.x()) && (r.min.y..=r.max.y).contains(&at.y())
+/// Whether `at` lies on a control drawn over the picture: the gimbal, or the
+/// row of buttons along the top. A click there works the control instead of
+/// picking, and one on the full-screen button resizes the picture under every
+/// spot still to come.
+pub(crate) fn on_control(trace: &crate::trace::Trace, ui_rect: &str, at: WindowPoint) -> bool {
+    live_names(trace, ui_rect, VIEWER)
+        .iter()
+        .filter(|name| name.as_str() != IMAGE)
+        .any(|name| {
+            declared(trace, ui_rect, name).is_some_and(|r| {
+                (r.min.x..=r.max.x).contains(&at.x()) && (r.min.y..=r.max.y).contains(&at.y())
+            })
         })
-    })
 }
 
 /// The viewer driven through the Measure tab.
@@ -195,7 +197,7 @@ impl Measuring<'_> {
     }
 
     /// The spots at each fraction `fys` down and `fxs` across the picture,
-    /// measured from its centre, row by row; none on the gimbal.
+    /// measured from its centre, row by row; none on a control.
     pub(crate) fn spots_at(&self, fys: &[f32], fxs: &[f32]) -> Result<Vec<Spot>> {
         let trace = self.0.session.trace()?;
         let ui = ui_rect(self.0.ctx)?;
@@ -212,7 +214,7 @@ impl Measuring<'_> {
                 found.push((WindowPoint::centre_of(r), vp.clone()));
             }
         }
-        found.retain(|(at, _)| !on_gimbal(&trace, ui, *at));
+        found.retain(|(at, _)| !on_control(&trace, ui, *at));
         Ok(found)
     }
 

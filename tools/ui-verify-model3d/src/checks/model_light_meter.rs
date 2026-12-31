@@ -130,7 +130,7 @@ impl Meter<'_> {
             }
         }
         let ui = ui_rect(self.0.ctx)?;
-        found.retain(|(at, _)| !crate::checks::model_surface_measure::on_gimbal(&trace, ui, *at));
+        found.retain(|(at, _)| !crate::checks::model_surface_measure::on_control(&trace, ui, *at));
         Ok(found)
     }
 

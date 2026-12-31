@@ -80,7 +80,7 @@ the flag; it never falls back silently.
   - `the_3d_viewer_opens_walking_with_ghost_on_and_walks_by_keys` rests the
     pointer on the picture before its keys (`over_picture`): an embedded
     viewer takes walking keys only while hovered (`navwalk::walk_keys`).
-  - The measure checks drop grid spots on the gimbal (`on_gimbal`), whose
+  - The measure checks drop grid spots on any control drawn over the picture (`on_control`), whose
     tips reach the grid on a short picture and turn the view instead of
     picking. They turn the model to a middle pitch, where the box's top and
     sides are both broad, and add spots where the 7x7 grid falls short: a
