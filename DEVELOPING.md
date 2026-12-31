@@ -722,9 +722,9 @@ is the only one that asks whether the command *does* anything.
    `registry().len()`, conditioned on the `signing` feature. Beside it, the
    icon-coverage test asserts the identity `named + refused == total` — a
    property, not two more literals that can drift apart.
-2. **The ribbon shape.** `shell::manifest`'s shape test asserts the ordinary-tab
+2. **The ribbon shape.** `shell::manifest_tests`'s shape test asserts the ordinary-tab
    count, the contextual-tab count, and the total group count across all tabs.
-3. **Removal from `PLANNED`.** A command named in `shell::manifest::registers::PLANNED`
+3. **Removal from `PLANNED`.** A command named in `pdfcer_gui_chrome::commandregisters::PLANNED`
    is struck from it when it is registered; `DIRECTED` and `PLANNED` are
    asserted disjoint.
 4. **Regenerating the RON.** `shell/ron/built_in.ron` is generated. Rewrite it
@@ -749,7 +749,7 @@ will reach outside it the first time the crate does not compile — one has
 already added an `Action` variant outside its territory to get a build going
 again, which is a change nobody reviewed landing in somebody else's file.
 
-**`shell/` is a single-writer resource.** `shell/commands`, `shell/manifest`
+**`shell/` is a single-writer resource.** `shell/commands`, the chrome crate's `manifest`
 and the generated `shell/ron/built_in.ron` have to move together (§4.1), so in
 a parallel run exactly one agent may register a command. Everybody else
 **reports** the entry point their work needs and lets that agent wire it.

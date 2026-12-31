@@ -33,8 +33,8 @@ through `pdfcer_dimension::format_measurement`.
 | # | Surface | Where | Unit behaviour |
 |---|---|---|---|
 | 1 | Ruler tick labels | `pdfcer_gui_measure::rulers` — `Scale::label` | follows `DEFAULT_GROUP_ID`'s unit; falls back to raw `pt` under `ScaleState::NeverSet` |
-| 35 | Measure tool, live perimeter total | `app/toolstatus.rs` — `perimeter_stage` | follows the pick's group |
-| 36 | Measure tool, live radius / diameter | `app/toolstatus.rs` — `circular_stage` | follows the pick's group |
+| 35 | Measure tool, live perimeter total | `pdfcer-gui-bands/src/toolstatus.rs` — `perimeter_stage` | follows the pick's group |
+| 36 | Measure tool, live radius / diameter | `pdfcer-gui-bands/src/toolstatus.rs` — `circular_stage` | follows the pick's group |
 
 Two standing caveats on the ruler, neither a unit defect:
 
@@ -71,7 +71,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 6 | Properties — position readout | `text/panels/properties.rs` — `value_position` | `"{x:.1}, {y:.1} pt"` |
 | 7 | Properties — size readout | `text/panels/properties.rs` — `value_size` | `"{width:.1} × {height:.1} pt"` |
 | 8 | Properties — line width | `text/panels/properties.rs` — `value_line_width` | `"{width:.2} pt"` |
-| 9 | Markup line-weight spinner (ribbon) | `app/markupband.rs` — `width`; `text/panels/properties/markup.rs` — `markup_width_suffix` | fixed `" pt"` |
+| 9 | Markup line-weight spinner (ribbon) | `pdfcer-gui-bands/src/markupband/controls.rs` — `width`; `text/panels/properties/markup.rs` — `markup_width_suffix` | fixed `" pt"` |
 | 10 | Markup line-weight spinner (properties) | `pdfcer-gui-properties/src/markup/rows.rs` — `width_row` | fixed `" pt"` |
 | 11 | Pen width on the markup swatch | `markupswatch.rs` (base) — `show`; `text/markup.rs` — `width_suffix` | fixed `" pt"` |
 | 12 | Dimension group text height / arrow size / gap | `pdfcer-gui-measure/src/dimension_groups/style.rs` — `show`; `text/dimension_groups.rs` — `points_suffix` | fixed `" pt"`, inside the dimensioning feature itself. See §4 — provisionally excluded, and the one exclusion worth raising with the operator |
@@ -81,7 +81,7 @@ the surface. Five of them are deliberate exclusions — see §4.
 | 39 | Stamp size chooser | `text/textannot.rs` — `stamp_size_label`; `pdfcer-gui-annots/src/dialogs/textannot_stamps.rs` | `StampSize::Points(pt)` renders `"{pt} pt"` |
 | 45 | Widget border-width spinner | `pdfcer-gui-properties/src/widgetedit.rs` — `border_rows` | no suffix, no unit, no note — a bare `range(0.0..=72.0)`. The only surface that shows a length with no unit stated anywhere |
 | 40 | Stamp text size | `pdfcer-gui-properties/src/markup/textannot.rs` — `size_row`; `text/panels/textannotstyle.rs` — `stamp_text_size_suffix` | fixed `" pt"` — excluded, §4 |
-| 41 | Font size on the ribbon | `app/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |
+| 41 | Font size on the ribbon | `pdfcer-gui-bands/src/fontband.rs` — `face`; `text/panels/properties.rs` — `text_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 42 | Font size in properties | `pdfcer_gui_textedit::props::text` — `section` | fixed `" pt"` — excluded, §4 |
 | 43 | Text-pen size | `panels/properties/tool.rs` — `block_for`; `text/tool.rs` — `text_pen_size_suffix` | fixed `" pt"` — excluded, §4 |
 | 44 | Form-field font size | `text/forms/mod.rs` — `form_field_rich_text_summary` and the auto-size notes | `"{sz} pt"` — excluded, §4 |
@@ -139,7 +139,7 @@ Not unit defects. Recorded so a future reader does not "discover" them.
 | 49 | DXF scale field | `text/export_dxf.rs` | a unitless ratio |
 | 50 | Find panel position | `text/find.rs` — `position` | `n of N`, not a coordinate |
 | 51 | Parallel-tolerance slider | `measuring.rs` (in `pdfcer-gui-settings`) — `degree_suffix` | an angle |
-| 52 | Markup opacity | `app/markupband.rs` — `opacity`; `markupswatch.rs` (base) | a percentage |
+| 52 | Markup opacity | `pdfcer-gui-bands/src/markupband/controls.rs` — `opacity`; `markupswatch.rs` (base) | a percentage |
 
 ---
 
@@ -328,7 +328,7 @@ nonsense DPI, the zero returned instead, and the round-to-nearest that keeps a
 in millimetres is not a thing any drawing or publishing program offers, and
 Acrobat does not:
 
-`app/fontband.rs` · `pdfcer_gui_textedit::props::text` · `panels/properties/tool.rs` ·
+`pdfcer-gui-bands/src/fontband.rs` · `pdfcer_gui_textedit::props::text` · `panels/properties/tool.rs` ·
 `pdfcer-gui-properties/src/markup/textannot.rs` · `text/forms/mod.rs` ·
 `text/textannot.rs`
 

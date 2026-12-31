@@ -54,7 +54,7 @@ agent charter.
 Every **Status** cell below asserts something about `crates/pdfcer-gui` and
 `crates/egui-shell`. Re-measure before quoting one. A wrong status here does
 not stay here: this file is the survey `FEATURES.md`, `RESUME.md`,
-`RIBBON_IA.md` and a `PLANNED` entry in `shell/manifest/` all quote, so one
+`RIBBON_IA.md` and a `PLANNED` entry in `pdfcer-gui-chrome/src/commandregisters.rs` all quote, so one
 stale cell travels by being copied rather than checked.
 
 **The mechanism that makes a stale cell invisible, and it is not the obvious
@@ -201,7 +201,7 @@ all four shipped.
 
 | File | Code | Tests | Status |
 |---|---:|---:|---|
-| `ribbon.rs` | 666 | 47 | ✅ **Rebuilt** across `crates/egui-shell/src/manifest/` and `pdfcer-gui/src/shell/`. The invariants survive — one source of truth, one owning tab per command (**P1**), no placeholders (**P3**) — and the content is the IA's: **eight tabs** (seven ordinary plus the contextual Format tab) and **thirty-seven groups**, asserted in `shell/manifest/mod.rs`, which holds the only copy of that number. The same manifest round-trips through `shell/ron/built_in.ron` with a test that the two agree. |
+| `ribbon.rs` | 666 | 47 | ✅ **Rebuilt** across `crates/egui-shell/src/manifest/` and `crates/pdfcer-gui-chrome/src/manifest/`. The invariants survive — one source of truth, one owning tab per command (**P1**), no placeholders (**P3**) — and the content is the IA's: **eleven tabs** (ten ordinary plus the contextual Format tab) and **forty-seven groups**, asserted in `crates/pdfcer-gui/src/shell/manifest_tests.rs`, which holds the only copy of that number. The same manifest round-trips through `shell/ron/built_in.ron` with a test that the two agree. |
 | `ribbon_ui.rs` | 1,187 | 0 | ✅ **Rebuilt** in `crates/egui-shell/src/ribbon/`, with overflow, collapsed bands, a QAT, a mode selector, sizing and rhythm. Group-caption enforcement is kept as the one closure that cannot emit a body without a caption: `band.rs`'s `captioned_group` emits the caption itself, after the body, with no branch that can skip it. |
 | `dock.rs` | 577 | 241 | ✅ **Rebuilt** in `crates/egui-shell/src/dock/`, and **`egui_tiles` is not a dependency of either crate** — so the two-pane-max constraint and the hidden-overflow-tab workaround it was built around are both gone. Floating windows, a collapsible rail, overflow probing, tab menus and splitters are first-party. Layout **persists** through `app/persistence.rs`'s `DockLayout` + `PanelCatalog`, reconciled against the panel catalog on load so an id the dock never drew cannot come back from disk. The constraints-as-tests approach carried forward: `railhide_tests.rs`, `width_tests.rs`, `scroll_fade_repro.rs`. |
 
@@ -221,7 +221,7 @@ panel and canvas text selection. A bullet here is a claim and it decays the
 same way a status cell does, so the register rather than this list is the
 authority:
 
-**`shell::manifest::PLANNED`** is the live list of every specified command
+**`pdfcer_gui_chrome::commandregisters::PLANNED`** is the live list of every specified command
 this shell has not built, each with the reason. It is enforced in both
 directions — nothing listed there may be registered, and nothing listed there
 may be referenced by the manifest — so an entry for a shipped command fails

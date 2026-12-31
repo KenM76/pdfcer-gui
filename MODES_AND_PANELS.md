@@ -65,7 +65,7 @@ is not drawn at all.
 | Left width | 280 pt | 280 pt | 280 pt |
 | Right width | 320 pt | 320 pt | 360 pt |
 
-The tab lists are the manifest's (`shell::manifest::built_in`); the arrangements
+The tab lists are the manifest's (`pdfcer_gui_chrome::manifest::built_in`); the arrangements
 and widths are `app::modes::defaults::spec`. The contextual **Format** tab is in
 no mode's list and appears in all three, its items gated on `mode.edit_content`.
 

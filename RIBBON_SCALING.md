@@ -233,7 +233,7 @@ its popup.
   `ladder::tests::every_tab_keeps_something_expanded` enforces it and names its
   one deliberate exception, so that exception cannot be acquired by accident.
 
-Priorities live in one table, `pdfcer-gui/src/shell/manifest/ladder.rs`, as
+Priorities live in one table, `pdfcer-gui-chrome/src/ribbonladder.rs`, as
 `(tab, group, priority)` rows applied to the built manifest, rather than on each
 group — a collapse priority is a *ranking of groups against each other* and a
 ranking can only be reviewed all at once. Lower collapses first; ties break on
@@ -417,7 +417,7 @@ which it flickers.**
 
 ```sh
 cargo test -p egui-shell                     # the plan, the rhythm, the widths
-cargo test -p pdfcer-gui shell::manifest     # the ladder table and the Large rule
+cargo test -p pdfcer-gui shell::           # the ladder table, the Large rule and the ribbon shape
 cargo run --release -q -p ui-verify -- --exe target/release/pdfcer-gui.exe \
     --pdf D:/Dev/pdfTests/SW41177/SW41177.pdf \
     --only ribbon_matches_the_mockup_geometry
