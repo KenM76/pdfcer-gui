@@ -8605,7 +8605,11 @@ Expected behaviour (engineering reading, the librarian's wording of the dispatch
 
 **Note, 2026-12-30:** the reasons every module stays in the app and base crates are written in `DESIGNS.md` "What stays, and why" (sizes re-measured; the survey's "19 inbound modules" for `shell::manifest` is 28 files outside tests). Items 1 to 6 are done, 7 and 8 deferred with reasons. The operator has been asked whether crating is finished.
 
-**Awaiting:** Ken's answer on whether crating is finished; items 7 and 8 wait on the ribbon being touched. Only Ken closes this row.
+**Answer, Ken, 2026-12-30, verbatim:** *"I want everything crated that should be crated. If you think to ask me then it should probably be crated. :)"*
+
+Expected behaviour (engineering reading, the dispatcher's, not Ken's words): the two pieces recorded as deferred are no longer deferred. Item 7 (ribbon bands `markupband`, `fontband`, `toolstatus` with `shell::manifest`; destination `pdfcer-gui-chrome`) and item 8 (feature bodies in dispatch arms `ospaste`, `textformat`, `clipboard`, `format`; destinations the clipboard and textedit crates) are to be moved. Standing rule derived from it: a piece doubtful enough to ask him about gets crated, not asked about.
+
+**Awaiting:** items 7 and 8 are being planned; the moves start after the engine v0.208.0 pin commit. Only Ken closes this row.
 
 ---
 
