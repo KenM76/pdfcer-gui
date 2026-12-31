@@ -55,6 +55,17 @@ the one it is asked to open.
 
 ## Item notes
 
+### `fn declare_ui_thread_stack`
+
+The engine nests page content as deep as the calling thread's stack allows and
+assumes 2 MiB for a thread that says nothing. The Windows main thread has 1 MiB,
+and Android's `android_main` thread about the same, so without this call copying
+a page of deeply nested forms, which renders on the UI thread, overflows the
+stack and ends the program. `launch` calls it before the window opens and is the
+one entry point both platforms use. The size declared is never more than the
+thread has: too much is the crash again, too little only stops nesting sooner,
+with a note. `tests/ui_thread_stack.rs` shows both sides in a child process.
+
 ### `const MIN_WINDOW_SIZE`
 
 Below this the canvas stops being usable rather than merely small;

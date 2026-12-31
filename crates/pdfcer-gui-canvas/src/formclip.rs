@@ -35,7 +35,7 @@ pub fn copy(
     let taken = super::take::leaves_of(doc, page, leaves)?;
     let clipped = taken.clipped();
     super::clipboard::store(ctx, clipped.clone());
-    super::clipboard::publish(ctx, &taken.clip, leaves.len(), 0);
+    super::clipboard::publish(ctx, &doc.settings, &taken.clip, leaves.len(), 0);
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         format!(

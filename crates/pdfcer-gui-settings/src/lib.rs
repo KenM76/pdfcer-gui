@@ -49,7 +49,11 @@ mod ocr;
 pub mod pages;
 mod printpresets;
 pub mod redaction;
+/// Redrawing the open pages when a Save changed the settings.
+pub mod redraw;
 mod remote;
+/// How much work one page may take before pdfcer stops drawing it.
+pub mod renderlimits;
 pub mod saving;
 /// May pdfcer read the trust list Acrobat has downloaded, and where is it.
 pub mod signatures;
@@ -263,6 +267,7 @@ fn page_body(
             fonts::style_policy(ui, draft);
         }
         "images" => images_page(ui, draft),
+        "limits" => renderlimits::group(ui, draft),
         "text" => text_page(ui, draft),
         "ocr" => ocr::folders(ui, &mut draft.working_prefs),
         "printing" => printpresets::folders(ui, &mut draft.working_prefs),
@@ -454,6 +459,8 @@ mod tests {
         // field — and is listed for `defaultapp`'s reason above.
         ("redaction", include_str!("redaction.rs")),
         ("remote", include_str!("remote.rs")),
+        ("renderlimits", include_str!("renderlimits.rs")),
+        ("redraw", include_str!("redraw.rs")),
         ("saving", include_str!("saving.rs")),
         // Its absence would make the completeness test report
         // `Settings::acrobat_trust_store` as uncontrolled with the control
@@ -540,8 +547,17 @@ mod tests {
         let missing: Vec<&str> = keys
             .into_iter()
             .filter(|key| {
-                let needle = format!("working.{key}");
-                !SOURCES.iter().any(|(_, src)| src.contains(&needle))
+                // The render limits are one field holding a table, so a limit
+                // is bound where that field is edited AND its own key is
+                // named; `renderlimits::tests` clicks each row to prove it.
+                let (needle, quoted) = if pdfcer_settings::RENDER_LIMIT_KEYS.contains(key) {
+                    ("working.render_limits".to_owned(), format!("\"{key}\""))
+                } else {
+                    (format!("working.{key}"), String::new())
+                };
+                !SOURCES
+                    .iter()
+                    .any(|(_, src)| src.contains(&needle) && src.contains(&quoted))
             })
             .collect();
         assert!(

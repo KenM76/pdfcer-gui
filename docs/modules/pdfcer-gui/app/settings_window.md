@@ -93,7 +93,7 @@ one an operator took. Both paths drop the draft.
 
 One function, two acts, and they are together on purpose. This is the
 only place in the application that writes `OpenDoc::settings`, and it is
-also the only place that clears the caches keyed to it — so there is no
+also the only place that makes the caches keyed to it stale — so there is no
 state in which a page texture, a strip entry or a page-text cache
 disagrees with the snapshot beside them.
 
@@ -103,6 +103,17 @@ presses Save, and **nothing on screen moves** until something else
 happens to dirty the cache — which reads as the setting not working.
 Clear without updating, and every cache immediately refills under the
 old configuration, which reads the same way and is harder to find.
+
+# The page on screen stays until its replacement is drawn
+
+The page's picture is made stale through `page_epochs`, the counter an edit
+moves, rather than dropped. The canvas keeps drawing the old picture until the
+new one lands, and the thumbnails, which read the same counter, redraw too.
+
+The render worker is stopped first. Its key carries the page, the scale and
+the view but not the settings, so a render started a moment before Save would
+otherwise be accepted as the answer to the request made after it, and the page
+would show the old settings labelled as current.
 
 # Called from a settings Save, and from the one place a document opens
 

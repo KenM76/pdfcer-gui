@@ -106,7 +106,10 @@ Every consumer that places a region picture goes through this function. The
 `region=` and `want=` trace fields and the tier decisions all compare it.
 
 It calls `region_base_geometry(page, ..)`, not the `_of` form, because only the
-page form applies `/UserUnit`, and `render_page_region` applies it.
+page form applies `/UserUnit`, and `render_page_region` applies it. The corners come
+from the geometry's `device_to_page`, which is `f64`; its `ctm` is `f32` and must
+not be used to place anything. A degenerate transform has no inverse, and the
+picture is then placed in the asked rectangle.
 
 ### `fn canvas_to_user`
 

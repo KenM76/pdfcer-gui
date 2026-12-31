@@ -556,13 +556,18 @@ pub fn sane_pixels_per_point(pixels_per_point: f32) -> f32 {
 }
 
 /// The device-pixel scale to rasterize at for a given logical `zoom`.
+///
+/// Never above the scale the engine guarantees placement at; past it the
+/// picture is stretched over the zoom. A page's `/UserUnit` multiplies this
+/// inside the engine and is not counted here.
 #[must_use]
 pub fn raster_scale(
     zoom: f32,
     pixels_per_point: f32,
     quality: pdfcer_gui_prefs::renderquality::RenderQuality,
 ) -> f32 {
-    zoom * raster_density(pixels_per_point, quality)
+    (zoom * raster_density(pixels_per_point, quality))
+        .min(pdfcer_render::MAX_GUARANTEED_REGION_SCALE)
 }
 
 /// The factor between a **zoom** and a **raster scale**, in device pixels per
@@ -723,6 +728,15 @@ mod tests {
     fn raster_scale_multiplies_zoom_by_the_display_density() {
         assert_eq!(raster_scale(1.5, 2.0, NORMAL), 3.0);
         assert_eq!(raster_scale(1.5, 1.0, NORMAL), 1.5);
+    }
+
+    /// A dense screen at the deepest zoom asks for no more than the engine
+    /// guarantees, and every zoom below that is unchanged.
+    #[test]
+    fn a_raster_scale_stops_where_the_engine_stops_guaranteeing_placement() {
+        let most = pdfcer_render::MAX_GUARANTEED_REGION_SCALE;
+        assert_eq!(raster_scale(1e10, 2.0, NORMAL), most);
+        assert_eq!(raster_scale(most / 4.0, 2.0, NORMAL), most / 2.0);
     }
 
     /// **[`zoom_for_raster_scale`] is the exact inverse of

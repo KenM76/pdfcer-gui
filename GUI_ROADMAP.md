@@ -402,8 +402,8 @@ standard — is the differentiator here, and nothing below should dilute it.
    (`crates/pdfcer-gui-find/src/lib.rs`). On a large document that is a visible
    stall, and it has nothing to do with rasterisation.
 5. **A maximum zoom derived from measured performance** — not from `f32`
-   numerics (the page mapping and overlays lose pixels through f32 at deep zoom,
-   X195, `Waiting on engine v0.209.0`), and not from the pixmap allocation guard.
+   numerics (the page mapping is `f64`, and region pictures are placed through
+   the engine's `f64` geometry), and not from the pixmap allocation guard.
 6. **Anchor decimation for ink annotations** — every point of every stroke is an
    anchor today, so a dense stroke makes node-grab the hot spot. It resurfaces
    as selection gets richer.
@@ -420,7 +420,7 @@ multi-megabyte pixmap across a pipe per render.
 
 ---
 
-## Reached at engine v0.208.0 and not wired
+## Reached at engine v0.209.0 and not wired
 
 None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order of reach:
 
@@ -428,15 +428,16 @@ None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order
 2. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
 3. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
 
-4. **A form field's opacity drawn into its appearance** — G360 is shipped by the engine and lands in v0.209.0 (see below); until the pin moves the Properties opacity row changes a saved value with no visible effect and the status line says so.
+4. **How a picture's edges and a thin text outline are drawn** — two choices in one Settings group beside the stroke display, each with the engine's default and the older look. Decide first whether print and image export follow them.
+5. **Render limits the operator can raise or switch off** — nine caps and one off switch, an advanced Settings group, and the limit named in the render notes.
+6. **A larger stack for the render workers** — so a page nested deeper than 2 MiB allows is drawn whole; measure the memory first.
 
-## Waiting on engine v0.209.0
+## Reached at engine v0.209.0
 
-The engine's local main carries these; the pin is v0.208.0, so none is consumed. Detail: `ENGINE_BACKLOG.md` "Engine shipped, waiting on v0.209.0".
+Built, not driven. Detail: `ENGINE_BACKLOG.md` "Engine arrivals at v0.209.0".
 
-1. **Pin move to v0.209.0.** Handle `WidgetEditOutcome::opacity_appearance` (a new field: every struct literal and exhaustive destructure stops compiling) and disclose its `OpacityNotDrawn` refusals, including the new `ForeignAppearance` and `SharedAppearance`, off-canvas on the status row; both enums are `#[non_exhaustive]`, so matches take a wildcard arm. Then retire the "saved value only" sentence on the Properties opacity row (G360). Drive the form-field opacity check and write `done_G360_CONSUMED.md` only then.
-2. **Deep-zoom pointer and overlay drift (X195, O490).** Built, not seen: pictures placed where the engine drew them, and handles and guides that move by the pointer's travel. Still to do: route the f64 mapping, the continuous strip and the zoom targets through the engine's f64 `RegionGeometry::page_to_device` and `::device_to_page` (pin move to v0.209.0). Drive `a_handle_grabbed_off_centre_does_not_jump` and `the_picture_stays_under_its_marks_at_deep_zoom` at high zoom before closing. Known limit: a poster sheet with cut marks or a label rounds to the nearest whole pixel.
-3. **X194's optional engine line** (cut of an attachment from a source that forbids modification is refused): nothing to wire until its SHIPPED reply.
+1. **A form field's opacity (G360).** Drive `a_fields_opacity_row_writes_it`, then write `done_G360_CONSUMED.md`.
+2. **Deep-zoom pointer and overlay drift (X195, O490).** A region picture is placed through the engine's `f64` `RegionGeometry::device_to_page`; pointer, handle and overlay mapping stay on the shell's own `f64` `PageMapping`, because they must answer before any picture exists, and a test holds the two within half a pixel of each other. Drive `a_handle_grabbed_off_centre_does_not_jump` and `the_picture_stays_under_its_marks_at_deep_zoom` before writing `done_X195_CONSUMED.md`. Known limits: a poster sheet with cut marks or a label rounds to the nearest whole pixel; the ce dimension preview, the vector outline preview and extracted glyph positions are still `f32` at the engine.
 
 ## Explicitly not on this roadmap
 

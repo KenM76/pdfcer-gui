@@ -12,6 +12,8 @@ use crate::renderworker::RenderKey;
 
 /// Render-ahead: which page outside the viewport to fill next, and what bounds it.
 pub mod prefetch;
+#[cfg(test)]
+mod rehome_tests;
 
 /// The committed-zoom delay this document's preferences set.
 pub trait ZoomSettle {
@@ -51,7 +53,8 @@ impl StripOrders for OpenDoc {
             self.strip_rasters.insert(
                 page,
                 key,
-                self.edit_epoch,
+                // What it is a picture of; `page_epochs` may have moved since.
+                self.page_texture_epoch,
                 PageRaster::Ready(Box::new(outgoing)),
             );
         }
@@ -66,6 +69,7 @@ impl StripOrders for OpenDoc {
         ) {
             Some(PageRaster::Ready(texture)) => {
                 self.page_texture = Some(*texture);
+                self.page_texture_epoch = self.page_epochs.get(self.view.page_index);
                 self.render_error = None;
                 self.render_refused = None;
             }

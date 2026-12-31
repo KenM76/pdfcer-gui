@@ -9,6 +9,7 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-base/clipimage.md`.
 
 use native_clipboard::{CF_DIBV5, CF_UNICODETEXT, Entry, Slot};
+use pdfcer_render::RenderOptions;
 use pdfcer_render::tiny_skia::{IntSize, Pixmap};
 use pdfcer_vector::ObjectClip;
 
@@ -37,8 +38,10 @@ pub struct Published {
 /// **Put a copied selection on the operating system's clipboard**: its
 /// picture, its own bytes and `text`, all or none. `None` when nothing was
 /// placed — the clipboard is held by another program, or this is not Windows.
-pub fn publish(clip: &ObjectClip, text: &str) -> Option<Published> {
-    let picture = picture(clip);
+/// `options` draws the picture: the operator's, from
+/// [`crate::settings::SettingsExt::render_options`].
+pub fn publish(clip: &ObjectClip, text: &str, options: &RenderOptions) -> Option<Published> {
+    let picture = picture(clip, options);
     let own = clip.to_bytes();
     let wide: Vec<u8> = text
         .encode_utf16()
@@ -93,16 +96,16 @@ struct Picture {
 }
 
 /// Render the clip's own one-page PDF onto white.
-fn picture(clip: &ObjectClip) -> Option<Picture> {
+fn picture(clip: &ObjectClip, options: &RenderOptions) -> Option<Picture> {
     let pdf = clip.to_pdf();
     let doc = pdfcer_model::document::Document::from_bytes(pdf.bytes).ok()?;
     let pages = pdfcer_model::page_tree::pages(&doc).ok()?;
     let page = pages.first()?;
     let (w_pt, h_pt) = pdf.size;
     let scale = scale_for(w_pt, h_pt)?;
-    // The three-argument `render_page`: a freshly parsed standalone document
-    // has no editing session, annotations or layer choices to apply.
-    let rendered = pdfcer_render::render_page(&doc, page, scale).ok()?;
+    // A freshly parsed standalone document has no editing session, annotations
+    // or layer choices to apply, so the settings are the whole answer.
+    let rendered = pdfcer_render::render_page_with(&doc, page, scale, options).ok()?;
     let (width, height) = (rendered.pixmap.width(), rendered.pixmap.height());
     // Opaque after `on_white`, so straight and premultiplied are the same bytes.
     let flat = Pixmap::from_vec(

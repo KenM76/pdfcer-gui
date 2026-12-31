@@ -28,4 +28,4 @@ egui-shell.workspace = true
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 pdfcer-3d = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 pdfcer-3d-nav = { git = "file:///D:/Dev/pdfcer", branch = "main" }
-pdfcer-threed.workspace = true
+pdfcer-threed = { workspace = true, features = ["3d"] }

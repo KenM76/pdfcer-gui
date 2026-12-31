@@ -77,13 +77,6 @@ pub const fn opacity_hint() -> &'static str {
     "How solid the box is drawn, 0 to 100 %. Clear removes the setting, which draws it solid."
 }
 
-/// The status line after an opacity change below 100 %.
-#[must_use]
-pub const fn opacity_disclosed() -> &'static str {
-    "The opacity is saved, but readers that follow the standard, pdfcer included, ignore a \
-     form field's opacity when they draw it, so it still looks solid."
-}
-
 /// An angle in degrees, to one place when it has a fraction.
 fn angle(degrees: f64) -> String {
     let rounded = (degrees * 10.0).round() / 10.0;

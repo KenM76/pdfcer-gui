@@ -50,9 +50,20 @@ impl View {
 
     /// The mapping drawn with once `at` has been asked for at `pointer`.
     fn holding(&self, zoom: f32, at: PagePt, pointer: egui::Pos2) -> PageMapping {
+        self.holding_on(zoom, at, pointer, A1)
+    }
+
+    /// [`View::holding`] for a sheet whose canvas extent is `extent`.
+    fn holding_on(
+        &self,
+        zoom: f32,
+        at: PagePt,
+        pointer: egui::Pos2,
+        extent: (f32, f32),
+    ) -> PageMapping {
         let (frame, rect) = self.frame(zoom);
         let screen = PageVec::from(pointer - VIEW_MIN).tuple();
-        let deep = pdfcer_gui_base::viewer::deep_position_needed(A1, zoom);
+        let deep = pdfcer_gui_base::viewer::deep_position_needed(extent, zoom);
         let placed = if deep {
             let anchor = DeepAnchor {
                 page: at.tuple(),
@@ -63,7 +74,7 @@ impl View {
             let offset = holding(&frame, rect, at, screen);
             Placed::scrolled(&frame, offset, VIEW_MIN, VIEW, 1.0, zoom)
         };
-        placed.map(rect, A1)
+        placed.map(rect, extent)
     }
 }
 
@@ -194,4 +205,50 @@ fn a_returned_offset_does_not_lose_the_digits_it_was_given() {
     assert_eq!(adopt(given, handed(given), &frame), given);
     let moved = adopt(given, handed(given) + egui::vec2(0.0, 64.0), &frame);
     assert!((moved.y - given.y - 64.0).abs() < 1.0, "{moved:?}");
+}
+
+/// **The picture lies on the page the overlays are drawn on**, on the first
+/// and the hundredth sheet, at every turn, from 10,000 % to the deepest zoom.
+/// The oracle is the engine's own page-to-pixel mapping.
+#[test]
+fn a_region_picture_lands_where_the_page_map_puts_it() {
+    use pdfcer_gui_base::rasterregion::{
+        PageFrame, exact_region, rasterised_region, region_on_screen,
+    };
+    let pointer = egui::pos2(660.25, 532.75);
+    for mut view in [single(), page_100()] {
+        for rotate in [0, 90, 180, 270] {
+            for page in &mut view.pages {
+                page.rotate = rotate;
+            }
+            let page = &view.pages[view.page];
+            let frame = PageFrame::of(page);
+            let held = page_pt(812.375, 1431.625);
+            for zoom in [100.0_f32, 2_000.0, 1e6, 1e8, MAX_ZOOM] {
+                let map = view.holding_on(zoom, held, pointer, frame.extent_pts());
+                let half = 200.3 / f64::from(zoom);
+                let asked = exact_region(
+                    (held.x - half, held.y - half, held.x + half, held.y + half),
+                    frame,
+                );
+                let g = pdfcer_render::region_base_geometry(page, zoom, asked).expect("a raster");
+                let shown = region_on_screen(rasterised_region(page, zoom, asked), frame, &map);
+                for t in [-0.9, 0.0, 0.7] {
+                    let at = held + PageVec::splat(t * half);
+                    let (ux, uy) = frame.canvas_to_user(at.x, at.y);
+                    let (px, py) = g.page_to_device(ux, uy);
+                    let part = egui::vec2(
+                        (px / f64::from(g.width)) as f32,
+                        (py / f64::from(g.height)) as f32,
+                    );
+                    let error = off(shown.min + shown.size() * part, map.to_screen(at));
+                    assert!(
+                        error <= 0.5,
+                        "page {}, /Rotate {rotate}, {zoom}x: {error} px",
+                        view.page + 1
+                    );
+                }
+            }
+        }
+    }
 }

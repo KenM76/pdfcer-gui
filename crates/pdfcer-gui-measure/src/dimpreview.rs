@@ -421,8 +421,8 @@ mod tests {
                 (f64::from(p.x) - m[4]) / m[0],
                 (f64::from(p.y) - m[5]) / m[3],
             );
-            let px = (g.ctm64.sx * x + g.ctm64.tx) / f64::from(g.width);
-            let py = (g.ctm64.sy * y + g.ctm64.ty) / f64::from(g.height);
+            let (px, py) = g.page_to_device(x, y);
+            let (px, py) = (px / f64::from(g.width), py / f64::from(g.height));
             let shown = at.min + at.size() * egui::vec2(px as f32, py as f32);
             let off = shown.distance(p);
             assert!(off < 0.02, "{p:?} is drawn {off:.3} px away");

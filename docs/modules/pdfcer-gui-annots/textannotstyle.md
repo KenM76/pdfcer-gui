@@ -65,11 +65,11 @@ inference a screenshot cannot show, so it is reported off-canvas.
 foreign look. The engine redraws the appearance at the new `/CA` and says in
 `AnnotOpacityChange::appearance` whether it did. A reader following the
 standard does not apply `/CA` over an appearance, pdfcer included, so
-`OpacityAppearance::NotDrawn` (a set of appearance states, or a look that
-fades itself) means the mark looks unchanged everywhere. That case gets a
-status note (`text::markup::opacity_not_drawn`). The trace carries the
-engine's `previous`, `current` and `clamped`, and `appearance` as `none`,
-`drawn`, `not-drawn-states` or `not-drawn-own-transparency`.
+`OpacityAppearance::NotDrawn` means the mark looks unchanged everywhere, and
+gets a status note naming the cause. The words and the trace's `appearance`
+token come from `pdfcer_gui_foundation::text::opacitynote`, shared with the
+form fields' opacity row. The trace also carries the engine's `previous`,
+`current` and `clamped`.
 
 ### `fn set_marker_colour`
 

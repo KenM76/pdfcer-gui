@@ -247,19 +247,13 @@ pub fn rasterised_region(page: &Page, scale: f32, region: Rect) -> Rect {
     let Some(geometry) = pdfcer_render::region_base_geometry(page, scale, region) else {
         return region;
     };
-    // `ctm64` maps user space to pixels of the region's own pixmap; its inverse
-    // gives the pixmap's corners. The `f32` twin is too coarse at deep zoom.
-    let m = geometry.ctm64;
-    let det = m.sx * m.sy - m.kx * m.ky;
-    if det == 0.0 || !det.is_finite() {
+    let far = (f64::from(geometry.width), f64::from(geometry.height));
+    let (Some((ax, ay)), Some((bx, by))) = (
+        geometry.device_to_page(0.0, 0.0),
+        geometry.device_to_page(far.0, far.1),
+    ) else {
         return region;
-    }
-    let user = |px: f64, py: f64| {
-        let (dx, dy) = (px - m.tx, py - m.ty);
-        ((m.sy * dx - m.kx * dy) / det, (m.sx * dy - m.ky * dx) / det)
     };
-    let (ax, ay) = user(0.0, 0.0);
-    let (bx, by) = user(f64::from(geometry.width), f64::from(geometry.height));
     Rect::from_corners(ax, ay, bx, by)
 }
 
@@ -475,16 +469,14 @@ mod tests {
 
     /// How far, in screen pixels, a picture placed at `placed` shows the page
     /// point `at` from where the page itself puts it, at `scale` pixels per
-    /// canvas point. The oracle is the engine's own page-to-pixel matrix.
+    /// canvas point. The oracle is the engine's own page-to-pixel mapping.
     fn misplacement(page: &Page, scale: f32, asked: Rect, placed: Rect, at: (f64, f64)) -> f64 {
         let frame = PageFrame::of(page);
         let (w, h) = frame.extent_pts();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h) * scale);
         let shown = region_on_screen(placed, frame, &filling(screen, (w, h)));
         let g = pdfcer_render::region_base_geometry(page, scale, asked).expect("a raster");
-        let m = g.ctm64;
-        let px = m.sx * at.0 + m.kx * at.1 + m.tx;
-        let py = m.ky * at.0 + m.sy * at.1 + m.ty;
+        let (px, py) = g.page_to_device(at.0, at.1);
         let in_picture = (
             f64::from(shown.min.x) + px / f64::from(g.width) * f64::from(shown.width()),
             f64::from(shown.min.y) + py / f64::from(g.height) * f64::from(shown.height()),

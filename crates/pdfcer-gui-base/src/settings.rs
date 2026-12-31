@@ -8,7 +8,7 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/settings.md`.
 
-use pdfcer_gui_foundation::machine;
+use pdfcer_gui_foundation::{machine, renderlimits};
 use pdfcer_model::writer::SaveOptions;
 use pdfcer_render::RenderOptions;
 use pdfcer_settings::Settings;
@@ -81,7 +81,8 @@ impl SettingsExt for Settings {
             // shape, so there is nothing for this shell to resolve and no
             // second place for a default to be decided.
             .with_max_cmyk_buffer_bytes(self.max_cmyk_buffer_bytes)
-            .with_free_text_c(self.free_text_c);
+            .with_free_text_c(self.free_text_c)
+            .with_render_limits(renderlimits::resolve(&self.render_limits));
         machine::lend(options, self.max_image_memory, self.max_image_pixels)
     }
 
@@ -129,6 +130,9 @@ impl SettingsExt for Settings {
         options
     }
 }
+
+#[cfg(test)]
+mod render_limits_tests;
 
 #[cfg(test)]
 mod tests {

@@ -131,9 +131,9 @@ impl OpenDoc {
             // configuration this document's caches are keyed to. Handing it a
             // live value would produce a texture drawn under settings that no
             // cached neighbour shares, and nothing would notice: the render key
-            // does not carry the settings, because `adopt_settings` drops every
-            // cache instead, which is the more direct mechanism and the visible
-            // one.
+            // does not carry the settings, because `adopt_settings` makes every
+            // cache stale instead, which is the more direct mechanism and the
+            // visible one.
             //
             // Cloned rather than shared: a flat record of scalars and one
             // `String`, paid once per render request, against a rasterization

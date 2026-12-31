@@ -37,11 +37,26 @@ links them statically. The release binary therefore already carries the engine;
 there is no integration step to perform before shipping.
 
 A branch pin moves on its own. `Cargo.lock` records the resolved sha, so the
-build is reproducible until someone runs `cargo update -p pdfcer-core`, but the
+build is reproducible until someone runs `cargo update`, but the
 engine's **source** under `D:\Dev\pdfcer` changes under this repository at any
-time, with no command run here. Two consequences bind everything below: run
-`cargo update` for the three engine crates before a build that is meant to
-carry the latest engine, and never cite the engine by line number (§5.1).
+time, with no command run here. Two consequences bind everything below: name
+the revision whenever the pin moves, and never cite the engine by line number
+(§5.1).
+
+**Moving the pin.** Always give the full hash of the engine tag:
+
+```
+git -C D:/Dev/pdfcer rev-parse "v0.209.0^{commit}"
+cargo update -p pdfcer-core --precise <full hash>
+```
+
+Every engine crate moves with that one command, because they share a source.
+Check the `Cargo.lock` diff names no third-party crate, and pass `--locked` to
+every later cargo command. **Never run `cargo update` without `--precise`**: it
+resolves the engine repository's *local* `main`, which can be many versions
+older than the newest tag when that tag was made on another branch or only
+fetched, and the build then quietly loses features. For the same reason, package
+with `--no-update` (§3).
 
 **`D:\Dev\pdfcer` is read-only from here.** Engine changes are written up and
 handed to the operator, never applied. See `PROJECT_PLAN.md` §7.
@@ -621,9 +636,10 @@ engine older than `D:\Dev\pdfcer` has with nothing anywhere to say so. First:
 this produces.** The pin can move under the build, and a `--note` typed before
 the update names one revision while the binary links another. `--verify` is what
 closes that, precisely because it runs after the update; `--no-update` is the
-other way to close it, and it is for reproducing an exact earlier revision
-rather than for routine use — the standing instruction is to carry the latest
-engine. Second: **`cargo update` rewrites `Cargo.lock`, so a build packaged from
+other way to close it, and it is the routine one: move the pin by hand with
+`--precise` (§1), commit the lock, then package with `--no-update`. Without the
+flag the packager builds on the engine's local `main`, whatever version that
+is. Second: **`cargo update` rewrites `Cargo.lock`, so a build packaged from
 a provably clean tree is named `-dirty` by construction**, the identity block
 reading `git describe --dirty` a few lines later. Committing the lock and
 re-packaging into the same slot is the obvious workaround and it has a quiet

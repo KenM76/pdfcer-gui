@@ -29,6 +29,9 @@ pub mod filename;
 /// The label and tooltip a command carries.
 pub mod commandtext;
 
+/// Sentences more than one feature crate says.
+pub mod text;
+
 /// One engine verb per item, folded into one undo step.
 pub mod foldeach;
 
@@ -62,3 +65,6 @@ pub mod units;
 
 /// The decode budget and the CJK faces this computer lends the renderer.
 pub mod machine;
+
+/// The operator's render limits as the renderer takes them.
+pub mod renderlimits;

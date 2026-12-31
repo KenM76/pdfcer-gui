@@ -122,6 +122,27 @@ pub fn run(initial: Option<PathBuf>, page: Option<usize>) -> eframe::Result {
     launch(native_options, initial, page)
 }
 
+/// The stack the thread that calls [`launch`] is sure to have, in bytes.
+///
+/// Windows gives a program's main thread 1 MiB, and Android gives an activity's
+/// native thread a little less than that. Elsewhere it is no smaller than what
+/// the engine assumes. Raising it here without raising the real stack lets a
+/// deeply nested page overflow it.
+pub const UI_THREAD_STACK: usize = if cfg!(windows) {
+    1 << 20
+} else if cfg!(target_os = "android") {
+    960 << 10
+} else {
+    pdfcer_render::ASSUMED_THREAD_STACK
+};
+
+/// Tells the engine how much stack the calling thread has, so that a page
+/// drawn on it (a clipboard copy, a snapshot) stops nesting before the stack
+/// ends.
+pub fn declare_ui_thread_stack() {
+    pdfcer_render::declare_thread_stack(UI_THREAD_STACK);
+}
+
 /// Starts the application with platform options the caller has built.
 ///
 /// [`run`] is the desktop caller. The Android entry point (`crates/pdfcer-android`)
@@ -134,6 +155,7 @@ pub fn launch(
     page: Option<usize>,
 ) -> eframe::Result {
     diag::trace(|| format!("start argv1={initial:?}"));
+    declare_ui_thread_stack();
 
     eframe::run_native(
         "pdfcer",

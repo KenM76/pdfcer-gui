@@ -18,6 +18,8 @@ license.workspace = true
 3d = ["dep:pdfcer-gui-3d"]
 
 [dependencies]
+# foundation — the renderer's built-in value for each render limit.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }

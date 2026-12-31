@@ -100,7 +100,7 @@ pub struct OpenDoc {
     ///
     /// Keeping the snapshot beside them makes that explicit and makes the
     /// invalidation one act rather than two: `PdfcerApp::adopt_settings` writes
-    /// this field **and** drops every cache in the same function, so there is
+    /// this field **and** makes every cache stale in the same function, so there is
     /// no state in which the snapshot and the derived data disagree. A
     /// threaded `&Settings` would give the *renderer* the right answer while
     /// leaving a cached texture that was drawn under the old one — the same

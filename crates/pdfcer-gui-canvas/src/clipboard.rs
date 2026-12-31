@@ -268,6 +268,7 @@ pub(crate) fn anchor_of(clip: &pdfcer_vector::ObjectClip) -> Option<(f64, f64)> 
 /// picture in one transaction, else the sentence alone.
 pub(crate) fn publish(
     ctx: &egui::Context,
+    settings: &pdfcer_settings::Settings,
     clip: &pdfcer_vector::ObjectClip,
     objects: usize,
     annots: usize,
@@ -315,8 +316,9 @@ pub(crate) fn publish(
     // right outcome rather than a gap: `clipimage` renders the page content a
     // clip carries, and a comment's appearance is not page content. The
     // operator still gets the marker, so `Ctrl+V` still arrives.
+    use pdfcer_gui_base::settings::SettingsExt;
     let marker = pdfcer_gui_base::text::clipboard::os_marker(objects, annots);
-    let published = pdfcer_gui_base::clipimage::publish(clip, &marker);
+    let published = pdfcer_gui_base::clipimage::publish(clip, &marker, &settings.render_options());
     if published.is_none_or(|p| p.picture.is_none()) {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -346,7 +348,13 @@ pub fn copy(ctx: &egui::Context, doc: &OpenDoc) -> Result<Clipped, Refusal> {
     let taken = super::take::selection(doc)?;
     let clipped = taken.clipped();
     store(ctx, clipped.clone());
-    publish(ctx, &taken.clip, taken.objects, taken.plan.carried());
+    publish(
+        ctx,
+        &doc.settings,
+        &taken.clip,
+        taken.objects,
+        taken.plan.carried(),
+    );
     pdfcer_gui_base::diag::trace(|| {
         // ui-text-exempt: diagnostic trace, never displayed.
         //

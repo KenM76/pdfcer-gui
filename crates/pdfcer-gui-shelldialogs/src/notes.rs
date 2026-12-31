@@ -12,6 +12,7 @@ use crate::text::status as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
 
 mod ink;
+mod limits;
 
 /// Named region: the disclosure triangle, plus its one line of render notes
 /// when open.
@@ -198,6 +199,7 @@ pub fn findings(d: &pdfcer_render::Diagnostics) -> Vec<String> {
     }
     out.extend(reduced(d));
     out.extend(ink::findings(d));
+    out.extend(limits::finding(d));
     out
 }
 

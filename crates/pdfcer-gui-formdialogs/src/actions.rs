@@ -46,6 +46,7 @@ use host::vector_edit;
 pub use host::{FieldDoc, Host, Refused};
 
 use pdfcer_gui_base::fieldaction::FieldAction;
+use pdfcer_gui_foundation::text::opacitynote::{self, Faded};
 
 /// Apply a field verb that needs only `doc`. Returns the action untouched
 /// when it needs the application instead (a dialog, the Forms panel's edit, a
@@ -330,7 +331,7 @@ fn trace_widget_edit(
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "edit-widget-applied field={field} widget={widget} touched={touched:?} \
          geometry={} resized={} redrawn={} foreign_replaced={} appearance={:?} \
-         opacity={}",
+         opacity={} opacity_appearance={}",
             outcome.rect_after.is_some(),
             outcome.resized,
             if matches!(
@@ -348,6 +349,9 @@ fn trace_widget_edit(
                 Some(None) => "cleared".to_owned(),
                 Some(Some(v)) => v.to_string(),
             },
+            outcome
+                .opacity_appearance
+                .map_or("unchanged", opacitynote::token),
         )
     });
 }
@@ -394,9 +398,15 @@ fn widget_edit_lines(
             outcome.appearance_regenerated,
         ));
     }
-    if outcome.opacity_disclosure.is_some() {
-        lines.push(pdfcer_gui_fieldprops::text::panels::widgetturn::opacity_disclosed().to_owned());
-    }
+    // The engine's own sentence is set only when the field was left below
+    // 100 %; the words are this program's.
+    lines.extend(outcome.opacity_appearance.and_then(|appearance| {
+        opacitynote::sentence(
+            Faded::Field,
+            appearance,
+            outcome.opacity_disclosure.is_some(),
+        )
+    }));
     if outcome.foreign_appearance_replaced {
         lines.push(crate::text::forms::field_foreign_appearance_replaced().to_owned());
     }
@@ -708,4 +718,27 @@ pub fn move_widget(doc: &mut FieldDoc<'_>, field: &str, widget: usize, dx: f64, 
                 }
             })
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pdfcer_annot::verbs::ap_opacity::OpacityAppearance;
+    use pdfcer_forms::verbs::widget_edit_types::WidgetEdit;
+
+    /// **A text field's opacity shows, and nothing is said against it**: the
+    /// engine redraws the stored picture, so the only line is the plain one.
+    #[test]
+    fn a_text_field_that_fades_gets_no_warning() {
+        let mut doc = pdfcer_gui_base::opendoc::fixtures::open_local_fixture("widget-turn.pdf");
+        let edit = WidgetEdit::new().with_opacity(0.4);
+        let session = std::sync::Arc::get_mut(&mut doc.session).expect("one owner");
+        let outcome = session
+            .forms_mut()
+            .edit_widget("Name", 0, &edit)
+            .expect("the edit is accepted");
+        assert_eq!(outcome.opacity_appearance, Some(OpacityAppearance::Drawn));
+        let lines = widget_edit_lines("Name", "opacity", &outcome);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+    }
 }

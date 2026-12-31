@@ -303,8 +303,8 @@ impl PdfcerApp {
         }
     }
 
-    /// **Give the open document the current settings, and drop everything
-    /// that was derived under the previous ones.**
+    /// **Give the open document the current settings, and make stale
+    /// everything that was derived under the previous ones.**
     pub(crate) fn adopt_settings(&mut self) {
         let settings = self.settings.clone();
         let prefs = self.prefs.clone();
@@ -332,9 +332,7 @@ impl PdfcerApp {
             // settings are. Two stores, one snapshot point, one invalidation —
             // see `OpenDoc::prefs`.
             doc.prefs = prefs.clone();
-            // Rasters: the current page and every strip entry.
-            doc.page_texture = None;
-            doc.strip_rasters.clear();
+            pdfcer_gui_settings::redraw::every_page(doc);
             // Derived text: the page-text cache and everything computed from
             // it. Three settings change what an extraction produces, and one of
             // them can make a whole run vanish — so a stale extraction is not
@@ -354,6 +352,7 @@ mod tests {
     use crate::app::PdfcerApp;
     use crate::app::state::Status;
     use pdfcer_gui_base::opendoc::fixtures::engine_fixture;
+    use pdfcer_gui_base::settings::SettingsExt;
     use pdfcer_settings::{CmykIntent, UnmappableCode};
 
     /// A four-page fixture from the engine's own corpus, as the other
@@ -413,5 +412,52 @@ mod tests {
             }
             _ => panic!("the document closed itself"),
         }
+    }
+
+    /// **A changed render limit makes every page's picture stale, and no
+    /// render of the old settings survives it.**
+    #[test]
+    fn adopting_settings_redraws_every_page_under_the_new_limits() {
+        let mut app = PdfcerApp::new();
+        app.open_path(engine_fixture(FIXTURE));
+        let Status::Open(doc) = &mut app.status else {
+            panic!("the fixture did not open");
+        };
+        let before: Vec<u64> = (0..4).map(|p| doc.page_epochs.get(p)).collect();
+        // A picture of the current page under the old settings.
+        doc.page_texture_epoch = before[0];
+        let request = doc
+            .render_request_for(0, 1.0)
+            .expect("the fixture's first page can be asked for");
+        let _ = doc.render_worker.spawn(request);
+
+        app.settings
+            .render_limits
+            .set("max_coverage", pdfcer_settings::LimitSetting::At(0));
+        app.adopt_settings();
+
+        let Status::Open(doc) = &app.status else {
+            panic!("the document closed itself");
+        };
+        for (page, old) in before.iter().enumerate() {
+            assert_ne!(
+                doc.page_epochs.get(page),
+                *old,
+                "page {page} still counts as drawn under the new settings"
+            );
+        }
+        assert_ne!(
+            doc.page_texture_epoch,
+            doc.page_epochs.get(0),
+            "the page on screen would not be redrawn"
+        );
+        assert!(
+            !doc.render_worker.is_rendering(),
+            "a render of the old settings would be shown as the new page"
+        );
+        assert_eq!(
+            doc.settings.render_options().render_limits.max_coverage,
+            Some(0)
+        );
     }
 }

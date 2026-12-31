@@ -7,8 +7,12 @@ The bottom of the GUI's crate stack:
 A feature crate holds one engine capability's GUI logic and its wording,
 paired with the engine crate that owns the capability. It needs the trace
 (`diag`), the redacted string (`secret`), the command-wording type
-(`CommandText`) and the length-conversion table (`units`). Those four lived in `pdfcer-gui-base`, which itself has to
-name the feature crates, so they moved down here to break the cycle.
+(`CommandText`) and the length-conversion table (`units`).
+
+`text::opacitynote` words why an opacity that was saved does not show. The
+markup restyle (`pdfcer-gui-annots`) and the form field opacity row
+(`pdfcer-gui-formdialogs`) get the same reasons from the engine and neither
+crate names the other, so the sentences and their trace tokens live here once.
 
 **The rule for what belongs here:** a module that names no other GUI module and
 that a feature crate needs. Nothing goes here just because it is a leaf. A leaf

@@ -19,7 +19,7 @@ per-frame read inside a `&mut doc` borrow, and reaching back to
 `PdfcerApp` would be a second borrow of the whole struct.
 
 The snapshot cannot be meaningfully stale here — `adopt_settings` writes
-it and drops every raster in the same statement, so a settle read after
+it and makes every raster stale in the same function, so a settle read after
 a change is a settle for a cache that no longer exists.
 
 ### `fn rehome_current_page`
@@ -36,11 +36,12 @@ because a raster at a stale zoom is not a raster the current page can
 use — leaving it in the cache costs nothing and the ordinary staleness
 path re-renders it.
 
-The outgoing texture is filed at `self.edit_epoch`, and that is exact
-rather than approximate: the current page's slot is cleared outright by
-every edit (`crate::app::actions`' `vector_edit` and
-`crate::panels::forms::edit` both assign `page_texture = None`), so a
-texture that is still here has not survived an edit.
+The outgoing texture is filed at `page_texture_epoch`, the page epoch it was
+drawn at. An edit or a settings change keeps the old picture on screen, so the
+texture can be older than its page; filed under its own epoch it is then a
+miss, and an unchanged page is a hit when the reader comes back. The incoming
+texture sets `page_texture_epoch` to its page's epoch, which `take` has just
+matched.
 
 ### `fn strip_page_orderable`
 

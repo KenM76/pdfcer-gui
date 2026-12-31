@@ -478,7 +478,7 @@ egui-shell.workspace = true
 #   * unpushed commits ARE reachable, which is what a remote pin cannot do;
 #   * `Cargo.lock` still records an exact revision, so a build is
 #     reproducible and picking up new engine commits is a deliberate
-#     `cargo update -p pdfcer-core -p pdfcer-render -p pdfcer-print`, not
+#     `cargo update -p pdfcer-core --precise <engine tag's full hash>`, not
 #     something that happens silently under a rebuild.
 #
 # The corollary binds anything that tests this arrangement: the condition

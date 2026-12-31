@@ -347,6 +347,11 @@ Getting this wrong is not a crash; it is a viewer that looks
 permanently slightly blurry on every HiDPI laptop and perfectly sharp
 on the developer's external monitor.
 
+The product stops at `pdfcer_render::MAX_GUARANTEED_REGION_SCALE`: [`MAX_ZOOM`]
+on a dense display would pass it, and past it the engine no longer promises to
+place content within half a pixel. The picture is stretched instead. `/UserUnit`
+multiplies inside the engine and is not counted here.
+
 ### `fn raster_density`
 
 # Why this is a function and not two multiplications

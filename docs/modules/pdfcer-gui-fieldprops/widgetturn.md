@@ -8,7 +8,9 @@
   are greyed with the reason on hover, because `rotate_widget` refuses a
   turned box.
 - `opacity_row`: `/CA` as 0–100 %, committed on drag stop or focus loss
-  through `EditWidget` `with_opacity`; *Clear* sends `clearing_opacity`.
+  through `EditWidget` `with_opacity`; *Clear* sends `clearing_opacity`. The
+  engine draws it into the field's picture; where it cannot, the status row
+  gives the reason (`pdfcer_gui_foundation::text::opacitynote`).
 - Regions: `properties.widget_edit.rotation`, `.rotate_left`, `.rotate_right`
   (declared in `widgetedit`), `.upright` and `.opacity`.
 

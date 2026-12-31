@@ -64,6 +64,10 @@ fn the_census_is_ordered_by_consequence() {
             object: ObjId::new(3, 0),
             reason: "parse error".to_owned(),
         },
+        LoadAnomaly::XrefRenumbered { subsections: 2 },
+        LoadAnomaly::StreamEolRecovered {
+            object: ObjId::new(4, 0),
+        },
     ];
     assert_eq!(
         clauses(&anomalies),
@@ -72,6 +76,8 @@ fn the_census_is_ordered_by_consequence() {
             "1 duplicate dictionary key".to_owned(),
             "1 stream whose declared length was wrong".to_owned(),
             "1 object with no end marker".to_owned(),
+            "1 stream that began with the wrong line ending".to_owned(),
+            "2 index sections numbered one too high".to_owned(),
         ],
         "most consequential first; see `clauses`' ordering note"
     );
@@ -109,6 +115,35 @@ fn an_unreadable_object_names_itself_and_why() {
     let row = rows.first().expect("one anomaly, one row");
     assert!(row.contains("Object 9 0"), "{row}");
     assert!(row.contains("parse error at byte 43992"), "{row}");
+}
+
+/// The two silent repairs of a damaged file are said in words, never as a
+/// contradiction this build cannot name, and an index repair is not blamed on
+/// the trailer.
+#[test]
+fn a_stream_line_end_and_a_renumbered_index_have_their_own_rows() {
+    let anomalies = [
+        LoadAnomaly::StreamEolRecovered {
+            object: ObjId::new(4, 0),
+        },
+        LoadAnomaly::XrefRenumbered { subsections: 1 },
+        LoadAnomaly::XrefRenumbered { subsections: 3 },
+    ];
+    let counted = census(&anomalies);
+    assert_eq!(counted.stream_line_ends, 1);
+    assert_eq!(counted.index_sections, 4);
+    assert_eq!(counted.unknown, 0);
+    assert!(!counted.is_clean());
+
+    let rows = rows(&anomalies);
+    assert!(rows[0].contains("Object 4 0"), "{rows:?}");
+    assert!(rows[0].contains("carriage return"), "{rows:?}");
+    assert!(rows[1].starts_with("One section"), "{rows:?}");
+    assert!(rows[2].starts_with("3 sections"), "{rows:?}");
+    assert!(
+        rows.iter().all(|r| !r.contains("trailer")),
+        "neither repair is about the trailer: {rows:?}"
+    );
 }
 
 /// **A REAL FILE, THROUGH THE REAL LOADER** — the one test here that is

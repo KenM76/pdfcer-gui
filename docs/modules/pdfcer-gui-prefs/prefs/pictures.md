@@ -12,5 +12,5 @@ parity-measured answer — so the option is carried only by the canvas
 `RenderRequest::image_magnify`; print, print preview and every export build
 their options through `SettingsExt::render_options` and never see it.
 
-Changing it needs no cache key: `adopt_settings` drops every cached raster
+Changing it needs no cache key: `adopt_settings` makes every raster stale
 when the Settings window is saved.

@@ -29,10 +29,11 @@ pub use ui_verify_shell::checks::{
     left_rail, menu_icons, option_arrows, panel_carry, panel_float, panel_tab_reorder,
     panel_toggles, panels_follow, properties_tool, qat_icons, reach_out, reopen_where_left,
     ribbon_captions, ribbon_mockup, ribbon_order, ribbon_rulings, run_menu_route, scripted_keys,
-    selection_drop, settings_headings, settings_minify, settings_nav, settings_sun_disc,
-    settings_text_size, settings_theme, shortcut_change, shortcuts, system_theme, tab_drag,
-    tab_faces, tab_keeps_mode, tab_keeps_position, tab_navigation, tab_reorder, tab_tips,
-    tabs_look, theme_page, tool_row, ui_scale, window_carry, window_move, window_undo,
+    selection_drop, settings_headings, settings_minify, settings_nav, settings_render_limits,
+    settings_sun_disc, settings_text_size, settings_theme, shortcut_change, shortcuts,
+    system_theme, tab_drag, tab_faces, tab_keeps_mode, tab_keeps_position, tab_navigation,
+    tab_reorder, tab_tips, tabs_look, theme_page, tool_row, ui_scale, window_carry, window_move,
+    window_undo,
 };
 
 /// The text family's checks, from `ui-verify-text`, where the roster names them.

@@ -9,11 +9,12 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-annots/textannotstyle.md`.
 
-use pdfcer_core::edit::{MarkerStyle, OpacityAppearance, OpacityNotDrawn};
+use pdfcer_core::edit::MarkerStyle;
 use pdfcer_edit_error::EditError;
 use pdfcer_forms::annot_author::restyle::{StyleEdit, TextAnnotStyle};
 use pdfcer_forms::annot_author::{Color, StampLabelFit};
 use pdfcer_gui_base::redrawoffer::{RedrawOffer, Refused};
+use pdfcer_gui_foundation::text::opacitynote::{self, Faded};
 use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
@@ -117,33 +118,15 @@ pub fn set_annot_opacity(doc: &mut AnnotDoc<'_>, id: ObjId, opacity: StyleEdit<f
                             .current
                             .map_or_else(|| "none".to_owned(), |a| a.to_string()),
                         change.clamped,
-                        appearance_token(change.appearance)
+                        opacitynote::token(change.appearance)
                     )
                 });
-                opacity_notes(change.appearance)
+                let translucent = change.current.is_some_and(|a| a < 1.0);
+                opacitynote::sentence(Faded::Mark, change.appearance, translucent)
+                    .into_iter()
+                    .collect()
             })
     });
-}
-
-/// The trace token for where an opacity change shows.
-fn appearance_token(a: OpacityAppearance) -> &'static str {
-    match a {
-        OpacityAppearance::NoAppearance => "none",
-        OpacityAppearance::Drawn => "drawn",
-        OpacityAppearance::NotDrawn(OpacityNotDrawn::AppearanceStates) => "not-drawn-states",
-        OpacityAppearance::NotDrawn(_) => "not-drawn-own-transparency",
-        _ => "other",
-    }
-}
-
-/// The disclosure for an opacity change the appearance does not draw.
-fn opacity_notes(a: OpacityAppearance) -> Vec<String> {
-    match a {
-        OpacityAppearance::NotDrawn(why) => vec![crate::text::markup::opacity_not_drawn(
-            why == OpacityNotDrawn::AppearanceStates,
-        )],
-        _ => Vec::new(),
-    }
 }
 
 /// **Recolour a marker's icon.** `EditSession::set_marker_style`.
@@ -200,35 +183,5 @@ fn settle_offer(
                 doc.redraw_offer = None;
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Only an appearance left undrawn is disclosed, and each cause has its
-    /// own sentence and trace token.
-    #[test]
-    fn an_opacity_the_appearance_does_not_draw_is_disclosed() {
-        assert!(opacity_notes(OpacityAppearance::Drawn).is_empty());
-        assert!(opacity_notes(OpacityAppearance::NoAppearance).is_empty());
-        let states = opacity_notes(OpacityAppearance::NotDrawn(
-            OpacityNotDrawn::AppearanceStates,
-        ));
-        let own = opacity_notes(OpacityAppearance::NotDrawn(
-            OpacityNotDrawn::OwnTransparency,
-        ));
-        assert_eq!(states.len(), 1);
-        assert_eq!(own.len(), 1);
-        assert_ne!(states, own);
-        assert!(states[0].contains("set of states"), "{states:?}");
-        assert_eq!(appearance_token(OpacityAppearance::Drawn), "drawn");
-        assert_eq!(
-            appearance_token(OpacityAppearance::NotDrawn(
-                OpacityNotDrawn::OwnTransparency
-            )),
-            "not-drawn-own-transparency"
-        );
     }
 }

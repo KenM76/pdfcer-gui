@@ -88,6 +88,25 @@ pub fn clause_missing_endobj(n: usize) -> String {
     }
 }
 
+/// *"2 streams that began with the wrong line ending"* — one clause of the
+/// census.
+#[must_use]
+pub fn clause_stream_line_ends(n: usize) -> String {
+    match n {
+        1 => "1 stream that began with the wrong line ending".to_owned(),
+        n => format!("{n} streams that began with the wrong line ending"),
+    }
+}
+
+/// *"2 index sections numbered one too high"* — one clause of the census.
+#[must_use]
+pub fn clause_index_sections(n: usize) -> String {
+    match n {
+        1 => "1 index section numbered one too high".to_owned(),
+        n => format!("{n} index sections numbered one too high"),
+    }
+}
+
 /// *"2 objects it could not read"* — one clause of the census.
 #[must_use]
 pub fn clause_unreadable(n: usize) -> String {
@@ -169,6 +188,31 @@ pub fn missing_endobj_row(object: ObjId) -> String {
     format!(
         "Object {object}: the object had no end marker, so pdfcer ended it \
          where the next object begins."
+    )
+}
+
+/// *"Object 12 0: the line before the stream's data ended in a carriage return
+/// alone…"*
+#[must_use]
+pub fn stream_line_end_row(object: ObjId) -> String {
+    format!(
+        "Object {object}: the line before the stream's data ended in a carriage \
+         return alone, which a PDF may not do. pdfcer read the data from the next \
+         byte, because the stated length fits from there."
+    )
+}
+
+/// *"One section of the file's index said its first object was number 1…"*
+#[must_use]
+pub fn index_sections_row(sections: usize) -> String {
+    let (which, its) = match sections {
+        1 => ("One section".to_owned(), "its"),
+        n => (format!("{n} sections"), "their"),
+    };
+    format!(
+        "{which} of the file's index said {its} first object was number 1, but \
+         {its} entries start at 0. pdfcer numbered them from 0, as other PDF \
+         programs do."
     )
 }
 

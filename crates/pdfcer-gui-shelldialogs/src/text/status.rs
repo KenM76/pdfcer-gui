@@ -183,6 +183,14 @@ pub fn ink_content_approximated(n: usize) -> String {
     )
 }
 
+/// The page-work limits a page reached, by the names the Settings window gives
+/// them, and where to change them.
+#[must_use]
+pub fn diagnostics_limits_reached(names: &[&str]) -> String {
+    let page = pdfcer_gui_settings::text::settings::group_limits();
+    format!("limit reached: {} (Settings > {page})", names.join(", "))
+}
+
 /// A divergence counter this build has no sentence for, named by its engine
 /// key so a counter added upstream is still disclosed.
 #[must_use]

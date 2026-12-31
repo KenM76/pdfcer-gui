@@ -27,7 +27,13 @@ A screenshot is taken after the drag.
 
 1. Select the field as above.
 2. Type `40` into `properties.widget_edit.opacity` and press Enter.
-3. Require `edit-widget-applied` with `opacity=0.4`.
+3. Require `edit-widget-applied` with `opacity=0.4` and
+   `opacity_appearance=drawn`: the engine redrew the field's own picture.
+4. Compare the page before and after where the value "Ada" is written, inside
+   the border and clear of the grips. Its mean luminance must rise by 0.01, so
+   an opacity that is saved but not shown fails.
+
+A screenshot is taken before and after.
 
 # Driven off-screen
 

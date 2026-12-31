@@ -22,6 +22,9 @@ egui.workspace = true
 # GUI's unit table and the engine's agree by construction. The same spec as
 # every other GUI crate, so cargo unifies them into one build.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+# pdfcer-annot: `text::opacitynote` words the engine's `OpacityAppearance` for
+# the comment verbs and the form verbs, which do not depend on each other.
+pdfcer-annot.workspace = true
 pdfcer-dimension.workspace = true
 pdfcer-model.workspace = true
 pdfcer-edit-error.workspace = true
@@ -32,3 +35,6 @@ pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # pdfcer-render: `machine::lend` completes a `RenderOptions`. Same spec as
 # `pdfcer-gui-base`'s, so cargo unifies them.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
+# pdfcer-settings: `renderlimits` turns the stored render limits into the
+# renderer's.
+pdfcer-settings.workspace = true

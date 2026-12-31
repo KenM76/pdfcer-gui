@@ -6,9 +6,10 @@
 use super::dimdrive::{Fixture, click_on, press, run_on, ui_rect_event};
 use crate::checks::dimdrive::{into_view, type_into};
 use crate::checks::driving::declared_in;
+use crate::checks::scripteddrive::shot;
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::geom::{LRect, Pt};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
@@ -40,6 +41,12 @@ const TILT: f32 = 30.0;
 /// pixels, and at the fit zoom one pixel at the handle's radius is under a
 /// degree.
 const TOLERANCE: f64 = 3.0;
+/// The part of the field its value "Ada" is written in, page space: clear of
+/// the border, the selection outline and the grips.
+const VALUE: [(f64, f64); 2] = [(103.0, 190.0), (140.0, 210.0)];
+/// How much lighter the value must get, in mean luminance: text faded to 40 %
+/// loses more than half its ink, and an unchanged picture loses none.
+const FADED: f64 = 0.01;
 
 /// The rotate grip tilts a field's box, and Stand upright undoes the tilt.
 pub struct AFieldsBoxTiltsByItsRotateGrip;
@@ -68,7 +75,7 @@ impl Check for AFieldsOpacityRowWritesIt {
 
     fn defect(&self) -> &'static str {
         "a selected form field has no Opacity row, or typing a percentage there does not write \
-         the box's /CA"
+         the box's /CA, or the field looks the same afterwards"
     }
 
     fn run(&self, ctx: &CheckContext) -> CheckReport {
@@ -156,6 +163,7 @@ fn opacity(
     if let Some(failure) = select(ctx, session, pointer)? {
         return Ok(Some(failure));
     }
+    let before = value_lightness(ctx, report, session, pointer, "widget-opacity-before.png")?;
     let mark = session.trace()?.mark();
     type_into(ctx, session, pointer, OPACITY, "40")?;
     session.settle(30);
@@ -167,8 +175,46 @@ fn opacity(
         )));
     };
     report.note(format!("edited: `{}`", edited.raw));
-    Ok((edited.get("opacity") != Some("0.4"))
-        .then(|| format!("`{}` must write the box's opacity as 0.4.", edited.raw)))
+    if edited.get("opacity") != Some("0.4") || edited.get("opacity_appearance") != Some("drawn") {
+        return Ok(Some(format!(
+            "`{}` must write the box's opacity as 0.4 and report opacity_appearance=drawn.",
+            edited.raw
+        )));
+    }
+    let after = value_lightness(ctx, report, session, pointer, "widget-opacity-after.png")?;
+    report.note(format!(
+        "the value's mean luminance went from {before:.4} to {after:.4}"
+    ));
+    Ok((after - before < FADED).then(|| {
+        format!(
+            "the opacity was written, but the field's text did not get lighter on the page: mean \
+             luminance {before:.4} before and {after:.4} after."
+        )
+    }))
+}
+
+/// How light the page is where the field's value is written.
+fn value_lightness(
+    ctx: &CheckContext,
+    report: &mut CheckReport,
+    session: &Session,
+    pointer: &ScriptedPointer,
+    name: &str,
+) -> Result<f64> {
+    let png = ctx.out(name);
+    let image = shot(session, pointer, &png)?;
+    report.artifact(png);
+    let mapping =
+        CanvasMapping::from_trace(&session.trace()?, &ctx.profile.vocab, FIXTURE.page, 0)?;
+    let [a, b] = VALUE.map(|(x, y)| mapping.doc_to_window(DocPoint::new(0, x, y)));
+    let (a, b) = (a?, b?);
+    let area = LRect::new(
+        Pt::new(a.x().min(b.x()), a.y().min(b.y())),
+        Pt::new(a.x().max(b.x()), a.y().max(b.y())),
+    );
+    let area = session.frame()?.logical_to_capture_pixels(area);
+    crate::pixels::mean_luminance(&image, area)
+        .ok_or_else(|| Error::new("the field's value is not on the captured window."))
 }
 
 /// `from` turned about `pivot` by `degrees` anticlockwise as the operator

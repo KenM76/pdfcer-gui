@@ -347,10 +347,9 @@ mod tests {
             );
             let at = picture_at(&page, scale, asked, size, placed);
             let g = pdfcer_render::region_base_geometry(&page, scale, asked).expect("a raster");
-            let m = g.ctm64;
             for (x, y) in [(101.0, 201.0), (179.0, 254.0)] {
-                let px = (m.sx * x + m.kx * y + m.tx) / f64::from(g.width);
-                let py = (m.ky * x + m.sy * y + m.ty) / f64::from(g.height);
+                let (px, py) = g.page_to_device(x, y);
+                let (px, py) = (px / f64::from(g.width), py / f64::from(g.height));
                 let shown = at.min + at.size() * egui::vec2(px as f32, py as f32);
                 let point = pdfcer_model::page_tree::Rect::from_corners(x, y, x, y);
                 let (cx, cy, _, _) = frame.canvas_box_of(point);

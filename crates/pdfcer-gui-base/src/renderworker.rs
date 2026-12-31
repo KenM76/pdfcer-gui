@@ -62,16 +62,18 @@ pub struct RenderedPixels {
 }
 
 /// What a worker sends back: pixels, a failure, or nothing at all.
-/// Glyphs a finished render drew as `.notdef` — the squares an operator sees
-/// when a run's codes name no glyph — for the render trace lines; `-1` when
-/// there is no raster.
-fn notdef_of(outcome: &Outcome) -> i64 {
-    match outcome {
-        Outcome::Done(pixels) => {
-            i64::try_from(pixels.diagnostics.glyphs_notdef).unwrap_or(i64::MAX)
-        }
-        Outcome::Cancelled | Outcome::Failed(_) | Outcome::Scene(_) => -1,
-    }
+/// What the raster holds, for the render trace lines; `-1` when there is none.
+///
+/// `ink` is [`ink::sampled_tone_count`], `1` for a page nothing was drawn on.
+/// `notdef` counts glyphs drawn as `.notdef`, the squares an operator sees when
+/// a run's codes name no glyph.
+fn contents_of(outcome: &Outcome) -> String {
+    let Outcome::Done(pixels) = outcome else {
+        return "ink=-1 notdef=-1".to_owned(); // ui-text-exempt: diagnostic trace
+    };
+    let ink = ink::sampled_tone_count(&pixels.pixmap);
+    // ui-text-exempt: diagnostic trace, never displayed in the UI
+    format!("ink={ink} notdef={}", pixels.diagnostics.glyphs_notdef)
 }
 
 /// A received outcome on the UI thread: final, or a page packed for the card
@@ -333,7 +335,7 @@ pub struct RenderRequest {
     pub separations: Option<pdfcer_render::SeparationPreview>,
     /// How a picture enlarged past its own pixels is drawn — the canvas's
     /// `PicturePrefs::magnify`. Canvas only, like [`Self::stroke_display`];
-    /// not a staleness key, because `adopt_settings` drops every cached raster.
+    /// not a staleness key, because `adopt_settings` makes every raster stale.
     pub image_magnify: pdfcer_settings::MagnifyFilter,
     /// The operator's configuration, as of the frame this request was built.
     ///
@@ -348,8 +350,8 @@ pub struct RenderRequest {
     /// It is **not** a staleness key, and that is a decision. Adding it to
     /// [`RenderKey`] would mean deriving `Hash`/`Eq` over a struct that is
     /// `#[non_exhaustive]` in another crate, and the invalidation it would buy
-    /// already happens explicitly: `app::settings_window` drops every cached
-    /// raster the moment a Save is adopted, which is both more direct and
+    /// already happens explicitly: `app::settings_window` moves every page's
+    /// epoch and stops this worker the moment a Save is adopted, which is
     /// visible in one place rather than emergent from a key comparison.
     ///
     /// Carried by value so the worker thread owns it. See
@@ -467,11 +469,11 @@ impl RenderWorker {
                     }
                 };
                 let elapsed_ms = started.elapsed().as_millis();
-                let notdef = notdef_of(&outcome);
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 crate::diag::trace(|| {
                     format!(
-                        "render-inline gen={generation} ms={elapsed_ms} async=0 notdef={notdef}"
+                        "render-inline gen={generation} ms={elapsed_ms} async=0 {}",
+                        contents_of(&outcome)
                     )
                 });
                 Self::outcome_to_result(outcome)
@@ -554,20 +556,11 @@ impl RenderWorker {
             Outcome::Cancelled => "cancelled",
             Outcome::Failed(_) | Outcome::Scene(_) => "failed",
         };
-        // How much ink the raster actually carries. See
-        // [`sampled_tone_count`] for why this is on the line at all;
-        // `-1` means "not applicable", i.e. there is no pixmap because
-        // the render was cancelled or failed.
-        let ink = match &outcome {
-            Outcome::Done(pixels) => i32::from(ink::sampled_tone_count(&pixels.pixmap)),
-            Outcome::Cancelled | Outcome::Failed(_) | Outcome::Scene(_) => -1,
-        };
-        let notdef = notdef_of(&outcome);
         // ui-text-exempt: diagnostic trace, never displayed in the UI
         crate::diag::trace(|| {
             format!(
-                "render-async-done gen={generation} ms={elapsed_ms} outcome={kind} \
-                 ink={ink} notdef={notdef}"
+                "render-async-done gen={generation} ms={elapsed_ms} outcome={kind} {}",
+                contents_of(&outcome)
             )
         });
         Self::outcome_to_result(outcome)

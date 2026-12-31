@@ -20,6 +20,12 @@ pub struct Census {
     /// [`LoadAnomaly::MissingEndobjRecovered`] — no `endobj`, ended at the next
     /// header.
     pub missing_endobj: usize,
+    /// [`LoadAnomaly::StreamEolRecovered`] — the line before a stream's data
+    /// ended in a way the standard forbids.
+    pub stream_line_ends: usize,
+    /// [`LoadAnomaly::XrefRenumbered`] — index sections whose stated first
+    /// object number was one too high.
+    pub index_sections: usize,
     /// A variant this build predates.
     pub unknown: usize,
 }
@@ -31,6 +37,8 @@ impl Census {
             && self.duplicate_keys == 0
             && self.stream_lengths == 0
             && self.missing_endobj == 0
+            && self.stream_line_ends == 0
+            && self.index_sections == 0
             && self.unknown == 0
     }
 }
@@ -47,6 +55,8 @@ pub fn census(anomalies: &[LoadAnomaly]) -> Census {
             LoadAnomaly::DuplicateDictKey { .. } => census.duplicate_keys += 1,
             LoadAnomaly::StreamLengthRecovered { .. } => census.stream_lengths += 1,
             LoadAnomaly::MissingEndobjRecovered { .. } => census.missing_endobj += 1,
+            LoadAnomaly::StreamEolRecovered { .. } => census.stream_line_ends += 1,
+            LoadAnomaly::XrefRenumbered { subsections } => census.index_sections += subsections,
             _ => census.unknown += 1,
         }
     }
@@ -64,14 +74,16 @@ pub fn clauses(anomalies: &[LoadAnomaly]) -> Vec<String> {
     if c.is_clean() {
         return Vec::new();
     }
-    // A table rather than five `if`s, for the reason `notes::findings` uses one:
+    // A table rather than an `if` each, for the reason `notes::findings` uses one:
     // a reviewer checking that every counted class has a sentence has exactly
     // one place to look, and the order is visible as an order.
-    let entries: [Clause; 5] = [
+    let entries: [Clause; 7] = [
         (c.unreadable, t::clause_unreadable),
         (c.duplicate_keys, t::clause_duplicate_keys),
         (c.stream_lengths, t::clause_stream_lengths),
         (c.missing_endobj, t::clause_missing_endobj),
+        (c.stream_line_ends, t::clause_stream_line_ends),
+        (c.index_sections, t::clause_index_sections),
         (c.unknown, t::clause_unknown),
     ];
     entries
@@ -105,6 +117,8 @@ pub fn rows(anomalies: &[LoadAnomaly]) -> Vec<String> {
             LoadAnomaly::StreamLengthRecovered { object } => t::stream_length_row(*object),
             LoadAnomaly::MissingEndobjRecovered { object } => t::missing_endobj_row(*object),
             LoadAnomaly::ObjectUnreadable { object, reason } => t::unreadable_row(*object, reason),
+            LoadAnomaly::StreamEolRecovered { object } => t::stream_line_end_row(*object),
+            LoadAnomaly::XrefRenumbered { subsections } => t::index_sections_row(*subsections),
             // The wildcard arm can destructure nothing, and that is exactly
             // what `LoadAnomaly::object()` and `LoadAnomaly::kind()` are for —
             // the engine documents `kind()` as "a short stable token for

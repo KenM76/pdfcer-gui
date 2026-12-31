@@ -84,7 +84,10 @@ mod tests {
     // two headers in Display: one is about switching, the other about closing.
     // The image decode limits are one header over two fields, memory and
     // pixels, because both answer the same question: why a picture is missing.
-    const SETTINGS_COUNT: usize = 61;
+    // The render limits are one header over the master choice and nine rows,
+    // because every row answers the same question: why a page is slow or
+    // incomplete.
+    const SETTINGS_COUNT: usize = 62;
 
     /// The `(title, silence, radius)` triple for every setting in the window.
     fn triples() -> Vec<(&'static str, &'static str, &'static str)> {
@@ -343,6 +346,11 @@ mod tests {
             ),
             (tab_mode_title(), tab_mode_silence(), tab_mode_radius()),
             (reopen_title(), reopen_silence(), reopen_radius()),
+            (
+                render_limits_title(),
+                render_limits_silence(),
+                render_limits_radius(),
+            ),
         ]
     }
 
@@ -371,6 +379,7 @@ mod tests {
         ("comments", include_str!("comments.rs")),
         ("display", include_str!("display.rs")),
         ("remote", include_str!("remote.rs")),
+        ("renderlimits", include_str!("renderlimits.rs")),
         ("forms", include_str!("forms.rs")),
         ("fonts", include_str!("fonts.rs")),
         ("ocr", include_str!("ocr.rs")),
@@ -465,6 +474,8 @@ mod tests {
             // Windows of their own that this crate hosts, not Settings pages.
             "cardswitches",
             "defaultappask",
+            // Draws nothing: it has the open pages redrawn after a Save.
+            "redraw",
         ];
         // The pages without document state are declared in base's `settingspages`.
         let sources = [
