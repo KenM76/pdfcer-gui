@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **41 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `wanted` — a real gap — **41 of 731** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -116,6 +116,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
+| **A form field's opacity is drawn into its appearance** — `WidgetEdit::opacity` through `pdfcer_forms::verbs::widget_edit` | **wanted — G360, open.** The verb writes `/CA` on the widget dictionary only, and `WidgetEditOutcome::opacity_disclosure` says a reader following the standard shows the field opaque. `pdfcer_gui_forms::actions` puts that sentence on the status line and does nothing else; the shell has no `AnnotationOpacity::OverAppearanceStream` setting, and painting `/CA` over the appearance here would be a workaround. Wanted: the verb draws `/CA` into the appearance streams it writes and reports where (as `OpacityAppearance` does for annotations). |
 | **Name pasted form fields yourself, or continue their numbers** — `FieldSetPastePolicy::NewFields { names, naming }` … | **wanted, with G193; unblocked.** A single paste names its field by `FieldCopyNaming::default().free_name` (`canvas::fieldclip`, G315 consumed); naming several pasted fields needs the multi-field paste the row above wants. The naming choices `FieldCopyNaming::ContinueNumber` and `FieldCopyNaming::Underscore`, and the refusal `EditError::PasteNamesCount`, wait on the same gesture. |
 | **EMF export: image soft masks counted apart from gradient masks** — `EmfNotFlat::soft_mask_image` | **wanted, at the pin since v0.147.0.** The EMF export receipt does not read the not-flat census, so it cannot yet say that a soft mask stayed raster because it holds an image. Small: one sentence in `text::export_image` from `EmfCounts`. Not yet built because no driven check can see it: Export image writes EMF with `EmfOptions::default()`, whose vector-transparency switch is off, and `EmfNotFlat` is all zero with the switch off. The only route that turns it on is the print route, reached only by a print commit, which spools to a real printer. |
 
@@ -134,7 +135,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 | Row (`FEATURES.md`, wanted) | Why |
 |---|---|
 | Reusable parsed page handle (display list) — record a page … | **wanted — the largest single felt improvement available to a CAD sheet, and the engine has already paid for it.** No display list exists anywhere in this crate, so every frame re-interprets the page and a pan at fixed zoom pays full interpretation over and over. A recorded page replays in a small fraction of a first interpretation on the engine's own benchmark; re-measure there rather than quoting a figure. The key is `(page, epoch, scale)`, and this shell already tracks all three. |
-| **An image over the decode memory budget is drawn from a reduced decode, disclosed** … | **wanted — drawn, not disclosed.** The GUI passes `decode_limits` (`pdfcer_gui_base::settings::render_options`), so an over-budget image is drawn from a reduced decode (`pdfcer_image_codec::reduced`, `ReducedDecode` in `pdfcer_render::image::over_budget`). `ImageNotes::reduced_decode` reaches `Diagnostics` only as an `image_notes` sentence, which is neither a count nor complete, so the notes dialog says nothing; asked as G359. |
 | **Render several pages at once** — Cargo feature `parallel` … | **wanted — not wired.** The feature is off in this build and nothing calls `pdfcer_render::parallel` or `with_threads` (`VisualDiffOptions`, `VisualCompareOptions`). Its natural homes are image export, visual compare and remove-white-margins. Each worker holds its own page raster, so memory grows with the thread count; that needs measuring on the benchmark site plan before it is turned on. |
 
 ### Export
@@ -167,7 +167,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **2 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `blocked` — waiting on something named — **1 of 731** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -188,9 +188,8 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 
 | Row (`FEATURES.md`, blocked) | Why |
 |---|---|
-| **Non-embedded CJK text draws through a system or supplied face, disclosed** … | **blocked — on G358.** The engine takes a face (`pdfcer_render::font::cjk`, `FontEnvironment::insert_cjk`, `set_cjk_loader`) and never looks for one; the search (the `fonts/cjk/` add-in folder, then the Windows system faces) is in `pdfcer-cli` only. A copy in the GUI would be a second implementation, so G358 asks for it in a library. Until then such text draws as it did at v0.206.0; the glyphs a substitute lacks are counted in the notes dialog. |
 
-## `unknown` — no opinion formed yet — **0 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 731** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -201,7 +200,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **23 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `declined` — deliberately no surface — **23 of 731** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -250,7 +249,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **664 of 730** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **666 of 731** <!-- counted by tools/walk-engine-backlog.py, 2026-12-30; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -713,6 +712,8 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 |---|---|
 | **CJK font discovery as a library** — finding system CJK faces | **shipped — `pdfcer_host::cjk_fonts::CjkFaces`, attached to every render in `pdfcer_gui_foundation::machine::lend` (the render funnel, `SettingsExt::render_options`).** One per-process `CjkFaces` from `CjkSearch::for_this_machine()`, so a collection is searched once on the first page that needs it; the Fonts panel lists `CjkFaces::report().lines()` in the engine's wording. G358. Not driven. |
 | **A count of images drawn from a reduced decode** — `Diagnostics::images_reduced` | **shipped — `Diagnostics::images_reduced` and `largest_reduction`, in the render notes (`pdfcer_gui_shelldialogs::notes`), off the canvas.** One line naming the count and the largest reduction's declared and decoded sizes. G359. Not driven. |
+| **Non-embedded CJK text draws through a system or supplied face, disclosed** … | **shipped — through `pdfcer_host::cjk_fonts::CjkFaces`, attached to every render in `pdfcer_gui_foundation::machine::lend`; the Fonts panel lists the faces found.** The search is the engine's (G358); the row above carries the detail. Not driven in the GUI. |
+| **An image over the decode memory budget is drawn from a reduced decode, disclosed** … | **shipped — `Diagnostics::images_reduced` and `largest_reduction` in the render notes, off the canvas.** The GUI passes `decode_limits` through the render funnel, so an over-budget image is drawn from a reduced decode and counted (G359); the row above carries the detail. Not driven in the GUI. |
 | **Glyph raster mode (fast / exact)** — `GlyphRaster { Fast, Exact }`, Fast is the default (engine decision 238) | **shipped — `pdfcer_render::GlyphRaster`, through `RenderOptions::with_glyph_raster`.** The screen keeps the default Fast (the engine's figure for a page turn, 92 ms to 27 ms, is its measurement, not ours). Image export (`pdfcer_gui_export` `image.rs`), every print render (`pdfcer_gui_printdialog` `print/commit.rs`; test `a_print_leaves_out_the_layers_hidden_on_screen`) and the OCR input raster (`pdfcer_gui_ocr` `ocr/raster.rs`) ask for `GlyphRaster::Exact`, byte-identical to v0.205.0. No operator control: the mode follows where the pixels go, and a switch would let a print come out Fast. The GPU card's `record_page` call keeps Fast (see *Engine arrivals at v0.206.0*). Engine note X190 (`note_X190_glyph_raster_fast_default.md`), consumed. |
 | **A page past its work limits is finished at reduced quality, not cut short** — a repeated identical paint is checked once … | **shipped — the notes dialog and the ink report.** `Diagnostics::content_approximated` is worded by `pdfcer_gui_shelldialogs::text::status::ink_content_approximated`, keyed `"content_approximated"` in `pdfcer_gui_shelldialogs::notes::ink`; unit test `roughly_drawn_content_is_reported_in_words` (before this pin the count was disclosed under its raw key by the unworded fallback). Not driven: no ui-verify check draws a page past the ceiling. |
 | **Soft-mask backdrop colour in the group's colour space** — a luminosity mask's `/BC` read in the group's `/CS` | **shipped — every page view.** A render fix; the canvas draws through `pdfcer_render`, so no control is owed. |
@@ -1126,13 +1127,19 @@ authoring is not among them: `EditSession::add_text_annotation` with
 - **G259** — shadows move as the eye moves (O368). In `LightFrame::Camera` the caster is a camera-frame light, so a shadow keeps its place on the screen and swings round the model. In `LightFrame::World` Table 310's directions are model axes, so a Z-up model casts no floor shadow, and `Caster::choose` still prefers the light on the viewer's side. Asked for a shadow light fixed in model space, chosen from the model's up axis, apart from `light_frame`. Answered at v0.118.0 by `ShadowLight::Sun` and consumed by `pdfcer_gui_3d::model3d::effects`. Its `UpAxis` is unsigned, so a negative Up puts the sun beneath the model: G260.
 - **G268** — SHIPPED in v0.129.0: `Projection::Fisheye { fov, mapping }` with `FisheyeMapping::Equidistant` and `::Stereographic`, drawn on the CPU and through `FrameLens` on the GPU (O391). The blend asked for Auto (item 6) did not come: Auto switches at an angle. Verdict on its modules: `pdfcer_3d::lens` and `pdfcer_3d::gpu_lens` are **consumed** — the GPU picture draws a fisheye as `FrameLens` faces resampled through the lens shaders (`gpu_lens`); `pdfcer_3d::projection` and `pdfcer_3d::render_error` are where `Projection` and `RenderError` now live, re-exported at the crate root the shell already names, so nothing new to wire.
 
+## Engine arrivals at v0.208.0 — not verdict rows
+
+Consumed at this pin: G358 (`CjkFaces` attached to every render), G359 (`Diagnostics::images_reduced` and `largest_reduction` in the render notes), X193 (a shared name-tree key is refused in the engine's sentence) and the engine's opacity outcome (Passes 984 and 989: `Diagnostics::annotations_opacity_not_applied`, `AnnotOpacityChange::appearance`). X192 is engine-internal: nothing to wire. X194 (Ctrl+V with an attachment held) was fixed in the GUI. Asked: G360 (widget opacity is never drawn into its appearance; open). Each has a `done_*_CONSUMED.md` in the channel except G360.
+
+- **Not wired** — `AnnotationOpacity::OverAppearanceStream`: it departs from the standard and awaits an operator decision (`GUI_ROADMAP.md`, open questions).
+
 ## Engine arrivals at v0.207.0 — not verdict rows
 
-Consumed at this pin: G356 (acknowledgement) and G357 (the Arena adapter replies), each with a `done_*_CONSUMED.md`; `pdfcer_gui_docprops::keyless` (keyless open and save notes) and `Diagnostics::glyphs_missing_from_substitute`. Asked: G358 (CJK face discovery lives in the CLI) and G359 (reduced image decodes have no count); the engine scoped them as Passes 990 and 991 and has not yet shipped either. Verdict rows: the 22 added at this pin.
+Consumed at this pin: G356 (acknowledgement) and G357 (the Arena adapter replies), each with a `done_*_CONSUMED.md`; `pdfcer_gui_docprops::keyless` (keyless open and save notes) and `Diagnostics::glyphs_missing_from_substitute`. G358 and G359 were asked here and are consumed at v0.208.0. Verdict rows: the 22 added at this pin.
 
 - **Facades deleted** — `pdfcer_core::vector`, `::pageops` and `::formclip` are gone at the tag; the shell used 0 of the 383 paths. `pdfcer_core::edit::region` is still private, so `extract_region` stays on `pdfcer_region`.
-- **Not wired, each a row above** — multi-page render (Cargo feature `parallel`, under *Fonts & rendering*); tolerant page-tree reading (*Damaged structure is read tolerantly and disclosed*); reduced-resolution image draws, drawn but not counted (G359); non-embedded CJK faces (G358, blocked). Supplying the password later to a keyless open has no surface: the existing `file.unlock` appears only when edit rights are withheld, and the engine's own rows for keyless open and save are under *shipped*.
-- **Channel replies not yet in a tag** — X192 and X193 (attachment clip with indirect `/DecodeParms`; copy and cut refusing a shared name-tree key) are the crates consumer's requests, answered on engine `main` after `v0.207.0`. They are not in this pin and are not ours to consume. The shell's attachment clip verbs already pass the name-tree key (`AttachmentKind::DocumentLevel::tree_key`), the key X193 makes the contract.
+- **Not wired, each a row above** — multi-page render (Cargo feature `parallel`, under *Fonts & rendering*); tolerant page-tree reading (*Damaged structure is read tolerantly and disclosed*); Supplying the password later to a keyless open has no surface: the existing `file.unlock` appears only when edit rights are withheld, and the engine's own rows for keyless open and save are under *shipped*.
+- **Channel replies after the tag** — X192 and X193 were answered on engine `main` after `v0.207.0` and are in the next pin.
 
 ## Engine arrivals at v0.206.0 — not verdict rows
 

@@ -416,15 +416,15 @@ multi-megabyte pixmap across a pipe per render.
 
 ---
 
-## Reached at engine v0.207.0 and not wired
+## Reached at engine v0.208.0 and not wired
 
 None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order of reach:
 
 1. **Supplying the password to a file that opened keyless** — shell side. `file.unlock` appears only when edit rights are withheld, so a file whose password protects only its attachments has no way to be unlocked after opening.
-2. **A count of reduced-resolution image draws** — waits on G359.
-3. **Non-embedded CJK text through a system or supplied face** — waits on G358; the face search is in the engine's CLI only and is not copied here.
-4. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
-5. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
+2. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
+3. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
+
+4. **A form field's opacity drawn into its appearance** — waits on G360; until then the Properties opacity row changes a saved value with no visible effect and the status line says so.
 
 ## Explicitly not on this roadmap
 
@@ -444,6 +444,8 @@ Named so the omissions read as decisions rather than oversights.
 ## Open questions
 
 Each needs an operator ruling. Each names what it blocks.
+
+**Should a reader-visible annotation opacity be painted over its appearance stream?** The engine offers `AnnotationOpacity::OverAppearanceStream`, which applies an annotation's `/CA` over the appearance stream. It departs from the standard: a reader that follows the standard ignores `/CA` there, so the page would look different in pdfcer than in that reader. The screen keeps the standard behaviour and the render notes say when an opacity is not applied. *Blocks:* a Settings control for `RenderOptions::annotation_opacity`, nothing else.
 
 **Do you want "forget a trusted site" and "forget the 3D trust setting" in the trust settings?** `Trust::forget_site` and `Trust::forget_3d` were deleted as uncalled when prefs was crated, so no surface reached them. If you want either, it is new work (a Settings control plus the verb); it blocks nothing now.
 
