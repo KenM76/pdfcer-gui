@@ -18,9 +18,8 @@ use egui::Color32;
 use pdfcer_core::text_edit::{BlockEditLine, TextEditPreview};
 use pdfcer_gui_foundation::pagespace::{PagePt, page_pt, page_vec};
 use pdfcer_model::page_tree::Rect;
-use pdfcer_render::tiny_skia::Path;
 
-use super::shaped::{Shaped, colour, ink_of};
+use super::shaped::{GlyphOutline, Shaped, colour, ink_of, outlines_of};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 
@@ -28,7 +27,7 @@ use pdfcer_gui_base::settings::SettingsExt;
 struct Glyph {
     ch: Option<char>,
     matrix: [f64; 6],
-    path: Option<Path>,
+    outline: Option<GlyphOutline>,
     ink: Color32,
     /// The index into `BlockEditPreview::lines` whose baseline it sits on.
     line: usize,
@@ -110,19 +109,16 @@ pub(super) fn shape(
     let fonts = &doc.settings.render_options().fonts;
     let mut glyphs = Vec::new();
     for run in &runs {
-        let outlines = pdfcer_render::edit_preview::preview_outlines(&view, run, fonts);
-        if outlines.skipped.is_some() {
-            return Err(PreviewFallback::NoOutlines);
-        }
-        if outlines.glyphs.len() != run.glyphs.len() {
+        let outlines = outlines_of(&view, run, fonts)?;
+        if outlines.len() != run.glyphs.len() {
             return Err(PreviewFallback::Unpaired);
         }
         let ink = colour(ink_of(run).0);
-        for (g, path) in run.glyphs.iter().zip(outlines.glyphs) {
+        for (g, outline) in run.glyphs.iter().zip(outlines) {
             glyphs.push(Glyph {
                 ch: g.ch,
                 matrix: g.matrix,
-                path,
+                outline,
                 ink,
                 line: line_of(&lines, g.matrix[5]),
             });
@@ -142,7 +138,7 @@ pub(super) fn shape(
     // Sorted into reading order, so not paired with `text`: only a code that
     // reads back as nothing is counted here.
     let unread = glyphs.iter().filter(|g| g.ch.is_none()).count();
-    let (inks, outlines) = glyphs.into_iter().map(|g| (g.ink, g.path)).unzip();
+    let (inks, outlines) = glyphs.into_iter().map(|g| (g.ink, g.outline)).unzip();
     Ok(Shaped {
         outlines,
         stops,
@@ -231,7 +227,7 @@ mod tests {
         Glyph {
             ch: Some(ch),
             matrix: [10.0, 0.0, 0.0, 10.0, x, y],
-            path: None,
+            outline: None,
             ink: Color32::BLACK, // NOT A THEME COLOUR: a test glyph; stops ignore ink
             line,
         }

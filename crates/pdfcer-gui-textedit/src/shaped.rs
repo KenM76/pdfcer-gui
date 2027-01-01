@@ -3,8 +3,8 @@
 //!
 //! [`refresh`] runs once a frame after actions apply and asks the engine's
 //! layout (`EditSession::edit_text_preview`) for the draft. It caches, per draft text, the replacement's glyph outlines
-//! (`pdfcer_render::edit_preview::preview_outlines`) and caret stops, all in
-//! page space. [`paint`] draws them over the run. [`read`] returning `None`
+//! (`pdfcer_render::edit_preview::preview_outlines_at_origin`), each with its
+//! page-space origin, and caret stops in page space. [`paint`] draws them over the run. [`read`] returning `None`
 //! means the caller draws the shell-font editor box instead; that happens when
 //! the draft is not on an existing run, the engine would refuse the edit, the
 //! font has no outlines (Type 3, unsupported machinery), or glyphs and
@@ -84,10 +84,17 @@ impl Key {
     }
 }
 
+/// One drawn glyph: its outline about its own origin, in page units, and that
+/// origin on the page.
+pub(crate) struct GlyphOutline {
+    pub(super) path: Path,
+    pub(super) at: PagePt,
+}
+
 /// The engine's layout of a draft. Page space throughout.
 pub struct Shaped {
     /// One outline per glyph drawn; `None` for a blank.
-    pub(super) outlines: Vec<Option<Path>>,
+    pub(super) outlines: Vec<Option<GlyphOutline>>,
     /// The caret positions: before each character, then after the last.
     pub(super) stops: Vec<PagePt>,
     /// One em along the run's own vertical.
@@ -292,7 +299,28 @@ fn shape_any(
     }
 }
 
-#[allow(clippy::cast_possible_truncation)]
+/// The outline of each of `preview`'s glyphs, in order, `None` for a blank;
+/// `NoOutlines` when its font yields none.
+pub(super) fn outlines_of(
+    view: &pdfcer_model::view::DocumentView<'_>,
+    preview: &TextEditPreview,
+    fonts: &pdfcer_render::font::FontEnvironment,
+) -> Result<Vec<Option<GlyphOutline>>, PreviewFallback> {
+    let laid = pdfcer_render::edit_preview::preview_outlines_at_origin(view, preview, fonts);
+    if laid.skipped.is_some() {
+        return Err(PreviewFallback::NoOutlines);
+    }
+    let placed = laid.glyphs.into_iter().zip(&preview.glyphs);
+    Ok(placed
+        .map(|(path, g)| {
+            path.map(|path| GlyphOutline {
+                path,
+                at: page_pt(g.matrix[4], g.matrix[5]),
+            })
+        })
+        .collect())
+}
+
 pub(super) fn shape(
     doc: &OpenDoc,
     preview: &TextEditPreview,
@@ -303,14 +331,11 @@ pub(super) fn shape(
         return Err(PreviewFallback::Unpaired);
     }
     let (ink, invisible) = ink_of(preview);
-    let outlines = pdfcer_render::edit_preview::preview_outlines(
+    let outlines = outlines_of(
         &doc.session.view(),
         preview,
         &doc.settings.render_options().fonts,
-    );
-    if outlines.skipped.is_some() {
-        return Err(PreviewFallback::NoOutlines);
-    }
+    )?;
     let origin = |m: &[f64; 6]| page_pt(m[4], m[5]);
     let mut stops: Vec<PagePt> = preview.glyphs.iter().map(|g| origin(&g.matrix)).collect();
     let last = preview
@@ -337,7 +362,7 @@ pub(super) fn shape(
         .filter(|(g, c)| !g.fallback && g.ch != Some(*c))
         .count();
     Ok(Shaped {
-        outlines: outlines.glyphs,
+        outlines,
         stops,
         up: page_vec(last[2], last[3]),
         ink: colour(ink),
@@ -540,7 +565,7 @@ fn ink_texture(
         };
         path.as_ref().map(|p| (p, ink))
     });
-    let image = fill_paths(inked, m, body, ppp)?;
+    let image = fill_glyphs(inked, m, body, ppp)?;
     let [w, h] = image.size;
     pdfcer_gui_base::pressure::record_other(
         ctx,
@@ -553,11 +578,14 @@ fn ink_texture(
     Some(texture)
 }
 
-/// `paths` (page space), each filled in its colour, through `m` into an image
-/// of the screen rectangle `body` at `ppp` pixels per point.
+/// `glyphs`, each filled in its colour, through the page-to-screen affine `m`
+/// into an image of the screen rectangle `body` at `ppp` pixels per point.
+///
+/// Each origin is carried to the image in `f64`, so a glyph far across a large
+/// page lands within a small fraction of a pixel at any zoom.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-pub(crate) fn fill_paths<'a>(
-    paths: impl IntoIterator<Item = (&'a Path, Color32)>,
+pub(crate) fn fill_glyphs<'a>(
+    glyphs: impl IntoIterator<Item = (&'a GlyphOutline, Color32)>,
     m: &[f64; 6],
     body: egui::Rect,
     ppp: f32,
@@ -568,24 +596,59 @@ pub(crate) fn fill_paths<'a>(
     );
     let mut pixmap = tiny_skia::Pixmap::new(w, h)?;
     let scale = f64::from(ppp);
-    let to_pixels = tiny_skia::Transform::from_row(
-        (m[0] * scale) as f32,
-        (m[1] * scale) as f32,
-        (m[2] * scale) as f32,
-        (m[3] * scale) as f32,
-        ((m[4] - f64::from(body.min.x)) * scale) as f32,
-        ((m[5] - f64::from(body.min.y)) * scale) as f32,
-    );
+    let to_pixels = |at: PagePt| {
+        let x = m[0] * at.x + m[2] * at.y + m[4] - f64::from(body.min.x);
+        let y = m[1] * at.x + m[3] * at.y + m[5] - f64::from(body.min.y);
+        tiny_skia::Transform::from_row(
+            (m[0] * scale) as f32,
+            (m[1] * scale) as f32,
+            (m[2] * scale) as f32,
+            (m[3] * scale) as f32,
+            (x * scale) as f32,
+            (y * scale) as f32,
+        )
+    };
     let mut paint = tiny_skia::Paint {
         anti_alias: true,
         ..Default::default()
     };
-    for (path, colour) in paths {
+    for (glyph, colour) in glyphs {
         paint.set_color_rgba8(colour.r(), colour.g(), colour.b(), 255);
-        pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, to_pixels, None);
+        pixmap.fill_path(
+            &glyph.path,
+            &paint,
+            tiny_skia::FillRule::Winding,
+            to_pixels(glyph.at),
+            None,
+        );
     }
     Some(egui::ColorImage::from_rgba_premultiplied(
         [w as usize, h as usize],
         pixmap.data(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// At 20,000 pixels per point a glyph placed half a pixel along
+    /// covers half of each edge pixel; rounded to `f32` it covers the first one whole.
+    #[test]
+    fn a_glyph_lands_where_f64_puts_it_at_deep_zoom() {
+        const ZOOM: f64 = 20_000.0;
+        let side = (20.0 / ZOOM) as f32;
+        let rect = tiny_skia::Rect::from_xywh(0.0, 0.0, side, side).expect("a square");
+        let glyph = GlyphOutline {
+            path: tiny_skia::PathBuilder::from_rect(rect),
+            at: page_pt(600.0 + 0.5 / ZOOM, 0.0),
+        };
+        let m = [ZOOM, 0.0, 0.0, ZOOM, -600.0 * ZOOM, 0.0];
+        let body = egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(30.0, 20.0));
+        // NOT A THEME COLOUR: a test glyph's ink.
+        let image = fill_glyphs([(&glyph, Color32::BLACK)], &m, body, 1.0).expect("a raster");
+        let alpha = |x: usize| f32::from(image.pixels[10 * 30 + x].a()) / 255.0;
+        assert!((alpha(0) - 0.5).abs() < 0.02, "left edge {}", alpha(0));
+        assert!((alpha(20) - 0.5).abs() < 0.02, "right edge {}", alpha(20));
+    }
 }

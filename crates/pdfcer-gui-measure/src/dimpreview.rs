@@ -28,6 +28,7 @@
 use egui::{Color32, Pos2, Rect};
 use pdfcer_dimension::{DimensionId, DimensionKind, DimensionPreview, GroupId};
 use pdfcer_gui_foundation::pagespace::{page_pt, page_vec};
+use pdfcer_render::gstate::Mat64;
 use pdfcer_render::tiny_skia;
 
 use pdfcer_gui_base::canvasmapping::PageMapping;
@@ -117,7 +118,7 @@ pub struct Patch {
     /// Pixmap height, device pixels.
     pub h: u32,
     /// Page user space to pixmap pixels.
-    pub to_pixels: tiny_skia::Transform,
+    pub to_pixels: Mat64,
     /// The pixels, transparent.
     pub pixmap: tiny_skia::Pixmap,
 }
@@ -168,13 +169,13 @@ pub fn patch(
     );
     let pixmap = tiny_skia::Pixmap::new(w, h)?;
     let scale = f64::from(ppp);
-    let to_pixels = tiny_skia::Transform::from_row(
-        (m[0] * scale) as f32,
-        (m[1] * scale) as f32,
-        (m[2] * scale) as f32,
-        (m[3] * scale) as f32,
-        ((m[4] - f64::from(body.min.x)) * scale) as f32,
-        ((m[5] - f64::from(body.min.y)) * scale) as f32,
+    let to_pixels = Mat64::from_row(
+        m[0] * scale,
+        m[1] * scale,
+        m[2] * scale,
+        m[3] * scale,
+        (m[4] - f64::from(body.min.x)) * scale,
+        (m[5] - f64::from(body.min.y)) * scale,
     );
     Some(Patch {
         body,
@@ -214,7 +215,7 @@ pub fn paint(
     else {
         return false;
     };
-    let diagnostics = pdfcer_render::edit_preview::paint_dimension_preview(
+    let diagnostics = pdfcer_render::edit_preview::paint_dimension_preview64(
         &doc.session.view(),
         preview,
         &doc.settings.render_options(),
@@ -427,5 +428,25 @@ mod tests {
             let off = shown.distance(p);
             assert!(off < 0.02, "{p:?} is drawn {off:.3} px away");
         }
+    }
+
+    /// A page point a tenth of a pixel along is a tenth of a pixel along in
+    /// the patch, at 20,000 pixels per point and 600 points across.
+    #[test]
+    fn the_patch_maps_a_page_point_exactly_at_deep_zoom() {
+        const ZOOM: f64 = 20_000.0;
+        let m = [ZOOM, 0.0, 0.0, -ZOOM, -600.0 * ZOOM, 700.0 * ZOOM];
+        let r = pdfcer_model::page_tree::Rect {
+            llx: 600.0,
+            lly: 699.99,
+            urx: 600.01,
+            ury: 700.0,
+        };
+        let clip = Rect::from_min_size(Pos2::ZERO, egui::vec2(300.0, 300.0));
+        let p = patch(&egui::Context::default(), m, r, clip).expect("on screen");
+        let (x0, y0) = p.to_pixels.map(600.0, 700.0);
+        let (x1, y1) = p.to_pixels.map(600.0 + 0.1 / ZOOM, 700.0 - 0.1 / ZOOM);
+        assert!((x1 - x0 - 0.1).abs() < 1e-4, "{}", x1 - x0);
+        assert!((y1 - y0 - 0.1).abs() < 1e-4, "{}", y1 - y0);
     }
 }

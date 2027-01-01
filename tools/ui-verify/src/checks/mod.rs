@@ -83,8 +83,8 @@ pub use ui_verify_navigation::checks::{
     attach_file, attach_sound, attachment_clip, attachments, block_nav, bookmark_add,
     bookmark_clipboard, bookmark_dest, bookmark_edit, bookmark_move, filelink_prompt,
     insert_outline, layer_assign, layer_authoring, layer_combine, layer_folders, layer_hiding,
-    layers_membership, layers_search, link_follow, link_named, link_quads, links, media_clip,
-    point_destination, structure_round_trip, table_nav, tagged_underline, tags_pick,
+    layer_refused, layers_membership, layers_search, link_follow, link_named, link_quads, links,
+    media_clip, point_destination, structure_round_trip, table_nav, tagged_underline, tags_pick,
     weblink_prompt,
 };
 /// The pages family's checks, from `ui-verify-pages`, where the roster names them.

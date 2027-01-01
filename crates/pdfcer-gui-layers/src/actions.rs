@@ -4,7 +4,7 @@
 //! funnel, so it is one undo entry and its sentence reaches the status bar.
 //! A verb that reports `changed: false` wrote nothing and is still `Ok`; the
 //! refusals the operator can act on are worded by
-//! [`crate::text::panels::layeredit::LayerRefusal`]. Every edit and refusal
+//! [`pdfcer_gui_base::text::panels::layeredit::LayerRefusal`]. Every edit and refusal
 //! goes through the app's funnel, handed in as a [`Host`].
 
 use pdfcer_attach::layer_edit::{
@@ -20,7 +20,8 @@ use pdfcer_gui_base::declined::Declined;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 
-use crate::text::panels::layeredit::{self as t, LayerRefusal};
+use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::text::panels::layeredit::LayerRefusal;
 
 pub mod layerassign;
 mod layerorder;
@@ -69,11 +70,11 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
             crate::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
                 format!(
-                    "layer-edited id={}_{} changed={}",
-                    layer.num, layer.generation, out.changed
+                    "layer-edited id={}_{} changed={} view-differs={}",
+                    layer.num, layer.generation, out.changed, out.view_differs
                 )
             });
-            Ok(Vec::new())
+            Ok(said_of_edit(&out))
         }
         LayerAction::Delete { layer, policy } => {
             let name = name_of(session, layer);
@@ -126,6 +127,15 @@ fn run(session: &mut EditSession, action: LayerAction) -> Result<Vec<String>, Ed
     }
 }
 
+/// What the operator is told after a property edit.
+fn said_of_edit(out: &LayerEditOutcome) -> Vec<String> {
+    if out.view_differs {
+        vec![t::view_differs().to_owned()]
+    } else {
+        Vec::new()
+    }
+}
+
 /// The layer's display name, read before the delete takes it away.
 fn name_of(session: &EditSession, layer: ObjId) -> String {
     pdfcer_core::layers::read_layers(&session.view())
@@ -139,23 +149,73 @@ fn name_of(session: &EditSession, layer: ObjId) -> String {
 /// Word the refusals the operator can act on; the rest keep the funnel's
 /// generic sentence and the engine's words on the trace.
 fn word_refusal(host: Host, error: &EditError) {
-    let why = match error {
+    if let Some(why) = refusal_of(error) {
+        refuse(host, why);
+    }
+}
+
+fn refusal_of(error: &EditError) -> Option<LayerRefusal> {
+    Some(match error {
         EditError::EmptyLayerName => LayerRefusal::EmptyName,
         EditError::LayerNotFound { .. } => LayerRefusal::NotFound,
         EditError::LayerInMembership { .. } => LayerRefusal::InMembership,
         EditError::LayerHasWidget { .. } => LayerRefusal::HasWidget,
         EditError::LayerContentNotRewritable { .. } => LayerRefusal::ContentNotRewritable,
         EditError::HiddenLayersNeedPolicy { .. } => LayerRefusal::HiddenNeedChoice,
+        EditError::LayerDataNotEditable { .. } => LayerRefusal::DataNotEditable,
         EditError::NotALayerFolder { .. } => LayerRefusal::NotAFolder,
         EditError::LayerOrderPathNotFound { .. } => LayerRefusal::OrderPathNotFound,
         EditError::LayerOrderInexpressible => LayerRefusal::OrderInexpressible,
         EditError::LayerOrderNotEditable { .. } => LayerRefusal::OrderNotEditable,
-        _ => return,
-    };
-    refuse(host, why);
+        _ => return None,
+    })
 }
 
 /// Tell the status bar a layer verb wrote nothing, and why.
 fn refuse(host: Host, why: LayerRefusal) {
+    crate::diag::trace(|| format!("layer-refused why={why:?}")); // ui-text-exempt: diagnostic trace, never displayed
     (host.edit.decline)(Declined::Layer(why));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn layer_data_an_edit_would_destroy_is_refused_in_words() {
+        let why = refusal_of(&EditError::LayerDataNotEditable {
+            entry: "/D",           // ui-text-exempt: a PDF key
+            reason: "is a stream", // ui-text-exempt: test data
+        });
+        assert_eq!(why, Some(LayerRefusal::DataNotEditable));
+        assert!(LayerRefusal::DataNotEditable.line().contains("nothing was"));
+    }
+
+    #[test]
+    fn a_layer_is_not_added_over_a_configuration_stream() {
+        // ui-text-exempt: a fixture's file name
+        let mut doc =
+            pdfcer_gui_base::opendoc::fixtures::open_local_fixture("layer-config-stream.pdf");
+        let add = LayerAction::Add {
+            name: "Welds".to_owned(), // ui-text-exempt: test data
+        };
+        let refused = run(
+            std::sync::Arc::get_mut(&mut doc.session).expect("one holder"),
+            add,
+        )
+        .expect_err("the edit is refused");
+        assert_eq!(refusal_of(&refused), Some(LayerRefusal::DataNotEditable));
+        assert!(!doc.session.history().can_undo());
+    }
+
+    #[test]
+    fn a_visibility_change_a_viewer_overrides_is_disclosed() {
+        let mut out = LayerEditOutcome {
+            changed: true,
+            view_differs: false,
+        };
+        assert!(said_of_edit(&out).is_empty());
+        out.view_differs = true;
+        assert_eq!(said_of_edit(&out), [t::view_differs()]);
+    }
 }

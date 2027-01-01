@@ -35,6 +35,7 @@ pdfcer-host = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 # pdfcer-render: `machine::lend` completes a `RenderOptions`. Same spec as
 # `pdfcer-gui-base`'s, so cargo unifies them.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
-# pdfcer-settings: `renderlimits` turns the stored render limits into the
-# renderer's.
+
+[dev-dependencies]
+# `renderlimits` holds its keys to the settings store's.
 pdfcer-settings.workspace = true

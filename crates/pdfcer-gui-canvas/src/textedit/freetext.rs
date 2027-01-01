@@ -93,7 +93,7 @@ fn ink(
     let (texture, faults) = if let Some((_, texture, faults)) = cached.filter(|(k, ..)| *k == key) {
         (texture, faults)
     } else {
-        let diagnostics = pdfcer_render::edit_preview::paint_text_annotation_preview(
+        let diagnostics = pdfcer_render::edit_preview::paint_text_annotation_preview64(
             &p.doc.session.view(),
             &preview.authored,
             &p.doc.settings.render_options(),

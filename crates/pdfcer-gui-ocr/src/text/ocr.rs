@@ -531,6 +531,9 @@ pub enum OcrLayerRefusal {
     EditableText,
     /// `OcrLayerError::ImageEncodeFailed`: an erased scan could not be saved.
     ImageNotRewritten,
+    /// `EditError::LayerDataNotEditable`: the layer that would hold the text
+    /// cannot be added to this document.
+    LayerListNotEditable,
 }
 
 impl OcrLayerRefusal {
@@ -554,6 +557,9 @@ impl OcrLayerRefusal {
             }
             Self::ImageNotRewritten => {
                 "A scanned image could not be saved again after its words were taken out, so nothing was written."
+            }
+            Self::LayerListNotEditable => {
+                "Recognised text goes on a layer of its own, and this document stores its layer settings in a way pdfcer cannot change without damaging them. Nothing was added."
             }
         }
     }
@@ -604,6 +610,7 @@ mod tests {
             OcrLayerRefusal::NoneFound.line().to_owned(),
             OcrLayerRefusal::EditableText.line().to_owned(),
             OcrLayerRefusal::ImageNotRewritten.line().to_owned(),
+            OcrLayerRefusal::LayerListNotEditable.line().to_owned(),
             editable_left(2),
         ];
         for line in &prose {

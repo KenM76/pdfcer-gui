@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: 92a14605555cb2dbd15e4ddbc630353b80ba13dd
+# baseline: f84f849f1f65d1b97c5ee82114057b698f287c38
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-edit-error pdfcer-encrypt pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-metadata pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-pageops pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-region pdfcer-session pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-text-edit pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 17762
+# items: 17791
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_modelfile::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -274,6 +274,7 @@ exempt pdfcer-model field pdfcer_model::crypto::standard::EncryptionConfig::embe
 exempt pdfcer-model field pdfcer_model::xref::LoadedXref::shifted_subsections -- the loader's count behind `LoadAnomaly::XrefRenumbered`, which the damage list words with its own count.
 exempt pdfcer-model fn pdfcer_model::optional_content::oc_object_is_hidden -- the renderer's reading of an `/OC` value written in place; the shell asks for layers through `pdfcer_core::layers` and evaluates none itself.
 exempt pdfcer-model method pdfcer_model::content::chunked::ContentChunks::from_graph -- a content-stream constructor for the interpreter; the shell reads no content stream in chunks.
+exempt pdfcer-model method pdfcer_model::content::chunked::ContentChunks::with_decode_floor -- the page walkers inside the engine lower their own decode floor with it; this shell never builds a ContentChunks.
 exempt pdfcer-model method pdfcer_model::graph::ObjectGraph::unreadable_in_chain -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
 exempt pdfcer-model method pdfcer_model::graph::ObjectGraph::unreadable_object -- X189/X190 plumbing behind `scan_stored_password_values`: what it cannot read it counts in `PasswordValueScan::unreadable_revisions`, which Security and Remove old passwords already word, so the shell has nothing else to call.
 exempt pdfcer-model method pdfcer_model::objstm::ObjectStream::object_at_with -- an object-stream lookup with a parse option, used by the engine's recovery; the shell never parses an object stream.
@@ -356,6 +357,7 @@ exempt pdfcer-render field pdfcer_render::font::RenderPolicy::image_edges -- the
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::limits -- the interpreter's borrowed copy of `RenderOptions::render_limits`; a caller sets the option, never the policy.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::omit_annotations -- the interpreter's derived mirror of RenderOptions::omit_annotations, which this shell sets through `with_omit_annotations` in `canvas::dimpreview::underlay`; it constructs no RenderPolicy. Per field, as for stroke_display.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::stroke_display -- RenderPolicy is the interpreter's INTERNAL derived bundle, not a shell-facing type: every one of its fields' own doc comments reads "See RenderOptions::<the same name>", and the engine builds a RenderPolicy from the RenderOptions a caller hands it. This shell sets RenderOptions::stroke_display (View > Display > Line weights, O137) and constructs no RenderPolicy anywhere in the workspace. Exempted PER FIELD rather than wildcarded for the whole type, deliberately: every future RenderPolicy field mirrors a RenderOptions field this shell probably DOES want, so each one should cost one line and one look.
+exempt pdfcer-render field pdfcer_render::font::RenderPolicy::sub_pixel_fill -- the engine's resolved copy of RenderOptions::sub_pixel_fill; a shell sets the option and never builds a policy.
 exempt pdfcer-render field pdfcer_render::font::RenderPolicy::text_stroke_width -- the interpreter's borrowed copy of `RenderOptions::text_stroke_width`; a caller sets the option, never the policy.
 exempt pdfcer-render field pdfcer_render::gouraud::ShadingSource::blend -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
 exempt pdfcer-render field pdfcer_render::gouraud::ShadingSource::overprint -- a field of the rasterizer's internal shading description; this shell builds no shading and sees the result only as rendered pixels.
@@ -404,6 +406,8 @@ exempt pdfcer-settings module pdfcer_settings::report -- relocated whole in the 
 exempt pdfcer-settings module pdfcer_settings::store -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-settings module pdfcer_settings::write -- relocated whole in the engine's file regrouping between v0.200.0 and v0.203.0: every item arrived leaf-for-leaf from a path removed in the same pin move and was reviewed there, and the shell names them through the crate's unchanged re-exports.
 exempt pdfcer-sign module pdfcer_sign::signing_read -- a Pass 946 facade handle: its verbs were `EditSession` methods in `pdfcer_core::edit` at v0.200.0 and now hang off this handle; every call in this shell moved to `session.<handle>().<verb>` in the v0.203.0 pin, and clippy's -D warnings refuses the deprecated forwarders.
+exempt pdfcer-text field pdfcer_text::text_extract::GlyphProvenance::ctm64 -- the f64 twin of a provenance matrix; the shell reads glyph places from ExtractedGlyph::precise, already in page space.
+exempt pdfcer-text field pdfcer_text::text_extract::GlyphProvenance::text_matrix64 -- the f64 twin of a provenance matrix; the shell reads glyph places from ExtractedGlyph::precise, already in page space.
 exempt pdfcer-vector fn pdfcer_vector::verbs::bake_appearances::bake_missing_appearances_opaque -- the opaque bake the engine's PDF/A conversion calls (`pdfcer-pdfa-convert` steps); the shell reaches it only through that conversion.
 exempt pdfcer-vector method pdfcer_vector::verbs::host::ObjectHost::page_generation -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
 exempt pdfcer-vector method pdfcer_vector::verbs::objects_handle::ObjectsHost::paste_on_layer -- a host-trait method `pdfcer_core::edit::EditSession` implements so a feature crate can reach the session; engine plumbing between its own crates, which this shell never implements or calls.
@@ -2694,6 +2698,7 @@ pdfcer-edit-error variant pdfcer_edit_error::EditError::InvalidTolerance
 pdfcer-edit-error variant pdfcer_edit_error::EditError::InvertedPageRange
 pdfcer-edit-error variant pdfcer_edit_error::EditError::LanguageTagMalformed
 pdfcer-edit-error variant pdfcer_edit_error::EditError::LayerContentNotRewritable
+pdfcer-edit-error variant pdfcer_edit_error::EditError::LayerDataNotEditable
 pdfcer-edit-error variant pdfcer_edit_error::EditError::LayerHasWidget
 pdfcer-edit-error variant pdfcer_edit_error::EditError::LayerInMembership
 pdfcer-edit-error variant pdfcer_edit_error::EditError::LayerNotFound
@@ -11401,6 +11406,7 @@ pdfcer-render enum pdfcer_render::display_list::BandBlocker
 pdfcer-render enum pdfcer_render::display_list::Op
 pdfcer-render enum pdfcer_render::display_list::PoisonReason
 pdfcer-render enum pdfcer_render::edit_preview::OutlineSkip
+pdfcer-render enum pdfcer_render::edit_preview::OutlineSpace
 pdfcer-render enum pdfcer_render::export::ExportError
 pdfcer-render enum pdfcer_render::export_sites::SiteCause
 pdfcer-render enum pdfcer_render::font::EmbedMatch
@@ -11490,6 +11496,7 @@ pdfcer-render field pdfcer_render::display_list::TextRunInfo::glyphs
 pdfcer-render field pdfcer_render::edit_preview::PreviewOutlines::glyphs
 pdfcer-render field pdfcer_render::edit_preview::PreviewOutlines::skipped
 pdfcer-render field pdfcer_render::edit_preview::PreviewOutlines::source
+pdfcer-render field pdfcer_render::edit_preview::PreviewOutlines::space
 pdfcer-render field pdfcer_render::export::JpegOptions::background
 pdfcer-render field pdfcer_render::export::JpegOptions::dpi
 pdfcer-render field pdfcer_render::export::JpegOptions::quality
@@ -11544,6 +11551,7 @@ pdfcer-render field pdfcer_render::font::RenderOptions::render_limits
 pdfcer-render field pdfcer_render::font::RenderOptions::separation_preview
 pdfcer-render field pdfcer_render::font::RenderOptions::spot_colorant_device_model
 pdfcer-render field pdfcer_render::font::RenderOptions::stroke_display
+pdfcer-render field pdfcer_render::font::RenderOptions::sub_pixel_fill
 pdfcer-render field pdfcer_render::font::RenderOptions::subpixel_culling
 pdfcer-render field pdfcer_render::font::RenderOptions::text_stroke_width
 pdfcer-render field pdfcer_render::font::RenderOptions::view_magnification
@@ -11743,6 +11751,7 @@ pdfcer-render field pdfcer_render::interpret::Diagnostics::jpx_smask_in_data_pre
 pdfcer-render field pdfcer_render::interpret::Diagnostics::jxl_nonstandard_images
 pdfcer-render field pdfcer_render::interpret::Diagnostics::largest_over_limit
 pdfcer-render field pdfcer_render::interpret::Diagnostics::largest_reduction
+pdfcer-render field pdfcer_render::interpret::Diagnostics::limits_reached
 pdfcer-render field pdfcer_render::interpret::Diagnostics::lzw_framing_anomalies
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_applied
 pdfcer-render field pdfcer_render::interpret::Diagnostics::mask_refused
@@ -11879,6 +11888,7 @@ pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::by_type
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::encountered
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::function_arity_mismatch
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::function_unloadable
+pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::limits_reached
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::mesh_records
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::mesh_truncated
 pdfcer-render field pdfcer_render::shading::ShadingDiagnostics::mesh_unusable
@@ -12002,8 +12012,11 @@ pdfcer-render fn pdfcer_render::display_list::record_page_for_export
 pdfcer-render fn pdfcer_render::display_list::record_page_for_plates
 pdfcer-render fn pdfcer_render::display_list::replay_ops
 pdfcer-render fn pdfcer_render::edit_preview::paint_dimension_preview
+pdfcer-render fn pdfcer_render::edit_preview::paint_dimension_preview64
 pdfcer-render fn pdfcer_render::edit_preview::paint_text_annotation_preview
+pdfcer-render fn pdfcer_render::edit_preview::paint_text_annotation_preview64
 pdfcer-render fn pdfcer_render::edit_preview::preview_outlines
+pdfcer-render fn pdfcer_render::edit_preview::preview_outlines_at_origin
 pdfcer-render fn pdfcer_render::export::encode_jpeg
 pdfcer-render fn pdfcer_render::export::encode_png
 pdfcer-render fn pdfcer_render::export::flatten_over
@@ -12048,6 +12061,7 @@ pdfcer-render fn pdfcer_render::overprint::names_a_spot_colorant
 pdfcer-render fn pdfcer_render::overprint::names_process_channel
 pdfcer-render fn pdfcer_render::overprint::names_unplatable_spot
 pdfcer-render fn pdfcer_render::page_overprint::page_overprint
+pdfcer-render fn pdfcer_render::page_pool::recycle_page_image
 pdfcer-render fn pdfcer_render::parallel::in_order
 pdfcer-render fn pdfcer_render::parallel::on_worker_thread
 pdfcer-render fn pdfcer_render::parallel::render_pages
@@ -12174,6 +12188,7 @@ pdfcer-render method pdfcer_render::font::RenderOptions::with_preserve_calibrate
 pdfcer-render method pdfcer_render::font::RenderOptions::with_print_intent
 pdfcer-render method pdfcer_render::font::RenderOptions::with_separation_preview
 pdfcer-render method pdfcer_render::font::RenderOptions::with_spot_colorant_device_model
+pdfcer-render method pdfcer_render::font::RenderOptions::with_sub_pixel_fill
 pdfcer-render method pdfcer_render::font::RenderOptions::with_view_magnification
 pdfcer-render method pdfcer_render::font::RenderOptions::with_widget_state
 pdfcer-render method pdfcer_render::font::RenderOptions::with_widgets_without_ap
@@ -12242,11 +12257,16 @@ pdfcer-render method pdfcer_render::image::IccContext::bridges_for
 pdfcer-render method pdfcer_render::image::IccContext::unmanaged
 pdfcer-render method pdfcer_render::image::MaskApplied::key
 pdfcer-render method pdfcer_render::interpret::BlendSpaceFrom::token
+pdfcer-render method pdfcer_render::interpret::limit_notes::Diagnostics::all_limits_reached
 pdfcer-render method pdfcer_render::invisible_text::InvisibleTextPaint::new
 pdfcer-render method pdfcer_render::invisible_text::InvisibleTextPaint::with_only
 pdfcer-render method pdfcer_render::layer_state::LayerVisibility::hidden_count
 pdfcer-render method pdfcer_render::layer_state::LayerVisibility::hiding
 pdfcer-render method pdfcer_render::layer_state::LayerVisibility::is_hidden
+pdfcer-render method pdfcer_render::limits_reached::LimitsReached::contains
+pdfcer-render method pdfcer_render::limits_reached::LimitsReached::insert
+pdfcer-render method pdfcer_render::limits_reached::LimitsReached::is_empty
+pdfcer-render method pdfcer_render::limits_reached::LimitsReached::names
 pdfcer-render method pdfcer_render::mask::AlphaPlane::at
 pdfcer-render method pdfcer_render::mask::AlphaPlane::dimensions
 pdfcer-render method pdfcer_render::mask::AlphaPlane::from_bytes
@@ -12274,6 +12294,7 @@ pdfcer-render method pdfcer_render::render_limits::RenderLimits::get
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::is_default
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::is_off
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::off
+pdfcer-render method pdfcer_render::render_limits::RenderLimits::resolve
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::set
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::with_max_coverage
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::with_max_function_work
@@ -12412,6 +12433,7 @@ pdfcer-render struct pdfcer_render::interpret::Diagnostics
 pdfcer-render struct pdfcer_render::interpret::TracedPath
 pdfcer-render struct pdfcer_render::invisible_text::InvisibleTextPaint
 pdfcer-render struct pdfcer_render::layer_state::LayerVisibility
+pdfcer-render struct pdfcer_render::limits_reached::LimitsReached
 pdfcer-render struct pdfcer_render::mask::AlphaPlane
 pdfcer-render struct pdfcer_render::mask::ColourKey
 pdfcer-render struct pdfcer_render::mask::SoftMask
@@ -12506,6 +12528,8 @@ pdfcer-render variant pdfcer_render::display_list::PoisonReason::TooLarge
 pdfcer-render variant pdfcer_render::edit_preview::OutlineSkip::ProgramUnreadable
 pdfcer-render variant pdfcer_render::edit_preview::OutlineSkip::Type3
 pdfcer-render variant pdfcer_render::edit_preview::OutlineSkip::Unsupported
+pdfcer-render variant pdfcer_render::edit_preview::OutlineSpace::GlyphOrigin
+pdfcer-render variant pdfcer_render::edit_preview::OutlineSpace::Page
 pdfcer-render variant pdfcer_render::export::ExportError::EmptyRaster
 pdfcer-render variant pdfcer_render::export::ExportError::Encoder
 pdfcer-render variant pdfcer_render::export::ExportError::Metadata
@@ -14111,6 +14135,7 @@ pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::advance
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::code
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::direction
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::invisible
+pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::precise
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::provenance
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::rung
 pdfcer-text field pdfcer_text::text_extract::ExtractedGlyph::size
@@ -14200,6 +14225,10 @@ pdfcer-text field pdfcer_text::text_extract::font::Code::value
 pdfcer-text field pdfcer_text::text_extract::font::Code::word_spacing_applies
 pdfcer-text field pdfcer_text::text_extract::font::ExtractFont::base_font
 pdfcer-text field pdfcer_text::text_extract::font::ExtractFont::notes
+pdfcer-text field pdfcer_text::text_extract::precise::PreciseGlyph::advance
+pdfcer-text field pdfcer_text::text_extract::precise::PreciseGlyph::size
+pdfcer-text field pdfcer_text::text_extract::precise::PreciseGlyph::x
+pdfcer-text field pdfcer_text::text_extract::precise::PreciseGlyph::y
 pdfcer-text field pdfcer_text::text_state::AmbientTextState::char_spacing
 pdfcer-text field pdfcer_text::text_state::AmbientTextState::h_scale
 pdfcer-text field pdfcer_text::text_state::AmbientTextState::leading
@@ -14262,9 +14291,6 @@ pdfcer-text method pdfcer_text::text_extract::ExtractOptions::with_provenance
 pdfcer-text method pdfcer_text::text_extract::ExtractOptions::with_unmappable_code
 pdfcer-text method pdfcer_text::text_extract::ExtractOptions::with_word_gap_auto
 pdfcer-text method pdfcer_text::text_extract::ExtractOptions::with_word_gap_ratio
-pdfcer-text method pdfcer_text::text_extract::ExtractedGlyph::advance_end
-pdfcer-text method pdfcer_text::text_extract::ExtractedGlyph::cell
-pdfcer-text method pdfcer_text::text_extract::ExtractedGlyph::up
 pdfcer-text method pdfcer_text::text_extract::ExtractedText::includes_artifacts
 pdfcer-text method pdfcer_text::text_extract::ExtractedText::plain_text
 pdfcer-text method pdfcer_text::text_extract::ExtractedText::sourced_text
@@ -14309,6 +14335,12 @@ pdfcer-text method pdfcer_text::text_extract::font::ExtractFont::width_guessed
 pdfcer-text method pdfcer_text::text_extract::font::LadderRung::as_str
 pdfcer-text method pdfcer_text::text_extract::font::LadderRung::is_sourced
 pdfcer-text method pdfcer_text::text_extract::ocr_layer::OcrLayerFilter::keeps
+pdfcer-text method pdfcer_text::text_extract::precise::ExtractedGlyph::advance_end
+pdfcer-text method pdfcer_text::text_extract::precise::ExtractedGlyph::advance_end64
+pdfcer-text method pdfcer_text::text_extract::precise::ExtractedGlyph::cell
+pdfcer-text method pdfcer_text::text_extract::precise::ExtractedGlyph::up
+pdfcer-text method pdfcer_text::text_extract::precise::PreciseGlyph::from_f32
+pdfcer-text method pdfcer_text::text_extract::precise::PreciseGlyph::new
 pdfcer-text method pdfcer_text::text_state::AmbientTextState::apply_operator
 pdfcer-text method pdfcer_text::text_state::AmbientTextState::enter_form
 pdfcer-text method pdfcer_text::text_state::AmbientTextState::get
@@ -14366,6 +14398,7 @@ pdfcer-text struct pdfcer_text::text_extract::cmap::PartialInverse
 pdfcer-text struct pdfcer_text::text_extract::cmap::ToUnicodeCMap
 pdfcer-text struct pdfcer_text::text_extract::font::Code
 pdfcer-text struct pdfcer_text::text_extract::font::ExtractFont
+pdfcer-text struct pdfcer_text::text_extract::precise::PreciseGlyph
 pdfcer-text struct pdfcer_text::text_state::AmbientTextState
 pdfcer-text struct pdfcer_text::text_state::AmbientValue
 pdfcer-text struct pdfcer_text::text_state::TextStateParams

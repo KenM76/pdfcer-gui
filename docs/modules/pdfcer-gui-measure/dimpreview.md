@@ -18,7 +18,7 @@ A ce dimension being dragged or placed is drawn as the engine will write it.
   page to cover)
   (below), then rasterises the preview's
   `/Rect` — expanded 2 pt on screen and clipped to the visible canvas — with
-  `pdfcer_render::edit_preview::paint_dimension_preview`, uploads it as one
+  `pdfcer_render::edit_preview::paint_dimension_preview64`, uploads it as one
   texture and draws it. It traces
   `dim-preview baked=1 px=W×H faults=N label=x0,y0,…,x3,y3`, where `label`
   is the label's quad in page space. Returns `false` when nothing was drawn:

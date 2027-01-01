@@ -18,7 +18,8 @@ use pdfcer_gui_base::layerorder::{self as order, Kind, Move, Resolved};
 use pdfcer_gui_base::opendoc::OpenDoc;
 
 use super::Host;
-use crate::text::panels::layeredit::{self as t, LayerRefusal};
+use crate::text::panels::layeredit as t;
+use pdfcer_gui_base::text::panels::layeredit::LayerRefusal;
 
 /// Whether a move is worth raising: `false` after tracing a no-op, or after
 /// recording the refusal for a move into itself or to a vanished entry.

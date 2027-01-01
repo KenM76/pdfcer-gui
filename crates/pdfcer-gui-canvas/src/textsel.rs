@@ -45,11 +45,11 @@ pub use gate::takes_the_press;
 
 /// How far above the baseline a glyph's box reaches, as a fraction of its
 /// effective font size.
-const GLYPH_ASCENT: f32 = 0.85;
+const GLYPH_ASCENT: f64 = 0.85;
 
 /// How far below the baseline a glyph's box reaches, as a fraction of its
 /// effective font size. The descender half of [`GLYPH_ASCENT`]'s pairing.
-const GLYPH_DESCENT: f32 = 0.22;
+const GLYPH_DESCENT: f64 = 0.22;
 
 use pdfcer_gui_base::textselection::TextSelection;
 
@@ -509,16 +509,17 @@ fn glyph_boxes(model: &EditableTextModel<'_>, covered: &[GlyphRef]) -> Vec<(Band
             Some(&line) => Band::Engine(line),
             None => Band::Loose(gref.run, gref.glyph),
         };
+        let at = glyph.precise;
         let cell = match band {
             // The engine's own approximation of a glyph box, with the ascent
             // and descent fractions chosen in the module header §5.
             Band::Engine(_) | Band::Loose(..) => {
-                let (x0, x1) = (glyph.x, glyph.x + glyph.advance);
+                let (x0, x1) = (at.x, at.x + at.advance);
                 Accum::Page(PdfRect::from_corners(
-                    f64::from(x0.min(x1)),
-                    f64::from(glyph.y - glyph.size * GLYPH_DESCENT),
-                    f64::from(x0.max(x1)),
-                    f64::from(glyph.y + glyph.size * GLYPH_ASCENT),
+                    x0.min(x1),
+                    at.y - at.size * GLYPH_DESCENT,
+                    x0.max(x1),
+                    at.y + at.size * GLYPH_ASCENT,
                 ))
             }
             // The same box, in the line's frame: one advance along the writing
@@ -528,10 +529,10 @@ fn glyph_boxes(model: &EditableTextModel<'_>, covered: &[GlyphRef]) -> Vec<(Band
             Band::Rotated(line) => {
                 let dir = model.lines()[line].direction;
                 Accum::Frame {
-                    dir,
-                    origin: (glyph.x, glyph.y),
-                    along: (0.0, glyph.advance),
-                    perp: (-glyph.size * GLYPH_DESCENT, glyph.size * GLYPH_ASCENT),
+                    dir: (dir.0.into(), dir.1.into()),
+                    origin: (at.x, at.y),
+                    along: (0.0, at.advance),
+                    perp: (-at.size * GLYPH_DESCENT, at.size * GLYPH_ASCENT),
                 }
             }
         };

@@ -89,7 +89,11 @@ pub fn apply(
 ) {
     let first = pages.first().map_or(0, |(index, _)| *index);
     funnel.run(doc, "ocr-layer", first, pages.len(), |session| {
-        write(session, pages, engine, output, funnel.decline)
+        write(session, pages, engine, output, funnel.decline).inspect_err(|e| {
+            if matches!(e, WriteError::Group(EditError::LayerDataNotEditable { .. })) {
+                (funnel.decline)(Declined::OcrLayer(OcrLayerRefusal::LayerListNotEditable));
+            }
+        })
     });
 }
 

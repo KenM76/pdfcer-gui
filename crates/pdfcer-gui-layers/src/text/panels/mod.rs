@@ -7,6 +7,10 @@ pub use pdfcer_gui_base::text::panels::*;
 /// What Properties and Move to layer say when the selection changes layer.
 pub mod layerassign;
 
+/// What the Layers panel says when it creates, renames, moves, merges or
+/// deletes a layer or folder.
+pub mod layeredit;
+
 /// **The Layers panel's search field**, and the two lines that describe
 /// what it did to the list. Its own module because these four are the only
 /// strings here that describe a FILTER'S EFFECT on a list, and the wording

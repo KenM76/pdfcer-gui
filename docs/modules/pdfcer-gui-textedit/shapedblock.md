@@ -10,7 +10,7 @@ cache are shared.
 - **Layout.** `EditSession::edit_block_text_preview(page, block, text,
   &promote::options(doc))` is the rewrite `edit_block_text` would commit,
   without the splice. Each of its runs, one per look, is outlined by
-  `pdfcer_render::edit_preview::preview_outlines` with the page renderer's
+  `pdfcer_render::edit_preview::preview_outlines_at_origin` with the page renderer's
   `FontEnvironment`.
 - **Reading order.** Glyphs from every run are pooled, assigned to the line
   whose baseline is nearest, and sorted by (line, x). The draft's characters

@@ -10,7 +10,7 @@ shell-font box drawn by `paint`.
 - **Where the layout comes from.** `EditSession::edit_text_preview` is the
   engine's own `edit_text` plan with the splice skipped. That means the glyph
   positions shown are the ones Enter will write, and a refusal carries the
-  same `EditError` text Enter would give. `pdfcer_render::edit_preview::preview_outlines`
+  same `EditError` text Enter would give. `pdfcer_render::edit_preview::preview_outlines_at_origin`
   turns those codes into page-space paths through the loader the page
   renderer uses. It is handed the same `FontEnvironment`, so a substituted
   face previews as the substitute that will render.

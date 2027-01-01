@@ -30,6 +30,8 @@ pub mod layer_combine;
 pub mod layer_folders;
 /// A parent switch carries its sublayers; a band skips hidden layers; Objects headings.
 pub mod layer_hiding;
+/// A layer edit that would lose the document's layer settings is refused in words.
+pub mod layer_refused;
 pub mod layers_membership;
 pub mod layers_search;
 pub mod link_follow;

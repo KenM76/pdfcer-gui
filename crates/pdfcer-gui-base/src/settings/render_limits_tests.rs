@@ -48,6 +48,12 @@ fn every_limit_reaches_the_renderers_options_under_its_own_name() {
     let mut off = Settings::default();
     off.render_limits.off = true;
     assert!(off.render_options().render_limits.is_off());
+    off.render_limits.set("max_coverage", LimitSetting::At(8));
+    let held = off.render_options().render_limits;
+    for key in RENDER_LIMIT_KEYS {
+        let want = (key == "max_coverage").then_some(8);
+        assert_eq!(held.get(key), Some(want), "{key}");
+    }
 }
 
 #[test]

@@ -380,6 +380,7 @@ fn up_to_the_text_rung() -> Vec<Box<dyn Check>> {
         Box::new(layer_hiding::AParentSwitchCarriesItsSublayers),
         Box::new(layer_hiding::ABandTakesNothingOnAHiddenLayer),
         Box::new(layer_hiding::ObjectsListUnderTheirLayers),
+        Box::new(layer_refused::ARefusedLayerEditSaysWhy),
         Box::new(tab_tips::AGlyphOnlyTabNamesItselfOnHover),
         Box::new(small_text::SmallTextIsTheCaptionSize),
         Box::new(layer_assign::LayerAssignMovesTheSelection),

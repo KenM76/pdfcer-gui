@@ -18,7 +18,7 @@ use pdfcer_gui_base::selectionstate::SelectionState;
 
 use super::Host;
 use crate::text::panels::layerassign as t;
-use crate::text::panels::layeredit::LayerRefusal;
+use pdfcer_gui_base::text::panels::layeredit::LayerRefusal;
 
 /// What a move to a layer acts on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -215,6 +215,7 @@ fn id_text(layer: Option<ObjId>) -> String {
 fn word_refusal(host: Host, error: &EditError) {
     let why = match error {
         EditError::LayerNotFound { .. } => LayerRefusal::NotFound,
+        EditError::LayerDataNotEditable { .. } => LayerRefusal::DataNotEditable,
         EditError::LayerContentNotRewritable { .. } => LayerRefusal::AssignOwnRule,
         EditError::AnnotationLocked { .. } => LayerRefusal::AssignLocked,
         EditError::VectorEdit(VectorEditError::LayerSectionHoldsTaggedContent { .. }) => {

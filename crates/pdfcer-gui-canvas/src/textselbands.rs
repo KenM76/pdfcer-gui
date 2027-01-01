@@ -39,14 +39,14 @@ pub enum Accum {
     /// A rotated line's own frame — see [`super::writing`] §3.
     Frame {
         /// The line's unit writing direction in PDF user space.
-        dir: (f32, f32),
+        dir: (f64, f64),
         /// The frame's origin: the first covered glyph's own origin. Any fixed
         /// point on the line would do; this one needs no arithmetic to find.
-        origin: (f32, f32),
+        origin: (f64, f64),
         /// Extent along the writing direction, relative to `origin`.
-        along: (f32, f32),
+        along: (f64, f64),
         /// Extent across it — descender to ascender.
-        perp: (f32, f32),
+        perp: (f64, f64),
     },
 }
 
@@ -108,10 +108,10 @@ impl Accum {
                 // quarter turn towards the ascender. For `dir = (1, 0)` this is
                 // `(0, 1)`, i.e. up the page, which is where an ascender is.
                 let up = (-dir.1, dir.0);
-                let at = |a: f32, p: f32| -> (f64, f64) {
+                let at = |a: f64, p: f64| -> (f64, f64) {
                     (
-                        f64::from(a.mul_add(dir.0, p.mul_add(up.0, origin.0))),
-                        f64::from(a.mul_add(dir.1, p.mul_add(up.1, origin.1))),
+                        a.mul_add(dir.0, p.mul_add(up.0, origin.0)),
+                        a.mul_add(dir.1, p.mul_add(up.1, origin.1)),
                     )
                 };
                 Quad {

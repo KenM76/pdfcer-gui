@@ -406,13 +406,13 @@ fn caret_box(
             let r = text.runs.get(*run)?;
             let mut acc: Option<PageRect> = None;
             for g in &r.glyphs {
-                let [x, y, advance, size] = [g.x, g.y, g.advance, g.size].map(f64::from);
+                let p = g.precise;
                 let lo = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-                    page_pt(x, y + size * -0.25),
+                    page_pt(p.x, p.y + p.size * -0.25),
                     page,
                 )?;
                 let hi = pdfcer_gui_base::viewer::pdf_space_to_canvas(
-                    page_pt(x + advance, y + size * 0.9),
+                    page_pt(p.x + p.advance, p.y + p.size * 0.9),
                     page,
                 )?;
                 let b = PageRect::from_two_pos(lo, hi);

@@ -46,7 +46,7 @@ the revision whenever the pin moves, and never cite the engine by line number
 **Moving the pin.** Always give the full hash of the engine tag:
 
 ```
-git -C D:/Dev/pdfcer rev-parse "v0.209.0^{commit}"
+git -C D:/Dev/pdfcer rev-parse "v0.210.0^{commit}"
 cargo update -p pdfcer-core --precise <full hash>
 ```
 

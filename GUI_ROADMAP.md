@@ -88,7 +88,12 @@ request's in the channel `INDEX.md`.
    13. Comment surfaces: popup reply and status, flags, a comment summary.
    14. Ink tools: whole-stroke eraser, simplify, move a stroke.
    15. Stamps: a Fit row, a stamp from a page region, aspect lock.
-   16. Page-text paragraph controls: leading, wrap width, preview.
+   16. Page-text paragraph controls: **line spacing first, next to be built**
+       (`ReflowRequest::with_leading` for a paragraph on the page,
+       `AddTextRequest::with_leading` and `with_alignment` for added text; no
+       caller in the shell). Then a typed wrap width beside the drag grip, and
+       preview. At v0.210.0 these are the only text-editing request options an
+       operator would set that the shell does not offer.
    17. Vector paths and images on the Format tab.
    18. Form-field layout and creation completeness.
    19. Link and bookmark destinations.
@@ -420,7 +425,7 @@ multi-megabyte pixmap across a pipe per render.
 
 ---
 
-## Reached at engine v0.209.0 and not wired
+## Reached at engine v0.210.0 and not wired
 
 None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order of reach:
 
@@ -428,7 +433,7 @@ None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order
 2. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
 3. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
 
-4. **How a picture's edges and a thin text outline are drawn** — two choices in one Settings group beside the stroke display, each with the engine's default and the older look. Decide first whether print and image export follow them.
+4. **How a picture's edges, a thin text outline and a mark smaller than a pixel are drawn** — three choices in one Settings group beside the stroke display. Needs engine settings keys: request G363.
 5. **A larger stack for the render workers** — so a page nested deeper than 2 MiB allows is drawn whole; measure the memory first.
 
 ## Reached at engine v0.209.0
@@ -437,7 +442,7 @@ Detail: `ENGINE_BACKLOG.md` "Engine arrivals at v0.209.0".
 
 1. **A form field's opacity (G360).** `open/done_G360_CONSUMED.md` is written. `a_fields_opacity_row_writes_it` passes in the release sweep. A comment's or mark's opacity and a field's give their reasons in one shared sentence (`pdfcer_gui_foundation::text::opacitynote`).
 2. **Deep-zoom pointer and overlay drift (X195, O490).** A region picture is placed through the engine's `f64` `RegionGeometry::device_to_page`; pointer, handle and overlay mapping stay on the shell's own `f64` `PageMapping`, because they must answer before any picture exists, and a test holds the two within half a pixel of each other. `a_handle_grabbed_off_centre_does_not_jump` passes in the sweep and `the_picture_stays_under_its_marks_at_deep_zoom` passes alone, where the engine v0.208.0 build fails it. `done_X195_CONSUMED.md` is written. Ken has not yet judged the drift on his own screen (O490 open). Known limits: a poster sheet with cut marks or a label rounds to the nearest whole pixel; the ce dimension preview, the vector outline preview and extracted glyph positions are still `f32` at the engine (G361, open).
-3. **Render limits.** `a_low_page_limit_empties_the_page` passes. Settings ▸ Slow or incomplete pages: nine limits and a master switch, reaching the page, thumbnails, print, export and snapshot; the render notes name seven of the nine. G362 (open) records that a saved `render_limits = off` is undone by the CLI and that two limits leave no note.
+3. **Render limits.** `a_low_page_limit_empties_the_page` passes. Settings ▸ Slow or incomplete pages: nine limits and a master switch, reaching the page, thumbnails, print, export and snapshot; the render notes name all nine, and a saved `off` is honoured everywhere (G362, consumed at v0.210.0).
 4. **The UI thread declares its stack, and two load repairs have sentences.** Built, not driven.
 5. **No shading at the page's edges (O491).** Built and published in `v0.5.0-dev.20270101.1`; `the_page_is_not_shaded_at_the_views_edges` passes on the packaged exe. Dialog lists keep the fade, where floating bars hide until hover. No full `--affected` sweep followed it. Only Ken closes the row.
 
@@ -502,13 +507,6 @@ sentence when the caret lands on a seam* an acceptable resting state for another
 year, or is this the thing that has to be right? *Blocks:* whether a multi-run
 edit request is filed with the engine and scheduled at all, and therefore
 everything else about multi-run editing.
-
-**Does the operator get to choose a re-wrap width, alignment and leading?** The
-engine's reflow request carries all three as overrides and this shell passes
-none of them, so a re-wrap uses the block's own extent, an inferred alignment
-and a measured leading. Those are defensible defaults, not choices the operator
-made. *Blocks:* whether Format grows three reflow controls, and whether the
-inferred alignment needs a visible readout.
 
 **Which scale does a ce-dimension tolerance apply to?** A dimension group carries
 a shared scale and a drafting standard; a tolerance stated in drawing units and

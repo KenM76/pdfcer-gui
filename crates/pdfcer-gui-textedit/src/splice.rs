@@ -12,10 +12,9 @@
 use crate::text::previewfallback::PreviewFallback;
 use pdfcer_core::text_edit::TextEditPreview;
 use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_pt};
-use pdfcer_render::tiny_skia::Path;
 use pdfcer_text::text_extract::{ExtractedGlyph, TextRun};
 
-use super::shaped::Shaped;
+use super::shaped::{GlyphOutline, Shaped, outlines_of};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 
@@ -128,7 +127,7 @@ fn outlines(
     preview: &TextEditPreview,
     tail: &[&ExtractedGlyph],
     delta: PageVec,
-) -> Result<Vec<Option<Path>>, PreviewFallback> {
+) -> Result<Vec<Option<GlyphOutline>>, PreviewFallback> {
     let template = *preview.glyphs.first().ok_or(PreviewFallback::Unpaired)?;
     let mut moved = preview.clone();
     moved.glyphs = tail
@@ -137,20 +136,16 @@ fn outlines(
             let mut glyph = template;
             glyph.ch = None;
             glyph.code = g.code;
-            glyph.matrix[4] = f64::from(g.x) + delta.x;
-            glyph.matrix[5] = f64::from(g.y) + delta.y;
+            glyph.matrix[4] = g.precise.x + delta.x;
+            glyph.matrix[5] = g.precise.y + delta.y;
             glyph
         })
         .collect();
-    let laid = pdfcer_render::edit_preview::preview_outlines(
+    outlines_of(
         &doc.session.view(),
         &moved,
         &doc.settings.render_options().fonts,
-    );
-    if laid.skipped.is_some() {
-        return Err(PreviewFallback::NoOutlines);
-    }
-    Ok(laid.glyphs)
+    )
 }
 
 /// One caret stop per character of `line` plus the end, in page space, with
@@ -164,18 +159,13 @@ fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: PageVec) -> Vec<
             PageVec::ZERO
         }
     };
+    let start_of = |g: &ExtractedGlyph| page_pt(g.precise.x, g.precise.y) + shift(g);
     let end_of = |g: &ExtractedGlyph| {
-        let along = f64::from(g.advance);
-        page_pt(
-            f64::from(g.x) + along * f64::from(g.direction.0),
-            f64::from(g.y) + along * f64::from(g.direction.1),
-        ) + shift(g)
+        let (x, y) = g.advance_end64();
+        page_pt(x, y) + shift(g)
     };
     let mut out = Vec::with_capacity(line.text.len() + 1);
-    let mut last_end = line
-        .glyphs
-        .first()
-        .map_or(PagePt::ZERO, |g| page_pt(g.x.into(), g.y.into()) + shift(g));
+    let mut last_end = line.glyphs.first().map_or(PagePt::ZERO, start_of);
     for (at, _) in line.text.char_indices() {
         let owner = line.glyphs.iter().find(|g| {
             let start = g.text_start as usize;
@@ -183,7 +173,7 @@ fn char_stops(line: &TextRun, moved: &[&ExtractedGlyph], delta: PageVec) -> Vec<
         });
         match owner {
             Some(g) => {
-                out.push(page_pt(g.x.into(), g.y.into()) + shift(g));
+                out.push(start_of(g));
                 last_end = end_of(g);
             }
             None => out.push(last_end),
@@ -200,8 +190,8 @@ fn extent<'g>(
 ) -> Option<[f64; 4]> {
     glyphs
         .map(|g| {
-            let [x, y, advance, size] = [g.x, g.y, g.advance, g.size].map(f64::from);
-            let (x0, x1) = (x, x + advance * f64::from(g.direction.0));
+            let (x, y, size) = (g.precise.x, g.precise.y, g.precise.size);
+            let (x0, x1) = (x, x + g.precise.advance * f64::from(g.direction.0));
             let (y0, y1) = (y - size * 0.25, y + size * 0.9);
             [
                 x0.min(x1) + delta.x,

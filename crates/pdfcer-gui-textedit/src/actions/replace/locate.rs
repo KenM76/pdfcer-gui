@@ -219,7 +219,7 @@ fn anchor(run: &pdfcer_text::text_extract::TextRun, at: usize) -> Option<(f64, f
             let s = g.text_start as usize;
             s <= at && at < s + g.text_len as usize
         })
-        .map(|g| (f64::from(g.x), f64::from(g.y), f64::from(g.size)))
+        .map(|g| (g.precise.x, g.precise.y, g.precise.size))
 }
 
 /// The first unclaimed quad whose box, grown by a quarter of the glyph size,

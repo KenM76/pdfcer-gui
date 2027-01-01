@@ -562,6 +562,21 @@ fn a_degenerate_drag_selects_nothing() {
 // the whole selection with it.
 // =======================================================================
 
+/// **A selection box keeps the `f64` glyph place**: its right edge is the last
+/// glyph's precise end, which its `f32` end does not reach.
+#[test]
+fn a_selection_box_ends_at_the_last_glyphs_precise_end() {
+    on_rotated_page(|ctx| {
+        let selection = select_all(ctx).expect("the page has text");
+        let quad = selection.page_quads[0];
+        let last = ctx.text.runs[0].glyphs.last().expect("the run has glyphs");
+        let right = last.precise.x + last.precise.advance;
+        let rounded = f64::from(last.x + last.advance);
+        assert!((right - rounded).abs() > 1e-7, "the two ends agree here");
+        assert!((quad.lr.0 - right).abs() < 1e-9, "{} vs {right}", quad.lr.0);
+    });
+}
+
 /// **A sweep that runs off the end of a line keeps what it swept.**
 #[test]
 fn overshooting_the_end_of_a_line_keeps_the_selection() {

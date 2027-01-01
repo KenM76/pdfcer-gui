@@ -4,7 +4,7 @@
 //! frame the draft's words are built into the annotation the commit will
 //! author (`pdfcer_forms::annot_author::free_text_preview`) and painted by the
 //! interpreter that paints a saved one
-//! (`pdfcer_render::edit_preview::paint_text_annotation_preview`), so the
+//! (`pdfcer_render::edit_preview::paint_text_annotation_preview64`), so the
 //! pixels while typing are the commit's. The caret and the selection are read
 //! off the same layout.
 //!

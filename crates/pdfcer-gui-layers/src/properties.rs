@@ -16,9 +16,9 @@ use crate::authoring::publish_keyed;
 use crate::highlight::{self, Membership};
 use crate::shown;
 use crate::text::panels::layerassign as t;
-use crate::text::panels::layeredit::LayerRefusal;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_base::text::panels::layeredit::LayerRefusal;
 
 // ui-text-exempt: trace region name, never displayed.
 const REGION_COMBO: &str = "properties.layer.combo";
