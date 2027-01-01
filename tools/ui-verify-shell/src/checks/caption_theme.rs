@@ -119,6 +119,7 @@ fn judge(stage: &str, seen: &[(String, Option<bool>)], dark: bool, min: usize) -
 }
 
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
+    crate::launch::require_os_dialog_windows()?;
     let exe = crate::checks::shared::resolve_exe(ctx)?;
     let viewport_env = ctx.profile.viewport_env.ok_or_else(|| {
         Error::new("the profile has no viewport variable to place the window off the desktop.")

@@ -31,14 +31,22 @@ const STROKE_PT: f32 = 2.0;
 /// How far along each stroke from the corner it is measured, as a fraction of
 /// the viewport's shorter side.
 const ALONG: f32 = 0.25;
-/// The first zoom measured, as a multiple of actual size.
-const FIRST_ZOOM: f32 = 10.0;
+/// The first zoom measured, as a multiple of actual size. Past the zoom at
+/// which the whole 400-point page still fits one picture, about 41.
+const FIRST_ZOOM: f32 = 45.0;
 /// Zoom rungs measured. Each leaves the rendered region a different fraction
 /// of a pixel, which is where a misplaced picture shows.
-const RUNGS: usize = 8;
+const RUNGS: usize = 6;
+/// Paper measured either side of the stroke, in device pixels. Kept short of
+/// the shading the canvas draws along its edges.
+const PAPER_PX: f32 = 24.0;
 /// How far a stroke may sit from its predicted place, in device pixels: half
 /// a pixel for the picture's snap to the pixel grid, the rest for measuring.
 const TOLERANCE_PX: f32 = 0.7;
+/// How much that distance may change from one zoom to another, in device
+/// pixels. A steady part-pixel offset is the snap to the grid; a changing one
+/// is the drawing wandering under the pointer.
+const WANDER_PX: f32 = 0.5;
 const POS_EVENT: &str = "canvas-pos";
 const VIEWPORT: &str = "canvas-viewport"; // ui-text-exempt: a trace region name
 
@@ -82,26 +90,52 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     )?;
 
     let along = ALONG * viewport.width().min(viewport.height());
-    let mut worst = 0.0_f32;
+    let mut seen = Vec::with_capacity(RUNGS);
     for rung in 0..RUNGS {
         let (dx, dy, zoom) = offsets(ctx, &session, &pointer, along, rung)?;
         report.note(format!(
             "at {:.0} % the picture sits ({dx:+.2}, {dy:+.2}) px from its marks",
             zoom * 100.0
         ));
-        worst = worst.max(dx.abs()).max(dy.abs());
+        seen.push((dx, dy));
         pointer.wheel(&session, at, 1.0, true)?;
         session.settle(60);
     }
     let _ = pointer.gone(&session);
+    Ok(judge(&seen))
+}
+
+/// What is wrong with the offsets `seen` over the zooms, if anything.
+fn judge(seen: &[(f32, f32)]) -> Option<String> {
+    let worst = seen
+        .iter()
+        .fold(0.0_f32, |w, (x, y)| w.max(x.abs()).max(y.abs()));
     if worst > TOLERANCE_PX {
-        return Ok(Some(format!(
+        return Some(format!(
             "the page picture sits up to {worst:.2} px from where the canvas maps the same \
              points, against {TOLERANCE_PX} allowed. The region's picture is being placed in a \
              rectangle other than the one the engine drew."
-        )));
+        ));
     }
-    Ok(None)
+    let wander = [
+        spread(seen.iter().map(|o| o.0)),
+        spread(seen.iter().map(|o| o.1)),
+    ];
+    let wander = wander[0].max(wander[1]);
+    (wander > WANDER_PX).then(|| {
+        format!(
+            "the page picture moves {wander:.2} px against its marks from one zoom to another, \
+             against {WANDER_PX} allowed, so the drawing drifts under the pointer while zooming."
+        )
+    })
+}
+
+/// The distance between the largest and the smallest of `values`.
+fn spread(values: impl Iterator<Item = f32>) -> f32 {
+    let (lo, hi) = values.fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), v| {
+        (lo.min(v), hi.max(v))
+    });
+    hi - lo
 }
 
 /// How far the square's vertical stroke (x) and horizontal stroke (y) are from
@@ -138,14 +172,15 @@ fn offsets(
     Ok((x - vx, y - hy, zoom))
 }
 
-/// The darkness-weighted centre of the one stroke within a stroke's width of
-/// `expected`, in device pixels. `darkness_at` answers 0 for paper, 1 for ink.
+/// The darkness-weighted centre of the one stroke within [`PAPER_PX`] of where
+/// `expected` puts it, in device pixels. `darkness_at` answers 0 for paper, 1 for ink.
 fn stroke_centre(
     expected: f32,
     width: f32,
     darkness_at: impl Fn(u32) -> Option<f32>,
 ) -> Result<f32> {
-    let (from, to) = (expected - width * 1.5, expected + width * 1.5);
+    let half = width / 2.0 + PAPER_PX;
+    let (from, to) = (expected - half, expected + half);
     if from < 0.0 {
         return Err(Error::new(
             "the stroke is too near the window's edge to be measured whole.",
@@ -174,4 +209,16 @@ fn darkness(image: &Image, x: u32, y: u32) -> Option<f32> {
     let p = image.pixel(x, y)?;
     let sum = u16::from(p.r) + u16::from(p.g) + u16::from(p.b);
     Some(1.0 - f32::from(sum) / 765.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_steady_offset_passes_and_a_wandering_one_does_not() {
+        assert_eq!(judge(&[(0.0, -0.3), (0.1, -0.25)]), None);
+        assert!(judge(&[(0.6, 0.0), (-0.5, 0.0)]).is_some());
+        assert!(judge(&[(0.9, 0.0), (0.9, 0.0)]).is_some());
+    }
 }

@@ -2,7 +2,7 @@
 
 `the_picture_stays_under_its_marks_at_deep_zoom` measures, in window pixels,
 how far the page picture sits from where the canvas mapping puts the same
-points, over eight zooms from 1,000 % up.
+points, over six zooms from 4,500 % up, past the zoom where the whole page fits one picture.
 
 ## The fault
 
@@ -23,7 +23,8 @@ next rung, so each leaves the region a different fraction of a pixel.
 ## Oracle
 
 Neither stroke may be more than 0.7 device pixels from its mapped place: half a
-pixel for the picture's snap to the pixel grid, the rest for measuring. The
+pixel for the picture's snap to the pixel grid, the rest for measuring. That
+distance may not change by more than 0.5 between zooms, on either axis. The
 check errors, rather than passes, when `canvas-pos` reports no region picture,
 when the strip runs off the window, or when the ink in the strip is not one
 stroke's width.

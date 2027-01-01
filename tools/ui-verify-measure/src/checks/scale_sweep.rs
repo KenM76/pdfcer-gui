@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 
 use crate::checks::driving::{self, SHELL_DIAG_ENV, arm_select_from_ribbon, click_mode_segment};
 use crate::checks::scale_aim::{CANVAS_EVENT, reported_page_point, tier_of};
+use crate::checks::scale_landing::landed;
 use crate::checks::scripteddrive::{aim_residual, at_fraction, offscreen, offset, shot, zoom_to};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
@@ -672,6 +673,7 @@ fn drag_selection(
         return Ok(());
     }
 
+    let raw = moved.clone().unwrap_or_default();
     if let Some(m) = moved {
         rung.lines.push(format!("drag: MOVED — `{m}`"));
     } else if let Some(r) = resize_declined {
@@ -726,23 +728,19 @@ fn drag_selection(
         return Ok(());
     }
 
-    // …and did it land where it was dropped? The grip box is the application's
-    // own statement of where it thinks the object is.
-    let (Some(b), Some(a)) = (box_before, outline_box(session, ui_rect)?) else {
+    // …and did it land where it was dropped?
+    let Some(landed) = landed(session, box_before, outline_box(session, ui_rect)?, &raw)? else {
         rung.lines.push(
             "drag landing: no grip box either side of the drag, so the landing cannot be measured"
                 .to_owned(),
         );
         return Ok(());
     };
-    let dx = a.min.x - b.min.x;
-    let dy = a.min.y - b.min.y;
-    let err_x = (dx - DRAG_PX).abs() / DRAG_PX;
-    let err_y = (dy - DRAG_PX).abs() / DRAG_PX;
-    let ok = err_x <= DROP_TOLERANCE && err_y <= DROP_TOLERANCE;
+    let (dx, dy) = landed.moved;
+    let ok = landed.within(DRAG_PX, DROP_TOLERANCE);
     rung.lines.push(format!(
-        "drag landing: dropped {DRAG_PX:.0},{DRAG_PX:.0} pt and the grip box moved \
-         ({dx:.1}, {dy:.1}) pt — {}",
+        "drag landing: dropped {DRAG_PX:.0},{DRAG_PX:.0} pt and {} ({dx:.1}, {dy:.1}) pt — {}",
+        landed.source,
         if ok { "landed" } else { "★ WRONG" }
     ));
     if !ok {

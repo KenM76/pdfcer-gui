@@ -4,6 +4,9 @@
 a dark title bar under the Dark preset and a light one under Quiet, with the
 Settings window open as the second window.
 
+Needs `--no-station`: in a private station the Settings window is drawn inside the
+main one, so the check reports SKIP.
+
 # The oracles
 
 The scratch binary starts on `theme = quiet` (its `settings.txt` is restored
