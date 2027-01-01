@@ -37,8 +37,7 @@ const FIRST_ZOOM: f32 = 45.0;
 /// Zoom rungs measured. Each leaves the rendered region a different fraction
 /// of a pixel, which is where a misplaced picture shows.
 const RUNGS: usize = 6;
-/// Paper measured either side of the stroke, in device pixels. Kept short of
-/// the shading the canvas draws along its edges.
+/// Paper measured either side of the stroke, in device pixels.
 const PAPER_PX: f32 = 24.0;
 /// How far a stroke may sit from its predicted place, in device pixels: half
 /// a pixel for the picture's snap to the pixel grid, the rest for measuring.

@@ -59,6 +59,8 @@ impl Dock<'_> {
                 let mut scroll = egui::style::ScrollStyle::solid();
                 scroll.foreground_color = true;
                 scroll.bar_width = 10.0;
+                // No edge fade: it would tint a picture in the panel.
+                scroll.fade.strength = 0.0;
                 ui.style_mut().spacing.scroll = scroll;
 
                 let area = ui.max_rect();

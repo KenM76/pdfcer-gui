@@ -1146,11 +1146,13 @@ const BLANK_SLOT: &str = "canvas-pages-blank"; // ui-text-exempt: trace slot nam
 /// light theme is near-white on near-white, so `foreground_color` makes it
 /// inherit the theme's text contrast — no raw colour, so the theme gate stays
 /// green — and `bar_width: 10.0` matches the dock so the two look like one
-/// application.
+/// application. The edge fade egui paints over scrolled content is off: it
+/// would tint the page.
 #[must_use]
 fn scroll_style() -> egui::style::ScrollStyle {
     let mut scroll = egui::style::ScrollStyle::solid();
     scroll.foreground_color = true;
     scroll.bar_width = 10.0;
+    scroll.fade.strength = 0.0;
     scroll
 }

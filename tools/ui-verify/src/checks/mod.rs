@@ -124,10 +124,11 @@ pub use ui_verify_view::checks::{
     fit_left_by_a_pan, fit_places_the_view, max_zoom, off_page_blank_overhang, off_page_ceiling,
     off_page_census, off_page_marquee, off_page_press, off_page_toggle, off_page_visible,
     off_page_wall, off_page_zoom, off_sheet, page_cache, page_display_pref, page_display_recentres,
-    page_prefetch, page_previews_default, page_previews_pref, pan_refresh, progressive,
-    raster_wall, read_mode, read_mode_chrome, read_mode_exit, redraw_layout, render_diagnostics,
-    scroll_input, small_first_page, thumbnail_zoom, touch_fling, turned_region, wheel_flips_pages,
-    zoom_burst, zoom_gallery, zoom_keeps_place, zoom_notch_walk, zoom_out_keeps_place,
+    page_edge_shading, page_prefetch, page_previews_default, page_previews_pref, pan_refresh,
+    progressive, raster_wall, read_mode, read_mode_chrome, read_mode_exit, redraw_layout,
+    render_diagnostics, scroll_input, small_first_page, thumbnail_zoom, touch_fling, turned_region,
+    wheel_flips_pages, zoom_burst, zoom_gallery, zoom_keeps_place, zoom_notch_walk,
+    zoom_out_keeps_place,
 };
 
 pub use ui_verify_prepress::checks::{

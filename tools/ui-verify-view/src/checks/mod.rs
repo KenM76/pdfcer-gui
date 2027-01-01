@@ -42,6 +42,7 @@ pub mod off_sheet;
 pub mod page_cache;
 pub mod page_display_pref;
 pub mod page_display_recentres;
+pub mod page_edge_shading;
 pub mod page_prefetch;
 /// A fresh profile draws page previews with no time limit.
 pub mod page_previews_default;

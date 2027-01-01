@@ -534,11 +534,13 @@ impl PanelsState {
     }
 }
 
-/// Apply this project's scroll-bar style to `ui`.
+/// Apply this project's scroll-bar style to `ui`, without egui's edge fade: it
+/// would tint a page thumbnail.
 pub fn scroll_style(ui: &mut egui::Ui) {
     let mut scroll = egui::style::ScrollStyle::solid();
     scroll.foreground_color = true;
     scroll.bar_width = 10.0;
+    scroll.fade.strength = 0.0;
     ui.style_mut().spacing.scroll = scroll;
 }
 

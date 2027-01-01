@@ -511,6 +511,7 @@ pub(super) fn all() -> Vec<Box<dyn Check>> {
         Box::new(deep_pan::PanningAtDeepZoomStaysWhereItWasPut),
         // Where the region picture is, once the ones above say it is drawn.
         Box::new(deep_zoom_alignment::ThePictureStaysUnderItsMarksAtDeepZoom),
+        Box::new(page_edge_shading::ThePageIsNotShadedAtTheViewsEdges),
         // O186 stage one, LAST of the deep-tier cluster and deliberately
         // so. Everything above it proves the deep tier draws, rasterizes and
         // pans; this one proves the view cannot be carried off the sheet
