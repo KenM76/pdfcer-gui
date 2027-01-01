@@ -389,7 +389,7 @@ one panic the check provoked.
 ⚠ **Never match on `panic_message`.** The engine states in writing that the
 panic text is third-party `tiny-skia` output and explicitly not a contract.
 Match on the application's own published event instead: `raster-limit scale=…
-region=…`, written by `renderworker`.
+region=…`, written by `pdfcer_gui_render::renderworker`.
 
 The panic is the delivered fix working, not something the check tripped over.
 `pdfcer-render` catches the rasterizer's panic at its one `catch_unwind` and

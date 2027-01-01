@@ -177,7 +177,7 @@ are all 1:50 in millimetres re-picks the unit on every document.
 
 | Tunable | Value | Defined | Surface / verdict |
 |---|---|---|---|
-| In-frame render budget | 12 ms | `pdfcer-gui-base/src/renderworker.rs` `IN_FRAME_BUDGET` | none |
+| In-frame render budget | 12 ms | `pdfcer-gui-render/src/renderworker.rs` `IN_FRAME_BUDGET` | none |
 | Thumbnail cache | 64 | `pdfcer-gui-pages/src/thumbnails.rs:38` | none |
 | Thumbnail width, and the tile floor | 140 pt, floor 112 pt at `pdfcer-gui-pages/src/lib.rs:45` | `pdfcer-gui-pages/src/thumbnails.rs:31` | none |
 | Thumbnail quality | pinned `Normal` | `pdfcer-gui-pages/src/thumbnails.rs:721` | none — **deliberate**, argued in place; do not "fix" |

@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use crate::checks::addtextdrive::{self, press};
-use crate::checks::driving::{declared, declared_in};
+use crate::checks::driving::{declared, declared_in, repo_fixture};
 use crate::checks::worddrive::{Driven, IN_WORD, launch_invoking};
 use crate::checks::{Check, CheckContext};
 use crate::coords::{CanvasMapping, DocPoint};
@@ -35,6 +35,9 @@ const SPACED: &str = "text-spacing-applied"; // ui-text-exempt: a trace event na
 const WIDTH_TYPED: &str = "text-width-typed"; // ui-text-exempt: a trace event name, never displayed
 /// The narrower width typed over the fixture's paragraph, in points.
 const NARROW: f64 = 180.0;
+/// The lines [`FIXTURE`]'s six ragged ones fill at the paragraph's own width:
+/// the engine re-wraps whenever it re-spaces.
+const REFILLED_LINES: usize = 4;
 /// A box on `paragraph.pdf` below its text: top left and bottom right.
 const NEW_BOX: [(f64, f64); 2] = [(100.0, 500.0), (260.0, 320.0)];
 /// Blank paper where the committing click lands.
@@ -113,9 +116,19 @@ fn drive_ribbon(ctx: &CheckContext, report: &mut CheckReport) -> Found {
         return Ok(Err(why));
     }
     save(&d)?;
+    let source = std::fs::read(repo_fixture(FIXTURE, "It is checked in.")?)
+        .map_err(|e| Error::new(format!("reading the fixture: {e}")))?;
+    let saved = std::fs::read(&pdf).map_err(|e| Error::new(format!("reading the save: {e}")))?;
+    let (before, after) = (words_of_last_stream(&source), words_of_last_stream(&saved));
+    if before.is_empty() || before != after {
+        return Ok(Err(format!(
+            "spacing the paragraph changed its words: {before:?} became {after:?}"
+        )));
+    }
     let lines = baselines_of_last_stream(&pdf)?;
-    Ok(even(&lines, 21.6, 6).map(|()| {
-        "1.5 on the Format tab set the caret's paragraph 21.6 pt between baselines".to_owned()
+    Ok(even(&lines, 21.6, REFILLED_LINES).map(|()| {
+        "1.5 on the Format tab set the caret's paragraph 21.6 pt between baselines, every word kept"
+            .to_owned()
     }))
 }
 
@@ -293,6 +306,25 @@ fn baselines_of_last_stream(pdf: &Path) -> Result<Vec<f64>> {
         .collect())
 }
 
+/// The words the last text stream of `pdf` shows, in order, whatever its lines.
+fn words_of_last_stream(pdf: &[u8]) -> Vec<String> {
+    streams(pdf)
+        .into_iter()
+        .map(|body| String::from_utf8_lossy(&body).into_owned())
+        .rfind(|body| body.contains(" Tf"))
+        .map(|body| shown_words(&body))
+        .unwrap_or_default()
+}
+
+/// The words of every `(...) Tj` in `body`, which has no escaped brackets.
+fn shown_words(body: &str) -> Vec<String> {
+    body.split('(')
+        .skip(1)
+        .filter_map(|rest| rest.split_once(") Tj"))
+        .flat_map(|(shown, _)| shown.split_whitespace().map(str::to_owned))
+        .collect()
+}
+
 /// Where each line of the last stream `wanted` accepts is placed.
 fn placed_lines(pdf: &Path, wanted: impl Fn(&str) -> bool) -> Result<Option<Vec<(f64, f64)>>> {
     let bytes = std::fs::read(pdf).map_err(|e| Error::new(format!("reading the save: {e}")))?;
@@ -345,5 +377,12 @@ mod tests {
         assert!(even(&ys, 20.0, 3).is_ok());
         assert!(even(&ys, 20.0, 4).is_err());
         assert!(even(&ys, 16.0, 3).is_err());
+    }
+
+    #[test]
+    fn a_rewrapped_paragraph_keeps_its_words_and_a_short_one_does_not() {
+        let source = shown_words("(one two) Tj 1 0 0 1 72 684 Tm (three four) Tj");
+        assert_eq!(source, shown_words("(one two three) Tj (four) Tj"));
+        assert_ne!(source, shown_words("(one two three) Tj"));
     }
 }

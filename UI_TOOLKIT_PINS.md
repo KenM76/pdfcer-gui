@@ -141,7 +141,7 @@ commit as the bump.
 
 | Change | Where |
 |---|---|
-| `RawInput::modifiers` removed; modifiers arrive as `Event::ModifiersChanged` and stay set until changed | the test builders below, and `pdfcer-gui-base::pointerscripted`, which must also send `ModifiersChanged(NONE)` when a step ends or a modifier stays held |
+| `RawInput::modifiers` removed; modifiers arrive as `Event::ModifiersChanged` and stay set until changed | the test builders below, and `pdfcer-gui-dialoghost::pointerscripted`, which must also send `ModifiersChanged(NONE)` when a step ends or a modifier stays held |
 | `DroppedFile` is a trait; `dropped_files` holds `Arc<dyn DroppedFile>`; `path()` returns `&Path` | `pdfcer-gui-base::filedrag` reads it; `pointerscripted` builds one and needs its own type implementing the trait |
 | `ViewportCommand::Screenshot` takes a callback; `Event::Screenshot` and `UserData` are gone | `pointerscripted`'s shot path: a restructure through `request_screenshot` and a channel |
 | `Event::MouseWheel` gains `source` | `pointerscripted` |
