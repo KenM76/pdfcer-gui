@@ -201,8 +201,8 @@ fn answer_row_missing(trace: &crate::trace::Trace, ui_rect: &str, which: &str) -
          through `diag::ui_rect_visible`, which stays silent when the rect is outside its own \
          clip rect — so the control is on the window and off the screen, which is exactly the \
          operator's report of 2026-09-10. The answer row must be allocated out of the window's \
-         rectangle BEFORE the body, never after it: see `dialogs::host::Host::scrolled`, and \
-         `dialogs::host::fit` for the size the window inherited from the previous opening. \
+         rectangle BEFORE the body, never after it: see `pdfcer_gui_dialoghost::Host::scrolled`, and \
+         `pdfcer_gui_dialoghost::fit` for the size the window inherited from the previous opening. \
          Regions declared: {}.",
         absent.join(" or "),
         list(&declared_names(trace, ui_rect, "text-annot"))
@@ -323,7 +323,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "{failed}\n\n⚠ This failed on the FIRST opening. The operator's report was about \
              the SECOND — so whatever is wrong here is NOT the fit state carried between \
-             openings, and `dialogs::host::fit` is the wrong place to look."
+             openings, and `pdfcer_gui_dialoghost::fit` is the wrong place to look."
         )));
     }
     report.note("the first stamp dialog has both Add and Cancel on the screen");

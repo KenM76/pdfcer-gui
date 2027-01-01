@@ -141,7 +141,7 @@ stating because the two look like the same case. `ImageImportError`'s
 messages **name the operator's file** — *"pdfcer does not place GIF images —
 it places PNG, JPEG, BMP and TIFF"*, *"this image uses {feature}, which
 pdfcer cannot place"* — so the specific half is the whole value and a
-catalog sentence would have to discard it. `crate::text::canvas_render_failed`
+catalog sentence would have to discard it. `pdfcer_gui_render::text::canvas_render_failed`
 makes the same call for the same reason.
 
 ### `fn placement_disclosures`

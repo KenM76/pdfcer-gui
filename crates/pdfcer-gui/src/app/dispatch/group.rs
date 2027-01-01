@@ -72,7 +72,7 @@ fn selected_leaves(doc: &OpenDoc) -> Option<(usize, Vec<usize>)> {
     if doc.selection.level() != pdfcer_gui_base::selectionidentity::SelectionLevel::Object {
         return None;
     }
-    pdfcer_gui_canvas::formclip::leaves_only(doc)
+    pdfcer_gui_objectclip::formclip::leaves_only(doc)
 }
 
 /// The page and the one selected page object, when it is a form XObject.

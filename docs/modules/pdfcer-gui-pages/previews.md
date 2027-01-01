@@ -103,7 +103,7 @@ therefore the call site.
 ## The per-page time limit
 
 The per-page time limit. A `DragValue` rather than a slider, for
-the same reason `canvas::markup::swatch` gives for the pen width: an
+the same reason `pdfcer_gui_markuptools::markupswatch` gives for the pen width: an
 operator setting a time limit has a specific number in mind — one
 second, five — rather than a value they want to explore, and a drag
 value takes a typed number where a slider cannot.

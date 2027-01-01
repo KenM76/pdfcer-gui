@@ -73,7 +73,7 @@ surviving half, again.
 
 The copy runs **first and unconditionally**, so a cut whose delete is
 refused still leaves the pages on the clipboard rather than losing them —
-the opposite of `canvas::clipboard::cut`'s ordering, and deliberately so.
+the opposite of `objectclip::clipboard::cut`'s ordering, and deliberately so.
 There the refusal is *about the thing being cut* and a half-executed cut
 leaves a duplicate; here the delete arm's own gate is about the **document**
 and a copy is harmless either way.

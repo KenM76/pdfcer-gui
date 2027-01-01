@@ -63,7 +63,7 @@ exist.
 * **Underline, StrikeOut and Squiggly** left first. Their blocker was never
   the engine — all three have authored appearance streams since Pass 6.1 —
   but the *gesture*: they mark text, and this shell had no way to select any.
-  `canvas::textsel` closed that and `canvas::markup::text` spent it.
+  `canvas::textsel` closed that and `pdfcer_gui_markuptools::markup::text` spent it.
 * **Ink, Polygon and PolyLine** left second, later the same day, and their
   blocker was the same word for a different reason: they were *"engine-ready
   but not drag-shaped"*, so the two-point rubber band could not express them.

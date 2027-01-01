@@ -59,7 +59,7 @@ is that *"a filled comment shape hides the drawing it is a comment about"* is
 a sound reason to author `interior: None` and not a reason to refuse an
 operator the ability to fill a shape they have already placed.
 
-`canvas::markup::spec` is untouched by this. **No fill at author time, fill
+`pdfcer_gui_markuptools::markup::spec` is untouched by this. **No fill at author time, fill
 available on restyle.**
 
 # Absent for a shape with no interior — and the ENGINE says which
@@ -123,7 +123,7 @@ It is also why the button's absence rule does not apply. A Clear beside a
 mark with nothing to clear is *"a control whose only possible effect is an
 undo entry the operator did not earn"*; a **Solid** entry beside a mark that
 is already solid is simply the entry that is currently selected, and
-[`pdfcer_gui_canvas::markup::linestyle::chooser`] reports nothing when the
+[`pdfcer_gui_base::linestyle::chooser`] reports nothing when the
 current entry is picked again.
 
 # Absent for a subtype with no border

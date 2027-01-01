@@ -204,5 +204,5 @@ pub(crate) fn preview(
     if !points.is_empty() {
         points.extend(pointer);
     }
-    pdfcer_gui_annots::markup::vertex::stroke_run(painter, map, &points, stroke);
+    pdfcer_gui_markuptools::markup::vertex::stroke_run(painter, map, &points, stroke);
 }

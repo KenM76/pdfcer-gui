@@ -42,7 +42,7 @@ driven by OS input at all** — `D:/dev/rag/egui/postmessage_to_offscreen_eframe
 press nothing. `PDFCER_DIAG_VIEWPORT` already gives a real, laid-out,
 invisible window; this gives it something to do.
 
-It landed with `dialogs::host` on 2026-08-20 because that change had no
+It landed with `pdfcer_gui_dialoghost` on 2026-08-20 because that change had no
 other honest oracle: *"a dialog opened in its own OS window"* is a fact
 about a second viewport that no unit test can observe and no screenshot of
 the main window contains.

@@ -73,7 +73,7 @@ fn fixture() -> pdfcer_model::document::Document {
 ///
 /// Through `render_page_with_view` on the **session's** view, not on the
 /// document, so what is rasterised is the session's unsaved state — the same
-/// route `render::worker` takes. Rendering the loaded document would show the
+/// route `pdfcer_gui_render::renderworker` takes. Rendering the loaded document would show the
 /// page before any of these edits.
 fn pixels(session: &EditSession) -> (u32, Vec<[u8; 3]>) {
     let view = session.view();

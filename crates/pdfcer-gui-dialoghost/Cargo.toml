@@ -1,0 +1,23 @@
+# pdfcer-gui-dialoghost: a dialog is an OS window, and the scripted pointer a
+# harness drives those windows with.
+#
+# Sits below every crate that opens a window and names none of them; it does
+# not depend on `pdfcer-gui-base`.
+[package]
+name = "pdfcer-gui-dialoghost"
+description = "The pdfcer-gui crate that hosts dialogs as OS windows, and scripts a pointer into them."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+# egui-shell: the accent pair the default button is painted with.
+egui-shell.workspace = true
+# native-window: makes each dialog an OWNED OS window.
+native-window = { path = "../native-window" }
+# pdfcer-gui-foundation: the diagnostic trace.
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+# pdfcer-gui-touch: the scripted pointer's `drag` and `swipe` strokes.
+pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }

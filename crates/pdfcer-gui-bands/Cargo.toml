@@ -13,7 +13,8 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
-pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools" }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }

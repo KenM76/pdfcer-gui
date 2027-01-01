@@ -100,7 +100,7 @@ turns off.
 ### `fn layer_visibility`
 
 `pub(crate)` rather than `pub(super)` for one caller outside `app`:
-`crate::clipboard::place`, which produces the vector copy-out and is a
+`pdfcer_gui_clipboard::place`, which produces the vector copy-out and is a
 *format* concern rather than an application-state one. Widening costs
 nothing — this is a read-only accessor whose whole job is to be handed
 to a render — and **every** render this shell performs must pass it, or

@@ -13,7 +13,7 @@ deliberate decisions that were each correct and that together left a hole:
    field surface owns it — a click there focuses an editor, and two owners
    of one press is how a field becomes unfillable"*. A selected field
    therefore lives on `OpenDoc::selected_field`, not in `SelectionState`.
-2. [`pdfcer_gui_canvas::clipboard::copy`] reads `doc.selection` and nothing
+2. [`pdfcer_gui_objectclip::clipboard::copy`] reads `doc.selection` and nothing
    else.
 
 So `Ctrl+C` over a form field fell through to the *content* copy, which
@@ -193,7 +193,7 @@ they do to the operator's *form* rather than merely in where a copy lands.
 ### `enum Refusal`
 
 A sentence on the status row, never a silence — the same posture
-[`pdfcer_gui_canvas::clipboard::Refusal`] takes, for the same D4a reason.
+[`pdfcer_gui_objectclip::clipboard::Refusal`] takes, for the same D4a reason.
 
 Two variants went when `formclip` landed: `KindCannotBeAuthored` (a
 signature field, now copyable) and `RadioNeedsItsOwnExportValue` (the engine
@@ -205,14 +205,14 @@ operation *did* rather than what this shell *intended*.
 ### `struct Host`
 
 The app's clipboard slot (`store`, `read`) and its paste displacement
-(`offset_pt`), supplied by `pdfcer_gui_canvas::fieldclip::HOST`. The verbs
+(`offset_pt`), supplied by `pdfcer_gui_objectclip::fieldclip::HOST`. The verbs
 never queue anything: `cut`, `paste` and `duplicate` return the
 `FieldAction` and the app's wrapper pushes it as `Action::Field`, so this
 crate never names the app's action enum or its clipboard.
 
 ### `struct ClippedField`
 
-Parked through [`Host`] inside the app's `canvas::clipboard::Clipped`
+Parked through [`Host`] inside the app's `objectclip::clipboard::Clipped`
 (variant `FormField`) rather than under a key of its own, so that **one clipboard holds one thing**: copying a markup
 after copying a field replaces it, which is what every program in the class
 does and what makes `Ctrl+V` mean one thing at a time.
@@ -266,7 +266,7 @@ As [`copy`].
 
 # Where it lands
 
-[`Host::offset_pt`] (the app's `canvas::clipboard::PASTE_OFFSET_PT`) down and to the right on the
+[`Host::offset_pt`] (the app's `objectclip::clipboard::PASTE_OFFSET_PT`) down and to the right on the
 **same** page, in place on a different one. The same rule the markup
 clipboard uses and for the same two reasons, which pull in opposite
 directions and are both right: a same-page paste that landed exactly on the
@@ -285,6 +285,6 @@ own refusals arrive when the action drains, not here.
 ### `fn duplicate`
 
 `edit.duplicate` (`Ctrl+D`): every selected field as a new field, offset by
-[`Host::offset_pt`] (the app's `canvas::clipboard::PASTE_OFFSET_PT`) on its own page, without
+[`Host::offset_pt`] (the app's `objectclip::clipboard::PASTE_OFFSET_PT`) on its own page, without
 touching the clipboard. Refused in Read and Review by the dispatcher, with
 `ModeRefusal::DuplicateField`.

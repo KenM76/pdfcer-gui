@@ -212,9 +212,8 @@ fn a_returned_offset_does_not_lose_the_digits_it_was_given() {
 /// The oracle is the engine's own page-to-pixel mapping.
 #[test]
 fn a_region_picture_lands_where_the_page_map_puts_it() {
-    use pdfcer_gui_base::rasterregion::{
-        PageFrame, exact_region, rasterised_region, region_on_screen,
-    };
+    use pdfcer_gui_base::canvasmapping::region::region_on_screen;
+    use pdfcer_gui_render::rasterregion::{PageFrame, exact_region, rasterised_region};
     let pointer = egui::pos2(660.25, 532.75);
     for mut view in [single(), page_100()] {
         for rotate in [0, 90, 180, 270] {

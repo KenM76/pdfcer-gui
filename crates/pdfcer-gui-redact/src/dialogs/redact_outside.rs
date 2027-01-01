@@ -123,7 +123,7 @@ impl RedactOutsideDialog {
         }
         let pages = self.scope.pages(doc.pages.len()).unwrap_or_default();
         let (keeps, skipped) = keeps_for(doc, self.region, &pages);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "redact-outside", // ui-text-exempt: a viewport key, never displayed.
             t::outside_title(),
             egui::vec2(460.0, 360.0),

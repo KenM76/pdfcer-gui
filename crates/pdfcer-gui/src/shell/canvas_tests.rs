@@ -111,8 +111,8 @@ mod textsel_gate {
     /// *"visible control, silently inert"* failure, wearing a crosshair.
     #[test]
     fn an_armed_authoring_tool_is_not_a_text_gesture() {
-        use pdfcer_gui_annots::markup::MarkupKind;
         use pdfcer_gui_measure::measure::MeasureKind;
+        use pdfcer_gui_prefs::markupkind::MarkupKind;
         let read = caps_for("read");
         assert!(!takes_the_press(
             CanvasTool::Markup(MarkupKind::Rectangle),

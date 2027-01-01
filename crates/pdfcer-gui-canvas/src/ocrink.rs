@@ -29,9 +29,10 @@ use pdfcer_render::InvisibleTextPaint;
 use pdfcer_render::cancel::RenderCancel;
 
 use crate::strip::PageView;
+use pdfcer_gui_base::canvasmapping::region::region_on_screen;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::rasterregion::{PageFrame, page_region, rasterised_region, region_on_screen};
 use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_gui_render::rasterregion::{PageFrame, page_region, rasterised_region};
 
 const KEY: &str = "ocr-ink"; // ui-text-exempt: a memory key, never displayed.
 const TEXTURE: &str = "ocr-ink-texture"; // ui-text-exempt: a texture name, never displayed.
@@ -296,9 +297,9 @@ fn collect(ctx: &egui::Context, state: &mut State) {
         }
     };
     let [w, h] = done.size;
-    pdfcer_gui_base::pressure::record_other(
+    pdfcer_gui_render::pressure::record_other(
         ctx,
-        pdfcer_gui_base::pressure::Surface::OcrLayer,
+        pdfcer_gui_render::pressure::Surface::OcrLayer,
         w as u32,
         h as u32,
     );

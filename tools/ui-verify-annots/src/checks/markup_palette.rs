@@ -24,7 +24,7 @@ const COMMIT_EVENT: &str = "markup-commit";
 /// The line the apply arm writes when the engine has authored it.
 const APPLY_EVENT: &str = "add-markup";
 
-/// **Acrobat's markup red**, `#DB3425` — `canvas::markup::palette::MARKUP_RED`.
+/// **Acrobat's markup red**, `#DB3425` — `pdfcer_gui_base::markuppalette::MARKUP_RED`.
 const ACROBAT_RED: Rgb = Rgb {
     r: 219,
     g: 52,
@@ -498,14 +498,14 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     }
 
     // The control. A filled shape would satisfy every colour assertion below
-    // and would be a different program from the one `canvas::markup::spec`
+    // and would be a different program from the one `pdfcer_gui_markuptools::markup::spec`
     // describes — *"a filled comment shape hides the drawing it is a comment
     // about"*. Asserted here, from the same capture the colour comes from.
     if interior.ink >= INK_FLOOR {
         return Ok(Some(format!(
             "★★ THE SHAPE IS FILLED, NOT OUTLINED: the box well inside it holds {}, against a \
              ceiling of {INK_FLOOR} ink px, and it was blank before the drag. \
-             `canvas::markup::spec` authors every shape with `interior: None` — *\"a filled \
+             `pdfcer_gui_markuptools::markup::spec` authors every shape with `interior: None` — *\"a filled \
              comment shape hides the drawing it is a comment about, which on a CAD sheet is the \
              whole content under it\"* — and Acrobat's default is the same. Capture: {}.",
             interior.summary(),
@@ -538,8 +538,8 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              0.203918, 0.145096` for `cSquare` under `HKCU\\…\\DC\\Annots\\cAnnots`, read \
              twice on 2026-09-06 and agreeing to six decimals; `ACROBAT_DEFAULTS.md` carries the \
              table and the command to re-run it. Four places to look, in order: \
-             `canvas::markup::palette::MARKUP_RED`; `canvas::markup::pen`'s `PenSlot::Shape` \
-             mapping; `canvas::markup::spec`, which is what turns a live pen into the \
+             `pdfcer_gui_base::markuppalette::MARKUP_RED`; `pdfcer_gui_base::markuppen`'s `PenSlot::Shape` \
+             mapping; `pdfcer_gui_markuptools::markup::spec`, which is what turns a live pen into the \
              `MarkupSpec` the engine authors; and whether the baked `/AP` carries `/C` at \
              all. Captures: {} and {}.",
             strip.colour,

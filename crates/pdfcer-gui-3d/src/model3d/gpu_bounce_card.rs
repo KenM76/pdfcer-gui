@@ -111,7 +111,7 @@ impl CardQueue {
     /// a first build on the processor and every later one on the card would
     /// change the picture with nothing changed. Runs on the build thread.
     pub(super) fn wanted(&self) -> bool {
-        use pdfcer_gui_base::cardstatus::{Outcome, Path, note};
+        use pdfcer_gui_render::cardstatus::{Outcome, Path, note};
         let forced = forced_cpu();
         let supported = self.supported();
         note(
@@ -119,9 +119,9 @@ impl CardQueue {
             match (forced, supported) {
                 (true, _) => Outcome::ForcedOff(BOUNCE_CPU),
                 (false, true) => Outcome::InUse,
-                (false, false) => {
-                    Outcome::Processor(crate::text::cardstatus::bounce_unsupported().to_owned())
-                }
+                (false, false) => Outcome::Processor(
+                    pdfcer_gui_render::text::cardstatus::bounce_unsupported().to_owned(),
+                ),
             },
         );
         supported && !forced

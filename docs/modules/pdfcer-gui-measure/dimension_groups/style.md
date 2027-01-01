@@ -107,7 +107,7 @@ changes everything on the sheet.
 
 Opaque, because `/C` on an annotation has no alpha and a picker offering one
 would be a channel pdfcer silently ignores — the argument
-`canvas::markup::pen` already makes for the markup swatches, applied to the
+`pdfcer_gui_base::markuppen` already makes for the markup swatches, applied to the
 engine's `Rgb` rather than to the pen's own triple.
 
 ### `fn rgb_of`

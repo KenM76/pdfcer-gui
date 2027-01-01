@@ -1,5 +1,5 @@
 //! # `textformat` — Bold, Italic, the two drawn lines, and
-//! paragraph alignment
+//! paragraph alignment and line spacing
 //!
 //! Every id here acts on *the text the
 //! operator means*, resolved in this order:
@@ -16,10 +16,12 @@
 //! as present (a bold face or a synthesised stroke or slant) is asked off,
 //! and the engine's style ladder decides how (`StyleTarget`).
 //!
-//! Alignment acts on whole paragraphs: the caret's, or every one the sweep or
-//! object touches.
+//! Alignment and line spacing act on whole paragraphs: the caret's, or every
+//! one the sweep or object touches ([`paragraphs`]).
 
-use pdfcer_core::text_edit::{BlockAlignment, TextPosition};
+mod paragraphs;
+
+use pdfcer_core::text_edit::TextPosition;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::editactions::StyleChange;
@@ -44,19 +46,8 @@ pub fn handles(id: &str) -> bool {
             | "format.align_centre"
             | "format.align_right"
             | "format.align_justify"
+            | paragraphs::LINE_SPACING
     )
-}
-
-/// The alignment an `format.align_*` id names.
-fn alignment_of(id: &str) -> Option<BlockAlignment> {
-    // ui-text-exempt: registered command ids, never displayed.
-    match id {
-        "format.align_left" => Some(BlockAlignment::Left),
-        "format.align_centre" => Some(BlockAlignment::Center),
-        "format.align_right" => Some(BlockAlignment::Right),
-        "format.align_justify" => Some(BlockAlignment::Justified),
-        _ => None,
-    }
 }
 
 /// The command id as a `'static` key for the pending-style record.
@@ -91,8 +82,7 @@ pub fn dispatch(status: &Status, ctx: &egui::Context, id: &str, actions: &mut Ve
     let Status::Open(doc) = status else {
         return;
     };
-    if let Some(alignment) = alignment_of(id) {
-        align(ctx, doc, alignment, actions);
+    if paragraphs::dispatch(ctx, doc, id, actions) {
         return;
     }
     let target = match target(ctx, doc) {
@@ -445,52 +435,6 @@ fn span_text(doc: &OpenDoc, page: usize, from: TextPosition, to: TextPosition) -
         doc.edit_epoch,
     );
     Some(pdfcer_gui_canvas::textsel::span(&ctx, from, to)?.text)
-}
-
-/// Align the caret's paragraph, or every paragraph the selection touches.
-fn align(ctx: &egui::Context, doc: &OpenDoc, alignment: BlockAlignment, actions: &mut Vec<Action>) {
-    use pdfcer_gui_base::text::textedit::ReflowRefusal;
-    let (page, runs, draft) = match pdfcer_gui_textedit::read(ctx) {
-        Some(Draft {
-            anchor: Anchor::Run { run, .. } | Anchor::Block { run, .. },
-            page,
-            ..
-        }) => (page, vec![run], true),
-        Some(_) => return refuse("format.align", TextStyleRefusal::NewText),
-        None => {
-            let live = doc
-                .text_selection
-                .as_ref()
-                .filter(|s| s.live(doc.edit_epoch) && !s.is_empty());
-            match live {
-                Some(selection) => (selection.page, selection.runs(doc.edit_epoch), false),
-                None => match pdfcer_gui_textedit::operand::resolve(doc) {
-                    Some(operand) => (operand.page, operand.runs, false),
-                    None => {
-                        decline::record_reflow(ReflowRefusal::NeedsCaret);
-                        return;
-                    }
-                },
-            }
-        }
-    };
-    let blocks = pdfcer_gui_textedit::reflow::blocks_of_runs(doc, page, &runs);
-    if blocks.is_empty() {
-        decline::record_reflow(ReflowRefusal::NoBlock);
-        return;
-    }
-    if draft {
-        pdfcer_gui_textedit::settle(ctx, actions);
-    }
-    pdfcer_gui_base::diag::trace(|| {
-        // ui-text-exempt: diagnostic trace, never displayed.
-        format!("text-align-resolved page={page} alignment={alignment:?} blocks={blocks:?}")
-    });
-    actions.push(Action::Text(TextAction::Align {
-        page,
-        blocks,
-        alignment,
-    }));
 }
 
 /// Say why on the bar and in the trace; change nothing.

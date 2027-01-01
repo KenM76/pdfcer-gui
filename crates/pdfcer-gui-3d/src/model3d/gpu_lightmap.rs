@@ -27,7 +27,7 @@ use pdfcer_3d::{
     GLSL_ES_300_BOUNCE_BUILD_VERTEX, GLSL_ES_300_LIGHT_METER_MAP_FRAGMENT, GpuLightMap,
     IlluminanceError, IlluminanceMap, LightMeter, MapSide,
 };
-use pdfcer_gui_base::cardstatus::{Outcome, Path, note};
+use pdfcer_gui_render::cardstatus::{Outcome, Path, note};
 
 use super::gpu_bounce_card::{BOUNCE_CPU, BUDGET, CardQueue, FIRST_BAND, fit, forced_cpu, retire};
 
@@ -112,7 +112,7 @@ pub(super) fn measure(
     }
     if !card.supported() {
         return Err(passed_over(
-            crate::text::cardstatus::bounce_unsupported().to_owned(),
+            pdfcer_gui_render::text::cardstatus::bounce_unsupported().to_owned(),
         ));
     }
     let Some(map) = meter
@@ -120,7 +120,7 @@ pub(super) fn measure(
         .map_err(NotOnCard::Engine)?
     else {
         return Err(passed_over(
-            crate::text::cardstatus::map_too_large().to_owned(),
+            pdfcer_gui_render::text::cardstatus::map_too_large().to_owned(),
         ));
     };
     done.store(0, Ordering::Relaxed);
@@ -154,7 +154,7 @@ pub(super) fn measure(
             }
             Ok(None) => {
                 return Err(passed_over(
-                    crate::text::cardstatus::meter_refused().to_owned(),
+                    pdfcer_gui_render::text::cardstatus::meter_refused().to_owned(),
                 ));
             }
             Err(RecvTimeoutError::Disconnected) => {
@@ -164,9 +164,9 @@ pub(super) fn measure(
                 return Err(NotOnCard::Engine(IlluminanceError::Cancelled));
             }
             Err(RecvTimeoutError::Timeout) if asked.elapsed() > WAIT => {
-                return Err(passed_over(crate::text::cardstatus::meter_timeout(
-                    WAIT.as_secs(),
-                )));
+                return Err(passed_over(
+                    pdfcer_gui_render::text::cardstatus::meter_timeout(WAIT.as_secs()),
+                ));
             }
             Err(RecvTimeoutError::Timeout) => {}
         }

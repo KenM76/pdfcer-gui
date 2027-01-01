@@ -26,7 +26,7 @@ the object closure it reaches — including its baked `/AP`.
 
 ## Why this cannot be a unit test
 
-The unit tests in `canvas::clipboard::tests` already assert the clip's
+The unit tests in `objectclip::clipboard::tests` already assert the clip's
 contents and the round trip through `ObjectClip::to_bytes`. What they cannot
 reach is the **chord**, and the chord is where this family's defects have
 actually lived:
@@ -70,7 +70,7 @@ number a wrong build gets wrong and a capture cannot resolve.
 
 **That the author, date, note text and opacity survived.** They do, on this
 route, because the raw carrier copies the dictionary — and that is asserted
-key by key in `canvas::clipboard::tests`, where the dictionary is readable.
+key by key in `objectclip::clipboard::tests`, where the dictionary is readable.
 From out here the trace carries no dictionary and inventing an oracle for
 one would be a proxy.
 

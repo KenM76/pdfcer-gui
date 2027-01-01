@@ -165,7 +165,7 @@ harness's whole coordinate model was built, so
 `session.frame()?.declared_center(rect)` — add the application window's
 client origin — was right everywhere.
 
-`dialogs::host` made a dialog a real OS window. Its regions publish
+`pdfcer_gui_dialoghost` made a dialog a real OS window. Its regions publish
 rectangles that look **exactly like** the ones this harness has always
 converted and name a place several hundred points away, because the origin
 they are relative to is the dialog's client area rather than the

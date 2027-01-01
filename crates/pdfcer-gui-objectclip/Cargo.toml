@@ -1,0 +1,34 @@
+# pdfcer-gui-objectclip: the selection lifted into a clip, the slot it is parked
+# in, and what cut, paste and duplicate make of it.
+#
+# Apart from `pdfcer-gui-clipboard` because the text editor uses that one and
+# this one uses the text editor. Never on the canvas or the panels, which are
+# its callers.
+[package]
+name = "pdfcer-gui-objectclip"
+description = "The pdfcer-gui crate for the object clipboard: what a copied selection holds."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+# Under it no code reads the machine clipboard; the app's tests enable it.
+test-hooks = []
+
+[dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-clipboard = { path = "../pdfcer-gui-clipboard" }
+pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
+pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
+pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+egui.workspace = true
+pdfcer-annot.workspace = true
+pdfcer-attach.workspace = true
+pdfcer-model.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-vector.workspace = true
+
+[dev-dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }

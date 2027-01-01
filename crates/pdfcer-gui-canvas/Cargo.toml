@@ -15,22 +15,23 @@ license.workspace = true
 [features]
 # Clicking a 3D model opens the viewer; forwarded from `pdfcer-gui/3d`.
 3d = []
-# Under it no code reads the machine clipboard; the app's tests enable it.
-test-hooks = []
 
 [dependencies]
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 pdfcer-gui-fieldprops = { path = "../pdfcer-gui-fieldprops" }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 pdfcer-gui-rulers = { path = "../pdfcer-gui-rulers" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-find = { path = "../pdfcer-gui-find" }
 pdfcer-gui-textedit = { path = "../pdfcer-gui-textedit" }
+pdfcer-gui-clipboard = { path = "../pdfcer-gui-clipboard" }
 pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 pdfcer-gui-outward = { path = "../pdfcer-gui-outward" }
@@ -44,7 +45,6 @@ pdfcer-gui-siblings = { path = "../pdfcer-gui-siblings" }
 egui-shell.workspace = true
 native-mesh = { path = "../native-mesh" }
 native-gl = { path = "../native-gl" }
-native-clipboard = { path = "../native-clipboard" }
 egui.workspace = true
 eframe.workspace = true
 pdfcer-settings.workspace = true
@@ -58,12 +58,11 @@ pdfcer-dimension.workspace = true
 pdfcer-text.workspace = true
 pdfcer-edit-error.workspace = true
 pdfcer-threed.workspace = true
-pdfcer-attach.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
 pdfcer-gui-rulers = { path = "../pdfcer-gui-rulers", features = ["test-hooks"] }
-pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools", features = ["test-hooks"] }
 pdfcer-gui-find = { path = "../pdfcer-gui-find", features = ["test-fixtures"] }

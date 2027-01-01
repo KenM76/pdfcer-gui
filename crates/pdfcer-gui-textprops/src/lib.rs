@@ -9,6 +9,7 @@
 pub mod installedletter;
 pub mod refusedchar;
 pub mod selected;
+pub mod spacing;
 pub mod text;
 pub mod textobject;
 pub mod workaround;

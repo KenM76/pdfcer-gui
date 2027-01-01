@@ -79,7 +79,7 @@ fail — it grinds. The tests at the foot of this file pin it.
 
 # Why nearest-first is not a preference
 
-[`pdfcer_gui_base::renderstrip::StripRasters::retain`] evicts the entry **furthest**
+[`pdfcer_gui_render::renderstrip::StripRasters::retain`] evicts the entry **furthest**
 from the current page. A prefetch offered in any other order therefore asks
 for the page that eviction most wants to drop, and the two mechanisms
 alternate — render, evict, render — for as long as he keeps scrolling. The
@@ -121,7 +121,7 @@ ones it is already holding without crossing
 # Why the estimate, rather than simply *"under budget"*
 
 Because *under budget* is satisfied again the instant eviction runs.
-[`pdfcer_gui_base::renderstrip::StripRasters::retain`] trims until the total is
+[`pdfcer_gui_render::renderstrip::StripRasters::retain`] trims until the total is
 **at or below** the budget, so a prefetch gated on `texels() < budget`
 fills past it, is trimmed back under it, and fills again — for ever,
 re-rendering one page every few frames on an idle window. Requiring room

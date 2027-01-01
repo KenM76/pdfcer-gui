@@ -53,7 +53,7 @@ that idea carried one layer up, into the shell's own position model.
 ## What this module deliberately does NOT do
 
 It does not render, does not touch `egui`, and does not decide *when* the
-deep path takes over — [`pdfcer_gui_base::rasterstrategy`] owns that question and
+deep path takes over — [`pdfcer_gui_render::rasterstrategy`] owns that question and
 answers it from the pixmap ceiling. This is four numbers and the arithmetic
 that keeps them consistent, which is what lets every claim above be a unit
 test rather than something to be observed in a window.

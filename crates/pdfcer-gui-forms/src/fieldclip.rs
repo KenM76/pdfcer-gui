@@ -393,7 +393,7 @@ fn placed_rect(
 ) -> Rect {
     // **The pointer wins where there is one** — `OPERATOR_REQUESTS.md`
     // O73. The field keeps its size and is **centred** on the cursor, which is
-    // the same rule `canvas::clipboard` applies to a markup and to page
+    // the same rule `objectclip::clipboard` applies to a markup and to page
     // content: three paste kinds, one answer to *"where does it land"*.
     //
     // Size preserved rather than the rect being placed corner-first, because a

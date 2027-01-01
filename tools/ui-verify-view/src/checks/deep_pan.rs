@@ -123,7 +123,7 @@ fn position(session: &Session, ui_rect: &str) -> Result<Option<(Pos, crate::geom
 /// **The placement invariant, recomputed independently.**
 ///
 /// The pixels on screen must be a picture of the page area they cover. The
-/// application places a region raster with `render::region::region_on_screen`,
+/// application places a region raster with `canvasmapping::region::region_on_screen`,
 /// which is
 ///
 /// ```text
@@ -328,7 +328,7 @@ fn probe(
 
     // ROLL REPEATEDLY, SAMPLING THE PLACEMENT AFTER EACH.
     //
-    // One roll cannot cross `render::strategy::region_for`'s half-viewport
+    // One roll cannot cross `pdfcer_gui_render::rasterstrategy::region_for`'s half-viewport
     // grid, so it cannot reproduce O24c. See `ROLLS`.
     for roll in 0..ROLLS {
         driver.scroll_at(frame.declared_at(canvas, 0.5, 0.5), NOTCHES)?;
@@ -443,8 +443,8 @@ fn check_placement(
          from there. This is the operator's \"if I pan a little too far it jumps back in the \
          opposite direction\": `canvas::show` is placing the held texture by the region the \
          shell wants NEXT rather than by the one those pixels are OF, and the two differ by \
-         `render::strategy::region_for`'s half-viewport grid step whenever a raster is in \
-         flight. See `render::worker::RenderKey::region`.",
+         `pdfcer_gui_render::rasterstrategy::region_for`'s half-viewport grid step whenever a raster is in \
+         flight. See `pdfcer_gui_render::renderworker::RenderKey::region`.",
         zoom * 100.0,
         pos.region
     ))

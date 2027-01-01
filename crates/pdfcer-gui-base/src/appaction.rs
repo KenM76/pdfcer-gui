@@ -553,7 +553,7 @@ pub enum Action {
     /// deliberately un-normalised: for an arrow the first is the tail and the
     /// second is the head, and normalising them into a rectangle here would
     /// silently reverse every arrow drawn up-and-left or up-and-right.
-    /// [`pdfcer_gui_canvas::markup::spec`] normalises per kind, at the one moment a
+    /// [`pdfcer_gui_markuptools::markup::spec`] normalises per kind, at the one moment a
     /// rectangle is actually needed, and carries the full argument.
     ///
     /// # Why the page travels
@@ -566,7 +566,7 @@ pub enum Action {
     ///
     /// # Why THREE gestures share one variant, where text markup got its own
     ///
-    /// Because [`pdfcer_gui_canvas::markup::spec`] is *"the single place a gesture
+    /// Because [`pdfcer_gui_markuptools::markup::spec`] is *"the single place a gesture
     /// becomes a `MarkupSpec`"*, and that claim is what the equivalence with
     /// `pdfcer markup-add` rests on: a canvas-authored annotation has to be
     /// byte-identical to a CLI-authored one, and the cheapest way to keep two
@@ -577,7 +577,7 @@ pub enum Action {
     /// would still author a perfectly valid annotation.
     ///
     /// So the geometry became an enum
-    /// ([`pdfcer_gui_canvas::markup::Geometry`]) rather than the variant becoming
+    /// ([`pdfcer_gui_prefs::markupkind::Geometry`]) rather than the variant becoming
     /// three. [`Self::CommitTextMarkup`] stays separate for the reason its own
     /// docs give and the reason is *different*: its operand is not a gesture at
     /// all — it is a text selection that already exists on the document — so it
@@ -586,12 +586,12 @@ pub enum Action {
         /// The 0-based page the annotation is authored onto.
         page: usize,
         /// Which shape — and therefore which `/Subtype`, pen and normalisation
-        /// rule. See [`pdfcer_gui_canvas::markup::spec`].
+        /// rule. See [`pdfcer_gui_markuptools::markup::spec`].
         kind: pdfcer_gui_prefs::markupkind::MarkupKind,
         /// The geometry the gesture produced, **in PDF user space**: two raw
         /// drag endpoints, a run of clicked vertices, or one or more freehand
         /// strokes. Which of the three is a property of the kind, and the pairing
-        /// is checked by [`pdfcer_gui_canvas::markup::action`] before this is ever
+        /// is checked by [`pdfcer_gui_markuptools::markup::action`] before this is ever
         /// built.
         geometry: pdfcer_gui_prefs::markupkind::Geometry,
         /// **The pen the operator had when the gesture completed**, carried
@@ -867,7 +867,7 @@ pub enum Action {
     ///
     /// Raised by `crate::app::dispatch` when one of the three Text markup
     /// commands is invoked, through
-    /// [`pdfcer_gui_canvas::markup::text::mark`], which is where every rule about
+    /// [`pdfcer_gui_markuptools::markup::text::mark`], which is where every rule about
     /// *which* selection is eligible lives.
     ///
     /// # Why this is not [`Self::CommitMarkup`] with a different kind
@@ -907,7 +907,7 @@ pub enum Action {
         /// not repeated here — of which the load-bearing one is that the pen is
         /// **sampled when the operator asks**, not read when the queue drains.
         ///
-        /// Only [`pdfcer_gui_canvas::markup::text::TextMarkKind::colour`] reads it, and
+        /// Only [`pdfcer_gui_prefs::markupkind::TextMarkKind::colour`] reads it, and
         /// it takes the **ink**: these three kinds are lines, so they are the
         /// biro rather than the marker. Highlight is not in this variant at all.
         pen: crate::markuppen::Pen,

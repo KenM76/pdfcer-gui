@@ -49,6 +49,9 @@ pub const FONT_SIZE: &str = "font_size"; // ui-text-exempt: a custom-item kind, 
 /// See [`FONT_FACE`].
 pub const FONT_COLOUR: &str = "font_colour"; // ui-text-exempt: a custom-item kind, never displayed
 
+/// The `Item::Custom` kind of the Format tab's line-spacing chooser.
+pub const LINE_SPACING: &str = "line_spacing"; // ui-text-exempt: a custom-item kind, never displayed
+
 /// **The `Item::Custom` kind of the Recent-documents control.**
 pub const RECENT_FILES: &str = "recent_files"; // ui-text-exempt: a custom-item kind, never displayed
 

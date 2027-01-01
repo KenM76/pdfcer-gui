@@ -10,7 +10,7 @@
 use pdfcer_core::text_edit::TextPosition;
 pub use pdfcer_gui_textedit::textstyle::host::{Host, Refused, Scope, StyleDoc};
 pub use pdfcer_gui_textedit::textstyle::{
-    StyleChange, align, apply, donor, reflow, reflow_refusal, refusal_of, rung_token, span,
+    StyleChange, apply, donor, paragraphs, reflow, reflow_refusal, refusal_of, rung_token, span,
 };
 
 use crate::app::state::OpenDoc;

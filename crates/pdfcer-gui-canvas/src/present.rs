@@ -55,7 +55,7 @@ pub struct Sampled {
     /// The operator's configured maximum zoom, as a percentage (O24).
     pub max_zoom_percent: f32,
     /// The colour and width the next markup will be authored with.
-    pub pen: pdfcer_gui_annots::markup::pen::Pen,
+    pub pen: pdfcer_gui_base::markuppen::Pen,
 }
 
 /// Draw the page, read the canvas gestures, and attach the canvas context
@@ -172,11 +172,11 @@ fn show_in(
     // way to say it. With several, replacing the entire strip with one
     // sentence would hide thirty-nine sheets that drew perfectly because one
     // did not — so every other mode draws the refusal **in the failing page's
-    // own rectangle** instead. See [`pdfcer_gui_base::renderstrip::draw_page_state`].
+    // own rectangle** instead. See [`pdfcer_gui_render::renderstrip::draw_page_state`].
     if doc.view.display == pdfcer_gui_prefs::pagedisplay::PageDisplay::Single
         && let Some(message) = &doc.render_error
     {
-        let text = pdfcer_gui_base::text::canvas_render_failed(message);
+        let text = pdfcer_gui_render::text::canvas_render_failed(message);
         let placeholder =
             ui.centered_and_justified(|ui| ui.colored_label(ui.visuals().error_fg_color, text));
         // **The sentence prescribes Ctrl+wheel, so Ctrl+wheel has to work on
@@ -455,7 +455,7 @@ fn show_in(
             let rect = map.image_rect();
             let key = doc.render_key_for(placement.page, raster_scale);
             // The current page's raster lives in its own slot; every other
-            // page's lives in the strip cache. See `render::strip`'s header
+            // page's lives in the strip cache. See `pdfcer_gui_render::renderstrip`'s header
             // for why the split exists and why the rule is enforced rather
             // than remembered.
             // THE TEXTURE AND THE REGION IT IS A PICTURE OF, TOGETHER.
@@ -468,10 +468,10 @@ fn show_in(
             // may be a picture of a DIFFERENT region from the one the shell
             // now wants, and placing them at the wanted region's rect is what
             // made the page lurch backwards whenever a pan crossed
-            // `render::strategy::region_for`'s half-viewport grid line.
+            // `pdfcer_gui_render::rasterstrategy::region_for`'s half-viewport grid line.
             //
             // So the region travels with the pixels. See
-            // `render::worker::RenderKey::region` for the full report and why
+            // `pdfcer_gui_render::renderworker::RenderKey::region` for the full report and why
             // rejecting the stale texture would have been the wrong fix.
             //
             // And it is the rectangle the engine DREW, which is up to a pixel
@@ -520,9 +520,9 @@ fn show_in(
             // the destination without cropping the source would stretch the
             // image, which is a subtler wrong than a misplaced one.
             let paint_rect = match held.as_ref().and_then(|(_, region)| *region) {
-                Some(region) => pdfcer_gui_base::rasterregion::region_on_screen(
+                Some(region) => pdfcer_gui_base::canvasmapping::region::region_on_screen(
                     region,
-                    pdfcer_gui_base::rasterregion::PageFrame::of(&doc.pages[placement.page]),
+                    pdfcer_gui_render::rasterregion::PageFrame::of(&doc.pages[placement.page]),
                     &map,
                 ),
                 None => rect,
@@ -564,7 +564,7 @@ fn show_in(
                     // resize would crop.
                     //
                     // So the boundary is drawn as chrome: the same
-                    // `render::strip::boundary_stroke` an undrawn page uses,
+                    // `pdfcer_gui_render::renderstrip::boundary_stroke` an undrawn page uses,
                     // whose own comment states the rule this inherits — *"the
                     // boundary is a real fact about the document, so it is
                     // drawn at full strength rather than as a hint."*
@@ -584,7 +584,7 @@ fn show_in(
                         ui.painter().rect_stroke(
                             rect,
                             0.0,
-                            pdfcer_gui_base::renderstrip::boundary_stroke(ui.visuals()),
+                            pdfcer_gui_render::renderstrip::boundary_stroke(ui.visuals()),
                             egui::StrokeKind::Inside,
                         );
                     }
@@ -594,7 +594,7 @@ fn show_in(
                     // No raster. Reserve the same rect with the same sense so
                     // nothing jumps when one arrives, then SAY what is
                     // happening rather than leaving white paper — see
-                    // `render::strip::draw_page_state` on why a blank
+                    // `pdfcer_gui_render::renderstrip::draw_page_state` on why a blank
                     // rectangle would be a placeholder and this is not.
                     let response = ui.allocate_rect(rect, sense);
                     let state = if placement.page == current {
@@ -603,7 +603,7 @@ fn show_in(
                         doc.strip_page_state(placement.page, key)
                     };
                     if let Some(state) = state {
-                        pdfcer_gui_base::renderstrip::draw_page_state(
+                        pdfcer_gui_render::renderstrip::draw_page_state(
                             ui.painter(),
                             ui.visuals(),
                             rect,

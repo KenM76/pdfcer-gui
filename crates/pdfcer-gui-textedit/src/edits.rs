@@ -275,7 +275,7 @@ impl Keys<'_> {
     /// breaks; where the paragraph cannot be opened they join with spaces
     /// and say so. New text keeps them.
     fn paste(&mut self, pasted: &str) {
-        let text = pdfcer_gui_base::clippaste::textbox::normalise(pasted);
+        let text = pdfcer_gui_clipboard::clippaste::textbox::normalise(pasted);
         if text.contains('\n') && matches!(self.draft.anchor, Anchor::Run { .. }) {
             self.open_paragraph();
         }

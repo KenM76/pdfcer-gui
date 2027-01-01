@@ -111,7 +111,7 @@ impl NetPrintDialog {
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context) -> bool {
         self.receive(ctx);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "netprint", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(440.0, 460.0),

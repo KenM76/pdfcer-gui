@@ -180,7 +180,7 @@ impl PageSizeDialog {
             let request = self.survey.scale_request(w, h, mode);
             self.shared.refresh(doc, &self.survey.pages, &request);
         }
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "page-size", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(520.0, 620.0),

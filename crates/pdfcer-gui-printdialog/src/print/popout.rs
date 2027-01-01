@@ -39,7 +39,7 @@ impl PrintDialog {
         if !self.preview_popped {
             return;
         }
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             HOST_ID,
             t::preview_window_title(),
             DEFAULT_SIZE_PTS,

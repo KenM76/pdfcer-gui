@@ -313,7 +313,8 @@ fn tile_picture(
     drawn: pdfcer_model::page_tree::Rect,
 ) -> ((f64, f64), (f64, f64)) {
     let u = page.user_unit;
-    let (x0, y0, x1, y1) = pdfcer_gui_base::rasterregion::PageFrame::of(page).canvas_box_of(drawn);
+    let (x0, y0, x1, y1) =
+        pdfcer_gui_render::rasterregion::PageFrame::of(page).canvas_box_of(drawn);
     let origin = (
         tile.content_pt.x + (x0 * u - tile.source_pt.x) * tile.tile_scale,
         tile.content_pt.y + (y0 * u - tile.source_pt.y) * tile.tile_scale,
@@ -333,16 +334,16 @@ fn render_tile(
 ) -> Result<PageBitmap, String> {
     // `source_pt` is physical points; the region is box units.
     let (s, u) = (tile.source_pt, page.user_unit);
-    let region = pdfcer_gui_base::rasterregion::exact_region(
+    let region = pdfcer_gui_render::rasterregion::exact_region(
         (s.x / u, s.y / u, s.right() / u, s.bottom() / u),
-        pdfcer_gui_base::rasterregion::PageFrame::of(page),
+        pdfcer_gui_render::rasterregion::PageFrame::of(page),
     );
     let rendered =
         pdfcer_render::render_page_region(view, page, plan.render_scale as f32, region, options)
             .map_err(|e| e.to_string())?;
     trace_ink(&rendered.diagnostics);
     let drawn =
-        pdfcer_gui_base::rasterregion::rasterised_region(page, plan.render_scale as f32, region);
+        pdfcer_gui_render::rasterregion::rasterised_region(page, plan.render_scale as f32, region);
     let (origin, extent) = tile_picture(page, tile, drawn);
     if !tile.has_band() {
         return Ok(PageBitmap {

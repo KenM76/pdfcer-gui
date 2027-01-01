@@ -139,7 +139,7 @@ apply rather than after.
 
 # It edits in place and raises nothing
 
-No `Action` and no return value, exactly as `canvas::markup::swatch` does
+No `Action` and no return value, exactly as `pdfcer_gui_markuptools::markupswatch` does
 for the pen. The funnel's invariant is that no path runs from a widget to a
 **document**, and this touches none: it sets what the *next* mark will be
 authored with. There is nothing to undo and nothing to order against.

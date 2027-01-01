@@ -394,6 +394,9 @@ pub(super) fn band() -> Vec<Command> {
         command("format.align_justify", t::format_align_justify(), 824)
             .with_icon("para-justify")
             .enabled_when("selection.text_runs"),
+        // No icon: a custom item draws it, and a chooser has no icon slot.
+        command("format.line_spacing", t::format_line_spacing(), 829)
+            .enabled_when("selection.text_runs"),
         command("format.font_colour", t::format_font_colour(), 807)
             .enabled_when("selection.text_runs"),
         // -------------------------------------------------------------------

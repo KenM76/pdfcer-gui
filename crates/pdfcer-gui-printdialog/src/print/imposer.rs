@@ -83,14 +83,14 @@ impl ImposerDialog {
 
     /// Draw the window; false once it is closed.
     pub fn show(&mut self, ctx: &egui::Context, doc: &OpenDoc) -> bool {
-        let (frame, done) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, done) = pdfcer_gui_dialoghost::Host::new(
             "imposition", // ui-text-exempt: a viewport key, never displayed.
             ti::imposer_title(),
             egui::vec2(460.0, 580.0),
             egui::vec2(320.0, 300.0),
         )
         .show(ctx, |ui| {
-            pdfcer_gui_base::dialoghost::Host::scrolled(
+            pdfcer_gui_dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, d| d.body(ui),

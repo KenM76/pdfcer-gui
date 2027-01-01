@@ -117,7 +117,7 @@ pub fn reflow(
 }
 
 /// The reflow request for `page`, carrying its cropbox so overflow is disclosed.
-fn reflow_request(
+pub(super) fn reflow_request(
     doc: &OpenDoc,
     page: usize,
     alignment: Option<BlockAlignment>,

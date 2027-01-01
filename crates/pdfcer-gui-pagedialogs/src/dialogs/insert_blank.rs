@@ -99,7 +99,7 @@ impl InsertBlankDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "insert-blank", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 480.0),

@@ -212,7 +212,7 @@ pub(super) struct Keys<'a> {
     /// into PDF space.
     pub field_page: Option<&'a pdfcer_model::page_tree::Page>,
     /// The pen a markup vertex run is authored with when Escape finishes it.
-    pub pen: pdfcer_gui_annots::markup::pen::Pen,
+    pub pen: pdfcer_gui_base::markuppen::Pen,
 }
 
 pub(super) fn canvas_keys(

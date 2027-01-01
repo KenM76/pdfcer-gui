@@ -29,7 +29,7 @@ use crate::app::state::{FOUR_PAGES, open_fixture};
 /// with nothing to undo moves nothing at all.**
 #[test]
 fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
-    use pdfcer_gui_annots::markup::{Geometry, MarkupKind};
+    use pdfcer_gui_prefs::markupkind::{Geometry, MarkupKind};
 
     let mut doc = open_fixture(FOUR_PAGES);
     let opened_at = doc.edit_epoch;
@@ -59,7 +59,7 @@ fn an_undo_is_an_edit_and_moves_the_epoch_like_one() {
     );
 
     // --- one real edit, through the funnel every gesture uses -----------
-    let spec = pdfcer_gui_annots::markup::spec_default_pen(
+    let spec = pdfcer_gui_markuptools::markup::spec_default_pen(
         MarkupKind::Rectangle,
         &Geometry::Band {
             start: (100.0, 100.0),

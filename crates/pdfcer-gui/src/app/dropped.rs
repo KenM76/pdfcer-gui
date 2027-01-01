@@ -15,6 +15,7 @@ use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::filedrag::Landed;
 use crate::app::state::Status;
+use pdfcer_gui_clipboard::clippaste::rect_at;
 use pdfcer_gui_pagedialogs::{
     dialogs::{drop_pdf, import_text},
     text::dropped,
@@ -193,8 +194,7 @@ fn place(
         let Some(picture) = crate::app::dispatch::images::import(&app.status, path) else {
             continue;
         };
-        let rect =
-            pdfcer_gui_base::clippaste::rect_at(cascade(point, i), picture.natural_size_pt(), crop);
+        let rect = rect_at(cascade(point, i), picture.natural_size_pt(), crop);
         crate::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(

@@ -76,7 +76,7 @@ two it is.
   the wrong scale in the popped window and every assertion here would pass.
   The only oracle for that is a rendered frame, and there is not one.
 * **That the window is resizable, or opens at a sensible size.** Those are
-  `dialogs::host`'s, shared with thirteen other dialogs.
+  `pdfcer_gui_dialoghost`'s, shared with thirteen other dialogs.
 * **That the operator can find it again.** `with_taskbar(true)` is the
   host's and is asserted nowhere.
 

@@ -229,7 +229,7 @@ impl HandSignDialog {
         actions: &mut Vec<Action>,
         offer_id: bool,
     ) -> (bool, Option<Signature>) {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "hand-sign", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(560.0, 640.0),
@@ -491,7 +491,7 @@ impl HandSignDialog {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             let field = ui.add(
-                // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                 // every field in this window: the first press leaves the box, the second
                 // cancels.
                 egui::TextEdit::singleline(&mut self.name)

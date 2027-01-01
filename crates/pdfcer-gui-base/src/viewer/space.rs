@@ -11,7 +11,7 @@ use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_model::page_tree::Page;
 use pdfcer_render::tiny_skia::Transform;
 
-use crate::rasterregion::PageFrame;
+use pdfcer_gui_render::rasterregion::PageFrame;
 
 /// The page's size and base transform in **canvas space**: default user space
 /// units, origin at the crop box's top-left, y down, `/Rotate` applied.

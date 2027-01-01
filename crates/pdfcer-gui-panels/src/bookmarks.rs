@@ -2,7 +2,7 @@
 
 use pdfcer_gui_bookmarks::*;
 
-use pdfcer_gui_canvas::clipboard::{self, Clipped};
+use pdfcer_gui_objectclip::clipboard::{self, Clipped};
 
 /// The app's clipboard, as the panel's cut, copy and paste reach it.
 pub const CLIPBOARD: Clipboard = Clipboard {

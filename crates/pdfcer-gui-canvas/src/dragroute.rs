@@ -9,11 +9,11 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/dragroute.md`.
 
 use crate::{annotdrag, moving};
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// The previews one move frame produced — at most one is `Some`.
 #[derive(Default)]

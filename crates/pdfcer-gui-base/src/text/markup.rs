@@ -2,7 +2,7 @@
 //!
 //! One tooltip, one suffix, **ten colour names** and the **five names a
 //! line style goes by**, which is the whole operator-visible surface of
-//! `canvas::markup::swatch` and of `canvas::markup::linestyle`. Most of the
+//! `pdfcer_gui_markuptools::markupswatch` and of `pdfcer_gui_base::linestyle`. Most of the
 //! controls are colour chips and numbers: none of those can carry a label
 //! without doubling the width of a ribbon group, so **the tooltip is the only
 //! place they say what they are** — which makes these strings load-bearing
@@ -24,7 +24,7 @@ pub const fn pen_dash_tooltip() -> &'static str {
 //
 // FOUR ENTRIES AND A FIFTH STATE, and the fifth is not an entry.
 //
-// `canvas::markup::linestyle::LineStyle` has four variants and every one of
+// `pdfcer_gui_base::linestyle::LineStyle` has four variants and every one of
 // them is offered. `DashReading::Foreign` is a fifth thing the closed chooser
 // can say and is deliberately NOT in the list: it means *the file states a dash
 // this shell does not offer*, and there is no press that produces it.
@@ -77,7 +77,7 @@ pub const fn line_style_mixed() -> &'static str {
 //
 // THESE WORDS ARE THE ONLY LABEL A COLOUR CELL HAS.
 //
-// A cell in `canvas::markup::palette::ACROBAT` is a filled square about twelve
+// A cell in `pdfcer_gui_base::markuppalette::ACROBAT` is a filled square about twelve
 // points on a side. It cannot carry text, so the tooltip is the whole of its
 // accessible name — the same argument this module's header makes about the two
 // swatches, one size down and one step more acute, because there are ten of
@@ -98,61 +98,61 @@ pub const fn line_style_mixed() -> &'static str {
 // the front of a narrow tip. The numbers are in the code and in the palette
 // module's table, which is where a number is useful.
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::MARKUP_RED`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::MARKUP_RED`.
 #[must_use]
 pub const fn colour_red() -> &'static str {
     "Red"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::HIGHLIGHTER_ORANGE`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::HIGHLIGHTER_ORANGE`.
 #[must_use]
 pub const fn colour_orange() -> &'static str {
     "Orange"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::CLASSIC_YELLOW`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::CLASSIC_YELLOW`.
 #[must_use]
 pub const fn colour_yellow() -> &'static str {
     "Yellow"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::FREETEXT_GREEN`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::FREETEXT_GREEN`.
 #[must_use]
 pub const fn colour_green() -> &'static str {
     "Green"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::UNDERLINE_BLUE`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::UNDERLINE_BLUE`.
 #[must_use]
 pub const fn colour_blue() -> &'static str {
     "Blue"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::NOTE_PURPLE`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::NOTE_PURPLE`.
 #[must_use]
 pub const fn colour_violet() -> &'static str {
     "Violet"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::CARET_MAGENTA`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::CARET_MAGENTA`.
 #[must_use]
 pub const fn colour_magenta() -> &'static str {
     "Magenta"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::STRIKEOUT_PINK`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::STRIKEOUT_PINK`.
 #[must_use]
 pub const fn colour_pink() -> &'static str {
     "Pink"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::BLACK`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::BLACK`.
 #[must_use]
 pub const fn colour_black() -> &'static str {
     "Black"
 }
 
-/// The palette cell at `pdfcer_gui_annots::markup::palette::WHITE`.
+/// The palette cell at `pdfcer_gui_base::markuppalette::WHITE`.
 #[must_use]
 pub const fn colour_white() -> &'static str {
     "White — invisible on a white page"

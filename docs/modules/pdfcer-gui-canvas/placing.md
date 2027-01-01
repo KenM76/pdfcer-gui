@@ -183,7 +183,7 @@ lands near the bottom.
 
 That is exactly what this function shipped doing. Every sibling arm in
 `canvas::clicking` — the form field, the sticky note — converts through
-[`pdfcer_gui_canvas::markup::band::endpoints`] before building a
+[`pdfcer_gui_markuptools::markup::band::endpoints`] before building a
 `page_tree::Rect`, and this one passed the raw canvas point straight into
 one. It agreed with itself, it agreed with its unit tests, and it disagreed
 with [`band_released`] by a mirror.

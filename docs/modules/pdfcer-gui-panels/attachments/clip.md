@@ -84,19 +84,19 @@ own rectangle under a second name, which costs a trace line and no pixels.
 
 `copy_attachment` is `&self` and commits nothing, and the panel already
 holds `&OpenDoc`. Routing it through the queue would gain nothing and cost
-the thing `canvas::clipboard::cut` is careful about: the copy has to be able
+the thing `objectclip::clipboard::cut` is careful about: the copy has to be able
 to **fail before the delete is raised**, and an action queued behind another
 action cannot report back to the code that decides whether to queue the
 second one.
 
-⇒ So Copy and Cut are widget-layer, exactly as `canvas::clipboard::copy` and
-`canvas::fieldclip::copy` are, and only the delete crosses into the queue.
+⇒ So Copy and Cut are widget-layer, exactly as `objectclip::clipboard::copy` and
+`objectclip::fieldclip::copy` are, and only the delete crosses into the queue.
 
 **And that is why `EditSession::cut_attachment` is never called.** It
 exists, it works, and it folds its two commands into one undo entry with a
 private method — which a shell cannot reach. Here it does not matter: the
 copy half commits nothing, so copy-then-`Detach` is already **one** command
-and therefore one `Ctrl+Z`. The same argument `canvas::clipboard::cut`
+and therefore one `Ctrl+Z`. The same argument `objectclip::clipboard::cut`
 records for `cut_objects`. Recorded in `EDITABLE_SURFACES.md`.
 
 ### `fn the_regions_are_named_apart`

@@ -56,7 +56,6 @@ use egui::Key;
 use pdfcer_gui_foundation::pagespace::{PageVec, page_vec};
 use pdfcer_model::page_tree::Page;
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::modecapability::Capabilities;
@@ -66,6 +65,7 @@ use pdfcer_gui_base::text::arrange::NudgeRefusal;
 use pdfcer_gui_base::{
     annotkind::AnnotKind, annotselection::AnnotSelection, selectionstate::SelectionState,
 };
+use pdfcer_gui_markuptools::markup::Phase;
 use pdfcer_gui_moves::move_items;
 
 /// **The bare-arrow step, in PDF points.**

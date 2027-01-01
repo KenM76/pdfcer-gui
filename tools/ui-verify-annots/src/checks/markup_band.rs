@@ -72,7 +72,7 @@ const GRAB_FRACTION: f32 = 0.33;
 /// The width the field must land on: `markupband::MAX_WIDTH_PT`.
 const MAX_WIDTH_PT: f64 = 12.0;
 
-/// The width a freshly drawn shape starts at — `canvas::markup::pen`'s 2 pt.
+/// The width a freshly drawn shape starts at — `pdfcer_gui_base::markuppen`'s 2 pt.
 ///
 /// Used only to make the failure messages arithmetic rather than vague, and to
 /// justify [`MIN_THICKENING`]: the drag asks for six times the starting width.

@@ -309,7 +309,7 @@ fn check_no_refusal(trace: &Trace) -> Option<String> {
     let whose = if region == "1" {
         "a REGION order, which is this check's defect: `OpenDoc::raster_order_fillable` waved \
          the region through because a region was present, and the off-page halo box is a \
-         region that GROWS with the zoom. `render::strategy::region_raster_fits` is the \
+         region that GROWS with the zoom. `pdfcer_gui_render::rasterstrategy::region_raster_fits` is the \
          predicate that must be consulted before the order is placed"
     } else {
         "a WHOLE-PAGE order, which is a different defect with a different owner — the sheet \

@@ -67,7 +67,7 @@ impl CloseModelAsk {
             Closing::Tab => (t::close_both(), t::close_both_hover()),
             Closing::Quit => (t::close(), t::close_hover()),
         };
-        let (frame, (close, cancel)) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, (close, cancel)) = pdfcer_gui_dialoghost::Host::new(
             "close-model", // ui-text-exempt: a viewport key, never displayed
             t::title(),
             egui::vec2(420.0, 170.0),
@@ -79,7 +79,7 @@ impl CloseModelAsk {
             ui.add_space(4.0);
             ui.small(t::why_not_kept());
             ui.add_space(8.0);
-            let (close, cancel, _) = pdfcer_gui_base::dialoghost::Host::footer(
+            let (close, cancel, _) = pdfcer_gui_dialoghost::Host::footer(
                 ui,
                 (accept, hover),
                 (t::cancel(), t::cancel_hover()),

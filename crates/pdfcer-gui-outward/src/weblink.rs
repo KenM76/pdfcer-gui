@@ -38,7 +38,7 @@ impl WebLinkDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "weblink", // ui-text-exempt: a viewport key, never displayed.
             t::web_title(),
             egui::vec2(480.0, 240.0),
@@ -83,7 +83,7 @@ impl WebLinkDialog {
             .on_hover_text(t::web_remember_hover());
         crate::diag::ui_rect(REGION_REMEMBER, check.rect);
         ui.separator();
-        let (allow, block, _) = pdfcer_gui_base::dialoghost::Host::footer(
+        let (allow, block, _) = pdfcer_gui_dialoghost::Host::footer(
             ui,
             (t::web_allow(), ""),
             (t::web_block(), ""),

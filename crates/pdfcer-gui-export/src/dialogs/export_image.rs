@@ -7,7 +7,7 @@
 //!
 //! Corpus: `ui-conventions/dialogs.md`.
 //!
-//! - G1 is-an-os-window: **SATISFIED** — [`pdfcer_gui_base::dialoghost::Host`], which
+//! - G1 is-an-os-window: **SATISFIED** — [`pdfcer_gui_dialoghost::Host`], which
 //!   is `show_viewport_immediate`. The operator's 2026-08-20 report (*"locked
 //!   within the boundaries of the program's window"*) is answered by the host
 //!   rather than by anything here; this window simply uses it, as `export_dxf`
@@ -23,7 +23,7 @@
 //!   as the default. That is the whole directory's gap rather than this
 //!   window's (`insert_image` records it identically) and fixing it in one
 //!   dialog would make the other nine inconsistent; it belongs in
-//!   [`pdfcer_gui_base::dialoghost`].
+//!   [`pdfcer_gui_dialoghost`].
 //! - G5 keyboard-reachable: **PARTIAL** — every control is a standard egui
 //!   widget and therefore tab-reachable, but egui's tab order is positional and
 //!   nothing here asserts that focus starts in the format group or that the
@@ -277,7 +277,7 @@ impl ExportImageDialog {
         actions: &mut Vec<Action>,
         prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "export-image", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 780.0),

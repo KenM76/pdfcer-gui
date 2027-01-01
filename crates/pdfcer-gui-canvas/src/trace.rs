@@ -469,7 +469,7 @@ pub(super) fn pointer(
 /// shell would like next. `ext=` is the page's extent in the same units.
 ///
 /// Together with `rect=` on the `canvas` line they let `ui-verify` recompute
-/// `render::region::region_on_screen` **independently** and compare it against
+/// `pdfcer_gui_base::canvasmapping::region::region_on_screen` **independently** and compare it against
 /// `paint=`. That is the difference between a test that restates the code and
 /// one that can catch its reversal: if someone changes the placement back to
 /// the *wanted* region — which is O24c, the page lurching backwards mid-pan —

@@ -164,7 +164,7 @@ impl PdfcerApp {
             // log to order against. `None` is what tells the ribbon nothing was
             // invoked, which is true.
             if item.kind == pdfcer_gui_chrome::ribbontabs::COLOUR_SWATCH {
-                pdfcer_gui_annots::markup::swatch::show(ui, pen);
+                pdfcer_gui_markuptools::markupswatch::show(ui, pen);
                 return None;
             }
             // Forms ▸ Style: the next field's look, a tool setting like the pen.

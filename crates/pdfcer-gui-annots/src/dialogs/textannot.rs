@@ -274,7 +274,7 @@ impl TextAnnotDialog {
         // Opens where the operator is looking, not in the window's corner: a
         // note is typed about something on the page, and a markup session
         // opens dozens. `Host::opening_near` clamps it onto the window.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "text-annot", // ui-text-exempt: a viewport key, never displayed.
             self.title(),
             size,
@@ -284,7 +284,7 @@ impl TextAnnotDialog {
         .show(ctx, |ui| {
             crate::diag::ui_rect(REGION_BODY, ui.max_rect());
             // The body scrolls; the buttons do not (`Host::scrolled`).
-            pdfcer_gui_base::dialoghost::Host::scrolled(
+            pdfcer_gui_dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, this| this.body(ui),
@@ -442,7 +442,7 @@ impl TextAnnotDialog {
         let response = ui.add(
             // escape-disposition: dialog-cancels — the one surface where the key
             // still reaches a discard, and it is a dialog, so Cancel is the point.
-            // `dialogs::host`'s two-press rung is the protection: the first press
+            // `pdfcer_gui_dialoghost`'s two-press rung is the protection: the first press
             // leaves the field, the second closes the window.
             egui::TextEdit::multiline(&mut self.text)
                 .desired_rows(4)
@@ -456,7 +456,7 @@ impl TextAnnotDialog {
         // [`FOCUS_ATTEMPT_FRAMES`] so it never fights the operator's own click
         // (Cancel included), and counted only while the OS window has focus,
         // which the platform may grant late or never.
-        let window_focused = pdfcer_gui_base::pointerscripted::window_takes_keys(ui.ctx());
+        let window_focused = pdfcer_gui_dialoghost::pointerscripted::window_takes_keys(ui.ctx());
         // The focus state machine, published: a field that never takes focus
         // looks normal from outside, and these four numbers tell "never
         // asked", "lost the race" and "the window lost focus" apart.

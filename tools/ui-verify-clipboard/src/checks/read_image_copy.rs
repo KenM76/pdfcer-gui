@@ -176,7 +176,7 @@ fn copy_picture(
              render refused, the clip was degenerate, or Windows would not give up the \
              clipboard (another process may hold it — re-run before believing this one)."
         } else {
-            "Nothing tried at all, so `canvas::clipimage::publish` is not being called from the \
+            "Nothing tried at all, so `pdfcer_gui_clipboard::clipimage::publish` is not being called from the \
              copy path — the operator gets the marker sentence in Word, which is what this row \
              exists to replace."
         };
@@ -194,7 +194,7 @@ fn copy_picture(
         )));
     };
     // The floor, not an exact size. The scale is chosen from the selection's
-    // own extent (`canvas::clipimage`), so pinning the pixels would pin an
+    // own extent (`pdfcer_gui_clipboard::clipimage`), so pinning the pixels would pin an
     // arithmetic this check has no business owning — but a picture SMALLER than
     // the selection is in points is one the operator cannot use, and that is
     // the property worth asserting.
@@ -207,7 +207,7 @@ fn copy_picture(
     if w.min(h) < floor {
         return Ok(Some(format!(
             "★★ THE PICTURE IS SMALLER THAN THE THING COPIED: {w}×{h} px for a selection on a \
-             {:.0}×{:.0} pt page. `canvas::clipimage::MIN_SCALE` exists to stop exactly this — a \
+             {:.0}×{:.0} pt page. `pdfcer_gui_clipboard::clipimage::MIN_SCALE` exists to stop exactly this — a \
              copy that pastes smaller than what is on screen cannot be scaled back up. Trace: \
              {}.",
             page.width_pt,

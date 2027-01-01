@@ -345,7 +345,7 @@ a control that stops working because of a page the operator cannot see.
 The consequence, stated rather than hidden: scrolling a continuous strip
 onto an enormous page while zoomed in past *its* ceiling shows that page
 undrawn with the reason given, rather than silently zooming the whole
-document out. See [`pdfcer_gui_base::renderstrip`] for what the page says.
+document out. See [`pdfcer_gui_render::renderstrip`] for what the page says.
 
 `pixels_per_point` and `quality` are both threaded through because the
 ceiling is about **device pixels**, and the raster is made at the whole

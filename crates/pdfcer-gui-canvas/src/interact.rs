@@ -18,7 +18,6 @@ use crate::clicking;
 use crate::gesture::{GestureOutcome, MarqueeIntent, PointerFrame};
 use crate::input::{load_gesture, store_gesture};
 use crate::tool::CanvasTool;
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
@@ -26,6 +25,7 @@ use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pick::PickFilter;
 use pdfcer_gui_chrome::menuhost::MenuHost;
+use pdfcer_gui_markuptools::markup::Phase;
 
 // The sibling modules this file wires together, imported as modules rather than
 // as items so that every call below reads exactly as it did when it lived in
@@ -102,7 +102,7 @@ pub(super) struct Frame<'a> {
     /// that makes it worth threading rather than reading at commit time: the
     /// band drawn while dragging is the pen's real width at this magnification
     /// and the pen's real colour, so what the operator sees is what lands.
-    pub(super) pen: pdfcer_gui_annots::markup::pen::Pen,
+    pub(super) pen: pdfcer_gui_base::markuppen::Pen,
 }
 
 /// Read the frame's canvas gestures and keys, update the selection, draw it,
@@ -590,13 +590,13 @@ pub(super) fn interact(
         } => {
             // Shift snaps an arrow's direction from its tail; the preview and
             // the commit both read this `to`.
-            let to = if kind == pdfcer_gui_annots::markup::MarkupKind::Arrow {
+            let to = if kind == pdfcer_gui_prefs::markupkind::MarkupKind::Arrow {
                 pdfcer_gui_base::constrain::direction(&ctx, shift, from, to)
             } else {
                 to
             };
             let previews = markup::route::drag(
-                pdfcer_gui_annots::markup::route::Drag {
+                pdfcer_gui_markuptools::markup::route::Drag {
                     ctx: &ctx,
                     kind,
                     pen,
@@ -641,14 +641,14 @@ pub(super) fn interact(
                     pdfcer_gui_textedit::settle(&ctx, actions);
                 }
             }
-            if phase == pdfcer_gui_annots::markup::Phase::Complete && !in_draft {
+            if phase == pdfcer_gui_markuptools::markup::Phase::Complete && !in_draft {
                 // `endpoints` — the SAME canvas-to-page conversion the markup
                 // band uses, already public. A second conversion here is how a
                 // preview and an authored box come to disagree about where the
                 // operator dragged.
                 if let Some(page) = doc.current_page()
                     && let Some((start, end)) =
-                        pdfcer_gui_annots::markup::band::endpoints(from, to, page)
+                        pdfcer_gui_markuptools::markup::band::endpoints(from, to, page)
                 {
                     let rect = pdfcer_model::page_tree::Rect {
                         llx: start.0.min(end.0),
@@ -706,15 +706,15 @@ pub(super) fn interact(
             to,
             phase,
         } => {
-            pv.band = Some(pdfcer_gui_annots::markup::band::Preview {
+            pv.band = Some(pdfcer_gui_markuptools::markup::band::Preview {
                 kind: kind.drag_shape(),
                 from,
                 to,
             });
-            if phase == pdfcer_gui_annots::markup::Phase::Complete
+            if phase == pdfcer_gui_markuptools::markup::Phase::Complete
                 && let Some(page) = doc.current_page()
                 && let Some((start, end)) =
-                    pdfcer_gui_annots::markup::band::endpoints(from, to, page)
+                    pdfcer_gui_markuptools::markup::band::endpoints(from, to, page)
             {
                 actions.push(
                     FieldAction::Begin {
@@ -804,14 +804,15 @@ pub(super) fn interact(
             let kind = active_tool.text_edit_kind();
             let sweep = pdfcer_gui_textedit::sweep::over_text;
             if !sweep(&ctx, doc, page_index, kind, from, actions) {
-                pv.band = Some(pdfcer_gui_annots::markup::band::Preview {
-                    kind: pdfcer_gui_annots::markup::MarkupKind::Rectangle,
+                pv.band = Some(pdfcer_gui_markuptools::markup::band::Preview {
+                    kind: pdfcer_gui_prefs::markupkind::MarkupKind::Rectangle,
                     from,
                     to,
                 });
-                if phase == pdfcer_gui_annots::markup::Phase::Complete
+                if phase == pdfcer_gui_markuptools::markup::Phase::Complete
                     && let Some(page) = doc.current_page()
-                    && let Some(ends) = pdfcer_gui_annots::markup::band::endpoints(from, to, page)
+                    && let Some(ends) =
+                        pdfcer_gui_markuptools::markup::band::endpoints(from, to, page)
                 {
                     pdfcer_gui_textedit::begin_box(
                         &ctx,
@@ -833,8 +834,8 @@ pub(super) fn interact(
                     delta.x,
                     delta.y,
                     match phase {
-                        pdfcer_gui_annots::markup::Phase::InFlight => "InFlight",
-                        pdfcer_gui_annots::markup::Phase::Complete => "Complete",
+                        pdfcer_gui_markuptools::markup::Phase::InFlight => "InFlight",
+                        pdfcer_gui_markuptools::markup::Phase::Complete => "Complete",
                     }
                 )
             });
@@ -913,7 +914,7 @@ pub(super) fn interact(
                     end,
                     from,
                     at,
-                    complete: phase == pdfcer_gui_annots::markup::Phase::Complete,
+                    complete: phase == pdfcer_gui_markuptools::markup::Phase::Complete,
                     doc,
                     selection: &selection,
                 },

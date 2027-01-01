@@ -41,7 +41,7 @@ const ASSET_STROKE_UNITS: f32 = 2.5;
 ///   widget's interaction state, so hover, active and disabled all follow
 ///   without anything here tracking them).
 /// * A key **not** in the catalogue is drawn as a visible missing-icon mark
-///   and reported to [`pdfcer_gui_base::diag`]. See this module's header for why it is
+///   and reported to [`pdfcer_gui_foundation::diag`]. See this module's header for why it is
 ///   emphatically not "draw nothing".
 /// * A **selected** control is drawn at [`IconWeight::Bold`].
 ///
@@ -83,7 +83,7 @@ pub fn paint_ribbon_icon(painter: &egui::Painter, request: &IconRequest<'_>) {
             // call by paren depth but matches that name literally, so
             // `trace_changed(` is outside the exclusion — and its block-form
             // marker only reaches the single line after the comment.
-            pdfcer_gui_base::diag::trace_changed("icon-unknown-key", || {
+            pdfcer_gui_foundation::diag::trace_changed("icon-unknown-key", || {
                 // ui-text-exempt: diagnostic slot name
                 format!("icon-unknown-key key={}", request.key) // ui-text-exempt: diagnostic trace
             });

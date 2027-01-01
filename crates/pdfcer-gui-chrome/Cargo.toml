@@ -15,6 +15,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 egui.workspace = true
 # egui-shell: the ribbon's `Tab`, `Group` and `Item`, and the `LayoutDocument`
 # the dock file holds.

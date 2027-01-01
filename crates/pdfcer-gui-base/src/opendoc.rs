@@ -13,10 +13,10 @@ use pdfcer_model::document::LoadOptions;
 use pdfcer_model::page_tree::Page;
 
 use crate::doccache::{FontCache, PageObjectCache, PageTextCache};
-use crate::raster::PageTexture;
-use crate::renderworker::{RenderKey, RenderWorker};
 use crate::selectionstate::SelectionState;
 use crate::viewer::{self, ViewState, frame::ViewFrame};
+use pdfcer_gui_render::raster::PageTexture;
+use pdfcer_gui_render::renderworker::{RenderKey, RenderWorker};
 
 /// What, if anything, is open.
 ///
@@ -209,7 +209,7 @@ pub struct OpenDoc {
     /// invalidate it by assigning `None`. None is about a strip. The rule that
     /// split buys, enforced rather than remembered: **the current page is never
     /// in [`Self::strip_rasters`]** — see
-    /// [`crate::renderstrip::StripRasters`], which carries the argument.
+    /// [`pdfcer_gui_render::stripcache::StripRasters`], which carries the argument.
     pub page_texture: Option<PageTexture>,
     /// The [`Self::edit_epoch`] [`Self::page_texture`] is a picture of.
     ///
@@ -263,9 +263,9 @@ pub struct OpenDoc {
     /// Holds more than the visible set: `crate::render::prefetch` fills the
     /// band around the current page with whatever the operator's
     /// `pdfcer_gui_prefs::prefs::PageCache` budget allows, and
-    /// [`crate::renderstrip::StripRasters::retain`] evicts furthest-first
+    /// [`pdfcer_gui_render::stripcache::StripRasters::retain`] evicts furthest-first
     /// rather than pruning to what is on screen.
-    pub strip_rasters: crate::renderstrip::StripRasters,
+    pub strip_rasters: pdfcer_gui_render::stripcache::StripRasters,
     /// **Which pages the canvas drew this frame**, nearest the viewport
     /// centre first.
     ///
@@ -322,7 +322,7 @@ pub struct OpenDoc {
     /// What the render worker was rendering when this frame's poll took its
     /// slot.
     ///
-    /// Read *before* [`crate::renderworker::RenderWorker::poll`] and
+    /// Read *before* [`pdfcer_gui_render::renderworker::RenderWorker::poll`] and
     /// consumed by the absorb, for one specific reason: a render **failure**
     /// arrives as a bare message with no [`RenderKey`], so the page it is
     /// about is only knowable from the slot it came out of. Without this a
@@ -399,12 +399,12 @@ pub struct OpenDoc {
     ///
     /// Empty until a render is actually refused for a raster limit, which for
     /// almost every document is never. See
-    /// [`crate::rasterceiling::RasterCeiling`] for the whole of the reasoning:
+    /// [`pdfcer_gui_render::rasterceiling::RasterCeiling`] for the whole of the reasoning:
     /// why the number cannot be derived, why one observation is enough, and why
     /// it is keyed on the page and its epoch. Written in
     /// `crate::app::settle::absorb`'s `absorb_render`, read by
     /// [`crate::viewer::zoom_ceiling`] and by `pdfcer_gui_statusbar::rasterstop`.
-    pub raster_ceiling: crate::rasterceiling::RasterCeiling,
+    pub raster_ceiling: pdfcer_gui_render::rasterceiling::RasterCeiling,
     /// **How many fonts the last mark-by-search in this document could not
     /// read**, or 0 — Pass 127.1's disclosure.
     ///
@@ -842,12 +842,12 @@ pub struct OpenDoc {
     /// is that an edit made while zoomed deep leaves no backdrop until the
     /// operator zooms out far enough to make a small whole-page raster again —
     /// which is a narrower gap than the one this closes, and an honest one.
-    pub base_texture: Option<crate::raster::PageTexture>,
+    pub base_texture: Option<pdfcer_gui_render::raster::PageTexture>,
     /// The edit epoch [`Self::base_texture`] was rasterised under.
     pub base_texture_epoch: u64,
     /// **Which pages have been SEEN compositing in ink**, by page index.
     ///
-    /// The observation `crate::rasterstrategy::Ink` rests on, and that type's
+    /// The observation `pdfcer_gui_render::rasterstrategy::Ink` rests on, and that type's
     /// docs carry the argument for why it is observed rather than assumed —
     /// including the measurement that made assuming it unacceptable: on the
     /// operator's own D-size sheet the ink ceiling falls at 263 % zoom, and
@@ -881,7 +881,7 @@ pub struct OpenDoc {
     ///
     /// # The gap the observation left, which is small and real
     ///
-    /// [`crate::rasterstrategy::Ink`]'s doc argues that a document opens at
+    /// [`pdfcer_gui_render::rasterstrategy::Ink`]'s doc argues that a document opens at
     /// a fit zoom and renders once before any zoom is possible, so the
     /// observation is in hand before it can matter. That is true of a document
     /// opened at a fit zoom. It is **not** true of one reopened at a remembered
@@ -1132,7 +1132,7 @@ impl OpenDoc {
             // Empty by construction, like everything else here. A strip cache
             // carried across an open would hold textures of another file's
             // pages under this file's indices.
-            strip_rasters: crate::renderstrip::StripRasters::default(),
+            strip_rasters: pdfcer_gui_render::stripcache::StripRasters::default(),
             strip_visible: Vec::new(),
             // Equal to `view.page_index`, so a freshly opened document is not
             // mistaken for one whose page was navigated to before the first
@@ -1146,7 +1146,7 @@ impl OpenDoc {
             wheel_travel: 0.0,
             render_in_flight: None,
             render_error: None,
-            raster_ceiling: crate::rasterceiling::RasterCeiling::default(),
+            raster_ceiling: pdfcer_gui_render::rasterceiling::RasterCeiling::default(),
             render_refused: None,
             // Nothing has been marked yet, so there is nothing to disclose.
             last_redaction_unreadable_fonts: 0,

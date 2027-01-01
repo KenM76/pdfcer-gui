@@ -100,8 +100,8 @@ impl InsertPagesDialog {
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
         // ITS OWN OS WINDOW. Size is an opening bid; see
-        // [`pdfcer_gui_base::dialoghost::Host::fit`].
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        // [`pdfcer_gui_dialoghost::Host::fit`].
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "insert-pages", // ui-text-exempt: a viewport key, never displayed.
             t::insert_window_title(),
             egui::vec2(480.0, 560.0),
@@ -158,7 +158,7 @@ impl InsertPagesDialog {
             // also press the radio beside it is a second statement of one
             // intent.
             if ui
-                // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                 // every field in this window: the first press leaves the box, the second
                 // cancels.
                 .add(egui::TextEdit::singleline(&mut self.range_text).desired_width(140.0))

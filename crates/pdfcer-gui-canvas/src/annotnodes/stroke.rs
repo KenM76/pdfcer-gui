@@ -16,10 +16,10 @@ use pdfcer_vector::{Point, annot_outcome::InkEdit, snap::SnapCandidate};
 
 use super::menu::{NodePick, RowState};
 use super::{Geometry, NodeDrag, TRACE_DECLINED, refusal_for};
-use pdfcer_gui_annots::markup::Phase;
-use pdfcer_gui_annots::nodeplan::Plan;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
+use pdfcer_gui_markuptools::markup::Phase;
+use pdfcer_gui_markuptools::nodeplan::Plan;
 
 /// `markup-stroke-move id=… stroke=… dx=… dy=… snap=…` — a whole-stroke move
 /// was released and raised.

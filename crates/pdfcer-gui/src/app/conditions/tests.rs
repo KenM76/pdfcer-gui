@@ -40,7 +40,7 @@ fn the_format_tab_is_called_selection_only_with_nothing_to_format() {
 #[test]
 fn the_history_conditions_follow_the_session() {
     use crate::app::actions::Action;
-    use pdfcer_gui_annots::markup::{Geometry, MarkupKind};
+    use pdfcer_gui_prefs::markupkind::{Geometry, MarkupKind};
 
     let ctx = egui::Context::default();
     let mut app = crate::app::tests::opened();
@@ -65,7 +65,7 @@ fn the_history_conditions_follow_the_session() {
     // One real edit through the real funnel.
     app.apply_actions(
         vec![Action::CommitMarkup {
-            pen: pdfcer_gui_annots::markup::pen::Pen::default(),
+            pen: pdfcer_gui_base::markuppen::Pen::default(),
             page: 0,
             kind: MarkupKind::Rectangle,
             geometry: Geometry::Band {
@@ -108,9 +108,9 @@ fn the_history_conditions_follow_the_session() {
 /// `ALL` for both families rather than over a list written here.
 #[test]
 fn every_armable_tool_kind_reports_a_pressed_state() {
-    use pdfcer_gui_annots::markup::MarkupKind;
     use pdfcer_gui_canvas::tool::{self, CanvasTool};
     use pdfcer_gui_measure::measure::MeasureKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let app = PdfcerApp::new();
     let ctx = egui::Context::default();
@@ -218,7 +218,7 @@ fn the_kindless_tools_read_pressed_one_at_a_time() {
 fn the_text_markup_controls_need_a_live_text_selection() {
     use crate::app::tests::opened;
     use pdfcer_forms::annot_author::Quad;
-    use pdfcer_gui_annots::markup::text::TextMarkKind;
+    use pdfcer_gui_prefs::markupkind::TextMarkKind;
     use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
@@ -247,7 +247,7 @@ fn the_text_markup_controls_need_a_live_text_selection() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_markuptools::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -304,7 +304,7 @@ fn the_formattable_condition_is_the_union_of_the_two_selections() {
             unreachable!("`opened` opens a document")
         };
         let epoch = doc.edit_epoch;
-        doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
+        doc.text_selection = Some(pdfcer_gui_markuptools::markup::text::selection_for_test(
             0,
             epoch,
             vec![Quad::from_rect(PageRect::from_corners(
@@ -382,7 +382,7 @@ fn delete_is_not_offered_in_a_mode_that_cannot_perform_it() {
     );
 }
 
-/// **The Font group's five commands are drawn in Edit and ABSENT in
+/// **The Font group's commands are drawn in Edit and ABSENT in
 /// Read and Review**, which is R9 split across two conditions.
 #[test]
 fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
@@ -401,6 +401,7 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
         "format.bold",
         "format.italic",
         "format.font_colour",
+        "format.line_spacing",
     ];
 
     // Read: the whole group is invisible, whatever is selected.
@@ -413,7 +414,7 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
     app.ribbon.set_mode("edit");
     assert!(app.conditions(&ctx).is_set("mode.edit_content"));
 
-    // …and inside Edit, with nothing swept, every one of the five is
+    // …and inside Edit, with nothing swept, every one of them is
     // GREYED rather than absent. That state is the discoverability
     // surface: the operator has clicked a piece of text, the Format tab is
     // up, and hovering a greyed Bold is what tells them to sweep.
@@ -434,7 +435,7 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_markuptools::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -458,9 +459,9 @@ fn the_font_groups_visibility_follows_the_mode_and_its_enablement_the_sweep() {
 fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
     use crate::app::tests::opened;
     use pdfcer_forms::annot_author::Quad;
-    use pdfcer_gui_annots::markup::text::TextMarkKind;
     use pdfcer_gui_canvas::textsel;
     use pdfcer_gui_canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_prefs::markupkind::TextMarkKind;
     use pdfcer_model::page_tree::Rect as PageRect;
 
     let ctx = egui::Context::default();
@@ -496,7 +497,7 @@ fn in_edit_the_text_tool_makes_the_text_markup_controls_reachable() {
         unreachable!("`opened` opens a document")
     };
     let epoch = doc.edit_epoch;
-    doc.text_selection = Some(pdfcer_gui_annots::markup::text::selection_for_test(
+    doc.text_selection = Some(pdfcer_gui_markuptools::markup::text::selection_for_test(
         0,
         epoch,
         vec![Quad::from_rect(PageRect::from_corners(
@@ -570,14 +571,14 @@ fn finish_is_not_offered_with_no_document_open() {
 #[test]
 fn markup_finish_needs_a_document_and_enough_corners_for_its_kind() {
     use crate::app::state::{FOUR_PAGES, open_fixture};
-    use pdfcer_gui_annots::markup::MarkupKind;
     use pdfcer_gui_canvas::markup::vertex;
     use pdfcer_gui_canvas::tool::{self, CanvasTool};
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let mut app = PdfcerApp::new();
     let ctx = egui::Context::default();
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::Polygon));
-    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_markuptools::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         vertex::finishable(&ctx),
         "the canvas really does have a finishable run"
@@ -600,13 +601,13 @@ fn markup_finish_needs_a_document_and_enough_corners_for_its_kind() {
 
     // The polygon/polyline difference, at the control. Two vertices is a
     // polyline and is not a polygon.
-    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_markuptools::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         !app.conditions(&ctx).is_set("markup.finishable"),
         "two corners are a line drawn there and back, not a polygon"
     );
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::PolyLine));
-    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::PolyLine);
+    pdfcer_gui_markuptools::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::PolyLine);
     assert!(
         app.conditions(&ctx).is_set("markup.finishable"),
         "…and the same two corners ARE a polyline"

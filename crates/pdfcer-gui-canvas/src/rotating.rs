@@ -129,7 +129,7 @@ pub fn drag(
     if constrain {
         pdfcer_gui_base::constrain::announce(ctx, pdfcer_gui_base::constrain::Lock::Angle);
     }
-    if phase == pdfcer_gui_annots::markup::Phase::InFlight {
+    if phase == pdfcer_gui_markuptools::markup::Phase::InFlight {
         return Some(theta);
     }
 
@@ -288,7 +288,7 @@ pub struct Frame<'a> {
     /// Canvas-space position of the pointer now — the second ray.
     pub at: PagePt,
     /// Draw the ghost, or commit.
-    pub phase: pdfcer_gui_annots::markup::Phase,
+    pub phase: pdfcer_gui_markuptools::markup::Phase,
     /// The selection's grip box in **screen** space, or `None` if there is no
     /// outline to have grabbed.
     pub bounds: Option<PageRect>,

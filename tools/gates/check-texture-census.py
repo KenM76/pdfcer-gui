@@ -24,10 +24,10 @@ hand-written list cannot hold. This gate reads the source instead.
 WHAT IT CHECKS
 
 Every `ctx.load_texture(` call in every `crates/*` member must have a
-`pdfcer_gui_base::pressure::record_raster(` or `record_other(` call within
+`pdfcer_gui_render::pressure::record_raster(` or `record_other(` call within
 WINDOW lines above it, in the same file.
 
-`record_raster` is reached through `pdfcer_gui_base::raster::texture_from_pixels`
+`record_raster` is reached through `pdfcer_gui_render::raster::texture_from_pixels`
 rather than written at its two call sites, so that function's own body is what
 satisfies this gate for both the canvas and the thumbnails.
 
@@ -245,10 +245,10 @@ def main():
         print("  operator's zoom away for a failure that was not the page's.")
         print("")
         print("  Add, immediately ABOVE the upload:")
-        print("      pdfcer_gui_base::pressure::record_other("
+        print("      pdfcer_gui_render::pressure::record_other("
               "ctx, Surface::<which>, w, h);")
         print("  or, for a page raster, route it through")
-        print("      pdfcer_gui_base::raster::texture_from_pixels")
+        print("      pdfcer_gui_render::raster::texture_from_pixels")
         print("  which records for you and makes you name the surface.")
         return 1
 

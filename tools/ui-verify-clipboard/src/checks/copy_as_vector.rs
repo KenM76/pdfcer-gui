@@ -27,7 +27,7 @@ const PLACED: &str = "clipboard-copy-out";
 /// The trace it emits when it refused.
 const REFUSED: &str = "clipboard-copy-out-refused";
 
-/// The four format names in placement order, as `crate::clipboard::ClipFormat`
+/// The four format names in placement order, as `pdfcer_gui_clipboard::ClipFormat`
 /// spells them.
 const EXPECTED: [&str; 4] = ["image/svg+xml", "CF_ENHMETAFILE", "PNG", "CF_DIBV5"];
 

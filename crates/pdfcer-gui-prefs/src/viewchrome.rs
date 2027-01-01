@@ -38,7 +38,7 @@ pub enum ViewChrome {
     ///
     /// What it DOES need beyond the others is a **stale raster**. See
     /// [`crate::viewer::ViewState::line_weights`]: the answer is part of
-    /// `pdfcer_gui_base::renderworker::RenderKey`, because a cache that served the
+    /// `pdfcer_gui_render::renderworker::RenderKey`, because a cache that served the
     /// texture drawn under the opposite answer would make this toggle look
     /// exactly as inert as the dead button it replaces.
     ///

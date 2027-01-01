@@ -68,7 +68,7 @@
 #
 #   escape-disposition: dialog-cancels
 #       Inside a dialog, where Cancel is what a dialog is FOR. Protected by
-#       `dialogs::host`'s two-press rung — the first Escape leaves the field,
+#       `pdfcer_gui_dialoghost`'s two-press rung — the first Escape leaves the field,
 #       the second closes the window — which is what Acrobat, Word and every
 #       options window in Windows do, and therefore the spec under this
 #       project's use-the-conventional-interaction rule.
@@ -307,7 +307,7 @@ Say what happens, on the line or in the fourteen above it, with
   keeps-draft      the draft is written back to panel state every frame, so
                    the key leaves the box and leaves the words in it
   dialog-cancels   inside a dialog, where Cancel is the point, protected by
-                   `dialogs::host`'s two-press rung
+                   `pdfcer_gui_dialoghost`'s two-press rung
   not-content      a search or filter query, a navigation box, or a disabled
                    box mirroring a value that cannot be typed into
   not-a-surface    a field a test builds to put egui into a known state

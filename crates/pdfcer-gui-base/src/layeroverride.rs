@@ -18,7 +18,7 @@ pub struct LayerOverride {
     /// How many times the above has changed.
     ///
     /// The render staleness key — see
-    /// [`crate::renderworker::RenderKey`], whose own docs explain why a
+    /// [`pdfcer_gui_render::renderworker::RenderKey`], whose own docs explain why a
     /// counter beats comparing the set on every frame. `0` is the
     /// never-touched state, which is exactly `hidden: None`.
     pub generation: u64,

@@ -97,7 +97,7 @@ impl DefaultAppDialog {
         ctx: &egui::Context,
         prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "default-app", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(480.0, 250.0),
@@ -105,7 +105,7 @@ impl DefaultAppDialog {
         )
         .show(ctx, |ui| {
             pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
-            pdfcer_gui_base::dialoghost::Host::scrolled(
+            pdfcer_gui_dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, this| this.body(ui),
@@ -159,7 +159,7 @@ impl DefaultAppDialog {
         check.on_hover_text(t::dont_ask_hover());
     }
 
-    /// The answer row, which [`pdfcer_gui_base::dialoghost::Host::scrolled`] allocates
+    /// The answer row, which [`pdfcer_gui_dialoghost::Host::scrolled`] allocates
     /// before the body so it can never be pushed off the bottom.
     fn footer(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {

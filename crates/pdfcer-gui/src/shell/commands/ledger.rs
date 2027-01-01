@@ -454,7 +454,7 @@ fn registration_succeeds_and_registers_every_command() {
     // 280 → 281: `view.exit_read_mode`, the canvas menus.
     assert_eq!(
         registry().len(),
-        281 + 2 * usize::from(cfg!(feature = "signing"))
+        282 + 2 * usize::from(cfg!(feature = "signing"))
             + usize::from(cfg!(feature = "timestamp"))
             + usize::from(cfg!(feature = "3d"))
     );
@@ -1212,7 +1212,7 @@ fn the_icon_coverage_split_adds_up_to_the_registry() {
         // 35 → 37 — Continue path and Open path here, with the other Format ▸
         // Nodes commands: no node-kind glyph exists.
         refused,
-        37,
+        38,
         "commands with no icon, each argued at its registration"
     );
     // Each refusal is argued at its own registration and listed in the

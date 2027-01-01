@@ -29,10 +29,11 @@ pub mod geometry;
 // the selection is on screen whenever nothing else has anything to say. See
 // that module's header for the argument, and [`body_sections`] for the rule
 // this panel keeps because of it.
+mod penlines;
 /// **The armed tool's own settings** — the text pen's face, size and
 /// colour, the circular measure's pick list, and the three resize switches.
 pub mod tool;
-use pdfcer_gui_annots::toolhighlight;
+use pdfcer_gui_markuptools::toolhighlight;
 mod toolregion;
 
 use crate::PanelsState;

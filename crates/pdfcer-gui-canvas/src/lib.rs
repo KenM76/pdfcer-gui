@@ -59,15 +59,6 @@ mod viewpos;
 // and why grabbing one cannot also start a marquee.
 /// A select marquee over markups, links and ce dimensions.
 pub mod annotband;
-/// **The annotation half of the canvas clipboard** — split out of
-/// `clipboard` on 2026-09-05 under R2, along the annotation-versus-content
-/// seam. Its header carries the finding that made the split worth making:
-/// `pdfcer-core`'s lossless annotation route is **lossy for exactly the
-/// annotations this shell could already copy**, because a markup it models
-/// travels as a `MarkupSpec` and is planted with `add_markup` rather than
-/// `add_markup_with`. The fork between the two routes is read off the
-/// engine's own carrier choice, never off a subtype list here.
-pub mod annotclip;
 /// A placement drag on a selected ce dimension - the operator's report of
 /// 2026-08-20, *"I need to be able to move the dimension after it has been laid
 /// down"*. Reaches `place_dimension`, never `move_dimension`; its header says
@@ -99,26 +90,14 @@ pub mod chunks;
 /// own `gui` column ticked `[x]` while nothing here drew a handle at all.
 /// `EditSession::move_handle` had existed since Pass 30.1; what was missing was
 /// a way to see one and a way to grab one.
-/// **Cut, copy and paste on the canvas** — the operator's report of
-/// 2026-08-19. Implements the row the engine can express (markup) and records
-/// the one it cannot (page content) as a dated citation rather than a promise.
 /// **What a click MEANS** — the eight-rung ladder that decides whether a
 /// completed click places an anchor, a caret, a vertex, a sticky, a dimension
 /// pick, a text sweep, an annotation selection or a content selection. Split
 /// out of `interact` under R2 on 2026-08-20; its header carries the order and
 /// why each rung sits where it does.
 pub mod clicking;
-pub mod clipboard;
-/// Whether another program wrote the clipboard since pdfcer last copied.
-pub mod clipseq;
-/// A selection another pdfcer-gui window copied, adopted for a paste here.
-pub mod clipshared;
 #[cfg(test)]
 mod constrain_tests;
-/// **Would a cut survive?** — the pre-press gate the engine asked for, asked
-/// from the cheap side. Its header carries why it mirrors their rule instead of
-/// calling it, and why the mirror is deliberately permissive.
-pub mod cutgate;
 /// **Which delete verb the rung the operator is on reaches** — the twin of
 /// [`moving`]'s `eligible`, and the answer to a Delete that traced
 /// `no-verb-for-rung` and did nothing at all for the whole life of this shell.
@@ -134,12 +113,6 @@ pub mod dimdrag;
 /// under R2; its header carries the argument that a fork whose branches can
 /// all answer "not mine" eats the gesture.
 pub mod dragroute;
-/// Ctrl+D: the selection pasted back at the offset, clipboard untouched.
-pub mod duplicate;
-/// **The FORM-FIELD clipboard** (O58): `pdfcer_gui_forms::fieldclip` wired to
-/// [`clipboard`]'s slot, which a `/Widget` shares with every other clip kind.
-pub mod fieldclip;
-pub mod formclip;
 pub mod grid;
 pub mod handledrag;
 #[cfg(test)]
@@ -153,8 +126,6 @@ pub mod pathextend;
 pub mod pointdelete;
 pub mod pressing;
 pub mod presspick;
-/// The selection lifted into a clip, for Copy and Duplicate.
-pub mod take;
 /// Dragging a form field's box. The third module on the annotation branch of
 /// `dragroute`'s fork, and its header records that it exists because the
 /// ADDRESS differs from a markup's, not because the geometry does.

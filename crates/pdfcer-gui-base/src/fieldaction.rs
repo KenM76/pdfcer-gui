@@ -474,7 +474,7 @@ pub enum FieldAction {
     },
     /// **Author the form control that came off the clipboard.**
     ///
-    /// Raised by `pdfcer_gui_canvas::fieldclip::paste` and by nothing else.
+    /// Raised by `pdfcer_gui_objectclip::fieldclip::paste` and by nothing else.
     /// `OPERATOR_REQUESTS.md` **O58**.
     ///
     /// # Why this is not [`Self::Commit`], which it otherwise duplicates
@@ -509,7 +509,7 @@ pub enum FieldAction {
         /// The 0-based page it lands on.
         page: usize,
         /// Where, in PDF user space — already offset or already in place, per
-        /// `pdfcer_gui_canvas::fieldclip::paste`'s same-page/cross-page rule.
+        /// `pdfcer_gui_objectclip::fieldclip::paste`'s same-page/cross-page rule.
         ///
         /// On a **radio group** the engine uses only the lower-left corner
         /// and discloses that the size was ignored: a group's geometry is part

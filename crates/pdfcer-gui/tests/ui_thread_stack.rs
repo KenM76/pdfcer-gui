@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_gui_base::clipboard::place::{DIAG_CLIPBOARD_DIR, copy_out};
-use pdfcer_gui_base::clipboard::snapshot::copy_snapshot_as;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::snapshotbox::SnapshotBox;
+use pdfcer_gui_clipboard::place::{DIAG_CLIPBOARD_DIR, copy_out};
+use pdfcer_gui_clipboard::snapshot::copy_snapshot_as;
 use pdfcer_gui_prefs::prefs::snapshot::SnapshotForm;
 
 /// Set in the child: which copy to make, then `declared` or `undeclared`.

@@ -174,7 +174,7 @@ impl SignatureDialog {
         // condition it was meant to prevent. Taller than the unsaved window
         // because the sentences are longer; the floor equals the opening size
         // for the same reason it does there.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "signature", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 280.0),

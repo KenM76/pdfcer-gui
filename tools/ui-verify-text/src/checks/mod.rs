@@ -39,6 +39,8 @@ pub mod ime;
 pub mod inherited_alignment;
 /// Mark an insertion with a caret from Markup.
 pub mod insert_text;
+/// Line spacing and paragraph width from the ribbon, Properties and the text pen.
+pub mod line_spacing;
 pub mod marquee_table;
 pub mod move_line_of_text;
 /// **Arming another tool writes the text draft** — `OPERATOR_REQUESTS.md`

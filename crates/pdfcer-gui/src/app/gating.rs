@@ -181,8 +181,8 @@ mod tests {
     /// does not promise a gesture the canvas has decided not to give.
     #[test]
     fn entering_read_retires_an_armed_markup_tool() {
-        use pdfcer_gui_annots::markup::MarkupKind;
         use pdfcer_gui_canvas::tool::{self, CanvasTool};
+        use pdfcer_gui_prefs::markupkind::MarkupKind;
 
         let ctx = egui::Context::default();
         let mut app = opened();
@@ -209,8 +209,8 @@ mod tests {
     /// **every** mode change.
     #[test]
     fn entering_review_keeps_an_armed_markup_tool() {
-        use pdfcer_gui_annots::markup::MarkupKind;
         use pdfcer_gui_canvas::tool::{self, CanvasTool};
+        use pdfcer_gui_prefs::markupkind::MarkupKind;
 
         let ctx = egui::Context::default();
         let mut app = opened();

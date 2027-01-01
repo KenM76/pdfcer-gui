@@ -122,7 +122,7 @@ What is driven instead is the route `app::settings_window` documents as
 > meanings and no way to tell which one an operator took. **Both paths drop
 > the draft.**
 
-Escape is read from the child window's own input (`dialogs::host`) and sets
+Escape is read from the child window's own input (`pdfcer_gui_dialoghost`) and sets
 the same `frame.closed`, which the host turns into `settings_draft = None` —
 the identical assignment `Outcome::Cancel` makes. So the coupling under test
 is the one that ships.

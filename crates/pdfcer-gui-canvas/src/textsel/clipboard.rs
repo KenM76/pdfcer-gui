@@ -20,8 +20,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/textsel/clipboard.md`.
 
 use pdfcer_core::text_edit::model::RichText;
-use pdfcer_gui_base::clipboard::richtext;
 use pdfcer_gui_base::textselection::ordered;
+use pdfcer_gui_clipboard::richtext;
 
 use super::{PageContext, select_all};
 use pdfcer_gui_base::textselection::TextSelection;
@@ -135,12 +135,12 @@ pub fn copy(ui_ctx: &egui::Context, text: &str, source: &str) {
 }
 
 /// **Put formatted text on the clipboard, and say so.** HTML, RTF and plain
-/// text in one transaction (`pdfcer_gui_base::clipboard::richtext`), so a
+/// text in one transaction (`pdfcer_gui_clipboard::richtext`), so a
 /// word processor pastes bold, sizes and paragraphs and a plain target still
 /// gets the words. What the copy guessed or dropped goes to the status row;
 /// a clipboard refusal goes there too, and nothing is placed.
 pub fn copy_rich(epoch: u64, rich: &RichText, source: &str) {
-    use pdfcer_gui_base::text::clipboard as t;
+    use pdfcer_gui_clipboard::text::clipboard as t;
     let chars = rich.plain_text().len();
     if chars == 0 {
         pdfcer_gui_base::diag::trace(|| {

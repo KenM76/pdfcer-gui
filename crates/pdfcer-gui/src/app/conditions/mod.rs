@@ -281,9 +281,9 @@ impl PdfcerApp {
             //
             // Cheap by construction — one dictionary read — because this is
             // rebuilt every frame and the honest oracle (`copy_selection`)
-            // decomposes the page. `canvas::cutgate`'s header carries the
+            // decomposes the page. `objectclip::cutgate`'s header carries the
             // measurement and the reason the mirror is permissive.
-            if pdfcer_gui_canvas::cutgate::blocker(doc).is_none() {
+            if pdfcer_gui_objectclip::cutgate::blocker(doc).is_none() {
                 set.set("selection.cut_permitted");
             }
             // **Something selected on this page lives inside a form

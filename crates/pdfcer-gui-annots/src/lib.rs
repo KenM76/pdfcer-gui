@@ -5,8 +5,8 @@
 //! it and record its review status. The placing verbs author one from a
 //! dialog or a drag: the sticky note, text box and stamp, the operator's own
 //! stamp, the caret and Replace Text, the file, sound and media markers, and
-//! a Review mark as an annotation or as page content. The markup gestures
-//! (`markup`) turn a drag, a trail, clicks or a text sweep into an action.
+//! a Review mark as an annotation or as page content. The gestures that draw
+//! a markup are `pdfcer-gui-markuptools`.
 //! The placing window (`dialogs::textannot`) takes the words, icon or stamp;
 //! `pdfcer-gui` owns its slot and re-exports it at `dialogs::textannot`.
 //!
@@ -23,8 +23,6 @@
 pub(crate) use pdfcer_gui_base::{clock, diag};
 /// The note being typed, and the stamp that keeps it honest.
 pub mod commentnote;
-/// The Markup ▸ Style group's pen control.
-pub mod markupswatch;
 /// This crate's wording, over the shared catalog it extends.
 pub mod text;
 
@@ -55,14 +53,10 @@ mod inknodes;
 pub mod links;
 /// Several markups resized or turned by one grip drag, as one undo step.
 mod many;
-/// What a markup annotation is, the gestures that draw one, and its pen.
-pub mod markup;
 /// Where a Review mark lands: an annotation or the page's content.
 pub mod markupdest;
 /// Route a `NewComment` to its placing verb.
 pub mod newcomment;
-/// The one engine edit a node-drag frame asks for, and its action.
-pub mod nodeplan;
 /// The note, its replies and its window's `/Open`.
 mod note;
 /// Which note pop-ups are showing, and who decided.
@@ -84,8 +78,6 @@ pub mod styleread;
 pub mod textannot;
 /// The text-annotation restyle verb and the opacity and marker-colour verbs.
 mod textannotstyle;
-/// The highlighter's block in the Properties panel's Tool Options.
-pub mod toolhighlight;
 /// The polygon/polyline node verbs over `reshape_annotation`.
 mod vertexnodes;
 

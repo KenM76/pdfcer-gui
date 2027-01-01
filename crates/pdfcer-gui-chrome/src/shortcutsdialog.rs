@@ -46,7 +46,7 @@ impl ShortcutsDialog {
         // has a finite size** — the platform gives it one — so the scroll area
         // is bounded on every frame and that loop has nowhere to start. The
         // declared size below is an opening bid, not a fix.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "shortcuts", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(420.0, 480.0),

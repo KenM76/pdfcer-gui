@@ -523,7 +523,7 @@ impl PrintDialog {
                     // close flag. The reason is read once, at `show`'s single
                     // return, which is the only place that knows all three.
                     self.save_pdf_button(ui);
-                    let (accepted, cancelled, kept) = pdfcer_gui_base::dialoghost::Host::footer(
+                    let (accepted, cancelled, kept) = pdfcer_gui_dialoghost::Host::footer(
                         ui,
                         (&label, t::commit_hover()),
                         (t::cancel(), t::cancel_hover()),
@@ -554,11 +554,8 @@ impl PrintDialog {
                     // window had thrown the settings away — on the one arm
                     // where there was never a Print press available to keep
                     // them.
-                    let (kept, cancelled) = pdfcer_gui_base::dialoghost::Host::buttons(
-                        ui,
-                        t::keep_and_close(),
-                        t::cancel(),
-                    );
+                    let (kept, cancelled) =
+                        pdfcer_gui_dialoghost::Host::buttons(ui, t::keep_and_close(), t::cancel());
                     if kept {
                         self.dismissal = Some(super::Dismissal::Keep);
                     }

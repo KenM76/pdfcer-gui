@@ -143,7 +143,7 @@ pub(super) fn band() -> Vec<Command> {
         // `enabled_when("doc.pages")` rather than a selection condition: what is
         // selected changes every click, and a control that greys and un-greys
         // under the pointer is harder to aim at than one that answers in a
-        // sentence when pressed. The refusals are `canvas::clipboard::Refusal`,
+        // sentence when pressed. The refusals are `objectclip::clipboard::Refusal`,
         // on the status row, which is the same posture the six resize refusals
         // take.
         // TWO conditions, so `edit.cut` is greyed over something the
@@ -159,7 +159,7 @@ pub(super) fn band() -> Vec<Command> {
         // `selection.cut_permitted` defaults to TRUE, so this is `doc.pages`
         // on every ordinary document and every ordinary selection. It clears
         // only for a redaction mark and its two unreachable siblings. See
-        // `canvas::cutgate`.
+        // `objectclip::cutgate`.
         //
         // Greying does NOT make the refusal redundant. A chord is dispatched
         // through the keymap without consulting enablement, so `Ctrl+X` reaches

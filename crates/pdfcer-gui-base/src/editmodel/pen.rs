@@ -26,6 +26,10 @@ pub struct TextPen {
     /// Written in rendering mode 3: present, searchable and copyable, and
     /// never drawn, which is how a scan's recognised text is stored.
     pub invisible: bool,
+    /// How lines in a box, or of text typed on several lines, are set.
+    pub alignment: pdfcer_core::text_edit::BlockAlignment,
+    /// How far apart those lines are.
+    pub spacing: pdfcer_gui_foundation::linespacing::LineSpacing,
 }
 
 impl Default for TextPen {
@@ -39,6 +43,8 @@ impl Default for TextPen {
             colour: Ink::Gray(0.0),
             opacity: 1.0,
             invisible: false,
+            alignment: pdfcer_core::text_edit::BlockAlignment::Left,
+            spacing: pdfcer_gui_foundation::linespacing::LineSpacing::default(),
         }
     }
 }

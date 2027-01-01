@@ -62,7 +62,7 @@ fail a correct build on a Windows behaviour nobody controls.
    is verified by construction and by review, and **this is the only thing
    in the project that observes its effect.**
 5. **the order survives the transaction.** The order is decided in
-   `crate::clipboard::ORDER` and asserted there — but a staging bug, a
+   `pdfcer_gui_clipboard::ORDER` and asserted there — but a staging bug, a
    `HashMap` somewhere, or a future "tidy" that sorts the entries would
    reorder them between the assertion and the clipboard.
 

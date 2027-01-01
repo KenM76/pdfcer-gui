@@ -37,7 +37,7 @@ pub fn copy_row(
         crate::diag::ui_rect(REGION_COPY, copy.rect);
         let cut = ui.button(t::bookmark_cut_button());
         // ONE take for both buttons, and the cut's delete is conditional on
-        // it succeeding. That is `canvas::clipboard::cut`'s ordering rule: a
+        // it succeeding. That is `objectclip::clipboard::cut`'s ordering rule: a
         // cut whose copy half failed must not go on to delete, because a cut
         // that silently became a delete is a different verb wearing the
         // operator's control and they would find out by pasting.

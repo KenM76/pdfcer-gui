@@ -38,7 +38,7 @@ impl TrustSitesDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "trust_sites", // ui-text-exempt: a viewport key, never displayed.
             t::sites_title(),
             egui::vec2(480.0, 360.0),
@@ -86,7 +86,7 @@ impl TrustSitesDialog {
         }
         self.rows(ui);
         ui.separator();
-        let (ok, cancel, _) = pdfcer_gui_base::dialoghost::Host::footer(
+        let (ok, cancel, _) = pdfcer_gui_dialoghost::Host::footer(
             ui,
             (t::sites_ok(), ""),
             (t::sites_cancel(), ""),

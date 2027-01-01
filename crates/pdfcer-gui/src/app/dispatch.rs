@@ -876,7 +876,7 @@ impl PdfcerApp {
             // **It authors immediately; it arms nothing.** That is the whole
             // difference from the `markup_for_command` arm below it, and it is
             // the interaction decision recorded at
-            // `canvas::markup::text`'s header §1: these kinds mark **an existing
+            // `pdfcer_gui_markuptools::markup::text`'s header §1: these kinds mark **an existing
             // text selection**, which is Acrobat's answer and needs no tool, no
             // gesture and no `CanvasTool` variant. The operand is on the
             // document, visible as a wash, at the moment the button is pressed.
@@ -928,7 +928,7 @@ impl PdfcerApp {
                 // arrive here asking to be classified: none of them holds a
                 // document, and that is the only property this arm reads.
                 let selected = if let Status::Open(doc) = &self.status {
-                    pdfcer_gui_annots::markup::text::mark(
+                    pdfcer_gui_markuptools::markup::text::mark(
                         kind,
                         doc.text_selection.as_ref(),
                         doc.edit_epoch,
@@ -939,16 +939,20 @@ impl PdfcerApp {
                         self.pen,
                     )
                 } else {
-                    Err(pdfcer_gui_annots::markup::text::Refusal::NoSelection)
+                    Err(pdfcer_gui_markuptools::markup::text::Refusal::NoSelection)
                 };
                 match selected {
                     Ok(action) => {
                         if let Action::CommitTextMarkup { page, quads, .. } = &action {
-                            pdfcer_gui_annots::markup::text::trace_commit(kind, *page, quads.len());
+                            pdfcer_gui_markuptools::markup::text::trace_commit(
+                                kind,
+                                *page,
+                                quads.len(),
+                            );
                         }
                         actions.push(action);
                     }
-                    Err(reason) => pdfcer_gui_annots::markup::text::decline(kind, reason),
+                    Err(reason) => pdfcer_gui_markuptools::markup::text::decline(kind, reason),
                 }
             }
             // **The three commands about a markup shape's POINTS**, in

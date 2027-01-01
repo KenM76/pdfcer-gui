@@ -284,7 +284,7 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
              That is the operator's report of 2026-08-20 — a dialog locked inside the \
              application's window, which cannot be moved off the document it is asking about, \
              cannot go to a second monitor and does not appear in the taskbar. Look at \
-             `pdfcer_gui_printdialog::print::PrintDialog::show`: it must go through `dialogs::host::Host`, not \
+             `pdfcer_gui_printdialog::print::PrintDialog::show`: it must go through `pdfcer_gui_dialoghost::Host`, not \
              `egui::Window`. Trace: {}.",
             session.trace_path().display()
         )));

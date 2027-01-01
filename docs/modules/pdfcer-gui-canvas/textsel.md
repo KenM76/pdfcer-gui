@@ -13,7 +13,7 @@ Underline, strikeout and squiggly mark *text*, and
 `pdfcer_forms::annot_author::MarkupSpec::TextMarkup` takes a `Vec<Quad>` —
 which is [`TextSelection::page_quads`], produced by the same pass over the
 same glyphs as the canvas boxes (§5.1). Nothing here authors anything; the
-authoring lives in [`pdfcer_gui_canvas::markup::text`], and §6 says why.
+authoring lives in [`pdfcer_gui_markuptools::markup::text`], and §6 says why.
 
 ---
 
@@ -200,7 +200,7 @@ and `pdfcer_gui_find::Hit::canvas` for its wash.
 [`TextSelection`] carries its boxes twice: [`TextSelection::quads`] in
 **canvas space**, which is what the overlay paints, and
 [`TextSelection::page_quads`] in **PDF user space**, which is what a
-`/QuadPoints` text markup is authored from ([`pdfcer_gui_canvas::markup::text`]).
+`/QuadPoints` text markup is authored from ([`pdfcer_gui_markuptools::markup::text`]).
 Both are `boxes` — the one `Vec` accumulated in [`resolve`]'s single walk —
 and neither can exist without the other.
 
@@ -536,7 +536,7 @@ empty slice rather than by a check of its own, exactly as
 and it needs a `PageText` — which `pdfcer-core` makes
 `#[non_exhaustive]`, so this crate cannot build one and every test here
 drives a real extraction of a real file. That is right for *this* module
-and wrong for [`pdfcer_gui_canvas::markup::text`], whose rules are about a
+and wrong for [`pdfcer_gui_markuptools::markup::text`], whose rules are about a
 selection's **page, revision and boxes** and nothing else: forcing it to
 open a fixture and hunt for a page whose glyphs happen to sit where the
 assertion needs them would make its tests slower, flakier and about the

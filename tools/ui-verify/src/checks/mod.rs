@@ -42,12 +42,12 @@ pub use ui_verify_text::checks::{
     double_click_text_scripted, draft_arrows, draft_keys, draft_mixed, draft_mixed_ink,
     draft_paragraph, draft_selection, enter_newline, enter_paragraph, escape_commits_text,
     escape_finishes_a_run, find_bar, find_options, hand_breaks, ime, inherited_alignment,
-    insert_text, marquee_table, move_line_of_text, navigate_commits_text, paragraph_here,
-    paragraph_joins, paragraph_on_drawing, paragraph_pick, paragraph_select, paragraphs_off,
-    paragraphs_page, paste_text, reflow, reflow_width, replace_all, replace_text, replaceimage,
-    rich_copy, rich_fill, split_lines, tab_glyphs, text_box, text_box_live, text_chunks,
-    text_click_routes, text_edit, text_edit_real, text_opacity_scripted, text_selection, text_tool,
-    text_tool_click_types, word_styles,
+    insert_text, line_spacing, marquee_table, move_line_of_text, navigate_commits_text,
+    paragraph_here, paragraph_joins, paragraph_on_drawing, paragraph_pick, paragraph_select,
+    paragraphs_off, paragraphs_page, paste_text, reflow, reflow_width, replace_all, replace_text,
+    replaceimage, rich_copy, rich_fill, split_lines, tab_glyphs, text_box, text_box_live,
+    text_chunks, text_click_routes, text_edit, text_edit_real, text_opacity_scripted,
+    text_selection, text_tool, text_tool_click_types, word_styles,
 };
 
 /// The annots family's checks, from `ui-verify-annots`, where the roster names them.

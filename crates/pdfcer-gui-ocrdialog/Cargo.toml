@@ -19,6 +19,7 @@ model-download = ["pdfcer-gui-base/model-download"]
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-pagescope = { path = "../pdfcer-gui-pagescope" }

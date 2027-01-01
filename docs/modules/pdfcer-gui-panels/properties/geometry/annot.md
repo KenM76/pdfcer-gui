@@ -64,7 +64,7 @@ left edge rather than "whichever X the file happened to write first" — and
 without it a width would come out negative, which
 `resize_annotation` would divide by and turn into a mirror.
 
-[`pdfcer_gui_canvas::annotclip::rect_centre_of`] gets the same fact right by a
+[`pdfcer_gui_objectclip::annotclip::rect_centre_of`] gets the same fact right by a
 different route (it averages the pair, which needs no normalisation) and
 says so; the two agree because both are reading §7.9.5 rather than a habit.
 

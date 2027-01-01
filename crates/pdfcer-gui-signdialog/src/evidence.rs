@@ -48,7 +48,7 @@ impl EvidenceDialog {
 
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "validation-evidence", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(520.0, 300.0),

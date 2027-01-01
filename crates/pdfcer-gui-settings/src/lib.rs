@@ -124,7 +124,7 @@ pub fn show(
     let mut outcome = Outcome::Idle;
     /// The footer's height at text scale 1, points.
     const FOOTER: f32 = 40.0;
-    let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+    let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
         "settings", // ui-text-exempt: a viewport key, never displayed.
         t::window_title(),
         egui::vec2(width, height),

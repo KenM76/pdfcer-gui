@@ -25,7 +25,7 @@ pub use meaning::{
     DimensionPress, DragKind, MarqueeIntent, Press, PressMeaning, RotatableAnnot, press_kind,
 };
 
-use pdfcer_gui_annots::markup::Phase;
+use pdfcer_gui_markuptools::markup::Phase;
 
 use pdfcer_gui_base::handles::Grip;
 
@@ -249,7 +249,7 @@ mod tests {
     // the shipping build and clippy refuses it. The tests still name the kind
     // because they assert on the outcome the machine reports, which is the
     // surface, not the file it lives in.
-    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     use super::*;
 

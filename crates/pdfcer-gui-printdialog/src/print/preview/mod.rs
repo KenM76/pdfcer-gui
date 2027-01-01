@@ -1130,11 +1130,11 @@ fn upload(ctx: &egui::Context, pixmap: &pdfcer_render::tiny_skia::Pixmap) -> Tex
     // of aliased hairlines exactly where the operator is looking for hairlines.
     // Recorded so that a frame in which the preview AND the canvas both
     // uploaded is not mistaken for a frame in which only the canvas did — see
-    // `pdfcer_gui_base::pressure`, whose refusal to guess is only worth
+    // `pdfcer_gui_render::pressure`, whose refusal to guess is only worth
     // something if the census of uploads is complete.
-    pdfcer_gui_base::pressure::record_other(
+    pdfcer_gui_render::pressure::record_other(
         ctx,
-        pdfcer_gui_base::pressure::Surface::Preview,
+        pdfcer_gui_render::pressure::Surface::Preview,
         pixmap.width(),
         pixmap.height(),
     );

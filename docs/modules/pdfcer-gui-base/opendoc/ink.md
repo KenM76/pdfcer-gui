@@ -7,7 +7,7 @@
 Two facts in one value, because they are only ever wanted together and
 separating them would let a call site pair the observation with the
 wrong ceiling: *has this page been seen compositing in ink*, and *what
-ceiling has the operator set*. See [`pdfcer_gui_base::rasterstrategy::Ink`].
+ceiling has the operator set*. See [`pdfcer_gui_render::rasterstrategy::Ink`].
 
 The ceiling is `Settings::max_cmyk_buffer_bytes` read **through the
 document's own settings**, which is where the settings window's Apply
@@ -43,7 +43,7 @@ agreement test forbids.
 `composites_in_ink` is *the page asked for ink*, and it survives a
 change of zoom. Whether the colorant buffer is actually engaged is the
 second half, `will_composite_in_cmyk(w, h, budget)`, and that lives in
-[`pdfcer_gui_base::rasterstrategy::for_page`] where the pixel dimensions are.
+[`pdfcer_gui_render::rasterstrategy::for_page`] where the pixel dimensions are.
 This function deliberately takes no dimensions.
 
 # It records BOTH halves of the answer

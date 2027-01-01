@@ -307,7 +307,7 @@ impl ScaleDialog {
         );
 
         let _ = pos;
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "set-scale", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             size,
@@ -365,7 +365,7 @@ impl ScaleDialog {
                 ui.horizontal(|ui| {
                     ui.label(t::real_length_label());
                     let response = ui.add(
-                        // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                         // every field in this window: the first press leaves the box, the second
                         // cancels.
                         egui::TextEdit::singleline(&mut self.fields.real_length_text)

@@ -2,14 +2,14 @@
 //! it on the clipboard
 //!
 //! Both commands copy formatted text — paragraphs, bold, sizes, families —
-//! through `pdfcer_gui_base::clipboard::richtext`, as the canvas selection's
+//! through `pdfcer_gui_clipboard::richtext`, as the canvas selection's
 //! Ctrl+C does, so the three routes paste alike.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui/app/dispatch/textcopy.md`.
 
 use crate::app::PdfcerApp;
 use crate::app::state::Status;
-use crate::clipboard::richtext;
+use pdfcer_gui_clipboard::richtext;
 
 /// **Whether this module owns `id`.**
 #[must_use]

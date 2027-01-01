@@ -97,7 +97,7 @@ more than a modest addition, for three reasons.
 What it would take, so the next hand does not re-derive it: the whole-page
 marking path below already builds a `RedactSpec` from a `Rect` and pushes it
 through the one action arm. A canvas gesture is that same arm with a
-different rectangle — `canvas::markup::band` is the drag machine and
+different rectangle — `pdfcer_gui_markuptools::markup::band` is the drag machine and
 `canvas::mapping` is the screen-to-page conversion — plus the five pieces of
 tool substrate in item 2.
 

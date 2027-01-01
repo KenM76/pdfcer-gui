@@ -265,7 +265,7 @@ impl ProtectDialog {
             Task::Password => t::title_password(),
             Task::Permissions => t::title_permissions(),
         };
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "protect", // ui-text-exempt: a viewport key, never displayed.
             title,
             egui::vec2(720.0, 640.0),

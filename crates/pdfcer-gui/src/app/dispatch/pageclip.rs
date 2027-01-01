@@ -72,14 +72,14 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, cutting: bool, actions:
         );
     }
 
-    pdfcer_gui_canvas::clipboard::store(
+    pdfcer_gui_objectclip::clipboard::store(
         ctx,
-        pdfcer_gui_canvas::clipboard::Clipped::Pages {
+        pdfcer_gui_objectclip::clipboard::Clipped::Pages {
             bytes: clip.bytes,
             count: clip.pages,
         },
     );
-    // The OS clipboard, for `canvas::clipboard::copy_content`'s reason and
+    // The OS clipboard, for `objectclip::clipboard::copy_content`'s reason and
     // not as a courtesy: this shell's paste is a command rather than a chord,
     // so `Event::Paste` is not in play here — but a person who copies pages and
     // then pastes into an email deserves an explanation rather than silence,
@@ -93,8 +93,8 @@ fn copy_or_cut(app: &mut PdfcerApp, ctx: &egui::Context, cutting: bool, actions:
 
 /// Paste the clipboard's pages after the current sheet.
 fn paste(app: &mut PdfcerApp, ctx: &egui::Context, actions: &mut Vec<Action>) {
-    let Some(pdfcer_gui_canvas::clipboard::Clipped::Pages { bytes, count }) =
-        pdfcer_gui_canvas::clipboard::read(ctx)
+    let Some(pdfcer_gui_objectclip::clipboard::Clipped::Pages { bytes, count }) =
+        pdfcer_gui_objectclip::clipboard::read(ctx)
     else {
         let Status::Open(doc) = &app.status else {
             return;

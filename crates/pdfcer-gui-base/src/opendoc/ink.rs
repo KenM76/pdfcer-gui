@@ -3,7 +3,7 @@
 //! The seam: everything else on `OpenDoc` is about the **document** — its
 //! session, pages, selection, caches, and the epoch that invalidates them.
 //! These methods are about the **renderer**, answering a question
-//! `crate::rasterstrategy` asks in that module's own vocabulary. Two subjects
+//! `pdfcer_gui_render::rasterstrategy` asks in that module's own vocabulary. Two subjects
 //! with two rates of change, which is this project's test for a seam.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/opendoc/ink.md`.
@@ -14,11 +14,11 @@ impl OpenDoc {
     /// **What the render tier needs to know about `page`'s colour** — the one
     /// reader of [`Self::ink_pages`].
     #[must_use]
-    pub fn ink_at(&self, page: usize) -> crate::rasterstrategy::Ink {
+    pub fn ink_at(&self, page: usize) -> pdfcer_gui_render::rasterstrategy::Ink {
         if self.ink_pages.contains(&page) {
-            crate::rasterstrategy::Ink::Subtractive(self.settings.max_cmyk_buffer_bytes)
+            pdfcer_gui_render::rasterstrategy::Ink::Subtractive(self.settings.max_cmyk_buffer_bytes)
         } else {
-            crate::rasterstrategy::Ink::Additive
+            pdfcer_gui_render::rasterstrategy::Ink::Additive
         }
     }
 

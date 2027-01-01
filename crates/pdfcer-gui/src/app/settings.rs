@@ -595,7 +595,7 @@ mod tests {
     ///
     /// # The one exemption
     ///
-    /// `pdfcer_gui_base::renderworker::render_on_worker`, which rasterizes the
+    /// `pdfcer_gui_render::renderworker::draw::render_on_worker`, which rasterizes the
     /// interactive canvas and is called by nothing else. `#[cfg(test)]` modules
     /// are skipped for the reason its neighbour gives.
     ///
@@ -644,7 +644,7 @@ mod tests {
         /// module is written.
         ///
         /// It went stale within the hour. This check was written, run green,
-        /// and then `render::hairline` — the `#![cfg(test)]` file that measures
+        /// and then `pdfcer_gui_render::hairline` — the `#![cfg(test)]` file that measures
         /// whether the mode actually thins a drawing — was added, and the check
         /// **immediately reported it as a violation**. It has to set
         /// `stroke_display` twice: that is the whole of what it measures, and it
@@ -689,7 +689,7 @@ mod tests {
                     continue;
                 }
                 let name = path.to_string_lossy().replace('\\', "/");
-                if name.ends_with("pdfcer-gui-base/src/renderworker.rs")
+                if name.ends_with("pdfcer-gui-render/src/renderworker/draw.rs")
                     || name.ends_with("pdfcer-gui-printlayout/src/printpreviewkey.rs")
                 {
                     continue;
@@ -701,7 +701,7 @@ mod tests {
             }
         }
 
-        let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-base/src");
+        let render = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-render/src");
         let print = Path::new(env!("CARGO_MANIFEST_DIR")).join("../pdfcer-gui-printlayout/src");
         let mut violations = Vec::new();
         for src in gui_crate_srcs() {
@@ -723,7 +723,7 @@ mod tests {
         // green test over a dead feature. That is the exact failure O137
         // reports about the button this replaces.
         assert_eq!(
-            scan(&base.join("renderworker.rs")),
+            scan(&render.join("renderworker/draw.rs")),
             2,
             "the canvas worker must assign `stroke_display` and `subpixel_culling` once each — \
              fewer means `view.line_weights` or `view.skip_tiny_details` reaches no renderer"
@@ -758,7 +758,7 @@ mod tests {
         );
         assert_eq!(
             doc.render_key_for(0, 2.0),
-            pdfcer_gui_base::renderworker::RenderKey::new(
+            pdfcer_gui_render::renderworker::RenderKey::new(
                 0,
                 2.0,
                 doc.annotations_visible(),
@@ -811,7 +811,7 @@ mod tests {
         assert!(tinted.fields_highlighted());
         assert_ne!(plain.discrete_inputs(), tinted.discrete_inputs());
         assert_eq!(
-            pdfcer_gui_base::renderworker::RenderKey::of(&request),
+            pdfcer_gui_render::renderworker::RenderKey::of(&request),
             tinted
         );
         assert_eq!(doc.settings.render_options().field_highlight, None);
@@ -837,7 +837,7 @@ mod tests {
         let looked = doc.render_key_for(0, 2.0);
         assert_ne!(plain.discrete_inputs(), looked.discrete_inputs());
         assert_eq!(
-            pdfcer_gui_base::renderworker::RenderKey::of(&request),
+            pdfcer_gui_render::renderworker::RenderKey::of(&request),
             looked
         );
         assert!(

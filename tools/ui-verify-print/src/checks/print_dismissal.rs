@@ -264,7 +264,7 @@ fn one_run(
     // --- C. change one setting, in the dialog's own OS window -----------------
     //
     // FROM HERE THE REGIONS ARE IN A SECOND OS WINDOW. The dialog is a real
-    // viewport (`dialogs::host`, G1), so its `ui-rect` rectangles are relative
+    // viewport (`pdfcer_gui_dialoghost`, G1), so its `ui-rect` rectangles are relative
     // to ITS client area. `session.frame()` is the wrong origin for every one
     // of them and produces coordinates that look entirely reasonable and land
     // several hundred points away. `declared_in` carries the viewport tag and

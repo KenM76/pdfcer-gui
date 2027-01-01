@@ -113,7 +113,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
          No `{VIEWPORT_INNER_EVENT}` line followed the command that opens them. That is the \
          operator's report of 2026-08-20 generalised — a dialog locked inside the application \
          window cannot be moved off the document it is asking about, cannot go to a second \
-         monitor and does not appear in the taskbar. Each must go through `dialogs::host::Host` \
+         monitor and does not appear in the taskbar. Each must go through `pdfcer_gui_dialoghost::Host` \
          rather than `egui::Window`; the traces are beside this report.",
         failures.len(),
         DIALOGS.len(),

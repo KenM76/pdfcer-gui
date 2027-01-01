@@ -10,8 +10,8 @@
 
 use egui::CursorIcon;
 
-use pdfcer_gui_annots::markup::MarkupKind;
 use pdfcer_gui_measure::measure::MeasureKind;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 use pdfcer_gui_textedit::TextEditKind;
 
 /// `egui::Memory` key for the operator's chosen pointer tool.
@@ -263,7 +263,7 @@ pub enum CanvasTool {
     ///
     /// Geometrically identical to a markup rectangle — arm, put a rectangle
     /// on a page, commit once — which is why it borrows
-    /// [`pdfcer_gui_annots::markup::band`]'s drag rather than growing a second one.
+    /// [`pdfcer_gui_markuptools::markup::band`]'s drag rather than growing a second one.
     ///
     /// It differs in exactly one way, and the difference is the feature:
     /// **the release authors nothing.** It opens a dialog, and the field exists

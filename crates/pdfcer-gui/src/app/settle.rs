@@ -155,7 +155,7 @@ impl PdfcerApp {
         // receive nothing at the end of it.
         //
         // It is already rate-limited in a way the scale is not:
-        // `render::strategy::region_for` snaps to a half-viewport grid, so a
+        // `pdfcer_gui_render::rasterstrategy::region_for` snaps to a half-viewport grid, so a
         // region changes at most once per half-screen of travel however
         // smoothly the pointer moves. The debounce is the second limiter, not
         // the only one, which is why the settle interval can stay tuned for

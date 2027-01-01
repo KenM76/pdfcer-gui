@@ -2,8 +2,8 @@
 
 Typing into an existing run shows the replacement in the run's own font,
 size, colour and position (O247); an open paragraph (`Anchor::Block`) is laid
-out by `shapedblock` into the same `Shaped`. Everything else keeps the
-shell-font box drawn by `paint`.
+out by `shapedblock` into the same `Shaped`, and text not placed yet by
+`shapednew`. A comment's text keeps the shell-font box drawn by `paint`.
 
 ## Contract
 
@@ -16,7 +16,7 @@ shell-font box drawn by `paint`.
   face previews as the substitute that will render.
 - **When the editor falls back to the shell-font box.** `read` returns `None`
   and the box is drawn when any of these is true:
-  - the draft is on neither an existing run nor an open paragraph;
+  - the draft is a comment's text;
   - the engine refuses the edit;
   - `skipped` is set (Type 3 or unsupported machinery);
   - glyph count differs from character count, so a caret stop could not be
@@ -39,7 +39,8 @@ shell-font box drawn by `paint`.
     rotation and the viewer's y-flip come along with it.
   - The texture is rasterised in physical pixels, one per `ppp`.
 - **Stale for at most one frame, never flickering.** The cache key is
-  (page, run or block, whether it is a block, original, text). `read` matches everything except the text, so
+  (page, run or block, whether it is a block, original, the pen for new text,
+  text). `read` matches everything except the text, so
   a frame between a keystroke and the next `refresh` draws the previous
   layout rather than dropping back to the box.
 
@@ -84,6 +85,8 @@ fill or an image shows a white patch while editing.
 
 A render-without-this-run from the engine would remove the assumption.
 
+New text (`Shaped::fresh`) has nothing beneath it and gets no cover.
+
 ## Caret and selection
 
 - **Caret stops** are glyph origins, plus an end stop. The end stop is the
@@ -105,7 +108,7 @@ A render-without-this-run from the engine would remove the assumption.
 
 `text-edit-shaped page= run= block=0|1 chars= shaped=0|1 refused=0|1 tier= unread=`,
 once per distinct draft text (`run=` is the block index and `tier=Block` when
-`block=1`), and `text-edit-preview-fallback page= run= reason=
+`block=1`; `tier=New` for text not placed yet), and `text-edit-preview-fallback page= run= reason=
 font_pt=` each time the reason for the open draft changes; `font_pt` is the
 stand-in's size in screen points. `unread=` counts the laid-out glyphs whose
 code reads back as no character or another one — each draws as a square; a

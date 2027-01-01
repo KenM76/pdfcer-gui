@@ -120,7 +120,7 @@ impl LabelsDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "page-labels", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 440.0),
@@ -223,7 +223,7 @@ impl LabelsDialog {
                 ui.label(t::prefix_label());
                 let prefix = ui
                     .add(
-                        // escape-disposition: dialog-cancels — `dialogs::host` owns the key.
+                        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key.
                         egui::TextEdit::singleline(&mut self.prefix).desired_width(120.0),
                     )
                     .on_hover_text(t::prefix_tooltip());

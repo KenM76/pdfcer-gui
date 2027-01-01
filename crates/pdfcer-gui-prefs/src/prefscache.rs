@@ -29,7 +29,7 @@ impl PageCache {
     /// Every value, smallest first.
     pub const ALL: &'static [Self] = &[Self::Small, Self::Medium, Self::Large, Self::Maximum];
 
-    /// The budget in texels — what `render::strip` spends.
+    /// The budget in texels — what `pdfcer_gui_render::stripcache` spends.
     #[must_use]
     pub const fn texels(self) -> u64 {
         match self {

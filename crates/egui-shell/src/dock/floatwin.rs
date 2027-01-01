@@ -11,7 +11,7 @@
 //! *inside* the application's layout — between the ribbon and the canvas,
 //! with side panels being composed around it. A child viewport must be
 //! opened from the application's **top-level frame**, beside its dialogs,
-//! for the same reason `dialogs::host` is called there: opening one runs a
+//! for the same reason the dialog host is called there: opening one runs a
 //! complete nested pass for another window, and doing that from inside a
 //! half-composed panel closure makes the parent's remaining layout depend
 //! on what a different window did.

@@ -1,6 +1,6 @@
 //! # `render::card` — the canvas's graphics-card drawer
 //!
-//! Makes the [`pdfcer_gui_base::rendercard::CardDraw`] the canvas's pages are
+//! Makes the [`pdfcer_gui_render::rendercard::CardDraw`] the canvas's pages are
 //! drawn with when Settings ▸ Display ▸ Graphics card is on: the engine's two
 //! shaders over `native_mesh::scene::SceneDrawer`, on the context egui paints
 //! with. Made once, on the first frame with a context; a shader the driver
@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use eframe::glow;
 use native_mesh::scene::{SceneDrawer, SceneJob, SceneTexture, Step};
-use pdfcer_gui_base::rendercard::{self, CardDraw};
+use pdfcer_gui_render::rendercard::{self, CardDraw};
 
 fn texture(scene: &pdfcer_render::GpuScene) -> SceneTexture<'_> {
     let data = &scene.data;
@@ -92,6 +92,6 @@ pub fn keep(ctx: &egui::Context, gl: Option<&Arc<glow::Context>>) {
             jobs: HashMap::new(),
             next: 0,
         })),
-        Err(why) => rendercard::refuse(pdfcer_gui_base::text::status::card_failed(&why)),
+        Err(why) => rendercard::refuse(pdfcer_gui_render::text::card::card_failed(&why)),
     }
 }

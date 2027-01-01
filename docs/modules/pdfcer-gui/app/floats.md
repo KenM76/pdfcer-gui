@@ -77,7 +77,7 @@ The second of the dock's two per-frame calls. It takes an
 `&egui::Context` rather than a `&mut Ui` because it opens child
 viewports, and a child viewport must be opened from the top of the
 frame rather than from inside a half-composed side panel — see
-`egui_shell::dock::floatwin`'s header, and `crate::dialogs::host`,
+`egui_shell::dock::floatwin`'s header, and `pdfcer_gui_dialoghost`,
 which is called from the same place for the same reason.
 
 # The body closure is the SAME ONE `docks` uses

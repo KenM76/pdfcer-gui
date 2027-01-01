@@ -711,7 +711,7 @@ pub enum VectorAction {
     ///
     /// # Why the clip travels as BYTES
     ///
-    /// Because that is what the shell is holding: `canvas::clipboard` parks an
+    /// Because that is what the shell is holding: `objectclip::clipboard` parks an
     /// `ObjectClip::to_bytes` payload in `egui::Memory` so that the same
     /// representation serves the in-process clipboard and the OS one. See
     /// `Clipped::Selection` for the three reasons, and for why the third decides

@@ -11,7 +11,7 @@
 //! | module | subject |
 //! |---|---|
 //! | [`pdfcer_gui_base::viewer::strip`] | **where** every page sits, as pure geometry |
-//! | [`pdfcer_gui_base::renderstrip`] | **what** each page's picture is, or says instead |
+//! | [`pdfcer_gui_render::renderstrip`] | **what** each page's picture is, or says instead |
 //! | this module | **which** page the frame is about, and in what order the rest should be drawn |
 //!
 //! Everything here is a decision the frame has to make once the scroll area has
@@ -90,8 +90,10 @@ pub(super) struct PageView {
 }
 
 /// What the **current** page has instead of a raster, if it has none.
-pub(super) fn current_page_state(doc: &OpenDoc) -> Option<pdfcer_gui_base::renderstrip::PageState> {
-    use pdfcer_gui_base::renderstrip::PageState;
+pub(super) fn current_page_state(
+    doc: &OpenDoc,
+) -> Option<pdfcer_gui_render::renderstrip::PageState> {
+    use pdfcer_gui_render::renderstrip::PageState;
     if let Some(detail) = &doc.render_error {
         return Some(PageState::Refused(detail.clone()));
     }

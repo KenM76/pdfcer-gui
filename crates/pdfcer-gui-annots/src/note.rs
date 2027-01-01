@@ -71,7 +71,7 @@ fn note_notes(change: &pdfcer_forms::verbs::markup_author::MarkupNoteChange) -> 
                 .as_deref()
                 .and_then(crate::text::markup::note_replaced),
         )
-        .chain(crate::text::markup::rich_text_dropped(
+        .chain(pdfcer_gui_base::text::markup::rich_text_dropped(
             &change.rich_text_dropped,
         ))
         .collect()
@@ -132,7 +132,7 @@ pub(crate) fn clear_note(doc: &mut AnnotDoc<'_>, id: ObjId) {
                         .as_deref()
                         .and_then(crate::text::markup::note_removed),
                 )
-                .chain(crate::text::markup::rich_text_dropped(
+                .chain(pdfcer_gui_base::text::markup::rich_text_dropped(
                     &change.rich_text_dropped,
                 ))
                 .collect()

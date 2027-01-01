@@ -15,10 +15,10 @@
 
 use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::opendoc::OpenDoc;
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// The trace line a committed move writes.
 // ui-text-exempt: diagnostic trace name, never displayed

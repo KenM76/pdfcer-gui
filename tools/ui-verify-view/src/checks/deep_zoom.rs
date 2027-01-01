@@ -128,7 +128,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "★★ {failures} RENDER(S) FAILED at {:.0}% zoom. This is the operator's own report — \
              \"requested raster size 14580x18868 is empty or exceeds MAX_PIXMAP_EDGE\" — which \
              means the whole page is still being rasterized past the ceiling. Check that \
-             `canvas::show` sets `doc.raster_region` from `render::strategy::for_page`: every \
+             `canvas::show` sets `doc.raster_region` from `pdfcer_gui_render::rasterstrategy::for_page`: every \
              piece of the region tier can be present and correct while nothing calls it, which \
              is exactly how this shipped.",
             zoom * 100.0

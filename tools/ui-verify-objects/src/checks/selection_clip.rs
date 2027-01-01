@@ -27,7 +27,7 @@ const DELETED: &str = "delete-annotations-applied"; // ui-text-exempt: a trace e
 const FORM_FIXTURE: &str = "../../fixtures/half-scale-form.pdf";
 /// On the line inside the half-scale drawing, page space: `form_style`'s aim.
 const ON_THE_LINE: (f64, f64) = (120.0, 95.0);
-/// `canvas::clipboard::PASTE_OFFSET_PT`: a duplicate lands this far down.
+/// `objectclip::clipboard::PASTE_OFFSET_PT`: a duplicate lands this far down.
 const OFFSET: f64 = 10.0;
 
 /// See the module documentation.

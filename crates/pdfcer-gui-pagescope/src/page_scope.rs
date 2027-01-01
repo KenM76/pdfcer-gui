@@ -121,7 +121,7 @@ impl PageScope {
                 ui.horizontal(|ui| {
                     ui.radio_value(&mut self.scope, Scope::Range, t::scope_range());
                     let field = ui.add(
-                        // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                         // every field in this window: the first press leaves the box, the second
                         // cancels.
                         egui::TextEdit::singleline(&mut self.range)

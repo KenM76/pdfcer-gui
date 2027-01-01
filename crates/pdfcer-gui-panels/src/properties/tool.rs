@@ -87,7 +87,7 @@ pub fn block_for(tool: CanvasTool) -> Option<Block> {
             | MeasureKind::Area,
         ) => Some(Block::DimensionTool),
         CanvasTool::Snapshot => Some(Block::Region),
-        CanvasTool::Markup(pdfcer_gui_annots::markup::MarkupKind::Highlight) => {
+        CanvasTool::Markup(pdfcer_gui_prefs::markupkind::MarkupKind::Highlight) => {
             Some(Block::Highlight)
         }
         CanvasTool::TextEdit(_)
@@ -222,6 +222,7 @@ fn text_pen(ui: &mut Ui, ctx: &egui::Context) {
             current.opacity = pick.opacity.unwrap_or(1.0);
         }
     });
+    super::penlines::rows(ui, &mut current);
     let invisible = ui
         .checkbox(&mut current.invisible, t::text_pen_invisible_label())
         .on_hover_text(t::text_pen_invisible_hover());
@@ -240,12 +241,14 @@ fn text_pen(ui: &mut Ui, ctx: &egui::Context) {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!(
-                "text-pen face={:?} size={:.1} ink={} opacity={:.2} invisible={}",
+                "text-pen face={:?} size={:.1} ink={} opacity={:.2} invisible={} align={} spacing={}",
                 current.face,
                 current.size_pt,
                 current.colour.token(),
                 current.opacity,
-                u8::from(current.invisible)
+                u8::from(current.invisible),
+                pdfcer_gui_foundation::linespacing::alignment_token(current.alignment),
+                current.spacing.token()
             )
         });
         pen::store(ctx, current);
@@ -392,6 +395,8 @@ mod tests {
             REGION_TEXT_PEN,
             REGION_TEXT_PEN_INVISIBLE,
             REGION_TEXT_PEN_COLOUR,
+            crate::properties::penlines::REGION_TEXT_PEN_ALIGN,
+            crate::properties::penlines::REGION_TEXT_PEN_SPACING,
             REGION_SCALE_SWITCHES,
             REGION_SCALE_STROKE,
             REGION_SCALE_INSETS,

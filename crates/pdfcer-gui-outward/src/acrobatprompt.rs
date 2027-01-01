@@ -159,7 +159,7 @@ impl OpenInAcrobatDialog {
         // crate — and this one needs the entry: it appears in answer to a
         // click on a control at the extreme right of the ribbon, which is
         // where an operator's pointer is on its way somewhere else.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "open-in-acrobat", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(460.0, 200.0),

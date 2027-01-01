@@ -16,9 +16,9 @@ use pdfcer_gui_prefs::prefs::PasteChords;
 use crate::railmanifest as rail;
 use crate::ribbonladder as ladder;
 use crate::ribbontabs::{
-    ACROBAT_AVAILABLE, FONT_COLOUR, FONT_FACE, FONT_SIZE, MARKUP_DASH, MARKUP_ENDINGS, MARKUP_FILL,
-    MARKUP_OPACITY, MARKUP_STROKE, MARKUP_WIDTH, RECENT_FILES, clipboard, edit, file, format,
-    forms, markup, measure, pages, security, tools, view,
+    ACROBAT_AVAILABLE, FONT_COLOUR, FONT_FACE, FONT_SIZE, LINE_SPACING, MARKUP_DASH,
+    MARKUP_ENDINGS, MARKUP_FILL, MARKUP_OPACITY, MARKUP_STROKE, MARKUP_WIDTH, RECENT_FILES,
+    clipboard, edit, file, format, forms, markup, measure, pages, security, tools, view,
 };
 
 pub mod keys;
@@ -261,6 +261,13 @@ pub const CUSTOM_BACKED: &[(&str, &str, &str)] = &[
          control must also SHOW the current one, neither of which a button does — and for a \
          run painted in CMYK or a spot colour the swatch is replaced by a sentence, which is a \
          second thing a button has no way to express.",
+    ),
+    (
+        "format.line_spacing",
+        LINE_SPACING,
+        "The line-spacing chooser in Format ▸ Font. It shows the spacing the paragraph has, \
+         offers four multiples of single spacing and takes an exact distance in points, and a \
+         button can neither show a value nor ask for one.",
     ),
     (
         "format.colour",

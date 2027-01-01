@@ -12,6 +12,7 @@ pub mod markupband;
 /// The View ▸ Display blend slider; it changes what is on screen and nothing
 /// else.
 pub mod ocrband;
+mod spacingband;
 /// The one-line status of the armed tool.
 pub mod toolstatus;
 /// The Edit ▸ Content word-gap switch and slider; reports a ratio on release.

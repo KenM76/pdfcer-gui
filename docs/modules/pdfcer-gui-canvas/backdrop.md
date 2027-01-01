@@ -47,7 +47,7 @@ one exact ratio, and [`publish_coverage`] publishes it.
 [`crate::app::state::OpenDoc::base_texture`] is not a new render. It is the
 whole-page texture the shell already made, kept rather than dropped when a
 sharper one replaces it, and only while it is under
-[`pdfcer_gui_base::raster::BASE_MAX_PIXELS`]. A document opens at a fit zoom,
+[`pdfcer_gui_render::raster::BASE_MAX_PIXELS`]. A document opens at a fit zoom,
 so the first raster of every page qualifies; the huge whole-page rasters
 near the region tier never do.
 

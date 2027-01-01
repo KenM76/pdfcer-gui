@@ -211,8 +211,8 @@ impl OcrDialog {
         // The dialog region is published from INSIDE the callback, because
         // there is no `egui::Window` response rect to take it from;
         // `ui.max_rect()` is the same rectangle in the coordinates the harness
-        // converts, and `dialogs::host` tags it with this viewport.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        // converts, and `pdfcer_gui_dialoghost` tags it with this viewport.
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "ocr", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(560.0, 420.0),

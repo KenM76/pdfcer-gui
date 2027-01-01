@@ -202,7 +202,7 @@ pub const PLANNED: &[(&str, &str)] = &[
     // falls between the two: 157 verbs in `pdfcer-core`'s `edit` module and
     // none inserts page content, while a markup round-trips through
     // `annot_author::spec_from_dict` out and `add_markup` back.
-    // `canvas::clipboard`'s header carries the table.
+    // `objectclip::clipboard`'s header carries the table.
     (
         "edit.paste_in_place",
         // ui-text-exempt: developer note about an ABSENT command; never rendered.
@@ -406,10 +406,9 @@ pub const PLANNED: &[(&str, &str)] = &[
     (
         "format.spacing",
         // ui-text-exempt: developer note about an ABSENT command; never rendered.
-        "N — a text run's character and line spacing. Not a scheduling gap and no longer \
-         \"panel first\": `EditSession` has no verb for it. `format_text` sets face, size, \
-         weight and fill; there is nothing that writes `Tc`, `Tw` or `TL` for an existing run, \
-         so neither the panel nor the tab can carry it.",
+        "N — a text run's character and word spacing. It is set in the Properties panel's \
+         spacing fold, and the tab carries none of that fold's four fields. The spacing between \
+         a paragraph's lines is `format.line_spacing`, which is on the tab.",
     ),
     // -- Not from `RIBBON_IA.md` §5: commanded by a context menu ------------
     //

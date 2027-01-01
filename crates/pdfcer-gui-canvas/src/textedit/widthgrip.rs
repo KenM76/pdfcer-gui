@@ -22,15 +22,13 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::textverbs::TextAction;
 use pdfcer_gui_base::viewer;
+use pdfcer_gui_textedit::paragraph::MIN_WIDTH_PT;
 use pdfcer_gui_textedit::{Anchor, read};
 
 /// Half the handle's reach either side of the edge, in screen points.
 const REACH: f32 = 5.0;
 /// The side of the drawn grip square, in screen points.
 const GRIP: f32 = 7.0;
-/// The narrowest column a drag may ask for, in PDF points — about two
-/// characters of 10 pt body text, below which every word is its own line.
-const MIN_WIDTH_PT: f64 = 18.0;
 /// A drag that moves the edge less than this, in PDF points, is no request.
 const DEAD_PT: f64 = 0.5;
 /// egui temp-data key for the width the current drag would ask for.

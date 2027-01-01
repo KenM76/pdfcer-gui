@@ -166,7 +166,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
          A page that is re-requested after it has already been drawn is a page the cache \
          forgot, and on a dense drawing sheet that is 691 ms of waiting per return \
          (`BENCHMARK.md`).\n\
-         Look at `render::strip::StripRasters::retain`. Until 2026-08-19 its first line was \
+         Look at `pdfcer_gui_render::stripcache::StripRasters::retain`. Until 2026-08-19 its first line was \
          `retain(|e| e.page != current && visible.contains(&e.page))`, which pruned the cache \
          to the visible set on every frame and made the texel budget decorative. If that line \
          is back, so is the operator's complaint. Trace: {}.",

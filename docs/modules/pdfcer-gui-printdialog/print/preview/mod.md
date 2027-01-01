@@ -153,7 +153,7 @@ pixel with no way back except the Fit button they may not have found.
 
 ### `const PREVIEW_TEXTURE_ID`
 
-**Distinct from `pdfcer_gui_base::raster`'s `PAGE_TEXTURE_ID`, and it has
+**Distinct from `pdfcer_gui_render::raster`'s `PAGE_TEXTURE_ID`, and it has
 to be.** egui reuses the allocation when the same name is loaded again, so
 sharing a name with the canvas's page texture would make each surface
 silently overwrite the other's pixels — the canvas would show the preview's
@@ -225,7 +225,7 @@ yet.
 # This is a SECOND premultiplied-alpha call site, and that is a defect
 # this module cannot fix from here
 
-[`pdfcer_gui_base::raster`] states the convention and says it is enforced by
+[`pdfcer_gui_render::raster`] states the convention and says it is enforced by
 there being **one** function rather than by review: both `ColorImage`
 constructors accept premultiplied bytes without complaint, and the wrong one
 silently darkens every antialiased glyph edge. This is a second one, and it

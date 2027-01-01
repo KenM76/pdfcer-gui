@@ -36,6 +36,9 @@ pub fn draw(
     draft: &mut TextStyleDraft,
     parked: &mut Option<StyleChange>,
 ) -> Option<HandlerToken> {
+    if kind == ribbontabs::LINE_SPACING {
+        return crate::spacingband::draw(ui, registry, conditions, doc, draft);
+    }
     let id = command_for(kind)?;
     let command = registry.get(id)?;
     let enabled = command.is_enabled(conditions);
@@ -87,7 +90,7 @@ pub fn draw(
 }
 
 /// Report whether this control was drawn pressable, on CHANGE only.
-fn report_enablement(id: &str, enabled: bool, live: bool) {
+pub(crate) fn report_enablement(id: &str, enabled: bool, live: bool) {
     if !diag::enabled() {
         return;
     }
@@ -108,6 +111,7 @@ pub fn command_for(kind: &str) -> Option<&'static str> {
         k if k == ribbontabs::FONT_FACE => Some("format.font"),
         k if k == ribbontabs::FONT_SIZE => Some("format.font_size"),
         k if k == ribbontabs::FONT_COLOUR => Some("format.font_colour"),
+        k if k == ribbontabs::LINE_SPACING => Some(pdfcer_gui_textprops::spacing::COMMAND),
         _ => None,
     }
 }
@@ -320,16 +324,16 @@ mod tests {
         assert_eq!(typed_points("big"), None);
     }
 
-    /// The three kinds this module claims are exactly the three the manifest
+    /// The four kinds this module claims are exactly the four the manifest
     /// declares — asserted as an exact set, not as three `contains`.
     #[test]
-    fn this_module_draws_exactly_the_three_font_kinds() {
-        use ribbontabs::{FONT_COLOUR, FONT_FACE, FONT_SIZE};
-        let mine: Vec<&str> = [FONT_FACE, FONT_SIZE, FONT_COLOUR]
+    fn this_module_draws_exactly_the_four_font_kinds() {
+        use ribbontabs::{FONT_COLOUR, FONT_FACE, FONT_SIZE, LINE_SPACING};
+        let mine: Vec<&str> = [FONT_FACE, FONT_SIZE, FONT_COLOUR, LINE_SPACING]
             .into_iter()
             .filter(|k| command_for(k).is_some())
             .collect();
-        assert_eq!(mine, [FONT_FACE, FONT_SIZE, FONT_COLOUR]);
+        assert_eq!(mine, [FONT_FACE, FONT_SIZE, FONT_COLOUR, LINE_SPACING]);
         assert!(
             command_for(ribbontabs::COLOUR_SWATCH).is_none(),
             "the Markup pen's swatch is not a Font control and must not be claimed here"

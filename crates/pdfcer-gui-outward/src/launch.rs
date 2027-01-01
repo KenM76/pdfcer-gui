@@ -39,7 +39,7 @@ impl LaunchDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "launch", // ui-text-exempt: a viewport key, never displayed.
             t::launch_title(),
             egui::vec2(500.0, 280.0),
@@ -82,7 +82,7 @@ impl LaunchDialog {
             .on_hover_text(t::launch_dont_ask_hover());
         crate::diag::ui_rect(REGION_DONT_ASK, check.rect);
         ui.separator();
-        let (open, refuse, _) = pdfcer_gui_base::dialoghost::Host::footer(
+        let (open, refuse, _) = pdfcer_gui_dialoghost::Host::footer(
             ui,
             (t::launch_open(), ""),
             (t::launch_refuse(), ""),

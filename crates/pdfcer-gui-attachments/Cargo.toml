@@ -19,6 +19,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 pdfcer-gui-modelfile = { path = "../pdfcer-gui-modelfile", optional = true }
 # foundation: the file-name shortening the Insert 3D model window shows.

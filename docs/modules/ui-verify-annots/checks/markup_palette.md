@@ -5,7 +5,7 @@ comment shape actually comes out of the program, measured off the glass.
 
 # The defect
 
-`canvas::markup::palette` was written on 2026-09-06 from Acrobat DC's own
+`pdfcer_gui_base::markuppalette` was written on 2026-09-06 from Acrobat DC's own
 registry — `HKCU\…\DC\Annots\cAnnots\<subtype>\cstrokeColor`, read twice,
 minutes apart, agreeing to six decimals. Shapes are **`#DB3425`**. The value
 it replaced had been written from memory, and the same commit found the
@@ -35,7 +35,7 @@ test in the workspace observes more than one of them at a time:
 | # | link | why a unit test cannot see it |
 |---|---|---|
 | 1 | the Rectangle tool arms in Review | `Capabilities::for_mode` reads the real manifest; the mode is entered by a segment click or by `PDFCER_DIAG_INVOKE` |
-| 2 | a drag becomes a `/Square` with the **pen's** colour | `canvas::markup::spec` builds the `MarkupSpec` from the live `Pen`; the drag's two corners come from the canvas transform, and nothing in-process performs one |
+| 2 | a drag becomes a `/Square` with the **pen's** colour | `pdfcer_gui_markuptools::markup::spec` builds the `MarkupSpec` from the live `Pen`; the drag's two corners come from the canvas transform, and nothing in-process performs one |
 | 3 | `add_markup` writes `/C` | the engine's, and it is exercised in-process against a session that never paints |
 | 4 | the appearance stream is **baked** with that colour | `/AP` generation is the engine's; nothing in the GUI's tests renders one |
 | 5 | `pdfcer-render` paints the `/AP` onto the page raster | a separate crate, driven by the canvas |
@@ -43,7 +43,7 @@ test in the workspace observes more than one of them at a time:
 
 ## What this check measures is the DEFAULT, and that is a deliberate scope
 
-`canvas::markup::pen`'s header is explicit — the pen *"is deliberately **not
+`pdfcer_gui_base::markuppen`'s header is explicit — the pen *"is deliberately **not
 persisted** to the settings file"*, because a pen colour is a preference
 rather than one of the ambiguities `pdfcer_settings` exists for, and
 persisting it *"belongs with the ribbon layout and the keymap ... in their own
@@ -87,7 +87,7 @@ and a fixture whose own content lies under it makes this check SKIP — a
 statement that it could not measure — rather than pass on the fixture's ink.
 
 The interior box is the differential: it says the shape is an **outline**,
-not a filled blob. `canvas::markup::spec` authors every shape with
+not a filled blob. `pdfcer_gui_markuptools::markup::spec` authors every shape with
 `interior: None` for a stated reason — *"a filled comment shape hides the
 drawing it is a comment about, which on a CAD sheet is the whole content
 under it"* — and that is a claim about the picture, so it is asserted from

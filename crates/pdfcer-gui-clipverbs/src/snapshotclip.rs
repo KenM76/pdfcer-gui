@@ -27,10 +27,10 @@ pub fn copy_as(status: &Status, form: pdfcer_gui_prefs::prefs::snapshot::Snapsho
         return;
     };
     let epoch = doc.edit_epoch;
-    match pdfcer_gui_base::clipboard::snapshot::copy_snapshot_as(doc, form) {
+    match pdfcer_gui_clipboard::snapshot::copy_snapshot_as(doc, form) {
         Ok(copied) => {
             let (blends, underlaid, kept) = match &copied.vectors {
-                pdfcer_gui_base::clipboard::snapshot::Vectors::Cut {
+                pdfcer_gui_clipboard::snapshot::Vectors::Cut {
                     blends_as_pixels,
                     blends_underlaid,
                     text,
@@ -57,7 +57,7 @@ pub fn copy_as(status: &Status, form: pdfcer_gui_prefs::prefs::snapshot::Snapsho
             });
             pdfcer_gui_base::editdisclosure::record_note(
                 epoch,
-                pdfcer_gui_base::text::snapshot::copied(&copied),
+                pdfcer_gui_clipboard::text::snapshot::copied(&copied),
             );
         }
         Err(refusal) => {
@@ -70,15 +70,15 @@ pub fn copy_as(status: &Status, form: pdfcer_gui_prefs::prefs::snapshot::Snapsho
             });
             pdfcer_gui_base::editdisclosure::record_note(
                 epoch,
-                pdfcer_gui_base::text::clipboard::copy_out_refusal(&refusal),
+                pdfcer_gui_clipboard::text::clipboard::copy_out_refusal(&refusal),
             );
         }
     }
 }
 
 /// The refusal's trace token.
-fn reason(refusal: &pdfcer_gui_base::clipboard::place::Refusal) -> &'static str {
-    use pdfcer_gui_base::clipboard::place::Refusal;
+fn reason(refusal: &pdfcer_gui_clipboard::place::Refusal) -> &'static str {
+    use pdfcer_gui_clipboard::place::Refusal;
     match refusal {
         Refusal::NoPage => "no-box", // ui-text-exempt: a trace token, never displayed
         Refusal::Render(_) => "render", // ui-text-exempt: a trace token, never displayed

@@ -10,7 +10,7 @@
 use pdfcer_gui_foundation::pagespace::{PageRect, page_pt};
 use pdfcer_model::page_tree::Rect;
 
-use pdfcer_gui_base::rasterregion::PageFrame;
+use pdfcer_gui_render::rasterregion::PageFrame;
 
 /// How far content may hang outside the crop box before it is treated as
 /// deliberately off-page, in **pdf** points.
@@ -46,7 +46,7 @@ pub fn region(crop: Rect, content: Option<Rect>, raster_scale: f32) -> Option<Re
     if !raster_scale.is_finite() || raster_scale <= 0.0 {
         return None;
     }
-    if !pdfcer_gui_base::rasterstrategy::region_raster_fits(union, raster_scale) {
+    if !pdfcer_gui_render::rasterstrategy::region_raster_fits(union, raster_scale) {
         return None;
     }
     Some(union)
@@ -62,7 +62,7 @@ pub fn walled(crop: Rect, content: Option<Rect>, raster_scale: f32) -> bool {
     raster_scale.is_finite()
         && raster_scale > 0.0
         && overhanging_union(crop, content).is_some_and(|union| {
-            !pdfcer_gui_base::rasterstrategy::region_raster_fits(union, raster_scale)
+            !pdfcer_gui_render::rasterstrategy::region_raster_fits(union, raster_scale)
         })
 }
 
@@ -185,8 +185,8 @@ pub fn overhang(extent: (f32, f32), frame: PageFrame, content: Option<Rect>) -> 
 #[cfg(test)]
 mod tests {
     use super::{OVERHANG_TOLERANCE_PTS, overhang, reach, region, walled};
-    use pdfcer_gui_base::rasterregion::PageFrame;
     use pdfcer_gui_foundation::pagespace::{PageRect, page_pt, page_vec};
+    use pdfcer_gui_render::rasterregion::PageFrame;
     use pdfcer_model::page_tree::Rect;
 
     /// A 200 × 200 sheet at the origin — the shape of

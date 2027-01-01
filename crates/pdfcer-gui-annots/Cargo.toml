@@ -13,21 +13,17 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-[features]
-# The test hooks `pdfcer-gui`'s own tests call; never on in a shipped build.
-test-hooks = []
-
 [dependencies]
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 # files: the save picker a stamp collection is written through.
 pdfcer-gui-files = { path = "../pdfcer-gui-files" }
-# properties: the cloud intensity the Properties row edits, authored by the markup gesture.
+# properties: the link form and the wording its panels share with these verbs.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
 egui.workspace = true
-egui-shell.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.
 pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
 pdfcer-3d-annot.workspace = true

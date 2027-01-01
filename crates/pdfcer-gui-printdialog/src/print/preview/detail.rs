@@ -137,7 +137,8 @@ fn picture_at(
     placed: Rect,
 ) -> Rect {
     use pdfcer_gui_base::canvasmapping::PageMapping;
-    use pdfcer_gui_base::rasterregion::{PageFrame, rasterised_region, region_on_screen};
+    use pdfcer_gui_base::canvasmapping::region::region_on_screen;
+    use pdfcer_gui_render::rasterregion::{PageFrame, rasterised_region};
     let u = page.user_unit;
     let extent = ((size.0 / u) as f32, (size.1 / u) as f32);
     region_on_screen(
@@ -239,14 +240,14 @@ impl Detail {
         let pdf = frame.source().pages.get(frame.page)?;
         // `frame.size` is physical points; the region is box units.
         let u = pdf.user_unit;
-        let region = pdfcer_gui_base::rasterregion::page_region(
+        let region = pdfcer_gui_render::rasterregion::page_region(
             (
                 x0.max(0.0) / u,
                 y0.max(0.0) / u,
                 x1.min(w) / u,
                 y1.min(h) / u,
             ),
-            pdfcer_gui_base::rasterregion::PageFrame::of(pdf),
+            pdfcer_gui_render::rasterregion::PageFrame::of(pdf),
         );
         Some(Want {
             key: frame.key.clone(),
@@ -307,9 +308,9 @@ impl Detail {
         let Some(done) = done else {
             return;
         };
-        pdfcer_gui_base::pressure::record_other(
+        pdfcer_gui_render::pressure::record_other(
             ctx,
-            pdfcer_gui_base::pressure::Surface::Preview,
+            pdfcer_gui_render::pressure::Surface::Preview,
             done.size[0] as u32,
             done.size[1] as u32,
         );
@@ -326,7 +327,7 @@ const DETAIL_TEXTURE_ID: &str = "print-preview-detail";
 mod tests {
     use super::{Rect, picture_at, wanted_scale};
     use pdfcer_gui_base::opendoc::fixtures::{FOUR_PAGES, open_fixture};
-    use pdfcer_gui_base::rasterregion::PageFrame;
+    use pdfcer_gui_render::rasterregion::PageFrame;
 
     /// **The detail picture lies on the page it is a picture of**: each corner
     /// of the engine's own raster lands where the page puts that point.

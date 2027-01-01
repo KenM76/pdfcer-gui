@@ -3,16 +3,18 @@
 
 use super::*;
 use crate::tool::CanvasTool;
+use pdfcer_gui_base::markuppen::Wash;
 use pdfcer_gui_foundation::pagespace::PagePt;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 
 #[test]
 fn highlighter_draws_its_shape_and_other_tools_are_untouched() {
     let ctx = egui::Context::default();
     let hl = CanvasTool::Markup(MarkupKind::Highlight);
     assert_eq!(highlight::drawn_as(&ctx, hl), hl);
-    pdfcer_gui_annots::markup::highlight::set_shape(
+    pdfcer_gui_markuptools::markup::highlight::set_shape(
         &ctx,
-        pdfcer_gui_annots::markup::highlight::Shape::Polygon,
+        pdfcer_gui_prefs::prefs::markuptools::HighlightShape::Polygon,
     );
     assert_eq!(
         highlight::drawn_as(&ctx, hl),
@@ -29,26 +31,20 @@ fn highlighter_draws_its_shape_and_other_tools_are_untouched() {
 #[test]
 fn the_pen_washes_only_with_the_highlighter_armed() {
     let ctx = egui::Context::default();
-    pdfcer_gui_annots::markup::highlight::set_shape(
+    pdfcer_gui_markuptools::markup::highlight::set_shape(
         &ctx,
-        pdfcer_gui_annots::markup::highlight::Shape::Ellipse,
+        pdfcer_gui_prefs::prefs::markuptools::HighlightShape::Ellipse,
     );
-    assert_eq!(
-        highlight::pen_for(&ctx, pen::Pen::default()).wash,
-        pen::Wash::Off
-    );
+    assert_eq!(highlight::pen_for(&ctx, Pen::default()).wash, Wash::Off);
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::Highlight));
-    assert_eq!(
-        highlight::pen_for(&ctx, pen::Pen::default()).wash,
-        pen::Wash::Shape
-    );
+    assert_eq!(highlight::pen_for(&ctx, Pen::default()).wash, Wash::Shape);
 }
 
 #[test]
 fn finish_needs_the_vertex_tool_armed() {
     let ctx = egui::Context::default();
     tool::select(&ctx, CanvasTool::Markup(MarkupKind::Polygon));
-    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_markuptools::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(vertex::finishable(&ctx));
     tool::select(&ctx, CanvasTool::Select);
     assert!(!vertex::finishable(&ctx), "the tool is no longer armed");

@@ -76,7 +76,7 @@ pub fn poll(ctx: &egui::Context) {
 
     // A scripted drop lands at the scripted pointer; the OS cursor is
     // elsewhere while a harness drives the window.
-    let at = if pdfcer_gui_base::pointerscripted::scripted() {
+    let at = if pdfcer_gui_dialoghost::pointerscripted::scripted() {
         ctx.input(|i| i.pointer.latest_pos())
     } else {
         aim(ctx)

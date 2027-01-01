@@ -6,13 +6,13 @@
 //!
 //! ## conventions: dialogs (corpus: `ui-conventions/dialogs.md`)
 //!
-//! - G1 is-an-os-window: done, through [`pdfcer_gui_base::dialoghost`]; the in-viewport
+//! - G1 is-an-os-window: done, through [`pdfcer_gui_dialoghost`]; the in-viewport
 //!   fallback on a backend without multi-viewport support is egui's.
 //! - G2 use-the-os-dialog: the file pickers and printer-properties sheet are the
 //!   system's; this dialog is pdfcer's because it carries choices only pdfcer has.
 //! - G3 owned-by-the-app: **GAP** for the dialog window — `ViewportBuilder` has
-//!   no owner option; `dialogs::host` carries the account.
-//! - G4 enter-accepts-escape-cancels: done, by [`pdfcer_gui_base::dialoghost::Host::buttons`].
+//!   no owner option; `pdfcer_gui_dialoghost` carries the account.
+//! - G4 enter-accepts-escape-cancels: done, by [`pdfcer_gui_dialoghost::Host::buttons`].
 //! - G5 keyboard-reachable: **GAP** — focus is neither placed nor trapped.
 //! - G6 remembers-position: **PARTIAL** — within the dialog's life only; a
 //!   position kept across a restart would have to be checked against the
@@ -315,7 +315,7 @@ pub struct PrintDialog {
     /// ask 2, 2026-09-05.
     ///
     /// `false` is in the column beside the options, which is where every
-    /// dialog opens; `true` is the second [`pdfcer_gui_base::dialoghost::Host`] that
+    /// dialog opens; `true` is the second [`pdfcer_gui_dialoghost::Host`] that
     /// [`popout`] draws, and the print dialog's own preview column then
     /// **renders nothing at all** and the options take its room (R9 — see
     /// `layout::Columns::split`).
@@ -739,8 +739,8 @@ impl PrintDialog {
     }
 
     /// Draw one frame of the dialog. Returns `false` when it should close.
-    fn host() -> pdfcer_gui_base::dialoghost::Host {
-        pdfcer_gui_base::dialoghost::Host::new(
+    fn host() -> pdfcer_gui_dialoghost::Host {
+        pdfcer_gui_dialoghost::Host::new(
             "print", // ui-text-exempt: a viewport key, never displayed.
             t::dialog_title(),
             // Tall enough for the options column without a scrollbar.
@@ -817,7 +817,7 @@ impl PrintDialog {
         // The title, the size and the floor are unchanged; what changed is the
         // host. Everything the closure below does is what it did inside
         // `egui::Window`, because a `Ui` is a `Ui` — which is the point of
-        // routing this through `dialogs::host` rather than open-coding
+        // routing this through `pdfcer_gui_dialoghost` rather than open-coding
         // `show_viewport_immediate` here: the next dialog is one line, not a
         // second implementation to keep level with this one.
         //
@@ -964,7 +964,7 @@ impl PrintDialog {
             //
             // Two defects made that, and this is the half that lives here. The
             // other is that the button was painted with a translucent canvas
-            // tint and read as disabled (`dialogs::host::Host::buttons`). Fixed
+            // tint and read as disabled (`pdfcer_gui_dialoghost::Host::buttons`). Fixed
             // separately, because either one alone still produces a duplicate
             // job: a button that looks dead in a window that stays open is
             // pressed again, and a working button in a window that stays open

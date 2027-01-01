@@ -69,7 +69,7 @@ fn reshape(
                 });
                 let mut notes = Vec::new();
                 if outcome.measure_not_recomputed {
-                    notes.push(crate::text::markup::measure_stale().to_owned());
+                    notes.push(pdfcer_gui_base::text::markup::measure_stale().to_owned());
                 }
                 // Carried into the disclosure list rather than discarded, on
                 // `SetMarkupStyle`'s stated rule: a reshape RE-BAKES the

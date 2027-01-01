@@ -13,11 +13,11 @@
 use super::{decline, read_pages};
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::blank;
-use pdfcer_gui_base::clippaste::{self, Incoming, page};
 use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::Status;
 use pdfcer_gui_base::subactions::PageAction;
 use pdfcer_gui_base::text::ospaste::OsPasteRefusal;
+use pdfcer_gui_clipboard::clippaste::{self, Incoming, page};
 use pdfcer_gui_pagedialogs::actions::importtext;
 use pdfcer_gui_pagedialogs::dialogs::import_text::ImportTextDialog;
 use pdfcer_model::document::Document;

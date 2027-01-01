@@ -2,7 +2,7 @@
 # parser, the tiny-skia rasterizer and the texture cache the ribbon, menus and
 # hand-drawn controls paint from.
 #
-# Depends on base (`diag`, `pressure`), never on `pdfcer-gui`.
+# Depends on the foundation (`diag`) and the renderer (`pressure`), never on base.
 [package]
 name = "pdfcer-gui-icons"
 description = "The pdfcer-gui icon set, its SVG rasterizer and the ribbon icon painter."
@@ -12,7 +12,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 egui.workspace = true
 # egui-shell: the ribbon icon request and theme accents the painter answers.
 egui-shell.workspace = true

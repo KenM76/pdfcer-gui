@@ -577,9 +577,9 @@ pub struct PdfcerApp {
     /// **On the application, not on `OpenDoc`.** A pen is a tool setting, and
     /// an operator who picks green expects the next rectangle to be green in
     /// whatever file they draw it in, exactly as a pencil does not change
-    /// colour when you turn the page. See `canvas::markup::pen`'s header for
+    /// colour when you turn the page. See `pdfcer_gui_base::markuppen`'s header for
     /// why it is also not in the settings file.
-    pub pen: pdfcer_gui_annots::markup::pen::Pen,
+    pub pen: pdfcer_gui_base::markuppen::Pen,
 
     /// **The last form-field settings the operator accepted**, for the next
     /// placement — their *"remember last settings"* of 2026-08-26.
@@ -713,7 +713,7 @@ impl PdfcerApp {
 /// One-time egui configuration that must happen before the first frame.
 pub fn configure_context(ctx: &egui::Context) {
     ctx.options_mut(|o| o.zoom_with_keyboard = false);
-    if let Some(script) = pdfcer_gui_base::pointerscripted::PointerScript::from_env() {
+    if let Some(script) = pdfcer_gui_dialoghost::pointerscripted::PointerScript::from_env() {
         ctx.add_plugin(script);
     }
     // Dialogs drawn inside the main window, so a driven screenshot of it

@@ -669,12 +669,11 @@ pass the build-order test below because the Properties panel's *This text*
 section already carries them, so the tab's contents remain a subset of the
 panel's.
 
-**Spacing and Alignment are out, and it is not a scheduling deferral.**
-`EditSession` has no verb for either: `format_text` sets face, size, weight and
-fill and nothing else, so nothing writes `Tc`, `Tw` or `TL` for an existing run.
-Alignment is worse than missing — it is not a property a PDF text run *has*, it
-is a consequence of where each show operator was positioned, so re-aligning
-existing text means re-laying it out.
+**Alignment and line spacing are in, as paragraph controls.** Both re-lay the
+whole paragraph through the engine's reflow, so they act on the paragraph at the
+caret, clicked or selected, and grey with the reason when there is none. Line
+spacing sits beside the Align commands and opens on the paragraph's measured
+spacing. Properties carries the same two, plus the paragraph's width.
 
 **Grow and Shrink are refused although Word has them**, for the build order's own
 reason: they exist in no panel section, so adding them here would make the tab a

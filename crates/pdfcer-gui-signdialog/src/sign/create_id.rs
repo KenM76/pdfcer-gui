@@ -327,7 +327,7 @@ impl CreateId {
         ];
         for (label, value, region) in rows {
             ui.label(label);
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             let field = ui.add(egui::TextEdit::singleline(value).desired_width(FIELD_WIDTH));
@@ -375,7 +375,7 @@ impl CreateId {
             (t::confirm_label(), &mut self.confirm, REGION_CONFIRM),
         ] {
             ui.label(label);
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             let field = ui.add(

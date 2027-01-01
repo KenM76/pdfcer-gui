@@ -207,7 +207,7 @@ the gestures that can draw them.
 [`markup_command`]'s sibling and deliberately a separate pair, because the
 two families do different things to a press: a `markup.*` shape id *arms a
 tool*, and one of these *authors an annotation immediately* from the text
-selection already on the document. See [`pdfcer_gui_canvas::markup::text`]'s
+selection already on the document. See [`pdfcer_gui_markuptools::markup::text`]'s
 header §1 for the interaction decision that makes them different, and §3 for
 why the three kinds are not [`pdfcer_gui_canvas::markup::MarkupKind`] variants.
 
@@ -230,7 +230,7 @@ with `TextMarkupKind::Highlight` — and it is a **drag** across an area, not a
 mark on a selection, so it stays a `MarkupKind`. That is a genuine seam
 rather than an inconsistency: a highlight over an image or a title-block cell
 is a thing operators want and a text markup cannot express. See
-`canvas::markup::text` §3, which also records what it would take to offer
+`pdfcer_gui_markuptools::markup::text` §3, which also records what it would take to offer
 *both* and why that is the operator's taxonomy decision rather than this
 file's.
 

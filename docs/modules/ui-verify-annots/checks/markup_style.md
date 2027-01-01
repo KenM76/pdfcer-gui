@@ -46,7 +46,7 @@ is what `diag::ui_rect` is for.
 
 # What this measures
 
-Three regions, published by `canvas::markup::swatch`:
+Three regions, published by `pdfcer_gui_markuptools::markupswatch`:
 
 ```text
 markup.style.ink           the pen swatch

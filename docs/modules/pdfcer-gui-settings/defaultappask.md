@@ -36,7 +36,7 @@ wrong. See [`crate::text::assoc::body`].
 
 ## The buttons scroll nothing and are always reachable
 
-Built on [`crate::dialogs::host::Host::scrolled`], which is the operator's
+Built on [`pdfcer_gui_dialoghost::Host::scrolled`], which is the operator's
 standing rule of 2026-09-10 — *"Those buttons should always be available,
 and if there isn't size for all the features they get scrolled in their own
 space"* — made structural. There is no size this window can be at which the

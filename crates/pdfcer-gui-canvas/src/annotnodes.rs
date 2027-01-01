@@ -57,12 +57,12 @@ use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};
+use pdfcer_gui_markuptools::markup::Phase;
 use pdfcer_gui_measure::dimdrag::VertexIntent;
 
 /// The trace region each node anchor is published under, suffixed with its
@@ -728,7 +728,7 @@ pub fn explain_unreshapable(
 /// *which node did they mean* operand is parked for the life of the popup.
 pub mod menu;
 
-use pdfcer_gui_annots::nodeplan::Plan;
+use pdfcer_gui_markuptools::nodeplan::Plan;
 
 /// Whole-stroke move and delete on a freehand mark.
 pub mod stroke;

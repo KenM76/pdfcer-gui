@@ -91,8 +91,8 @@ fn notes_line(d: &pdfcer_render::Diagnostics) -> String {
 }
 
 /// The render notes, led by which way the page was drawn when the switch is on.
-fn with_card(card: &pdfcer_gui_base::rendercard::CardNote, line: String) -> String {
-    use pdfcer_gui_base::rendercard::CardNote;
+fn with_card(card: &pdfcer_gui_render::rendercard::CardNote, line: String) -> String {
+    use pdfcer_gui_render::rendercard::CardNote;
     match card {
         CardNote::Off => line,
         CardNote::Drew => t::card_drew(&line),

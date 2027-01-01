@@ -167,7 +167,7 @@ on top of the note would be a worse answer than the corner, not a better
 one. The dialog opens at **the position it computes**, not in the corner.
 
 The clamp onto the application window lives in
-`dialogs::host::placement`, not here. This function's job is to say where
+`pdfcer_gui_dialoghost::placement`, not here. This function's job is to say where
 the dialog belongs; keeping it free of edge cases is what lets it be a
 three-line expression that can be read at a glance and tested without a
 window.

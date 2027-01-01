@@ -20,6 +20,9 @@ pub mod prefkeys;
 /// keeps as evidence.
 pub mod secret;
 
+/// A paragraph's line spacing as the operator chooses it.
+pub mod linespacing;
+
 /// Where an address goes on a platform whose entry point opens it.
 pub mod opener;
 

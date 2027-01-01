@@ -37,7 +37,7 @@ impl ModelTrustDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "model_trust", // ui-text-exempt: a viewport key, never displayed.
             t::model_title(),
             egui::vec2(520.0, 160.0),
@@ -74,7 +74,7 @@ impl ModelTrustDialog {
     fn body(&mut self, ui: &mut egui::Ui) {
         ui.label(t::model_disabled());
         ui.separator();
-        let (once, refuse, always) = pdfcer_gui_base::dialoghost::Host::footer(
+        let (once, refuse, always) = pdfcer_gui_dialoghost::Host::footer(
             ui,
             (t::model_trust_once(), t::model_trust_once_hover()),
             (t::model_refuse(), ""),

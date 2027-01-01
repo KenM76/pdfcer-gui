@@ -13,7 +13,7 @@ use pdfcer_gui_attachments::attachments::AttachmentAction;
 use pdfcer_gui_attachments::text::attachclip as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_canvas::clipboard::{Clipped, read, store};
+use pdfcer_gui_objectclip::clipboard::{Clipped, read, store};
 
 /// The Copy control's rectangle, for a driven check.
 const REGION_COPY: &str = "attachments.copy"; // ui-text-exempt: a trace region name, never displayed
@@ -171,7 +171,7 @@ pub(crate) fn put(ctx: &egui::Context, clip: pdfcer_attach::AttachmentClip) {
 mod tests {
     use pdfcer_gui_base::editdisclosure::last_edit_disclosure;
     use pdfcer_gui_base::opendoc::fixtures::open_local_fixture;
-    use pdfcer_gui_canvas::clipboard::{Clipped, read};
+    use pdfcer_gui_objectclip::clipboard::{Clipped, read};
 
     /// A name-tree key two entries share is refused by the engine
     /// (`AttachmentKeyRefusal::SharedTreeKey`); its own sentence reaches the

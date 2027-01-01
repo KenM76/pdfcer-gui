@@ -15,9 +15,9 @@ Ask 1 — the draggable splitter — shipped the same day. This file is ask 2.
 
 Because almost all of it already existed and the value of this file is
 knowing that. Every dialog in this shell is a real OS window through
-[`crate::dialogs::host::Host`], which is keyed on a name string, remembers
+[`pdfcer_gui_dialoghost::Host`], which is keyed on a name string, remembers
 where the operator dragged it, and reports its own close as
-[`Frame::closed`](crate::dialogs::host::Frame::closed). A popped-out preview
+[`Frame::closed`](pdfcer_gui_dialoghost::Frame::closed). A popped-out preview
 is therefore:
 
 | the ask | what answers it | written here? |

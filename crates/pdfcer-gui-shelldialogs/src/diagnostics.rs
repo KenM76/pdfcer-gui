@@ -9,7 +9,7 @@ use egui_shell::theme::Theme;
 
 use crate::text::diagnostics as t;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::raster::PageTexture;
+use pdfcer_gui_render::raster::PageTexture;
 
 /// Named region: the whole dialog body.
 ///
@@ -44,7 +44,7 @@ impl DiagnosticsDialog {
         // it is read *while* zooming and panning the document it describes, so
         // a window locked inside the application's frame necessarily covers the
         // thing being diagnosed. Off on a second monitor is where it belongs.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "render-diagnostics", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(520.0, 380.0),

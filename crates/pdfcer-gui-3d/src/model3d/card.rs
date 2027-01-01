@@ -6,11 +6,11 @@
 
 use egui::Ui;
 
-use pdfcer_gui_base::cardstatus::{Outcome, Path, note};
+use pdfcer_gui_render::cardstatus::{Outcome, Path, note};
 
 use super::ModelView;
-use crate::text::cardstatus as cs;
 use crate::text::model3dlook::{self as k, CardPart, ProcessorReason};
+use pdfcer_gui_render::text::cardstatus as cs;
 
 /// `PDFCER_3D_CPU=1` keeps the 3D viewer off the card for the session.
 const CPU_VAR: &str = "PDFCER_3D_CPU";

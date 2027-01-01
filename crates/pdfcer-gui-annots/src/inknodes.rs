@@ -63,7 +63,7 @@ pub(crate) fn apply(doc: &mut AnnotDoc<'_>, action: AnnotAction) {
 ///
 /// | condition | sentence | why a canvas cannot say it |
 /// |---|---|---|
-/// | `forecast.appearance_was_pdfces == false` | [`crate::text::markup::ink_redrawn_straight`] | the stroke was another producer's artwork; re-baking replaced a smoothed curve with pdfcer's straight segments — the geometry moved as asked and the *look* changed more than the drag explains | (old-name-exempt: the engine's own field name)
+/// | `forecast.appearance_was_pdfces == false` | [`pdfcer_gui_base::text::markup::ink_redrawn_straight`] | the stroke was another producer's artwork; re-baking replaced a smoothed curve with pdfcer's straight segments — the geometry moved as asked and the *look* changed more than the drag explains | (old-name-exempt: the engine's own field name)
 /// | `dropped` is non-empty | `markup_dropped`, as for a polygon | the re-baked appearance *looks* right; what went is what pdfcer could not reproduce |
 ///
 /// The first is the disclosure the engine's reply said not to drop, and said
@@ -157,7 +157,7 @@ fn reshape_ink(
                 let foreign_stroke = !f.appearance_was_pdfces; // old-name-exempt: engine field
                 if foreign_stroke {
                     // old-name-exempt: the engine's own field name
-                    notes.push(crate::text::markup::ink_redrawn_straight().to_owned());
+                    notes.push(pdfcer_gui_base::text::markup::ink_redrawn_straight().to_owned());
                 }
                 // Same catalog as a polygon's reshape, because it is the same
                 // loss from the same bake — see [`super::reshape`].

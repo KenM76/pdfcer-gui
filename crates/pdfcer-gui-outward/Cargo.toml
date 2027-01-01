@@ -14,6 +14,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # bookmarks: the moves that arrive at a named destination in the opened PDF.

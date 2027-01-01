@@ -103,7 +103,7 @@ pub struct Slots {
     pub text_marks: Option<Vec<PageRect>>,
     /// A markup band being drawn — its shape kind and its two canvas-space
     /// points, as `markup::band` reports them.
-    pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
+    pub band: Option<pdfcer_gui_markuptools::markup::band::Preview>,
     /// The freehand trail, already simplified, in canvas space.
     ///
     /// Beside [`Self::band`] rather than a variant of it: a band is two points

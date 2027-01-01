@@ -589,7 +589,7 @@ impl PdfcerApp {
                 geometry,
                 pen,
             } => {
-                if let Some(spec) = pdfcer_gui_annots::markup::spec(kind, &geometry, pen) {
+                if let Some(spec) = pdfcer_gui_markuptools::markup::spec(kind, &geometry, pen) {
                     // `add_markup_with`, not `add_markup` — ONE verb and ONE
                     // undo entry for a translucent mark.
                     //
@@ -615,7 +615,7 @@ impl PdfcerApp {
                         dash: pen.dash_option(),
                         // A highlighter shape multiplies into the page rather
                         // than covering it, as a text highlight does.
-                        highlighter: pen.wash == pdfcer_gui_annots::markup::pen::Wash::Shape,
+                        highlighter: pen.wash == pdfcer_gui_base::markuppen::Wash::Shape,
                         ..Default::default()
                     };
                     crate::diag::trace(|| {
@@ -633,10 +633,10 @@ impl PdfcerApp {
                         pen.on_page,
                     );
                 } else {
-                    pdfcer_gui_annots::markup::decline(
+                    pdfcer_gui_markuptools::markup::decline(
                         kind,
                         page,
-                        pdfcer_gui_annots::markup::Refusal::Mismatched,
+                        pdfcer_gui_markuptools::markup::Refusal::Mismatched,
                     );
                 }
             }
@@ -827,7 +827,7 @@ impl PdfcerApp {
                 quads,
                 pen,
             } => {
-                let spec = pdfcer_gui_annots::markup::text::spec(kind, quads, pen);
+                let spec = pdfcer_gui_markuptools::markup::text::spec(kind, quads, pen);
                 // The same options as the drag-shaped kinds above, for the same
                 // reason and off the same pen. A translucent HIGHLIGHT is the
                 // case that matters most here: a highlight is the one markup
@@ -1140,11 +1140,11 @@ impl PdfcerApp {
             Action::Text(super::text::TextAction::Reflow { page, block, width }) => {
                 ts::reflow(&mut ts::style_doc(doc), page, block, None, width);
             }
-            Action::Text(super::text::TextAction::Align {
+            Action::Text(super::text::TextAction::Paragraphs {
                 page,
                 blocks,
-                alignment,
-            }) => ts::align(&mut ts::style_doc(doc), page, &blocks, alignment),
+                change,
+            }) => ts::paragraphs(&mut ts::style_doc(doc), page, &blocks, change),
             Action::Text(super::text::TextAction::SpanStyle {
                 page,
                 from,

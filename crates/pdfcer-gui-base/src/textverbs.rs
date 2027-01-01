@@ -127,17 +127,17 @@ pub enum TextAction {
         /// The run's `/BaseFont`, which is the face the offer replaces.
         base_font: String,
     },
-    /// **Set the alignment of whole paragraphs** — `OPERATOR_REQUESTS.md`
-    /// O271. Each block is re-laid by the engine's block reflow with the given
-    /// alignment; block indices are numbered as for [`Self::Reflow`] and come
-    /// from `canvas::textedit::reflow::blocks_of_runs`.
-    Align {
+    /// **Set the alignment or the line spacing of whole paragraphs.** Each
+    /// block is re-laid by the engine's block reflow; block indices are
+    /// numbered as for [`Self::Reflow`] and come from
+    /// `pdfcer_gui_textedit::reflow::blocks_of_runs`.
+    Paragraphs {
         /// The 0-based page.
         page: usize,
         /// The paragraphs, in the relaxed recognition's numbering.
         blocks: Vec<usize>,
-        /// The alignment wanted.
-        alignment: pdfcer_core::text_edit::BlockAlignment,
+        /// What is wanted of them.
+        change: pdfcer_gui_foundation::linespacing::ParagraphChange,
     },
     /// **Restyle a character range** — O273. `from..to` is in page-text
     /// positions as extracted when the gesture was made; `expected` is the text

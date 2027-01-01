@@ -8,9 +8,9 @@ use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt, page_
 
 use super::{grid, guides, ocrlayer, overlay, pageboxes};
 use crate::tool::CanvasTool;
-use pdfcer_gui_annots::markup::pen::Pen;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::handles;
+use pdfcer_gui_base::markuppen::Pen;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_measure::measure::Resolved;
@@ -116,7 +116,7 @@ pub(super) struct Frame<'a> {
     /// alpha"*.
     pub rotate_ghost: Option<f64>,
     /// The markup band, if one would commit.
-    pub band: Option<pdfcer_gui_annots::markup::band::Preview>,
+    pub band: Option<pdfcer_gui_markuptools::markup::band::Preview>,
     /// The lines a text-following highlight would cover, in canvas space.
     ///
     /// A separate slot from [`Self::band`] and never `Some` beside it: the
@@ -678,7 +678,7 @@ pub(super) fn draw(
     // exists, and a guide or an outline drawn over the shape being authored
     // would obscure the one thing the operator is aiming.
     if let Some(band) = f.band {
-        pdfcer_gui_annots::markup::band::draw_preview(&painter, map, band, pen);
+        pdfcer_gui_markuptools::markup::band::draw_preview(&painter, map, band, pen);
     }
     // The text-following highlight's preview — one wash per line the drag
     // crosses. `OPERATOR_REQUESTS.md` O54.
@@ -687,14 +687,14 @@ pub(super) fn draw(
     // feature reached by one tool, and a preview that changed colour depending
     // on whether the pointer had found text would read as two.
     if let Some(marks) = text_marks {
-        pdfcer_gui_annots::markup::band::draw_text_marks(&painter, map, marks, pen);
+        pdfcer_gui_markuptools::markup::band::draw_text_marks(&painter, map, marks, pen);
     }
     // …and the freehand trail, on the same argument and in the same layer: while
     // the button is down the stroke IS the cursor, and it is drawn from the
     // simplified point list the release will author rather than from the raw
     // input, so the mark does not visibly change shape at the moment it commits.
     if let Some(trail) = &f.ink_trail {
-        pdfcer_gui_annots::markup::ink::draw_preview(&painter, map, trail, pen);
+        pdfcer_gui_markuptools::markup::ink::draw_preview(&painter, map, trail, pen);
     }
     // …and the vertex run, which is drawn on EVERY frame the tool is armed
     // rather than only while a gesture is in flight — because for this family
@@ -709,14 +709,14 @@ pub(super) fn draw(
     // visible difference between the two tools before the commit. See
     // `markup::vertex::preview`.
     if let Some(kind) = active_tool.markup_kind().filter(|k| k.is_vertex()) {
-        pdfcer_gui_annots::markup::vertex::preview(
+        pdfcer_gui_markuptools::markup::vertex::preview(
             ui,
             doc.current_page(),
             page_index,
             kind,
             map,
             screen_pos.map(|p| {
-                pdfcer_gui_annots::markup::vertex::aim(
+                pdfcer_gui_markuptools::markup::vertex::aim(
                     ui.ctx(),
                     page_index,
                     kind,

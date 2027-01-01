@@ -277,7 +277,7 @@ impl FormFieldDialog {
             self.accept_requested = true;
         }
         let size = window_size(self.draft.kind, ctx.input(egui::InputState::content_rect));
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "form-field", // ui-text-exempt: a viewport key, never displayed.
             t::title(self.draft.kind),
             size,
@@ -388,7 +388,7 @@ impl FormFieldDialog {
     fn name_row(&mut self, ui: &mut Ui) {
         ui.label(t::name_label(self.draft.kind));
         let response = ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.draft.name)
@@ -410,7 +410,7 @@ impl FormFieldDialog {
         // the foreground to a process that does not already have it. Spending
         // the eight frames during that wait means every attempt is made at a
         // window that cannot hold focus.
-        let window_focused = pdfcer_gui_base::pointerscripted::window_takes_keys(ui.ctx());
+        let window_focused = pdfcer_gui_dialoghost::pointerscripted::window_takes_keys(ui.ctx());
         crate::diag::trace_on_change("form-field-name", || {
             format!(
                 // ui-text-exempt: diagnostic trace, never displayed in the UI
@@ -435,7 +435,7 @@ impl FormFieldDialog {
         ui.add_space(6.0);
         ui.label(t::tooltip_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.draft.tooltip)
@@ -465,7 +465,7 @@ impl FormFieldDialog {
     fn text_rows(&mut self, ui: &mut Ui) {
         ui.label(t::value_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.draft.value)
@@ -515,7 +515,7 @@ impl FormFieldDialog {
         ui.add_space(6.0);
         ui.label(t::export_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.draft.export_value).desired_width(f32::INFINITY),
@@ -529,7 +529,7 @@ impl FormFieldDialog {
         ui.add_space(6.0);
         ui.label(t::radio_export_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.draft.export_value).desired_width(f32::INFINITY),
@@ -543,7 +543,7 @@ impl FormFieldDialog {
     fn choice_rows(&mut self, ui: &mut Ui) {
         ui.label(t::options_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::multiline(&mut self.draft.options)
@@ -576,7 +576,7 @@ impl FormFieldDialog {
     /// A push button's caption, and what pressing it does.
     fn button_rows(&mut self, ui: &mut Ui) {
         ui.label(t::caption_label());
-        // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
         // every field in this window: the first press leaves the box, the second
         // cancels.
         ui.add(egui::TextEdit::singleline(&mut self.draft.caption).desired_width(f32::INFINITY));

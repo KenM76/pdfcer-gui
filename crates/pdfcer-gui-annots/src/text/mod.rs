@@ -6,13 +6,11 @@ pub use pdfcer_gui_base::text::*;
 pub mod attachannot;
 /// What making a markup part of the page says.
 pub mod bakeappear;
-/// Words of the highlighter's Tool Options block.
-pub mod highlight;
 
 /// Every word the review-status control says.
 pub mod reviewstate;
 
-/// This crate's `markup` wording, over the shared catalog's.
+/// What the edit verbs disclose about a markup.
 pub mod markup;
 
 /// This crate's `textannot` wording, over the shared catalog's.

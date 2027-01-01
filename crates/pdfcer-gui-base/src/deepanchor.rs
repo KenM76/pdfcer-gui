@@ -112,7 +112,7 @@ impl DeepAnchor {
     }
 
     /// The page-space rectangle visible in a viewport of `size` at `zoom` —
-    /// what `pdfcer_gui_base::rasterstrategy`'s region tier asks the renderer for.
+    /// what `pdfcer_gui_render::rasterstrategy`'s region tier asks the renderer for.
     ///
     /// Returned as `(x0, y0, x1, y1)` in canvas space. Degenerate input yields
     /// a degenerate rect rather than a panic; the caller's own guards refuse it.

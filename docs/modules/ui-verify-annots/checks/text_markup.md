@@ -9,7 +9,7 @@ both end at `…-tool tool=…`, and what the operator does next is a gesture.
 Underline, Strikeout and Squiggly are the first commands in this shell that
 **author an annotation on the press**, from the text selection already on the
 document — which is Acrobat's model and is argued at
-`canvas::markup::text`'s header §1.
+`pdfcer_gui_markuptools::markup::text`'s header §1.
 
 
 # The five-link chain, and which links no unit test observes
@@ -99,7 +99,7 @@ grants where the mode cannot select content (Read and Review), and
 no Markup tab, and in Edit the primary button is the content marquee so no
 text selection can be made and the three controls are permanently greyed.
 
-See `canvas::markup::text` §2. That inversion is a known gap with a known
+See `pdfcer_gui_markuptools::markup::text` §2. That inversion is a known gap with a known
 fix (`CanvasTool::Text`), and it is the reason this check does not carry an
 Edit control phase the way [`crate::checks::text_selection`] does: in Edit
 the controls are correctly dead, and a phase asserting so would be asserting

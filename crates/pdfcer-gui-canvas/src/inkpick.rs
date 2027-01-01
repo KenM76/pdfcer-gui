@@ -184,7 +184,7 @@ pub(crate) fn prepare(
     zoom: f32,
 ) -> Option<Prepared> {
     let page = doc.pages.get(page_index)?;
-    let (at, _) = pdfcer_gui_annots::markup::band::endpoints(point, point, page)?;
+    let (at, _) = pdfcer_gui_markuptools::markup::band::endpoints(point, point, page)?;
     let scale = (zoom * ctx.pixels_per_point()).clamp(SCALE_RANGE.0, SCALE_RANGE.1);
     let request = doc.render_request_for(page_index, scale)?;
     let cancel = RenderCancel::new();
@@ -258,7 +258,7 @@ fn region_around(at: (f64, f64), scale: f32) -> pdfcer_model::page_tree::Rect {
 /// The funnel's options with the canvas's annotation and layer choices and
 /// the probe on the region's centre pixel; no display-only toggles.
 fn options_for(
-    request: &pdfcer_gui_base::renderworker::RenderRequest,
+    request: &pdfcer_gui_render::renderworker::RenderRequest,
     cancel: &RenderCancel,
 ) -> pdfcer_render::RenderOptions {
     use pdfcer_gui_base::settings::SettingsExt;

@@ -40,12 +40,6 @@ mod optimizehost;
 pub use pdfcer_gui_annots::dialogs::link;
 /// Insert ▸ 3D model….
 pub use pdfcer_gui_attachments::dialogs::insert_model;
-/// **A dialog is an OS window** — the operator's report, and
-/// `ui-conventions/dialogs.md` G1. One host, so the path of least resistance
-/// and the right answer are the same call; its header carries what an OS
-/// window actually buys, how it degrades on the web target, and the two rows
-/// (G3 ownership, G5 focus trapping) that eframe 0.35 cannot express.
-pub use pdfcer_gui_base::dialoghost as host;
 /// The export windows: DXF, image, tables, text and Word, and the
 /// recognised-text choice the Text and Word windows share.
 pub use pdfcer_gui_export::dialogs::{

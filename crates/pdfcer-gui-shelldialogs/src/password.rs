@@ -103,7 +103,7 @@ impl PasswordDialog {
 
     /// Draw it, raising an action when a password is submitted.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "password", // ui-text-exempt: a viewport key, never displayed.
             t::password_title(),
             egui::vec2(460.0, 210.0),
@@ -131,7 +131,7 @@ impl PasswordDialog {
             // window is opened in an office and read over a shoulder, and the
             // one thing a password field must do is not display the password.
             let field = ui.add(
-                // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                 // every field in this window: the first press leaves the box, the second
                 // cancels.
                 egui::TextEdit::singleline(&mut self.password)

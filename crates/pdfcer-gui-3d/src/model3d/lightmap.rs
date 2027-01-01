@@ -226,7 +226,9 @@ fn measure(
             Err(NotOnCard::Processor) => {}
         }
     } else {
-        super::gpu_lightmap::passed_over(crate::text::cardstatus::meter_not_drawing().to_owned());
+        super::gpu_lightmap::passed_over(
+            pdfcer_gui_render::text::cardstatus::meter_not_drawing().to_owned(),
+        );
     }
     (on_processor(&meter, job.spacing, done, total, stop), false)
 }

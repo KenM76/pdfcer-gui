@@ -23,9 +23,9 @@ use pdfcer_model::page_tree::Page;
 use super::viewport_centre;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::pageepoch::PageEpochs;
-use pdfcer_gui_base::pressure::Surface;
-use pdfcer_gui_base::raster::{PageTexture, texture_from_pixels};
-use pdfcer_gui_base::renderworker::{BackgroundResult, RenderRequest};
+use pdfcer_gui_render::pressure::Surface;
+use pdfcer_gui_render::raster::{PageTexture, texture_from_pixels};
+use pdfcer_gui_render::renderworker::{BackgroundResult, RenderRequest};
 
 /// How wide a thumbnail is rasterized, in PDF points.
 pub const THUMBNAIL_WIDTH_PTS: f32 = 140.0;
@@ -537,7 +537,7 @@ impl ThumbnailCache {
     ///
     /// Abandoning records the page as [`Unavailable::Abandoned`] and discloses
     /// it through [`Self::skipped`]; it never touches [`Self::previews_on`].
-    fn watch_budget(&mut self, worker: &pdfcer_gui_base::renderworker::RenderWorker) {
+    fn watch_budget(&mut self, worker: &pdfcer_gui_render::renderworker::RenderWorker) {
         let Some(requested) = self.requested else {
             return;
         };
@@ -691,17 +691,18 @@ fn thumbnail_request(doc: &OpenDoc, page_index: usize, page: &Page, scale: f32) 
         separations: None,
         image_magnify: pdfcer_settings::MagnifyFilter::default(),
         settings: doc.settings.clone(),
+        render_options: pdfcer_gui_base::settings::SettingsExt::render_options,
         layers: None,
         layers_generation: 0,
         region: None,
-        card: pdfcer_gui_base::rendercard::CardAsk::Off,
+        card: pdfcer_gui_render::rendercard::CardAsk::Off,
     }
 }
 
 /// The renderer's own sentence for a refusal, or the refusal's name.
-fn refusal_text(reason: &pdfcer_gui_base::renderworker::RefusalReason) -> String {
+fn refusal_text(reason: &pdfcer_gui_render::renderworker::RefusalReason) -> String {
     match reason {
-        pdfcer_gui_base::renderworker::RefusalReason::Engine(sentence) => sentence.clone(),
+        pdfcer_gui_render::renderworker::RefusalReason::Engine(sentence) => sentence.clone(),
         other => format!("{other:?}"),
     }
 }

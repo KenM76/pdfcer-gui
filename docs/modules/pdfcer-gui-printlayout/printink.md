@@ -239,7 +239,7 @@ lifetime the mask has.
 # Premultiplied, and why it does not complicate the test here
 
 `tiny-skia` stores pixels premultiplied — `[R·A, G·A, B·A, A]` — and
-`pdfcer_gui_base::raster`'s header is emphatic that reading them as
+`pdfcer_gui_render::raster`'s header is emphatic that reading them as
 straight bytes "silently darkens every partially transparent pixel".
 That hazard is real for *upload*, where the bytes are handed to epaint
 with a declared convention.

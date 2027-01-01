@@ -7,6 +7,9 @@ use egui::{Pos2, Rect};
 use pdfcer_gui_foundation::farlines::{self, At};
 use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt, page_vec};
 
+/// Where a rasterised region's picture belongs on screen.
+pub mod region;
+
 /// The screen-space catch radius for **object selection**, in egui logical
 /// points, converted to a canvas/page-space tolerance per query by
 /// [`screen_tolerance_to_page`].

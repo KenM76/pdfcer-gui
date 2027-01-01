@@ -5,7 +5,7 @@ WHY THIS FIXTURE EXISTS
 =======================
 
 It is the subject of the **annotation clipboard**'s losslessness assertions
-(``canvas::annotclip``), and every property below is load-bearing rather than
+(``objectclip::annotclip``), and every property below is load-bearing rather than
 decorative.  A fixture whose annotations carry only the keys a
 ``MarkupSpec`` can already express would make "the copy is lossless" pass
 against a build that still re-authors from the spec — which is exactly the

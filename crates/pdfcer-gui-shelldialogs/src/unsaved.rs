@@ -238,7 +238,7 @@ impl UnsavedDialog {
         // cannot arise here, and adding a scroll region "for safety" would
         // create the condition it was meant to prevent. The floor equals the
         // opening size for the same reason.
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "unsaved", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(420.0, 190.0),

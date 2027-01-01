@@ -165,7 +165,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     if let Some(spooled) = session.trace()?.last(SPOOL) {
         return Ok(Some(format!(
             "the Enter that committed the tile scale also pressed Print: `{}`. \
-             `dialogs::host::Host::footer` must refuse the Enter a field surrendered focus on. \
+             `pdfcer_gui_dialoghost::Host::footer` must refuse the Enter a field surrendered focus on. \
              Trace: {}.",
             spooled.raw,
             session.trace_path().display()

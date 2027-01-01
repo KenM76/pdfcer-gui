@@ -2,7 +2,7 @@
 
 use super::offered_in;
 use crate::tool::CanvasTool;
-use pdfcer_gui_annots::markup::MarkupKind;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 use pdfcer_gui_textedit::TextEditKind;
 
 /// **Filling is offered in the select tool and the text tools, and in no

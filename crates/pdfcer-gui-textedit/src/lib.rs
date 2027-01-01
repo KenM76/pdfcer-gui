@@ -136,10 +136,12 @@ pub mod repertoire;
 /// — the engine's typing preview, with the shell-font box as its fallback.
 pub mod shaped;
 pub mod shapedblock;
+mod shapednew;
 /// A narrowed preview spliced into the line it edits.
 mod splice;
 /// A text-tool drag that starts on text selects it instead of drawing a box.
 pub mod sweep;
+mod testpage;
 pub mod textstyle;
 
 pub use place::{Click, begin_box, click};
@@ -153,6 +155,8 @@ mod facewall;
 pub mod fontlook;
 /// Which text a restyle acts on: the caret, the sweep or one selected object.
 pub mod operand;
+/// How the paragraphs a press acts on are set now: line spacing and width.
+pub mod paragraph;
 /// **Planning the commit** — the whole of what a text edit decides, from a
 /// caret and two strings to one `EditRequest`. `plan` and `Plan` are
 /// re-exported below, so every caller reaches them through this module.

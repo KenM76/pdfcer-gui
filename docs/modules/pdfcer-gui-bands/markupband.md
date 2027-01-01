@@ -238,7 +238,7 @@ tooltips and in the Properties panel's standing note.
 
 ### `const MIN_WIDTH_PT`
 
-The same floor `pdfcer_gui_properties::markup` and `canvas::markup::pen` use,
+The same floor `pdfcer_gui_properties::markup` and `pdfcer_gui_base::markuppen` use,
 and the reason is theirs: §8.4.3.2 gives `0` a defined meaning — *the
 thinnest line the device can render* — which on a 600 dpi plot is a hairline
 and on screen at 25 % is invisible. An operator who wants a mark they cannot
@@ -386,7 +386,7 @@ build's (*this arm's width is not one I can read*).
 asymmetry is real rather than an oversight: a width has to be *shown* in
 its field, so a mark whose width this build could not read has nothing to
 put in one; a line style always has a value, because *solid* is a state
-and not an absence, and [`pdfcer_gui_canvas::markup::linestyle::read`] is
+and not an absence, and [`pdfcer_gui_base::linestyle::read`] is
 total — every dictionary answers it, including one with no `/BS` at all.
 
 ⇒ So the only question left is the engine's *does this subtype have a
@@ -418,7 +418,7 @@ is not a rare act there, it is the state every mark starts in.
 # *No fill* is a first-class state, and it is why this control is two
 widgets where [`stroke`] is one
 
-`canvas::markup::spec` authors every shape with `interior: None`, and its
+`pdfcer_gui_markuptools::markup::spec` authors every shape with `interior: None`, and its
 reason is quoted in `pdfcer_gui_properties::markup`'s header: *"a filled
 comment shape hides the drawing it is a comment about, which on a CAD sheet
 is the whole content under it."* Acrobat's default is the same for every
@@ -430,7 +430,7 @@ it, and there is no way back to the mark you had. `StyleEdit::Clear` is the
 way back and [`pdfcer_gui_base::text::ribbon::markup_no_fill`] is what it is called.
 
 ⚠ **This does not change what NEW markup is authored with.** The pen is
-`canvas::markup::pen`'s and is untouched; `NO_SURFACE.md` records that
+`pdfcer_gui_base::markuppen`'s and is untouched; `NO_SURFACE.md` records that
 reversing the authoring default is the operator's call, and offering a
 restyle control does not make it.
 

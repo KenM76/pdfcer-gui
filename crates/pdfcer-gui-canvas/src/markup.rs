@@ -1,8 +1,9 @@
-//! Wiring for [`pdfcer_gui_annots::markup`]: the armed tool, the text editor's
+//! Wiring for [`pdfcer_gui_markuptools::markup`]: the armed tool, the text editor's
 //! composition and the page's text sweep as its [`Host`], and the entry points
 //! that supply it, at the paths the canvas calls.
 
-use pdfcer_gui_annots::markup::*;
+use pdfcer_gui_base::markuppen::Pen;
+use pdfcer_gui_markuptools::markup::Host;
 
 use crate::{textsel, tool};
 
@@ -23,10 +24,11 @@ pub const HOST: Host = Host {
 
 /// What the highlighter draws.
 pub mod highlight {
-    use pdfcer_gui_annots::markup::highlight::*;
+    use pdfcer_gui_markuptools::markup::highlight::shape;
 
-    use super::{HOST, MarkupKind, pen::Pen};
+    use super::{HOST, Pen};
     use crate::tool::CanvasTool;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     /// The tool the canvas behaves as when `tool` is armed: the highlighter's
     /// shape kind for `Markup(Highlight)`, `tool` itself otherwise.
@@ -39,19 +41,19 @@ pub mod highlight {
         }
     }
 
-    /// [`pdfcer_gui_annots::markup::highlight::pen_for`] with the armed tool.
+    /// [`pdfcer_gui_markuptools::markup::highlight::pen_for`] with the armed tool.
     #[must_use]
     pub fn pen_for(ctx: &egui::Context, pen: Pen) -> Pen {
-        pdfcer_gui_annots::markup::highlight::pen_for(HOST, ctx, pen)
+        pdfcer_gui_markuptools::markup::highlight::pen_for(HOST, ctx, pen)
     }
 }
 
 /// The click-shaped kinds: PolyLine and Polygon, and the endings that finish them.
 pub mod vertex {
 
-    use super::{HOST, pen::Pen};
-    use pdfcer_gui_annots::markup::vertex as v;
+    use super::{HOST, Pen};
     use pdfcer_gui_base::appaction::Action;
+    use pdfcer_gui_markuptools::markup::vertex as v;
 
     /// Whether Finish would author the armed vertex run.
     #[must_use]
@@ -84,20 +86,20 @@ pub mod ink {
     /// Keep the trail alive exactly while a freehand drag is.
     pub fn sync(ctx: &egui::Context, active: Option<DragKind>) {
         let freehand = matches!(active, Some(DragKind::Markup(kind)) if kind.is_freehand());
-        pdfcer_gui_annots::markup::ink::sync(ctx, freehand);
+        pdfcer_gui_markuptools::markup::ink::sync(ctx, freehand);
     }
 }
 
 /// Which markup gesture one drag reaches.
 pub mod route {
-    use pdfcer_gui_annots::markup::route::*;
+    use pdfcer_gui_markuptools::markup::route::*;
 
     use super::HOST;
     use pdfcer_gui_base::appaction::Action;
 
     /// Route one markup drag to its gesture, with the page's text sweep.
     pub fn drag(frame: Drag<'_>, actions: &mut Vec<Action>) -> Previews {
-        pdfcer_gui_annots::markup::route::drag(HOST, frame, actions)
+        pdfcer_gui_markuptools::markup::route::drag(HOST, frame, actions)
     }
 }
 

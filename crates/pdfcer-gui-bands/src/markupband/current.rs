@@ -6,9 +6,9 @@
 
 use pdfcer_annot::markup_note::MarkupStyleSupport;
 use pdfcer_forms::annot_author::{Color, LineEnding, MarkupSpec, spec_from_dict};
-use pdfcer_gui_annots::markup::linestyle::{self, DashReading};
 use pdfcer_gui_base::annotkind::AnnotKind;
 use pdfcer_gui_base::annotselection::AnnotTarget;
+use pdfcer_gui_base::linestyle::{self, DashReading};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::ribbon as r;
 use pdfcer_model::graph::ObjectGraph;

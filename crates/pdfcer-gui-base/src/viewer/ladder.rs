@@ -76,8 +76,8 @@ mod tests {
     // `ViewState` stays in the parent: it is the *state* the ladder is
     // applied to, not part of the ladder. One test drives a step through it
     // to check the clamp, which is the only coupling in either direction.
-    use crate::rasterstrategy::{Ink, Strategy, for_page};
     use crate::viewer::ViewState;
+    use pdfcer_gui_render::rasterstrategy::{Ink, Strategy, for_page};
 
     /// **The zoom the operator uses today does not change tiers.**
     #[test]

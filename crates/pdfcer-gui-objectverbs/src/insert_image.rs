@@ -175,7 +175,7 @@ impl InsertImageDialog {
         if (self.host.image_placement_pending)(ctx) {
             return true;
         }
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "insert-image", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(480.0, 620.0),

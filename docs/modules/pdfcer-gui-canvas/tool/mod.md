@@ -78,7 +78,7 @@ either**, and the set it arrives with is:
 | a selection type, with its own staleness rule | [`pdfcer_gui_canvas::textsel::TextSelection`] |
 | a [`PressMeaning`](pdfcer_gui_canvas::gesture::PressMeaning) and a `DragKind` | [`pdfcer_gui_canvas::gesture::DragKind::TextSelect`] |
 | a resolver — one pass producing the string, the canvas boxes and the page quads | `canvas::textsel::resolve`, reached through `drag` / `click` / `select_all` |
-| a commit path, in the only sense it has one: three markup kinds whose operand is the selection | [`pdfcer_gui_canvas::markup::text`] |
+| a commit path, in the only sense it has one: three markup kinds whose operand is the selection | [`pdfcer_gui_markuptools::markup::text`] |
 | two keyboard verbs of its own | [`pdfcer_gui_canvas::textsel::clipboard`] |
 
 …and **the only thing it needs to persist is that it is armed.** Not a range,

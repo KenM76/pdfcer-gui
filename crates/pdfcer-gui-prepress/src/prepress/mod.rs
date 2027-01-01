@@ -186,7 +186,7 @@ impl PrepressDialog {
             .prepress_note
             .as_ref()
             .filter(|n| Some(n.run) == self.asked);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             self.kind.key(),
             self.kind.title(),
             egui::vec2(520.0, 560.0),

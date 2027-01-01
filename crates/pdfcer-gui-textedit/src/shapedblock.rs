@@ -24,20 +24,20 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::settings::SettingsExt;
 
 /// One drawn glyph of the paragraph, page space.
-struct Glyph {
-    ch: Option<char>,
-    matrix: [f64; 6],
-    outline: Option<GlyphOutline>,
-    ink: Color32,
+pub(super) struct Glyph {
+    pub(super) ch: Option<char>,
+    pub(super) matrix: [f64; 6],
+    pub(super) outline: Option<GlyphOutline>,
+    pub(super) ink: Color32,
     /// The index into `BlockEditPreview::lines` whose baseline it sits on.
-    line: usize,
+    pub(super) line: usize,
 }
 
 /// A laid-out line: its first glyph's origin and natural width, page space.
-struct Line {
-    x: f64,
-    y: f64,
-    width: f64,
+pub(super) struct Line {
+    pub(super) x: f64,
+    pub(super) y: f64,
+    pub(super) width: f64,
 }
 
 impl Glyph {
@@ -154,12 +154,13 @@ pub(super) fn shape(
         ],
         text: text.to_owned(),
         blank: None,
+        fresh: None,
         unread,
     })
 }
 
 /// The line whose baseline is nearest `y`.
-fn line_of(lines: &[Line], y: f64) -> usize {
+pub(super) fn line_of(lines: &[Line], y: f64) -> usize {
     lines
         .iter()
         .enumerate()
@@ -169,7 +170,11 @@ fn line_of(lines: &[Line], y: f64) -> usize {
 
 /// One caret stop before each character of `text`, then one after the last.
 /// `glyphs` are in reading order.
-fn stops(glyphs: &[Glyph], lines: &[Line], text: &str) -> Result<Vec<PagePt>, PreviewFallback> {
+pub(super) fn stops(
+    glyphs: &[Glyph],
+    lines: &[Line],
+    text: &str,
+) -> Result<Vec<PagePt>, PreviewFallback> {
     let start_of = |l: usize| lines.get(l).map(|li| page_pt(li.x, li.y));
     let end_of = |l: usize| {
         let li = lines.get(l)?;

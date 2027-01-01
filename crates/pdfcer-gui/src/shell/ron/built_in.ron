@@ -730,6 +730,7 @@
                         Command(id: "format.align_centre", visible_when: "mode.edit_content"),
                         Command(id: "format.align_right", visible_when: "mode.edit_content"),
                         Command(id: "format.align_justify", visible_when: "mode.edit_content"),
+                        Custom(kind: "line_spacing", visible_when: "mode.edit_content"),
                     ],
                 ),
                 (

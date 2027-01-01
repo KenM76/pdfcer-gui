@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use crate::app::PdfcerApp;
 use crate::app::files::Picked;
 use crate::app::state::Status;
-use crate::text::snapshot as t;
+use pdfcer_gui_clipboard::text::snapshot as t;
 
 /// Cut the box, ask where, write it, and say what was written or why not.
 pub fn save(app: &PdfcerApp) {
@@ -20,9 +20,9 @@ pub fn save(app: &PdfcerApp) {
         return;
     };
     let epoch = doc.edit_epoch;
-    let (bytes, report) = match crate::clipboard::snapshot::snapshot_pdf(doc) {
+    let (bytes, report) = match pdfcer_gui_clipboard::snapshot::snapshot_pdf(doc) {
         Ok(cut) => cut,
-        Err(crate::clipboard::place::Refusal::Render(why)) => {
+        Err(pdfcer_gui_clipboard::place::Refusal::Render(why)) => {
             refused("engine", epoch, t::save_refused(&why));
             return;
         }

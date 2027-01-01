@@ -6,9 +6,9 @@
 use egui::Ui;
 use pdfcer_forms::annot_author::Color;
 use pdfcer_forms::annot_author::restyle::StyleEdit;
-use pdfcer_gui_annots::markup::linestyle;
 use pdfcer_gui_base::annotselection::AnnotTarget;
 use pdfcer_gui_base::entry;
+use pdfcer_gui_base::linestyle;
 use pdfcer_gui_base::text::panels::properties as t;
 use pdfcer_gui_base::text::ribbon as r;
 use pdfcer_gui_chrome::ribbontabs;

@@ -15,7 +15,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 /// Paint the backdrop for `page`, and say whether anything was painted.
 pub(super) fn paint(ui: &Ui, doc: &OpenDoc, page: usize, current: usize, rect: egui::Rect) -> bool {
     // Only for the CURRENT page. A strip neighbour has its own texture and
-    // its own "no texture yet" state, which `render::strip::draw_page_state`
+    // its own "no texture yet" state, which `pdfcer_gui_render::renderstrip::draw_page_state`
     // already answers honestly; giving it this page's pixels would be drawing
     // one page on another.
     if page != current {
@@ -151,7 +151,7 @@ pub(super) fn publish_coverage(
     // screen was drawn with it, and how many asked looks fell back to `/N`.
     pdfcer_gui_base::diag::trace_on_change("canvas-widget-look", || {
         let drawn = doc.page_texture.as_ref().map_or((0, 0), |t| {
-            let owed = pdfcer_gui_base::renderworker::look_bits(&doc.looks_for(t.key.page()));
+            let owed = pdfcer_gui_render::renderworker::look_bits(&doc.looks_for(t.key.page()));
             (
                 u8::from(t.key.look() == owed),
                 t.diagnostics.annotations_state_fallback,

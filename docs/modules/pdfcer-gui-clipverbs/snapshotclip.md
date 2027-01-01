@@ -15,7 +15,7 @@ nothing when the tool is down.
 - `copy(status)` copies in the Snapshot setting's form; `copy_as(status, form)` in
   the form given, for `edit.copy_snapshot_outlines` (`Outlines`) and
   `edit.copy_snapshot_text` (`KeepText`), routed by `clipboard`.
-  Both call `pdfcer_gui_base::clipboard::snapshot::copy_snapshot_as` and report:
+  Both call `pdfcer_gui_clipboard::snapshot::copy_snapshot_as` and report:
   - on success, trace `clipboard-snapshot-copy dpi= asked= w= h= vectors=
     formats=`, where `vectors=` is `cut`, `withheld` or `refused` and the
     formats are comma-joined in placement order, and the status sentence

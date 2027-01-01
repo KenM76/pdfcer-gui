@@ -108,7 +108,11 @@ impl DropPdfDialog {
         // picture lands.
         let place = offer.place_at.map(|(page, point, crop)| Placement {
             page,
-            rect: pdfcer_gui_base::clippaste::rect_at(point, (first.width(), first.height()), crop),
+            rect: pdfcer_gui_clipboard::clippaste::rect_at(
+                point,
+                (first.width(), first.height()),
+                crop,
+            ),
             as_content: offer.as_content,
         });
         Self {
@@ -170,7 +174,7 @@ impl DropPdfDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "drop-pdf", // ui-text-exempt: a viewport key, never displayed.
             t::drop_pdf_title(),
             egui::vec2(460.0, 230.0),
@@ -228,7 +232,7 @@ impl DropPdfDialog {
             }
         }
         ui.separator();
-        let (open, cancel, _) = pdfcer_gui_base::dialoghost::Host::footer(
+        let (open, cancel, _) = pdfcer_gui_dialoghost::Host::footer(
             ui,
             (t::drop_pdf_open(), ""),
             (t::drop_pdf_cancel(), ""),

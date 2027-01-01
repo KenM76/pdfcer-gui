@@ -324,7 +324,7 @@ impl ProtectDialog {
 /// One masked password box.
 fn password_field(ui: &mut egui::Ui, value: &mut String) {
     ui.add(
-        // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
         // every field in this window: the first press leaves the box, the second
         // cancels.
         egui::TextEdit::singleline(value)

@@ -45,11 +45,11 @@
 use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec, page_pt};
 use pdfcer_vector::Point;
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::handles::Grip;
 use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
+use pdfcer_gui_markuptools::markup::Phase;
 
 use pdfcer_gui_base::refusals::resize::Refusal;
 

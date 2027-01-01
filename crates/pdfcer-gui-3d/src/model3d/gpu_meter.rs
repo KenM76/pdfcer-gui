@@ -38,14 +38,14 @@ pub(super) fn light_meter<'m>(
 ) -> Result<LightMeter<'m>, String> {
     let processor =
         || LightMeter::new(model, prepared, camera, options, settings).map_err(|e| e.to_string());
-    use pdfcer_gui_base::cardstatus::{Outcome, Path, note};
+    use pdfcer_gui_render::cardstatus::{Outcome, Path, note};
     let on_processor = |why: String| note(Path::Meter, Outcome::Processor(why));
     let Some(card) = card else {
-        on_processor(crate::text::cardstatus::meter_not_drawing().to_owned());
+        on_processor(pdfcer_gui_render::text::cardstatus::meter_not_drawing().to_owned());
         return processor();
     };
     if !card.wanted() {
-        on_processor(crate::text::cardstatus::meter_refused().to_owned());
+        on_processor(pdfcer_gui_render::text::cardstatus::meter_refused().to_owned());
         return processor();
     }
     let meter = LightMeter::gpu_new(model, prepared, camera, options, settings)
@@ -66,7 +66,7 @@ pub(super) fn light_meter<'m>(
         }
         // The card could not run it: its fallback sends no bounce.
         Ok(Ok(None) | Err(_)) => {
-            on_processor(crate::text::cardstatus::meter_refused().to_owned());
+            on_processor(pdfcer_gui_render::text::cardstatus::meter_refused().to_owned());
             processor()
         }
         // Returning drops `alive`, so the next paint drops the job.
@@ -75,7 +75,9 @@ pub(super) fn light_meter<'m>(
             pdfcer_gui_base::diag::trace(|| {
                 "model-light-meter-bounce built=processor reason=\"timeout\"".into()
             });
-            on_processor(crate::text::cardstatus::meter_timeout(WAIT.as_secs()));
+            on_processor(pdfcer_gui_render::text::cardstatus::meter_timeout(
+                WAIT.as_secs(),
+            ));
             processor()
         }
         Err(RecvTimeoutError::Disconnected) => Err(SUPERSEDED.to_owned()),

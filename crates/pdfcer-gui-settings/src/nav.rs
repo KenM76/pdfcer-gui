@@ -119,7 +119,7 @@ fn search_row(ui: &mut Ui, query: &mut String, scale: &mut f32) -> egui::Respons
     let layout = egui::Layout::right_to_left(egui::Align::Center);
     ui.allocate_ui_with_layout(size, layout, |ui| {
         super::textsize::slider(ui, scale);
-        // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+        // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
         // every field in this window.
         ui.add(
             egui::TextEdit::singleline(query)

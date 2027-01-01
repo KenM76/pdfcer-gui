@@ -63,7 +63,7 @@ pub(crate) fn move_annot(doc: &mut AnnotDoc<'_>, id: ObjId, dx: f64, dy: f64) {
                 });
                 outcome
                     .popup_left_behind
-                    .map(|_| vec![crate::text::markup::popup_left_behind()])
+                    .map(|_| vec![pdfcer_gui_base::text::markup::popup_left_behind()])
                     .unwrap_or_default()
             })
     });

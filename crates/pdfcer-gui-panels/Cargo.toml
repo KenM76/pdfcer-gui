@@ -22,6 +22,8 @@ pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools" }
+pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-attachments = { path = "../pdfcer-gui-attachments" }
 pdfcer-gui-bookmarks = { path = "../pdfcer-gui-bookmarks" }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
@@ -32,6 +34,7 @@ pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure" }
 pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
+pdfcer-gui-objectclip = { path = "../pdfcer-gui-objectclip" }
 pdfcer-gui-objects = { path = "../pdfcer-gui-objects" }
 pdfcer-gui-objectverbs = { path = "../pdfcer-gui-objectverbs" }
 pdfcer-gui-pages = { path = "../pdfcer-gui-pages" }

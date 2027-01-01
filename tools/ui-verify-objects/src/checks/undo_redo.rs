@@ -402,7 +402,7 @@ fn history_step(
     }
     if after.rasters <= before.rasters {
         return Ok(Some(format!(
-            "★★ THE PAGE WAS NOT RE-RASTERIZED. `{}` ran and `render::worker` started no new \
+            "★★ THE PAGE WAS NOT RE-RASTERIZED. `{}` ran and `pdfcer_gui_render::renderworker` started no new \
              raster: {} `{RENDER_SPAWN_EVENT}` lines before the click and {} after.\n\n\
              `settle_and_rasterize` keys the cached page texture on the page index and the raster \
              scale, and neither changes across a history step — so unless `vector_edit`'s fourth \

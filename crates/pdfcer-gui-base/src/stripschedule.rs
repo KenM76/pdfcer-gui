@@ -6,9 +6,10 @@
 use std::time::Duration;
 
 use crate::opendoc::OpenDoc;
-use crate::raster::PageTexture;
-use crate::renderstrip::{PageRaster, PageState};
-use crate::renderworker::RenderKey;
+use pdfcer_gui_render::raster::PageTexture;
+use pdfcer_gui_render::renderstrip::PageState;
+use pdfcer_gui_render::renderworker::RenderKey;
+use pdfcer_gui_render::stripcache::PageRaster;
 
 /// Render-ahead: which page outside the viewport to fill next, and what bounds it.
 pub mod prefetch;
@@ -105,7 +106,7 @@ impl StripOrders for OpenDoc {
     /// O186, 2026-09-12.
     fn strip_page_orderable(&self, page: usize, raster_scale: f32) -> bool {
         self.pages.get(page).is_some_and(|p| {
-            crate::rasterstrategy::whole_page_raster_fits(
+            pdfcer_gui_render::rasterstrategy::whole_page_raster_fits(
                 crate::viewer::page_extent_pts(p),
                 raster_scale,
             )
@@ -160,7 +161,7 @@ impl StripOrders for OpenDoc {
     /// been carried off, or the canvas was not laid out this frame. There are no
     /// pixels to show either way, so there is no picture being withheld. This is
     /// not a clamp and it hides nothing; a clamp would be
-    /// [`crate::rasterceiling`], which still holds for real refusals.
+    /// [`pdfcer_gui_render::rasterceiling`], which still holds for real refusals.
     ///
     /// # What it deliberately does NOT ask
     ///
@@ -233,12 +234,12 @@ impl StripOrders for OpenDoc {
             // texture drawn soft — which is the staleness signal the canvas is
             // built on — against a permanent ceiling learned from an order this
             // shell should never have placed.
-            |region| crate::rasterstrategy::region_raster_fits(region, raster_scale),
+            |region| pdfcer_gui_render::rasterstrategy::region_raster_fits(region, raster_scale),
         )
     }
 
     /// What state a **strip** page is in, for
-    /// [`crate::renderstrip::draw_page_state`].
+    /// [`pdfcer_gui_render::renderstrip::draw_page_state`].
     fn strip_page_state(&self, page: usize, key: RenderKey) -> Option<PageState> {
         // Per-page (O74): a page whose own revision has not moved keeps its
         // raster through an edit made on another sheet.

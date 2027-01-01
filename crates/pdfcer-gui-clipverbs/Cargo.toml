@@ -1,8 +1,8 @@
 # pdfcer-gui-clipverbs: the bodies of the cut, copy, paste, duplicate and
 # snapshot commands.
 #
-# Above the canvas, the status bar and the panels, whose clipboards and declines
-# it uses; never on `pdfcer-gui`. The clipboard's own types stay in base.
+# Above the two clipboard crates, the canvas (where a paste lands) and the
+# panels, and `pdfcer-gui-decline`, which it records to; never on `pdfcer-gui`.
 [package]
 name = "pdfcer-gui-clipverbs"
 description = "The pdfcer-gui clipboard commands: copy, cut, paste, duplicate and snapshot."
@@ -20,6 +20,8 @@ test-hooks = []
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
+pdfcer-gui-clipboard = { path = "../pdfcer-gui-clipboard" }
+pdfcer-gui-objectclip = { path = "../pdfcer-gui-objectclip" }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-forms = { path = "../pdfcer-gui-forms" }
 pdfcer-gui-pagedialogs = { path = "../pdfcer-gui-pagedialogs" }
@@ -35,5 +37,5 @@ pdfcer-pageops.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
-pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
+pdfcer-gui-objectclip = { path = "../pdfcer-gui-objectclip", features = ["test-hooks"] }
 pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }

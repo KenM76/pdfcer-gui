@@ -2,7 +2,7 @@
 
 Five tooltips, one suffix, **ten colour names** and the **five names a
 line style goes by**, which is the whole operator-visible surface of
-`canvas::markup::swatch` and of `canvas::markup::linestyle`. Most of the
+`pdfcer_gui_markuptools::markupswatch` and of `pdfcer_gui_base::linestyle`. Most of the
 controls are colour chips and numbers: none of those can carry a label
 without doubling the width of a ribbon group, so **the tooltip is the only
 place they say what they are** — which makes these strings load-bearing
@@ -12,7 +12,7 @@ The line-style names are the exception, and they are here rather than in
 `text::ribbon` or `text::panels::properties` for a reason worth stating:
 **three surfaces show them** — the pen that authors, the Format ▸ Markup band
 that restyles, and the Properties panel that restyles — and a name that lived
-on one surface would be re-spelled on the other two. `canvas::markup::linestyle`
+on one surface would be re-spelled on the other two. `pdfcer_gui_base::linestyle`
 is the one module all three read, and this is the one place its words live.
 
 ⚠ The count in that first sentence has been wrong before. It read *"Three

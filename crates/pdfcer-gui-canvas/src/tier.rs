@@ -39,7 +39,7 @@ pub(super) fn decide(
     doc.raster_region = None;
     if let Some(place) = layout.rect_of(current) {
         let extent = viewer::page_extent_pts(&doc.pages[current]);
-        let frame = pdfcer_gui_base::rasterregion::PageFrame::of(&doc.pages[current]);
+        let frame = pdfcer_gui_render::rasterregion::PageFrame::of(&doc.pages[current]);
         // O23's "see" half. Where the ink on this page actually
         // reaches — which on a page with an object dragged off the sheet
         // is bigger than the sheet.
@@ -70,8 +70,8 @@ pub(super) fn decide(
         // `halo::reach` widens, is the one that can draw what hangs over.
         let walled = crate::rasterhalo::walled(frame.crop(), content, raster_scale);
         let sheet_region =
-            pdfcer_gui_base::rasterstrategy::for_page(extent, raster_scale, doc.ink_at(current))
-                == pdfcer_gui_base::rasterstrategy::Strategy::Region;
+            pdfcer_gui_render::rasterstrategy::for_page(extent, raster_scale, doc.ink_at(current))
+                == pdfcer_gui_render::rasterstrategy::Strategy::Region;
         if (sheet_region || walled) && place.width() > 0.0 && place.height() > 0.0 {
             // What is visible OF THIS PAGE, in strip space, then in the
             // page's own points. The two scales are derived from the
@@ -113,7 +113,7 @@ pub(super) fn decide(
             if let Some(visible_canvas) = visible_canvas {
                 doc.raster_region = Some((
                     current,
-                    pdfcer_gui_base::rasterregion::page_region(visible_canvas, frame),
+                    pdfcer_gui_render::rasterregion::page_region(visible_canvas, frame),
                 ));
             }
             trace::halo(
@@ -169,7 +169,7 @@ pub(super) fn overhang(doc: &OpenDoc, current: usize) -> PageVec {
     doc.pages.get(current).map_or(PageVec::ZERO, |page| {
         let (ox, oy) = crate::rasterhalo::overhang(
             viewer::page_extent_pts(page),
-            pdfcer_gui_base::rasterregion::PageFrame::of(page),
+            pdfcer_gui_render::rasterregion::PageFrame::of(page),
             doc.content_bounds_if_known(),
         );
         let z = f64::from(doc.view.zoom);

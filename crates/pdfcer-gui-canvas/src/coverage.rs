@@ -31,9 +31,10 @@ use pdfcer_render::cancel::RenderCancel;
 use pdfcer_render::{CoverageMask, CoverageWarning};
 
 use crate::strip::PageView;
+use pdfcer_gui_base::canvasmapping::region::region_on_screen;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::rasterregion::{PageFrame, rasterised_region, region_on_screen};
 use pdfcer_gui_base::settings::SettingsExt;
+use pdfcer_gui_render::rasterregion::{PageFrame, rasterised_region};
 
 const KEY: &str = "coverage-mask"; // ui-text-exempt: a memory key, never displayed.
 const TEXTURE: &str = "coverage-mask-texture"; // ui-text-exempt: a texture name, never displayed.
@@ -465,9 +466,9 @@ fn collect(ctx: &egui::Context, state: &mut State) {
         Ok(done) => {
             let image = egui::ColorImage::from_rgba_premultiplied(done.size, &done.rgba);
             let [w, h] = done.size;
-            pdfcer_gui_base::pressure::record_other(
+            pdfcer_gui_render::pressure::record_other(
                 ctx,
-                pdfcer_gui_base::pressure::Surface::CoverageWarning,
+                pdfcer_gui_render::pressure::Surface::CoverageWarning,
                 w as u32,
                 h as u32,
             );

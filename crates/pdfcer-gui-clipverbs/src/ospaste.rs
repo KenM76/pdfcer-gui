@@ -20,11 +20,11 @@
 //! `clippaste::textbox` holds the geometry.
 
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::clippaste::{self, Incoming, textbox};
 use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::Status;
 use pdfcer_gui_base::text::clipboard::ModeRefusal;
 use pdfcer_gui_base::text::ospaste::OsPasteRefusal;
+use pdfcer_gui_clipboard::clippaste::{self, Incoming, textbox};
 use pdfcer_import::image_import::ImportedImage;
 use pdfcer_model::page_tree::Rect;
 
@@ -34,7 +34,7 @@ pub mod pages;
 /// What the OS clipboard holds, when it is the content a paste should take.
 #[must_use]
 pub fn newer(ctx: &egui::Context, has_clip: bool) -> Option<Incoming> {
-    if has_clip && !pdfcer_gui_canvas::clipseq::changed(ctx) {
+    if has_clip && !pdfcer_gui_objectclip::clipseq::changed(ctx) {
         return None;
     }
     match read() {
@@ -317,7 +317,7 @@ fn drawing(
     }
     // ui-text-exempt: diagnostic trace, never displayed in the UI
     pasted("kind=pdf as=stamp", page, rect);
-    let label = pdfcer_gui_base::text::ospaste::pasted_drawing();
+    let label = pdfcer_gui_clipboard::text::ospaste::pasted_drawing();
     actions.push(stamp_action(page, rect, file, label));
 }
 

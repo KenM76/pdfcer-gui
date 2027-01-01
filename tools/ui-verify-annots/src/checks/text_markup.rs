@@ -42,7 +42,7 @@ const SIBLING: &str = "ribbon.item.markup.strikeout";
 /// The third of the family, likewise checked for presence only.
 const THIRD: &str = "ribbon.item.markup.squiggly";
 
-/// `text-markup-commit kind=… page=… quads=…` — `canvas::markup::text`'s report
+/// `text-markup-commit kind=… page=… quads=…` — `pdfcer_gui_markuptools::markup::text`'s report
 /// that a command turned a selection into an action.
 const COMMIT_EVENT: &str = "text-markup-commit";
 
@@ -482,7 +482,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              recorded boxes were resolved against the previous one and may now be over different \
              glyphs. A second press produced another `{APPLY_EVENT}`, so either \
              `app::conditions` is publishing `selection.text` for a selection that is not live, \
-             or `canvas::markup::text::mark` stopped asking. `canvas::textsel` section 7 calls \
+             or `pdfcer_gui_markuptools::markup::text::mark` stopped asking. `canvas::textsel` section 7 calls \
              painting stale geometry the one thing rule 4 forbids outright; authoring it into the \
              file is worse, because it survives the frame."
         )));

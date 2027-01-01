@@ -17,12 +17,12 @@ use pdfcer_gui_foundation::pagespace::{PagePt, page_pt};
 use pdfcer_model::object::ObjId;
 use pdfcer_vector::Point;
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// The region each end grip is published under — `canvas.markup-end.0` is the
 /// start, `.1` the end.

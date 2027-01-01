@@ -149,7 +149,7 @@ state has no gesture, so the correction discards nothing.
 
 It changes no document. It says where the *next* gesture's product will go,
 which is application state with no undo log to order against and nothing to
-alias — the same argument `canvas::markup::swatch` makes about the pen, one
+alias — the same argument `pdfcer_gui_markuptools::markupswatch` makes about the pen, one
 value along. The dimension it eventually authors **is** an action, and
 carries this group in it.
 

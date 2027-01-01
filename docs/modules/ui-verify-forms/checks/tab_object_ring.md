@@ -34,7 +34,7 @@ with nothing selected was not one of the reasons — so the ring was handed
 It depends on the scripted pointer reporting window focus: the page publishes
 its claim on Tab only while `Response::has_focus` holds, and that ANDs in the
 window's OS focus, which an off-screen window never has. See
-`docs/modules/pdfcer-gui-base/pointerscripted.md`, *Window focus*.
+`docs/modules/pdfcer-gui-dialoghost/pointerscripted.md`, *Window focus*.
 
 # Falsified
 

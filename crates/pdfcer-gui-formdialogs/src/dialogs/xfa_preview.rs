@@ -161,7 +161,7 @@ impl XfaPreviewDialog {
             self.spawn(ctx, &doc.session);
         }
         self.collect(ctx);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "form-preview", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(720.0, 820.0),
@@ -188,9 +188,9 @@ impl XfaPreviewDialog {
                     .enumerate()
                     .map(|(i, p)| {
                         let image = egui::ColorImage::from_rgba_premultiplied(p.size, &p.rgba);
-                        pdfcer_gui_base::pressure::record_other(
+                        pdfcer_gui_render::pressure::record_other(
                             ctx,
-                            pdfcer_gui_base::pressure::Surface::FormPreview,
+                            pdfcer_gui_render::pressure::Surface::FormPreview,
                             p.size[0] as u32,
                             p.size[1] as u32,
                         );

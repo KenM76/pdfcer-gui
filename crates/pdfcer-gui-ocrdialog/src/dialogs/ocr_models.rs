@@ -83,7 +83,7 @@ impl OcrModelsDialog {
             self.listing = Some(Listing::load(prefs));
         }
         self.poll(ctx, prefs);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "ocr-models", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(620.0, 520.0),
@@ -91,7 +91,7 @@ impl OcrModelsDialog {
         )
         .show(ctx, |ui| {
             crate::diag::ui_rect(REGION_BODY, ui.max_rect());
-            pdfcer_gui_base::dialoghost::Host::scrolled(
+            pdfcer_gui_dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, me| me.body(ui, prefs),

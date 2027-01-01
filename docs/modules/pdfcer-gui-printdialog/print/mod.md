@@ -26,7 +26,7 @@ every other decision in this directory follows from:
 
 Two things follow from it, and the first is not what a reader expects:
 
-- **Enter presses Print**, through [`crate::dialogs::host::Host::footer`],
+- **Enter presses Print**, through [`pdfcer_gui_dialoghost::Host::footer`],
   which treats the affirmative button as the Enter target unless a text
   field has focus. That is `ui-conventions/dialogs.md` G4 and it is
   deliberate — a print dialog that ignored Enter would be the only one on
@@ -122,7 +122,7 @@ floor it may not be dragged below.
 
 Built fresh each frame and owning nothing — the position the operator
 drags it to lives in `egui::Memory`, keyed on the id string. See
-[`crate::dialogs::host`]'s header for why that is what let the other
+[`pdfcer_gui_dialoghost`]'s header for why that is what let the other
 thirteen dialogs be converted in one line each.
 
 The size argument is unchanged and carried verbatim from the

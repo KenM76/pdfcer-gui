@@ -97,7 +97,7 @@ that appeared to do nothing.
 
 ### `const OPEN_INSET_PTS`
 
-The same constant `dialogs::host::placement::OPEN_INSET_PT` uses, and
+The same constant `pdfcer_gui_dialoghost::placement::OPEN_INSET_PT` uses, and
 deliberately the same *number* rather than a shared one: this crate
 may not depend on the application, and a shell whose windows opened at
 a different inset from the application's dialogs would look like two
@@ -346,7 +346,7 @@ float commands produces a run of visibly distinct windows rather than
 one window and a mystery.
 
 Deliberately **not** clamped onto the application window, unlike
-`dialogs::host::placement::opening`'s chosen-position path. A dialog
+`pdfcer_gui_dialoghost::placement::opening`'s chosen-position path. A dialog
 belongs to the window that raised it and must stay on it; a float is
 the operator asking for a surface that is *not* confined to that
 window, and a cascade that stopped at the application's right edge

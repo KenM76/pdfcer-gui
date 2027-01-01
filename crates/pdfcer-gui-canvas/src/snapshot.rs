@@ -21,11 +21,11 @@ use pdfcer_gui_base::handles::{Grip, GripSet, grip_at};
 use pdfcer_gui_base::snapshotbox::{ANTS_GAP_ROLE, ANTS_INK_ROLE, SnapshotBox};
 
 use crate::tool::CanvasTool;
-use pdfcer_gui_annots::markup::Phase;
-use pdfcer_gui_annots::markup::band::Preview;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::viewer;
+use pdfcer_gui_markuptools::markup::Phase;
+use pdfcer_gui_markuptools::markup::band::Preview;
 
 /// The box's screen rect, declared to the trace.
 pub const SNAPSHOT_REGION: &str = "canvas.snapshot"; // ui-text-exempt: trace region name, never displayed
@@ -207,7 +207,7 @@ fn reshaped(grip: Grip, original: PageRect, delta: PageVec) -> PageRect {
 /// The box with canvas corners `a`, `b` on the current page, if big enough.
 fn boxed(doc: &OpenDoc, a: PagePt, b: PagePt) -> Option<SnapshotBox> {
     let page = doc.current_page()?;
-    let (a, b) = pdfcer_gui_annots::markup::band::endpoints(a, b, page)?;
+    let (a, b) = pdfcer_gui_markuptools::markup::band::endpoints(a, b, page)?;
     SnapshotBox::from_corners(doc.view.page_index, a, b)
 }
 

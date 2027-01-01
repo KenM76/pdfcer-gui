@@ -76,7 +76,7 @@ impl RemoveMetadataDialog {
 
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "remove-metadata", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(620.0, 520.0),

@@ -361,7 +361,7 @@ pub fn ui_control(name: &str, response: &egui::Response, clip: egui::Rect) -> bo
 /// [`ui_rect`] publishes a named region's rectangle **relative to the viewport
 /// that drew it**, and a harness converting to desktop coordinates has to add
 /// that viewport's client origin. With one window there is nothing to get
-/// wrong; `pdfcer_gui::dialogs::host` makes a dialog a real OS window, and its
+/// wrong; `pdfcer_gui_dialoghost` makes a dialog a real OS window, and its
 /// regions publish rectangles that look exactly like the application window's
 /// while naming a completely different place on the desktop — typically by the
 /// few hundred points between the two windows' corners.

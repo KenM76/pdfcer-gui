@@ -6,7 +6,6 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-bands/toolstatus.md`.
 
 use egui::Ui;
-use pdfcer_gui_annots::markup::{MarkupKind, vertex};
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::text::tool as t;
 use pdfcer_gui_base::{diag, text::pathedit};
@@ -14,8 +13,10 @@ use pdfcer_gui_canvas::placing::PlaceKind;
 use pdfcer_gui_canvas::tool::CanvasTool;
 use pdfcer_gui_chrome::menuhost::MenuHost;
 use pdfcer_gui_chrome::text::toolstatus as ts;
+use pdfcer_gui_markuptools::markup::vertex;
 use pdfcer_gui_measure::measure::MeasureKind;
 use pdfcer_gui_measure::text::tool::measure_instruction;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 use pdfcer_gui_textedit::TextEditKind;
 
 /// The height the right dock reserves for the strip, in points.

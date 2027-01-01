@@ -101,7 +101,7 @@ run" is on the record.
 
 The canvas selection's Ctrl+C, `file.copy_page_text` and
 `file.copy_document_text` all place formatted text here: HTML, RTF and plain
-text in one clipboard transaction (`pdfcer_gui_base::clipboard::richtext`).
+text in one clipboard transaction (`pdfcer_gui_clipboard::richtext`).
 What the engine guessed or dropped (weights derived from a font name,
 families missing, colours dropped) is one status-row note. A clipboard
 refusal is traced `text-copy-declined reason=clipboard` and noted, and

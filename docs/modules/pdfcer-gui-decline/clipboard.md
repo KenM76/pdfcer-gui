@@ -44,7 +44,7 @@ caret. The `⊗` slot means *this did not happen*, which is exactly what a
 mode refusal is.
 
 ⚠ **The clipboard's OTHER refusals still go to `record_note`**, and that is
-left alone rather than swept up: `pdfcer_gui_canvas::clipboard::Refusal` is
+left alone rather than swept up: `pdfcer_gui_objectclip::clipboard::Refusal` is
 about the operand (*nothing is selected*, *nothing was copied*) and several
 driven checks read the note slot for them. Moving them is its own change
 with its own falsification, and doing it inside this one would have made a

@@ -149,8 +149,8 @@ fn the_four_arrowhead_positions_are_named_and_ordered() {
 /// one the Properties panel offers.
 #[test]
 fn the_width_range_matches_the_pen_that_authors() {
-    assert!((MIN_WIDTH_PT - pdfcer_gui_annots::markup::pen::MIN_WIDTH_PTS).abs() < f64::EPSILON);
-    assert!((MAX_WIDTH_PT - pdfcer_gui_annots::markup::pen::MAX_WIDTH_PTS).abs() < f64::EPSILON);
+    assert!((MIN_WIDTH_PT - pdfcer_gui_base::markuppen::MIN_WIDTH_PTS).abs() < f64::EPSILON);
+    assert!((MAX_WIDTH_PT - pdfcer_gui_base::markuppen::MAX_WIDTH_PTS).abs() < f64::EPSILON);
 }
 
 /// A `Current` carrying every value a control could want, so that the only
@@ -165,7 +165,7 @@ fn every_value_present(subtype: &[u8]) -> Current {
         // total and every dictionary answers it — so there is no "dash
         // missing" state for this helper to over-supply. Which is why
         // `offers_dash` is `takes_border` alone.
-        dash: pdfcer_gui_annots::markup::linestyle::DashReading::Solid,
+        dash: pdfcer_gui_base::linestyle::DashReading::Solid,
         alpha: Some(1.0),
         endings: Some((LineEnding::None, LineEnding::OpenArrow)),
         endings_key_present: true,

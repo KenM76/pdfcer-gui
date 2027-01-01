@@ -79,7 +79,7 @@ they cannot.
 
 It names the OFFSET, because a duplicate that landed exactly on its
 original would look like a command that did nothing — the invisible-paste
-problem `canvas::clipboard`'s header names — and because the offset is what
+problem `objectclip::clipboard`'s header names — and because the offset is what
 makes pressing it repeatedly walk a row, which is the gesture it is for.
 
 *"Comment"*, not *"annotation"*: `crate::text`'s standing rule that a

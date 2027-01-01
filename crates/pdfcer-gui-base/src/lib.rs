@@ -48,10 +48,6 @@ pub use pdfcer_gui_ocr::widgets as ocrwidgets;
 
 pub mod pagedrag;
 
-/// The pixel proof that "line weights off" thins a drawing, in the right
-/// direction. Tests only.
-mod hairline;
-
 /// A revision number per page, so a change to one page repaints only it.
 pub mod pageepoch;
 
@@ -59,19 +55,6 @@ pub mod pageepoch;
 /// against the leaves actually reachable, audited on every save, and which
 /// refusal a disagreement owes. The wording lives in `pdfcer-gui`'s `text`.
 pub mod pagetree;
-
-/// The per-page raster scale this document has been measured unable to reach,
-/// so zoom stops there instead of showing an error.
-pub mod rasterceiling;
-
-/// The window's rectangle in PDF user space: the region tier's one conversion.
-pub mod rasterregion;
-
-/// Whole page, or just the window: the tier decision, made from numbers.
-pub mod rasterstrategy;
-
-/// Rendered pixmaps into egui textures, and what each upload is a picture of.
-pub mod raster;
 
 /// A string the operator typed that must never reach a log. Lives in
 /// `pdfcer-gui-foundation`, beneath the feature crates that carry one.
@@ -85,27 +68,13 @@ pub mod settings;
 /// engine `Pass 288.0`, and the answer to `OPERATOR_REQUESTS.md` **O169**.
 pub mod stamps;
 
-/// The texture cache behind a continuous strip of pages, under a texel budget.
-pub mod stripcache;
-
 /// The operator-facing copy: every string the shell shows.
 pub mod text;
-
-pub mod pressure;
 
 /// Which optional-content groups the operator has hidden.
 pub mod layeroverride;
 
 pub mod redact;
-
-/// What each graphics-card path last did on this machine.
-pub mod cardstatus;
-/// A canvas page drawn on the graphics card, and the reason when it is not.
-pub mod rendercard;
-
-/// The background render thread: one page raster at a time, cancellable, and
-/// a typed refusal when there are no pixels.
-pub mod renderworker;
 
 /// Putting the operator's own digital signature on a document: the
 /// `pdfcer-gui-sign` crate, under the path callers have always used.
@@ -145,9 +114,6 @@ pub mod groupaction;
 /// The link verbs as actions.
 pub mod linkaction;
 
-/// A dialog is an OS window: the viewport host, its fit and its placement.
-pub mod dialoghost;
-
 /// The eight resize grips plus move, their hit test and their cursors.
 pub mod handles;
 
@@ -166,12 +132,6 @@ pub mod editlatency;
 
 /// What a save produced, or why it produced nothing.
 pub mod saveoutcome;
-
-/// The copied selection, as a picture other programs can paste.
-pub mod clipimage;
-
-/// What another program copied, read as a picture or text a page can take.
-pub mod clippaste;
 
 /// The sentences one edit owed, kept until they are said.
 pub mod editdisclosure;
@@ -193,9 +153,6 @@ pub mod viewgeometry;
 
 /// Solid or dashed, on every surface that draws a markup line.
 pub mod linestyle;
-
-/// Several pages at once, and what an undrawn one says.
-pub mod renderstrip;
 
 /// Which strip pages may be ordered, what each holds, and render-ahead.
 pub mod stripschedule;
@@ -297,8 +254,6 @@ pub mod markuppen;
 
 /// Scripted keystrokes for a window OS input cannot reach.
 pub mod keyscripted;
-/// Scripted clicks, drags and wheel turns for a window OS input cannot reach.
-pub mod pointerscripted;
 
 /// The per-domain verbs an Action carries, as data.
 pub mod subactions;
@@ -374,9 +329,6 @@ pub mod guidestore;
 
 /// One open document and everything the shell derives from it.
 pub mod opendoc;
-
-/// The bytes a copy-out places, and the order they go in.
-pub mod clipboard;
 
 /// **Tests only** — the engine properties a render past the page edge stands on.
 pub mod rasteroffpage;

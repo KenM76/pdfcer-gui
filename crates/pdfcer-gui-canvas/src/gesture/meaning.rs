@@ -10,10 +10,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/gesture/meaning.md`.
 
 use crate::tool::CanvasTool;
-use pdfcer_gui_annots::markup::MarkupKind;
 use pdfcer_gui_base::handles::Grip;
 use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_prefs::formfieldkind::FormFieldKind;
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 
 // Rustdoc-only: the doc comments below link to items that live in the parent
 // module. The link targets have to be nameable here for the reference to

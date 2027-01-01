@@ -60,7 +60,7 @@ knows where a pasted one will.
 ### `fn take`
 
 Returns whether it worked, so a cut can call off its own delete half — the
-ordering rule `canvas::clipboard::cut` established: *a cut that silently
+ordering rule `objectclip::clipboard::cut` established: *a cut that silently
 becomes a delete is a different verb wearing the operator's control, and
 they would find out by pasting.*
 

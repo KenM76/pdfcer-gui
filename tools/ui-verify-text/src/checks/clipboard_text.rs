@@ -192,7 +192,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★★ THE OBJECT CLIPBOARD ANSWERED A TEXT COPY — this is exactly defect O18 as the \
              operator reported it. Pasting into another program yields {text:?} instead of the \
-             swept text. `canvas::clipboard::text_owns_the_chord` is the guard that must stand \
+             swept text. `objectclip::clipboard::text_owns_the_chord` is the guard that must stand \
              the object path down; it is either not being called or answering false while a text \
              selection is live. ★ Note this happened in READ mode, which cannot select an object \
              at all."

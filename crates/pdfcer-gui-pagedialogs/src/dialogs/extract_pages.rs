@@ -94,7 +94,7 @@ impl ExtractPagesDialog {
 
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "extract-pages", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(440.0, 400.0),

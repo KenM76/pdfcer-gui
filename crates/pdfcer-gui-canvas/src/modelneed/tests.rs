@@ -26,7 +26,6 @@
 
 use super::{Need, gesture_needs_model};
 use crate::gesture::{GestureOutcome, MarqueeIntent};
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::canvastarget::TargetId;
 use pdfcer_gui_base::handles::Grip;
 use pdfcer_gui_base::{
@@ -34,6 +33,7 @@ use pdfcer_gui_base::{
     selectionstate::SelectionState,
 };
 use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// The object the rungs below are built on. Any index; nothing resolves it.
 const OBJECT: u64 = 7;

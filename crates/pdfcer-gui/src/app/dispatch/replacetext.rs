@@ -2,13 +2,13 @@
 //! text and ask for the words that replace it
 //!
 //! The selection is read now, through the same eligibility rule the
-//! strike-out command uses (`canvas::markup::text::mark`), and its boxes
+//! strike-out command uses (`pdfcer_gui_markuptools::markup::text::mark`), and its boxes
 //! travel with the window; nothing is authored until Add.
 
 use crate::app::PdfcerApp;
 use crate::app::actions::Action;
 use crate::app::state::Status;
-use pdfcer_gui_annots::markup::text::{Refusal, TextMarkKind, mark};
+use pdfcer_gui_markuptools::markup::text::{Refusal, mark};
 
 /// The one id this module owns.
 pub(crate) const ID: &str = "markup.replace_text"; // ui-text-exempt: a command id, never displayed
@@ -21,7 +21,7 @@ pub(super) fn dispatch(app: &mut PdfcerApp) {
     }
     let selected = if let Status::Open(doc) = &app.status {
         mark(
-            TextMarkKind::StrikeOut,
+            pdfcer_gui_prefs::markupkind::TextMarkKind::StrikeOut,
             doc.text_selection.as_ref(),
             doc.edit_epoch,
             app.pen,

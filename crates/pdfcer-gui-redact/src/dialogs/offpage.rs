@@ -162,7 +162,7 @@ impl OffPageDialog {
             ctx.request_repaint();
         }
 
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "offpage", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(620.0, 560.0),

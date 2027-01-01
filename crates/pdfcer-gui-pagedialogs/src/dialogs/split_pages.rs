@@ -142,7 +142,7 @@ impl SplitPagesDialog {
             _ => None,
         };
         self.refresh(doc, host);
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "split-pages", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(480.0, 560.0),

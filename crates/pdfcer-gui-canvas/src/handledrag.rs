@@ -34,11 +34,11 @@
 use pdfcer_gui_foundation::pagespace::{PagePt, PageVec, page_pt};
 use pdfcer_vector::{Handle, Point};
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::objectprovider::ObjectModelProvider;
 use pdfcer_gui_base::selectionstate::SelectionState;
 use pdfcer_gui_base::{appaction::Action, subactions::VectorAction};
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// How close, in screen pixels, a press must be to a handle's centre to grab
 /// it.

@@ -2,7 +2,7 @@
 
 use super::StripOrders;
 use crate::opendoc::{OpenDoc, fixtures::open_fixture};
-use crate::raster::PageTexture;
+use pdfcer_gui_render::raster::PageTexture;
 
 const FOUR_PAGES: &str = "pageops/four-pages.pdf";
 
@@ -12,7 +12,12 @@ fn showing_the_first_page() -> OpenDoc {
     let ctx = egui::Context::default();
     let picture = egui::ColorImage::example();
     let [w, h] = picture.size.map(|side| side as u32);
-    crate::pressure::record_other(&ctx, crate::pressure::Surface::Canvas, w, h);
+    pdfcer_gui_render::pressure::record_other(
+        &ctx,
+        pdfcer_gui_render::pressure::Surface::Canvas,
+        w,
+        h,
+    );
     let texture = ctx.load_texture("t", picture, Default::default());
     doc.page_texture = Some(PageTexture {
         texture,

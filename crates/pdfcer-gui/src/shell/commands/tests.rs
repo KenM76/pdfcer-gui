@@ -106,7 +106,7 @@ fn every_predicate_names_a_documented_condition() {
         // an operator may want; cutting it would put it on a clipboard that
         // could arm it somewhere else. A locked annotation can be neither.
         // Default TRUE, cleared only for what the clipboard cannot carry.
-        // Asked by `pdfcer-core` by name; see `canvas::cutgate`.
+        // Asked by `pdfcer-core` by name; see `objectclip::cutgate`.
         "selection.cut_permitted",
         // Not a refinement of `selection.any` — see `PdfcerApp::conditions`.
         // A selection can exist and resolve to no box.
@@ -133,7 +133,7 @@ fn every_predicate_names_a_documented_condition() {
         // something other than the document or the view.
         //
         // The three Text markup commands act on the selection rather than
-        // arming a tool (`canvas::markup::text` §1), so without one they
+        // arming a tool (`pdfcer_gui_markuptools::markup::text` §1), so without one they
         // would be controls that do nothing on almost every press. It is
         // **not** a refinement of `selection.any`, which is the *object*
         // selection: the two are mutually exclusive by construction

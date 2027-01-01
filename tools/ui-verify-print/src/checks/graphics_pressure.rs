@@ -98,7 +98,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "the document opened and the build traced {any} `{TEXTURE_LIMIT}` line(s), not one of \
              them carrying a readable `side=` figure. The instrument \
-             `render::pressure::trace_texture_limit` \
+             `pdfcer_gui_render::pressure::trace_texture_limit` \
              is either not called from the frame loop or is not reaching the diagnostic channel, \
              so the device's texture limit is unmeasured — and so is everything O219 and O221 \
              need it for. ★ Check that the call site in `app::frame` survives, and that the \

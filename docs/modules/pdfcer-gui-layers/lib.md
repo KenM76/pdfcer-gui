@@ -44,7 +44,7 @@ be discovered as a defect.
 # The visibility control, and the three preconditions it waited on
 
 **All three now hold.** The section is kept rather than deleted because
-it is a worked example of `pdfcer_gui_base::renderworker`'s rule — *"the key
+it is a worked example of `pdfcer_gui_render::renderworker`'s rule — *"the key
 ships in the same commit as its control"* — actually preventing a defect
 rather than merely being stated, and because the next person to blame a
 control for redrawing nothing should be able to read how this one was
@@ -59,7 +59,7 @@ true for the tick to change a pixel:
    [`pdfcer_render::LayerVisibility`] exists and `pdfcer-render` honours
    content-stream `/OC`.
 2. **The render worker's cache key must vary with it.** **True as of
-   S4.** `pdfcer_gui_base::renderworker`'s `RenderKey` carries
+   S4.** `pdfcer_gui_render::renderworker`'s `RenderKey` carries
    `layers_generation`; `pdfcer_gui_base::opendoc::OpenDoc` carries the override
    the renderer takes, the counter that keys it, and the mutators a
    control calls — `hidden_layers`, `set_hidden_layers`,

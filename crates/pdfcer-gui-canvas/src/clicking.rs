@@ -139,7 +139,7 @@ pub struct Frame<'a> {
     /// are: a gesture means what it meant when it started.
     pub pick: PickFilter,
     /// The markup pen's current settings, for a vertex markup's click.
-    pub pen: pdfcer_gui_annots::markup::pen::Pen,
+    pub pen: pdfcer_gui_base::markuppen::Pen,
     /// Where the click landed, in canvas space.
     pub point: PagePt,
     /// Whether Shift was held **at the press** — extend rather than replace.
@@ -594,7 +594,7 @@ pub fn click(
     {
         // The text selection goes, because the operator has just said they
         // mean the picture. Leaving a swept range behind would make the next
-        // `Ctrl+C` ambiguous — and `canvas::clipboard::text_owns_the_chord`
+        // `Ctrl+C` ambiguous — and `objectclip::clipboard::text_owns_the_chord`
         // resolves that ambiguity in text's favour, so the copy would silently
         // be of the words rather than of the image they just clicked.
         *text_selection = None;
@@ -638,12 +638,12 @@ pub fn click(
     // `needs_targets` above grew no term for it — a polygon drawn over
     // the 129,758-object benchmark sheet decomposes nothing.
     } else if let Some(kind) = active_tool.markup_kind().filter(|k| k.is_vertex()) {
-        pdfcer_gui_annots::markup::vertex::click(
+        pdfcer_gui_markuptools::markup::vertex::click(
             pen,
             ctx,
             kind,
             page_index,
-            pdfcer_gui_annots::markup::vertex::aim(
+            pdfcer_gui_markuptools::markup::vertex::aim(
                 ctx,
                 page_index,
                 kind,
@@ -740,7 +740,8 @@ pub fn click(
         // definition.
         if !kind.is_dragged()
             && let Some(page) = doc.current_page()
-            && let Some((at, _)) = pdfcer_gui_annots::markup::band::endpoints(point, point, page)
+            && let Some((at, _)) =
+                pdfcer_gui_markuptools::markup::band::endpoints(point, point, page)
         {
             actions.push(Action::BeginTextAnnot {
                 page: page_index,

@@ -114,7 +114,7 @@ optional:
    for *temporarily* unavailable and says an absent capability should render
    nothing — and it could not be fixed by hiding them, because a command
    lives on exactly one tab and the Markup tab is in both Review and Edit.
-   See [`pdfcer_gui_canvas::markup::text`] §2, which is where that consequence
+   See [`pdfcer_gui_markuptools::markup::text`] §2, which is where that consequence
    was recorded and is now discharged.
 
 ### The reference applications disagree, and the argument is in `tool.rs`

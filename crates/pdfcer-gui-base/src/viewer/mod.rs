@@ -204,7 +204,7 @@ pub struct ViewState {
     ///
     /// It is therefore a **staleness key**:
     /// `pdfcer_gui::app::state::OpenDoc::render_key_for` feeds
-    /// [`Self::stroke_display`] into `pdfcer_gui_base::renderworker::RenderKey::new`,
+    /// [`Self::stroke_display`] into `pdfcer_gui_render::renderworker::RenderKey::new`,
     /// and `the_render_key_moves_when_line_weights_are_turned_off` is what
     /// stops that being forgotten.
     ///
@@ -213,7 +213,7 @@ pub struct ViewState {
     ///
     /// Print, print preview and **every** export — PDF, DXF, PNG, JPEG, SVG,
     /// EMF, form data, text — render the document's **real** widths. This field
-    /// is read by exactly one place, `pdfcer_gui_base::renderworker::render_on_worker`,
+    /// is read by exactly one place, `pdfcer_gui_render::renderworker::render_on_worker`,
     /// and `pdfcer_gui::app::settings::tests::only_the_canvas_worker_sets_stroke_display`
     /// parses every file in the crate to keep it that way.
     ///
@@ -608,7 +608,7 @@ pub fn page_unit(page: &Page) -> f32 {
 /// already applied (a 90°-rotated portrait page is landscape on screen).
 #[must_use]
 pub fn page_extent_pts(page: &Page) -> (f32, f32) {
-    crate::rasterregion::PageFrame::of(page).extent_pts()
+    pdfcer_gui_render::rasterregion::PageFrame::of(page).extent_pts()
 }
 
 #[cfg(test)]

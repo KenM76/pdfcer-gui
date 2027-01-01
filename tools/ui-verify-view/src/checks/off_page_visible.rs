@@ -299,7 +299,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              • the engine clipped the region to the crop box after all — `rasteroffpage` \
              asserts it does not, and if that module now fails too the finding belongs in the \
              request channel, not here;\n\
-             • the texture is placed at the wrong rectangle — `render::region::region_on_screen` \
+             • the texture is placed at the wrong rectangle — `canvasmapping::region::region_on_screen` \
              maps the region back to screen, and a halo reaches LEFT of the page's own rect \
              where every previous region was inside it;\n\
              • the widened raster is being drawn UNDER the whole-page backdrop \

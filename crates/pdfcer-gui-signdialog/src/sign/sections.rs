@@ -64,7 +64,7 @@ impl SignDialog {
         ui.add_space(6.0);
         ui.label(t::passphrase_label());
         let field = ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.passphrase)
@@ -191,7 +191,7 @@ impl SignDialog {
         ui.add_space(6.0);
         ui.label(t::reason_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.reason)
@@ -201,7 +201,7 @@ impl SignDialog {
         ui.add_space(4.0);
         ui.label(t::location_label());
         ui.add(
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             egui::TextEdit::singleline(&mut self.location)
@@ -231,7 +231,7 @@ impl SignDialog {
             ui.add_space(8.0);
             ui.label(t::timestamp_label());
             let field = ui.add(
-                // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                 // every field in this window: the first press leaves the box, the second
                 // cancels.
                 egui::TextEdit::singleline(&mut self.timestamp_server)

@@ -602,10 +602,12 @@ fn render_mode_note(report: &FormatReport) -> Option<String> {
 }
 
 mod align;
-pub use align::align;
+use align::align;
 mod batch;
 pub mod donor;
 pub mod host;
+mod paragraphs;
+pub use paragraphs::paragraphs;
 mod off;
 pub use off::rung_token;
 mod reflow;

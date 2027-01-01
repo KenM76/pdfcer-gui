@@ -15,7 +15,7 @@ use crate::launch::{LaunchSpec, Session};
 const TAB_ID: &str = "markup";
 const TAB: &str = "ribbon.tab.markup";
 
-/// The three regions `canvas::markup::swatch` publishes, spelled as literals
+/// The three regions `pdfcer_gui_markuptools::markupswatch` publishes, spelled as literals
 /// because that is the contract between the two crates.
 const INK: &str = "markup.style.ink";
 const HIGHLIGHTER: &str = "markup.style.highlighter";

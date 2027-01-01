@@ -9,7 +9,7 @@
 v for paste as duplicate."*
 
 Before this, `Ctrl+C` over a selected form field did **nothing** — and not
-by refusal. There was no path at all: `canvas::clipboard::copy` reads
+by refusal. There was no path at all: `objectclip::clipboard::copy` reads
 `doc.selection`, a selected form field lives on `doc.selected_field`, and
 `/Widget` is deliberately excluded from annotation selection. So the chord
 fell through to the *content* copy, found an empty content selection, and

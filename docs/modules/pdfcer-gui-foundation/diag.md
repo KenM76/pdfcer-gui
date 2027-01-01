@@ -303,7 +303,7 @@ being able to read and to test.
 
 ### `struct ViewportScope`
 
-Entered by `pdfcer_gui::dialogs::host::Host::show` around a dialog's body. A
+Entered by `pdfcer_gui_dialoghost::Host::show` around a dialog's body. A
 guard rather than a closure because the body needs `&mut` on the dialog it
 belongs to, and threading that through a closure parameter would push the
 borrow problem into every caller.

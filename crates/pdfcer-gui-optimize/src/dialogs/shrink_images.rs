@@ -63,7 +63,7 @@ impl ShrinkImagesDialog {
         if active != self.doc {
             return false;
         }
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "shrink-images", // ui-text-exempt: a viewport key, never displayed.
             t::shrink_title(),
             egui::vec2(440.0, 320.0),

@@ -66,7 +66,7 @@ pub fn tab() -> Tab {
             // across space. **Highlight is still the odd one here** — it is
             // the only member of this band that is a drag rather than a mark
             // on the selection — and it stays because what it marks is text,
-            // which is what the caption says. `canvas::markup::text` §3
+            // which is what the caption says. `pdfcer_gui_markuptools::markup::text` §3
             // records what a selection-highlight would take and why that is
             // the operator's taxonomy call rather than this file's.
             // ---------------------------------------------------------------

@@ -222,7 +222,7 @@ impl DeskewDialog {
         if here {
             self.advance(actions);
         }
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "deskew", // ui-text-exempt: a viewport key, never displayed.
             match self.kind {
                 ScanKind::Straighten => t::title(),

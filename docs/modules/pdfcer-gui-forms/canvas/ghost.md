@@ -36,7 +36,7 @@ from it — so the two gestures agree about what the pointer meant.
 
 `None` for a page whose device transform cannot be inverted, which is the
 same refusal `viewer::canvas_to_pdf_space` makes, and through it the app's
-`canvas::markup::band::endpoints`.
+`pdfcer_gui_markuptools::markup::band::endpoints`.
 
 ### `fn preview`
 

@@ -295,7 +295,7 @@ impl RedactDialog {
         let ready = self.ready_to_confirm();
 
         //
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "redact-apply", // ui-text-exempt: a viewport key, never displayed.
             t::apply_title(),
             egui::vec2(760.0, 560.0),

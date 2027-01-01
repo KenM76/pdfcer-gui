@@ -157,9 +157,9 @@ impl ModelView {
     fn show_image(&mut self, ctx: &egui::Context, [width, height]: [u32; 2], rgba: &[u8]) {
         let colour =
             egui::ColorImage::from_rgba_unmultiplied([width as usize, height as usize], rgba);
-        pdfcer_gui_base::pressure::record_other(
+        pdfcer_gui_render::pressure::record_other(
             ctx,
-            pdfcer_gui_base::pressure::Surface::ModelView,
+            pdfcer_gui_render::pressure::Surface::ModelView,
             width,
             height,
         );

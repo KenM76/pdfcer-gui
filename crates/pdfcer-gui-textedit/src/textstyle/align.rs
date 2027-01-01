@@ -11,7 +11,12 @@ use pdfcer_core::text_edit::BlockAlignment;
 use super::host::StyleDoc;
 
 /// Align every paragraph in `blocks` (relaxed-recognition numbering).
-pub fn align(doc: &mut StyleDoc<'_>, page: usize, blocks: &[usize], alignment: BlockAlignment) {
+pub(super) fn align(
+    doc: &mut StyleDoc<'_>,
+    page: usize,
+    blocks: &[usize],
+    alignment: BlockAlignment,
+) {
     let mut ordered = blocks.to_vec();
     ordered.sort_unstable();
     ordered.dedup();

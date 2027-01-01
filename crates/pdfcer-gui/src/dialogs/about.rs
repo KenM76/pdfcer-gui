@@ -43,7 +43,7 @@ impl AboutDialog {
         // of its own — and must not grow one. Re-applying a centring anchor on
         // every frame drags the window back to the middle the moment the
         // operator moves it.
-        let (frame, ()) = crate::dialogs::host::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "about", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(560.0, 480.0),

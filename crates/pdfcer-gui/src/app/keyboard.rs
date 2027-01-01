@@ -331,7 +331,7 @@ pub fn commands(ctx: &Context, keymap: Option<&Keymap>) -> Vec<String> {
         // clipboard the keystroke vanishes entirely — no event of any kind — so
         // a paste of something pdfcer is holding in its own memory would depend
         // on whether the operator had recently copied text in another
-        // application. `canvas::clipboard` puts a short marker on the OS
+        // application. `objectclip::clipboard` puts a short marker on the OS
         // clipboard when it copies, for exactly that reason; its own note
         // carries the argument.
         //

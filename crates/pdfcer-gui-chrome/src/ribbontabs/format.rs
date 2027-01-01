@@ -112,6 +112,7 @@ pub fn tab() -> Tab {
                     command("format.align_centre").shown_when(FONT_VISIBLE_WHEN),
                     command("format.align_right").shown_when(FONT_VISIBLE_WHEN),
                     command("format.align_justify").shown_when(FONT_VISIBLE_WHEN),
+                    Item::custom(super::LINE_SPACING).shown_when(FONT_VISIBLE_WHEN),
                 ],
             ),
             // ---------------------------------------------------------------
@@ -310,6 +311,7 @@ mod tests {
         "format.align_centre",
         "format.align_right",
         "format.align_justify",
+        "format.line_spacing",
         "format.select_form",
         "format.unshare_form",
         "format.merge_text_runs",
@@ -413,8 +415,8 @@ mod tests {
             );
         }
         assert_eq!(
-            seen, 9,
-            "three Font controls and six Markup controls. A count, because the loop above \
+            seen, 10,
+            "four Font controls and six Markup controls. A count, because the loop above \
              passes trivially over an empty tab — which is what a renamed variant or a group \
              lost to an editing accident would leave it"
         );

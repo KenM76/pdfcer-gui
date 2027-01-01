@@ -234,7 +234,7 @@ pub struct FloatingPanel {
     /// legitimately be. Collapsing the two would make "the operator
     /// dragged it to the corner" and "we have never seen this window"
     /// the same value, which is the exact mistake
-    /// `dialogs::host::placement` records under A16c.
+    /// the dialog host records under A16c.
     ///
     /// Desktop points and not application-window points, because that is
     /// what `egui::ViewportBuilder::with_position` speaks and because a

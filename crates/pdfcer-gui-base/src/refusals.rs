@@ -107,7 +107,7 @@ pub mod fieldclip {
         /// **The engine declined, in its own words.**
         ///
         /// A `String` rather than a mirror of `EditError`'s taxonomy, for the
-        /// reason `canvas::clipboard::Refusal::EngineRefused`'s doc gives about the
+        /// reason `objectclip::clipboard::Refusal::EngineRefused`'s doc gives about the
         /// same choice: a shell that modelled the engine's internals a second time
         /// is decision 058's failure mode. The cases that actually arrive here —
         /// `SignedFieldNotCopyable`, `FieldNameTaken`, `FieldNotFound`,
@@ -176,7 +176,7 @@ pub mod clipboard {
         /// the paste declines by name. A cut of the same thing is a deletion
         /// wearing a clipboard's clothes."*
         ///
-        /// `&'static str` rather than an enum, matching `canvas::cutgate::Blocker`
+        /// `&'static str` rather than an enum, matching `objectclip::cutgate::Blocker`
         /// and for its reason: the set of subtypes is the file format's, and a
         /// second taxonomy here would be one more thing to keep in step with
         /// another crate.
@@ -197,7 +197,7 @@ pub mod clipboard {
         /// destructive operation** — pasting one arms a redaction in a document
         /// nobody reviewed.
         ///
-        /// The list is read off the clip, never mirrored here. `canvas::cutgate`
+        /// The list is read off the clip, never mirrored here. `objectclip::cutgate`
         /// does keep a mirror of the same three, and its own header explains why
         /// that one has to exist — it greys a control *before* the gesture, where
         /// nothing but a compile-time string will do. This is after the gesture,

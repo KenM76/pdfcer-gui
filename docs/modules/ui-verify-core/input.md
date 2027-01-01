@@ -690,7 +690,7 @@ defines, and it would arrive as a stray keystroke.
 ## Scripted pointer
 
 `input::scripted::ScriptedPointer` drives the application's
-`PDFCER_DIAG_POINTER` seam (`docs/modules/pdfcer-gui-base/pointerscripted.md`)
+`PDFCER_DIAG_POINTER` seam (`docs/modules/pdfcer-gui-dialoghost/pointerscripted.md`)
 instead of the OS. It is the driver for a window placed off the desktop,
 which lets a check run while the operator is using the machine and takes
 neither his pointer nor his keyboard.

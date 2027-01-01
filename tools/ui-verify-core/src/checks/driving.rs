@@ -101,7 +101,7 @@ pub fn frame_for(session: &Session, trace: &Trace, viewport: Option<&str>) -> Re
                  harness refuses to convert against the application window instead: the \
                  numbers would be plausible and the click would land somewhere else, which is \
                  the exact defect the tag exists to prevent. Look at \
-                 `dialogs::host::Host::show`, which publishes it."
+                 `pdfcer_gui_dialoghost::Host::show`, which publishes it."
             ))
         })?;
     // The dialog's own client origin, in DESKTOP PIXELS.

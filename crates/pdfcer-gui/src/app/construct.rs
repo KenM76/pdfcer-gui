@@ -79,7 +79,7 @@ impl PdfcerApp {
             // constructor runs before it does. `None` here is the honest
             // starting value and is what a test-built app keeps.
             window: None,
-            pen: pdfcer_gui_annots::markup::pen::Pen::default(),
+            pen: pdfcer_gui_base::markuppen::Pen::default(),
             form_defaults: pdfcer_gui_base::formdraft::Remembered::with_look(prefs.form_style.look),
             acrobat: startup_acrobat(&prefs),
             prefs,

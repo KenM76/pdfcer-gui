@@ -9,9 +9,6 @@
 #![forbid(unsafe_code)]
 
 pub mod app;
-// The OS clipboard: the formats other programs read. Not `canvas::clipboard`,
-// which carries page objects within pdfcer only.
-pub use pdfcer_gui_base::clipboard;
 /// The region tool's wording, kept in its feature crate.
 pub use pdfcer_gui_redact::text::region as region_text;
 // Screen-anchored dialogs: one transaction each, with a start and an end.

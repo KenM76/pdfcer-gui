@@ -223,9 +223,9 @@ pub fn paint(
         &mut pixmap,
     );
     let image = egui::ColorImage::from_rgba_premultiplied([w as usize, h as usize], pixmap.data());
-    pdfcer_gui_base::pressure::record_other(
+    pdfcer_gui_render::pressure::record_other(
         ctx,
-        pdfcer_gui_base::pressure::Surface::DimensionDrag,
+        pdfcer_gui_render::pressure::Surface::DimensionDrag,
         w,
         h,
     );
@@ -280,7 +280,7 @@ fn underlay_place(
         lly: (f64::from(body.max.y) - m[5]) / m[3],
         ury: (f64::from(body.min.y) - m[5]) / m[3],
     };
-    let drawn = pdfcer_gui_base::rasterregion::rasterised_region(page, m[0] as f32 * ppp, region);
+    let drawn = pdfcer_gui_render::rasterregion::rasterised_region(page, m[0] as f32 * ppp, region);
     let at = Rect::from_two_pos(
         to_screen(m, drawn.llx, drawn.lly),
         to_screen(m, drawn.urx, drawn.ury),
@@ -378,9 +378,9 @@ fn underlay(
             [w as usize, h as usize],
             rendered.pixmap.data(),
         );
-        pdfcer_gui_base::pressure::record_other(
+        pdfcer_gui_render::pressure::record_other(
             ctx,
-            pdfcer_gui_base::pressure::Surface::DimensionDrag,
+            pdfcer_gui_render::pressure::Surface::DimensionDrag,
             w,
             h,
         );

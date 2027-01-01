@@ -129,7 +129,7 @@ impl ExportTablesDialog {
         actions: &mut Vec<Action>,
         prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "export-tables", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 720.0),

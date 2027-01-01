@@ -464,7 +464,7 @@ pub enum AnnotAction {
     /// that in the file, for whoever opens it next."** One press, one undo
     /// entry, and the entry is honest because the operator asked for it.
     ///
-    /// `pdfcer_gui_canvas::markup::swatch`'s header makes the same argument from
+    /// `pdfcer_gui_markuptools::markupswatch`'s header makes the same argument from
     /// the other side and reaches the opposite conclusion for its own case:
     /// setting a pen colour *"has no undo, it raises no `Action`"* because it
     /// touches no document. The rule both obey is that **the undo log records

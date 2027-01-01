@@ -58,8 +58,6 @@ pdfcer-gui-sign = { path = "../pdfcer-gui-sign", optional = true }
 
 # pdfcer-gui-align: the Align panel's drawings.
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
-# pdfcer-gui-touch: the scripted pointer's `drag` and `swipe` strokes.
-pdfcer-gui-touch = { path = "../pdfcer-gui-touch" }
 
 # pdfcer-gui-readmode: read mode and full screen.
 pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
@@ -68,14 +66,9 @@ pdfcer-gui-readmode = { path = "../pdfcer-gui-readmode" }
 # wording under `text`. Its recogniser features are forwarded below.
 pdfcer-gui-ocr = { path = "../pdfcer-gui-ocr", default-features = false }
 
-# native-gl: the GL error record the upload ledger attributes.
-native-gl = { path = "../native-gl" }
-
-# native-clipboard: `clipboard::place` puts the ordered formats on the clipboard.
-native-clipboard = { path = "../native-clipboard" }
-
-# native-window: `dialoghost` makes each dialog an OWNED OS window.
-native-window = { path = "../native-window" }
+# pdfcer-gui-render: the render requests the open document builds and the caches
+# and ceilings it keeps.
+pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 
 # flate2 — `tableexport::ods` deflates the spreadsheet's parts. The engine's
 # own spec, so the lockfile holds one flate2.
@@ -112,7 +105,7 @@ pdfcer-xfa.workspace = true
 # `pdfcer-gui`'s, for the unification reason given above.
 pdfcer-render = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false, features = ["gpu"] }
 
-# pdfcer-emf — the Enhanced Metafile writer (print, clipboard, export),
+# pdfcer-emf — what an Enhanced Metafile export kept and dropped (`imageexport`),
 # released in lockstep with pdfcer-render at one version.
 pdfcer-emf = { git = "file:///D:/Dev/pdfcer", branch = "main" }
 
@@ -130,7 +123,6 @@ pdfcer-metadata.workspace = true
 pdfcer-pageops.workspace = true
 pdfcer-session.workspace = true
 pdfcer-vector.workspace = true
-pdfcer-region.workspace = true
 
 [dev-dependencies]
 # `redact::sealed` reads Rust source as a syntax tree; see pdfcer-gui's entry.

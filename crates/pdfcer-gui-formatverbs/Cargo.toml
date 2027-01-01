@@ -12,6 +12,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-layers = { path = "../pdfcer-gui-layers" }
@@ -26,5 +27,5 @@ pdfcer-forms.workspace = true
 
 [dev-dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false, features = ["test-fixtures"] }
-pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
 pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }
+pdfcer-model.workspace = true

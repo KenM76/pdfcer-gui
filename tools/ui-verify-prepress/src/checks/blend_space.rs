@@ -333,7 +333,7 @@ fn page_used_ink(session: &Session, crossing: f64, trace: &Trace) -> Result<bool
     // inside either branch below because it is true of both.
     //
     // The tier only moves down for a page the shell has OBSERVED compositing in
-    // ink (`render::strategy::Ink`). Two writers record it: `OpenDoc::learn_ink`
+    // ink (`pdfcer_gui_render::rasterstrategy::Ink`). Two writers record it: `OpenDoc::learn_ink`
     // asks the engine before the first raster, and `absorb_render` reads the
     // renderer's counters afterwards, tracing only when it is first to learn
     // it. If neither works, `for_page` answers `Additive` for ever, the tier
@@ -368,7 +368,7 @@ fn line_is_shown(
             "the page composited in ink — a `{BLEND_EVENT}` line reports `cmyk_buffer=true` — \
              and the shell traced neither `{INK_ASKED_EVENT} … ink=1` nor `{INK_PAGE_EVENT}`. \
              That is the observation the render tier depends on: \
-             `render::strategy::Ink::Subtractive` is only ever produced for a page in \
+             `pdfcer_gui_render::rasterstrategy::Ink::Subtractive` is only ever produced for a page in \
              `OpenDoc::ink_pages`, written by `learn_ink` and `absorb_render`. With it absent \
              the tier never ends at the colour ceiling and every raster past it composites in \
              sRGB — the operator's original report, reacquired. Trace: {}.",
@@ -383,7 +383,7 @@ fn line_is_shown(
 
     // (2) THE REPAIR. The page composites in ink and was NEVER refused, at a
     // zoom well past the ceiling a whole-page raster would have crossed — so
-    // `render::strategy` moved to the region tier and the ink survived. This is
+    // `pdfcer_gui_render::rasterstrategy` moved to the region tier and the ink survived. This is
     // the outcome the shell now aims for and the one that makes the operator's
     // report not happen.
     if !buffer_was_refused(trace) {

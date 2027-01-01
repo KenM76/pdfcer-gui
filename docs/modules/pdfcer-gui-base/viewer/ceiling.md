@@ -149,7 +149,7 @@ this way
 
 A ceiling from the derived clauses is not a claim about a whole-page
 raster at all. Above [`max_zoom_for_page`] the canvas switches to
-[`pdfcer_gui_base::rasterstrategy::Strategy::Region`], whose pixmap is the
+[`pdfcer_gui_render::rasterstrategy::Strategy::Region`], whose pixmap is the
 *window* — so a derived ceiling well past the page's own limit is
 correct, and an assertion that a derived ceiling fits `MAX_PIXMAP_EDGE`
 would be testing a rule the shell does not have. The learned clause is
@@ -173,7 +173,7 @@ Three clauses in one test because each is a bound on the same `min`:
   sentence anywhere that could explain it;
 * a learned value ABOVE the derived ceiling changes nothing, because this
   clause is a narrowing and not a replacement;
-* a degenerate value changes nothing. [`pdfcer_gui_base::rasterceiling`] refuses
+* a degenerate value changes nothing. [`pdfcer_gui_render::rasterceiling`] refuses
   to learn one, so it cannot arrive from there — the guard exists because
   this function is `pub`, and this test is what stops the guard being
   deleted as unreachable by someone who checked only the one caller.
@@ -269,7 +269,7 @@ override the operator — O186
 
 `None` on every page of every document until a render has actually been
 refused for a raster limit, and on that page it is
-[`pdfcer_gui_base::rasterceiling::RasterCeiling::for_page`]'s answer: **a raster
+[`pdfcer_gui_render::rasterceiling::RasterCeiling::for_page`]'s answer: **a raster
 scale, in device pixels per PDF point**, not a zoom. Converted here by
 [`zoom_for_raster_scale`], which is the exact inverse of
 [`crate::viewer::raster_scale`] because both run through one

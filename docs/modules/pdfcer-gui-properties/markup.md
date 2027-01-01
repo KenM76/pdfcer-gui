@@ -84,7 +84,7 @@ those four claims is checked against.
 ## Two properties this panel offers that the author-time path does not
 
 - **Fill (`/IC`) is offered on restyle and never at author time.**
-  `canvas::markup::spec` writes `interior: None` on purpose — *"a filled
+  `pdfcer_gui_markuptools::markup::spec` writes `interior: None` on purpose — *"a filled
   comment shape hides the drawing it is a comment about, which on a CAD
   sheet is the whole content under it"* — and this module does not go near
   that. A default and a prohibition are different acts, and letting one
@@ -152,7 +152,7 @@ without being told.
 
 Beyond about twelve points a border stops reading as a border and starts
 reading as a filled shape, which is the thing this shell deliberately does
-not author. The same ceiling `canvas::markup::pen` uses, for the same
+not author. The same ceiling `pdfcer_gui_base::markuppen` uses, for the same
 reason and from the same argument.
 
 ### `const DASH_WIDTH`
@@ -263,7 +263,7 @@ reachable; a spinner with no value to show is what R9 and
 asymmetry is real: a width has to be *shown* in a spinner, so a mark
 whose width this build could not read has nothing to put in one; a line
 style always has a value, because *solid* is a state rather than an
-absence and [`pdfcer_gui_canvas::markup::linestyle::read`] is total — every
+absence and [`pdfcer_gui_base::linestyle::read`] is total — every
 dictionary answers it, including one carrying no `/BS`.
 
 ⇒ So the only question left is the engine's *does this subtype have a

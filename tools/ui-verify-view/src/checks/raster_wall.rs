@@ -350,7 +350,7 @@ fn part_a(
                         "it names page {p}, which IS a page the canvas was acting on, and the \
                          canvas never reported itself blank — so this is neither the neighbour \
                          defect nor the blank-frame one, but a failure of the acting page's own \
-                         tier selection, which `render::strategy::for_page` exists to prevent"
+                         tier selection, which `pdfcer_gui_render::rasterstrategy::for_page` exists to prevent"
                     ),
                     Some(p) => format!(
                         "it names page {p}, which the canvas was NEVER acting on (it acted on \

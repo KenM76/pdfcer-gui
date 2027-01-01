@@ -112,7 +112,7 @@ fn zoom_now(session: &Session) -> Result<f32> {
 /// 5 × 10¹⁴ at the ceiling and their difference is a few hundred, which `f64`
 /// resolves to a hundredth of a point. The subtraction is done in `f64` and
 /// only the small result is narrowed — the same technique, and the same reason,
-/// as `render::region::region_on_screen_deep`.
+/// as `canvasmapping::region::region_on_screen`.
 fn on_screen_now(
     session: &Session,
     canvas: crate::geom::LRect,
@@ -227,8 +227,8 @@ fn photograph(
         // the rectangles scraped out of the trace.
         //
         // `ink=` on `render-async-done` is that hand-written test, made
-        // permanent and free: `crates/pdfcer-gui-base/src/renderworker/ink.rs` counts the
-        // raster's own distinct tones. So the shell can now be ASKED what it
+        // permanent and free: `crates/pdfcer-gui-render/src/renderworker/ink.rs` counts
+        // the raster's own distinct tones. So the shell can now be ASKED what it
         // was given, instead of inferred about.
         let ink = last_ink(session)?;
         if ink == Some(1) {
@@ -239,7 +239,7 @@ fn photograph(
             // neither verdict is a true report of that. Calling it a pass is
             // how a check comes to look green while seeing nothing, which is a
             // failure mode this project has met more than once; calling it a
-            // failure sends someone to read `render::region` about a document
+            // failure sends someone to read `pdfcer_gui_render::rasterregion` about a document
             // that is simply empty at this magnification.
             return Err(Error::new(format!(
                 "at {:.0}% the CANVAS is near-uniform ({}) — AND SO IS THE RASTER: the renderer \

@@ -197,9 +197,9 @@ fn drawn(
         reason = "the preview is at most a few hundred pixels a side" // ui-text-exempt: a lint justification
     )]
     let (w, h) = (size[0] as u32, size[1] as u32);
-    pdfcer_gui_base::pressure::record_other(
+    pdfcer_gui_render::pressure::record_other(
         ctx,
-        pdfcer_gui_base::pressure::Surface::SignaturePicture,
+        pdfcer_gui_render::pressure::Surface::SignaturePicture,
         w,
         h,
     );

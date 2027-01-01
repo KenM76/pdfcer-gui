@@ -39,8 +39,9 @@ pub fn band(
     kind: TextAnnotKind,
     from: PagePt,
     to: PagePt,
-) -> pdfcer_gui_annots::markup::band::Preview {
-    use pdfcer_gui_annots::markup::{MarkupKind, band::Preview};
+) -> pdfcer_gui_markuptools::markup::band::Preview {
+    use pdfcer_gui_markuptools::markup::band::Preview;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
     if kind == TextAnnotKind::Callout {
         Preview {
             kind: MarkupKind::Arrow,
@@ -102,9 +103,9 @@ fn ink(
         );
         let image =
             egui::ColorImage::from_rgba_premultiplied([w as usize, h as usize], pixmap.data());
-        pdfcer_gui_base::pressure::record_other(
+        pdfcer_gui_render::pressure::record_other(
             ctx,
-            pdfcer_gui_base::pressure::Surface::TextDraft,
+            pdfcer_gui_render::pressure::Surface::TextDraft,
             w,
             h,
         );

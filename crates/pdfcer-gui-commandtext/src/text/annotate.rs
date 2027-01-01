@@ -208,7 +208,7 @@ pub const fn markup_store_appearances() -> CommandText {
 // the button arms a tool, and these say *"select the text first"* because the
 // button acts at once on what is already selected. Getting that backwards would
 // describe Acrobat's other model — the arm-then-sweep comment tools — which is
-// not what these do (`canvas::markup::text` §1).
+// not what these do (`pdfcer_gui_markuptools::markup::text` §1).
 //
 // Each also names its own mark rather than sharing one sentence, because the
 // three differ in exactly that one respect and a shared tooltip would make the

@@ -13,9 +13,6 @@
 mod diagnostics;
 pub use diagnostics::{diagnostics_clean, diagnostics_join, diagnostics_toggle};
 
-/// Which way the page on screen was drawn.
-mod card;
-pub use card::*;
 mod formdelete;
 mod refused;
 mod selection;

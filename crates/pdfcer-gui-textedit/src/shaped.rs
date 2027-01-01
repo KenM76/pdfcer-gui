@@ -6,7 +6,7 @@
 //! (`pdfcer_render::edit_preview::preview_outlines_at_origin`), each with its
 //! page-space origin, and caret stops in page space. [`paint`] draws them over the run. [`read`] returning `None`
 //! means the caller draws the shell-font editor box instead; that happens when
-//! the draft is not on an existing run, the engine would refuse the edit, the
+//! the draft is an annotation's, the engine would refuse the edit, the
 //! font has no outlines (Type 3, unsupported machinery), or glyphs and
 //! characters do not pair one to one, so no caret could be placed. Each case is held as a `PreviewFallback` reason
 //! ([`fallback`]) for the status bar to word. Keys planned in another face
@@ -15,7 +15,8 @@
 //! overlay's colour with no paper cover, since it paints nothing over the scan
 //! beneath; `canvas::ocrlayer` leaves the run being edited to this preview.
 //! An open paragraph (`Anchor::Block`) is laid out by [`super::shapedblock`]
-//! into the same [`Shaped`], one ink per look.
+//! into the same [`Shaped`], one ink per look, and new text by
+//! [`super::shapednew`].
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/shaped.md`.
 
@@ -50,27 +51,36 @@ struct Key {
     recognised: bool,
     original: String,
     text: String,
+    /// What new text is written in, spelled out; empty for text already on
+    /// the page.
+    pen: String,
 }
 
 impl Key {
     fn of(draft: &Draft) -> Option<Self> {
         let (run, block, recognised, original) = match &draft.anchor {
-            Anchor::Run { run, original } => (*run, false, false, original),
+            // New text has no original: where it goes is what tells one such
+            // draft from another.
+            at @ (Anchor::Origin { .. } | Anchor::Box { .. }) => {
+                (0, false, false, format!("{at:?}"))
+            }
+            Anchor::Run { run, original } => (*run, false, false, original.clone()),
             Anchor::Block {
                 block,
                 original,
                 recognised,
                 ..
-            } => (*block, true, *recognised, original),
-            _ => return None,
+            } => (*block, true, *recognised, original.clone()),
+            Anchor::FreeText { .. } => return None,
         };
         Some(Self {
             page: draft.page,
             run,
             block,
             recognised,
-            original: original.clone(),
+            original,
             text: draft.text.clone(),
+            pen: String::new(),
         })
     }
 
@@ -114,6 +124,9 @@ pub struct Shaped {
     /// replacement covers, when the preview is spliced from a narrowed edit
     /// (`splice`); `None` blanks the whole body.
     pub(super) blank: Option<[f64; 4]>,
+    /// The opacity of text not on the page yet, which replaces nothing and so
+    /// gets no paper cover; `None` for text already there.
+    pub(super) fresh: Option<f32>,
     /// Glyphs whose code reads back as no character, or as another one than
     /// the text holds there. Such a glyph draws some other shape, typically
     /// the font's `.notdef` square.
@@ -170,17 +183,26 @@ pub fn refresh(ctx: &egui::Context, doc: &OpenDoc) {
         ctx.data_mut(|d| d.remove::<Cached>(id));
         return;
     };
-    let Some(key) = Key::of(&draft) else {
+    let Some(mut key) = Key::of(&draft) else {
         ctx.data_mut(|d| d.remove::<Cached>(id));
         return;
     };
+    let new = matches!(draft.anchor, Anchor::Origin { .. } | Anchor::Box { .. });
+    let pen = super::pen::read(ctx);
+    if new {
+        key.pen = format!("{pen:?}");
+    }
     if ctx
         .data(|d| d.get_temp::<Cached>(id))
         .is_some_and(|c| c.key == key)
     {
         return;
     }
-    let (shaped, refused, tier) = if key.block {
+    let (shaped, refused, tier) = if new {
+        let shaped = crate::diag::muted(|| super::shapednew::shape(doc, &draft, pen));
+        let refused = matches!(shaped, Err(PreviewFallback::Refused));
+        (shaped, refused, "New".to_owned())
+    } else if key.block {
         let shaped = crate::diag::muted(|| {
             super::shapedblock::shape(doc, key.page, key.run, &key.text, key.recognised)
         });
@@ -250,6 +272,9 @@ fn store(
         )
     });
     ctx.data_mut(|d| {
+        // The held ink is keyed by text and place, which a change of the pen's
+        // alignment can leave alone.
+        d.remove::<HeldInk>(egui::Id::new(TEXTURE));
         d.insert_temp(
             id,
             Cached {
@@ -371,6 +396,7 @@ pub(super) fn shape(
         bbox: preview.bbox,
         text: text.to_owned(),
         blank: None,
+        fresh: None,
         unread,
     })
 }
@@ -476,7 +502,7 @@ pub fn paint(
         );
         ink_box.union(held).expand(1.0)
     });
-    if !shaped.invisible {
+    if !shaped.invisible && shaped.fresh.is_none() {
         // NOT A THEME COLOUR: paper white, the page's own background, which
         // the cover must match; the image tint below is the identity.
         painter.rect_filled(white, 0.0, Color32::WHITE);
@@ -500,7 +526,7 @@ pub fn paint(
     // draws the rest of it.
     let opacity = match (shaped.invisible, p.doc.view.ocr_overlay) {
         (true, Some(strength)) => pdfcer_gui_base::ocrlayerpref::painted_fraction(strength),
-        _ => 1.0,
+        _ => shaped.fresh.unwrap_or(1.0),
     };
     painter.image(
         ink.id(),
@@ -536,6 +562,10 @@ pub fn paint(
     true
 }
 
+/// The last raster of a draft's ink, and what it is of: its text and colour,
+/// and where it landed on screen.
+type HeldInk = (((String, [u8; 4]), [i64; 5]), egui::TextureHandle);
+
 /// The draft's glyphs rasterised to cover `body`, reused while neither the
 /// text nor where it lands on screen has changed.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -552,8 +582,7 @@ fn ink_texture(
         [body.min.x, body.min.y, body.max.x, body.max.y, ppp].map(|v| (v * 8.0).round() as i64),
     );
     let id = egui::Id::new(TEXTURE);
-    if let Some((held, texture)) =
-        ctx.data(|d| d.get_temp::<(((String, [u8; 4]), [i64; 5]), egui::TextureHandle)>(id))
+    if let Some((held, texture)) = ctx.data(|d| d.get_temp::<HeldInk>(id))
         && held == key
     {
         return Some(texture);
@@ -567,9 +596,9 @@ fn ink_texture(
     });
     let image = fill_glyphs(inked, m, body, ppp)?;
     let [w, h] = image.size;
-    pdfcer_gui_base::pressure::record_other(
+    pdfcer_gui_render::pressure::record_other(
         ctx,
-        pdfcer_gui_base::pressure::Surface::TextDraft,
+        pdfcer_gui_render::pressure::Surface::TextDraft,
         w as u32,
         h as u32,
     );

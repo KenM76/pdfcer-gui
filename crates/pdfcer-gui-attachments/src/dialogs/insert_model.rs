@@ -53,7 +53,7 @@ pub struct InsertModelDialog {
 impl InsertModelDialog {
     /// Draw it. Returns whether it stays open.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "insert-model", // ui-text-exempt: a viewport key, never displayed.
             t::insert_title(),
             egui::vec2(460.0, 360.0),

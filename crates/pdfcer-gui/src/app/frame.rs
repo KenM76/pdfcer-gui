@@ -107,10 +107,10 @@ impl eframe::App for PdfcerApp {
         pdfcer_gui_canvas::pressure::trace_texture_limit(&ctx);
         pdfcer_gui_canvas::card::keep(&ctx, frame.gl());
         // The window every dialog is owned BY, published once a frame.
-        // See `dialogs::host::set_owner` for why it travels this way, and the
+        // See `pdfcer_gui_dialoghost::set_owner` for why it travels this way, and the
         // host's G3 section for what ownership buys.
-        crate::dialogs::host::set_owner(&ctx, self.window);
-        pdfcer_gui_canvas::clipseq::settle(&ctx);
+        pdfcer_gui_dialoghost::set_owner(&ctx, self.window);
+        pdfcer_gui_objectclip::clipseq::settle(&ctx);
         pdfcer_gui_canvas::keys::note_popup_at_frame_start(&ctx);
         crate::app::prefs::formstyle::keep(&ctx, &mut self.prefs, &self.form_defaults);
         crate::app::prefs::markuptools::keep(&ctx, &mut self.prefs);

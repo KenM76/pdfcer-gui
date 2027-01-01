@@ -76,7 +76,7 @@ impl LinkDialog {
 
     /// Draw the window. Returns `false` once it is done.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "add-link", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(420.0, 380.0),

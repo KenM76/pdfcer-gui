@@ -144,7 +144,7 @@ fn field(ui: &mut Ui, key: &str, own: bool, shown: u64) -> Option<u64> {
     let mut buffer = ui
         .data(|d| d.get_temp::<String>(id))
         .unwrap_or_else(|| t::render_limit_amount(key, shown));
-    // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+    // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
     // every field in this window.
     let edit = egui::TextEdit::singleline(&mut buffer).desired_width(110.0);
     let response = ui

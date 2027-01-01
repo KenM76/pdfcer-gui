@@ -133,7 +133,7 @@ impl PdfcerApp {
                 // as *"the click lands somewhere else"*.
                 //
                 // Read from `ViewportInfo`, on change only, exactly as
-                // `dialogs::host` does — one line, one mechanism, so a window
+                // `pdfcer_gui_dialoghost` does — one line, one mechanism, so a window
                 // and a dialog cannot come to report their geometry two
                 // different ways.
                 //

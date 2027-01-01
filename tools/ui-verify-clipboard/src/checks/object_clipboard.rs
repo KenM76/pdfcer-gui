@@ -189,7 +189,7 @@ fn copy_and_paste(report: &mut CheckReport, session: &Session, driver: &Driver) 
         return Ok(Err(format!(
             "★ CTRL+C ON PAGE CONTENT COPIED NOTHING.{}\n\
              This is the operator's oldest open request: until 2026-08-20 the shell refused it \
-             by name in `canvas::clipboard::copy`, whose `ContentNotAnnotation` arm said pdfcer \
+             by name in `objectclip::clipboard::copy`, whose `ContentNotAnnotation` arm said pdfcer \
              could not put page content back. `Pass 120.0` made that false. If no \
              `{COPY_EVENT} kind=selection` line appears, either that refusal is back or \
              `copy_content` never ran. Trace: {}.",

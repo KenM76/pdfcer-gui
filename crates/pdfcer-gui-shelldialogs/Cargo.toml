@@ -13,6 +13,8 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-render = { path = "../pdfcer-gui-render" }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 # settings — the names its window gives the page-work limits, so the render
 # notes call each one what the operator will look for.
 pdfcer-gui-settings = { path = "../pdfcer-gui-settings" }

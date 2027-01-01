@@ -549,7 +549,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(format!(
             "★ THE FALSIFIER FIRED: `{}` IS LIVE FOR A TWO-CORNER POLYGON. The identical two \
              clicks made a POLYLINE finishable one phase earlier, and a two-vertex `/Polygon` is \
-             a line drawn there and back — `canvas::markup::action` refuses it as \
+             a line drawn there and back — `pdfcer_gui_markuptools::markup::action` refuses it as \
              `TooFewVertices`, and `markup::vertex::finishable` asks that same function so the \
              control cannot be live while pressing it would decline.\n\
              This is the assertion phases A, B, C and E cannot make. All four of them pass \

@@ -183,7 +183,7 @@ impl PrintDialog {
         };
         let mut done = false;
         ui.horizontal_wrapped(|ui| {
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the
             // key for every field in the Print window.
             let field = ui.add(
                 egui::TextEdit::singleline(&mut name)

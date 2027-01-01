@@ -6,12 +6,12 @@
 use pdfcer_gui_foundation::pagespace::PagePt;
 use pdfcer_vector::{Point, snap::SnapCandidate};
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::canvasmapping::PageMapping;
 use pdfcer_gui_base::canvastarget::CanvasTargetProvider;
 use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_base::selectionstate::SelectionState;
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// **Whose node is being dragged.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -102,7 +102,7 @@ pub fn dragged(frame: Frame<'_>, actions: &mut Vec<Action>) -> Previews {
                     index,
                     from,
                     at,
-                    complete: phase == pdfcer_gui_annots::markup::Phase::Complete,
+                    complete: phase == pdfcer_gui_markuptools::markup::Phase::Complete,
                     intent: crate::dimdrag::intent(ctx),
                     doc,
                     selection,

@@ -163,6 +163,8 @@ members = [
     "crates/pdfcer-gui-export",
     # pdfcer-gui-annots — the verbs that change an existing annotation.
     "crates/pdfcer-gui-annots",
+    # pdfcer-gui-markuptools — the gestures that draw a markup, and the pen controls.
+    "crates/pdfcer-gui-markuptools",
     # pdfcer-gui-bands — the ribbon's Font and Markup controls and the tool banner; above the canvas, below the app.
     "crates/pdfcer-gui-bands",
     # pdfcer-gui-clipverbs — the clipboard commands; above the panels and the status bar, below the app.
@@ -181,6 +183,10 @@ members = [
     "crates/pdfcer-gui-formdialogs",
     # pdfcer-gui-pagedialogs — the page windows and the page verbs; above pages.
     "crates/pdfcer-gui-pagedialogs",
+    # pdfcer-gui-dialoghost — dialogs as OS windows and the scripted pointer; above foundation, beside base.
+    "crates/pdfcer-gui-dialoghost",
+    # pdfcer-gui-render — turning a page into pixels; above the foundation, below base.
+    "crates/pdfcer-gui-render",
     # pdfcer-gui-decline — why a gesture or a command did nothing; above the canvas and the text editor, below the status bar.
     "crates/pdfcer-gui-decline",
     # pdfcer-gui-deskew — Straighten scans and Enlarge scans; above base and pagescope.
@@ -201,6 +207,10 @@ members = [
     "crates/pdfcer-gui-rulers",
     # pdfcer-gui-textprops — the Properties panel's text rows; above textedit and properties.
     "crates/pdfcer-gui-textprops",
+    # pdfcer-gui-clipboard — the system clipboard's formats, both ways, and their wording; above base.
+    "crates/pdfcer-gui-clipboard",
+    # pdfcer-gui-objectclip — what a copied selection holds, and its cut, paste and duplicate; above clipboard, forms and textedit.
+    "crates/pdfcer-gui-objectclip",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

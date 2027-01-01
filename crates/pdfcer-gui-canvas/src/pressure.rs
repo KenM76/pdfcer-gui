@@ -1,14 +1,14 @@
 //! **Graphics-memory pressure, made observable** — the blank page that
-//! nothing reports. The ledger is `pdfcer_gui_base::pressure`; this is the
+//! nothing reports. The ledger is `pdfcer_gui_render::pressure`; this is the
 //! per-frame read of the GL error flag.
 //!
-//! Design and rationale: `docs/modules/pdfcer-gui-base/pressure.md`.
+//! Design and rationale: `docs/modules/pdfcer-gui-render/pressure.md`.
 
-use pdfcer_gui_base::pressure::{Attribution, attribute};
+use pdfcer_gui_render::pressure::{Attribution, attribute};
 
 /// Read the error flag at the top of a frame and trace what it held.
 pub fn poll(ctx: &egui::Context, gl: Option<&eframe::glow::Context>) {
-    let uploads = pdfcer_gui_base::pressure::take(ctx);
+    let uploads = pdfcer_gui_render::pressure::take(ctx);
     let Some(gl) = gl else { return };
 
     let drained = native_gl::drain(gl);
@@ -16,7 +16,7 @@ pub fn poll(ctx: &egui::Context, gl: Option<&eframe::glow::Context>) {
         return;
     }
     if drained.out_of_memory {
-        pdfcer_gui_base::cardstatus::saw_out_of_memory();
+        pdfcer_gui_render::cardstatus::saw_out_of_memory();
     }
 
     // The verdict is assembled inside the closure, not before it: `diag::trace`

@@ -14,8 +14,8 @@ use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::modecapability::Capabilities;
 use pdfcer_gui_base::opendoc::{OpenDoc, Status};
 use pdfcer_gui_base::text::clipboard::ModeRefusal;
-use pdfcer_gui_canvas::clipboard::Clipped;
 use pdfcer_gui_forms::fieldclip::PasteAs;
+use pdfcer_gui_objectclip::clipboard::Clipped;
 
 /// **Whether this module owns `id`.**
 #[must_use]
@@ -94,7 +94,7 @@ fn duplicate(status: &mut Status, caps: Capabilities, id: &str, actions: &mut Ve
                 format!("command-declined id={id} reason=mode-cannot-add-field")
             });
             pdfcer_gui_decline::record_mode_refusal(ModeRefusal::DuplicateField);
-        } else if let Err(refusal) = pdfcer_gui_canvas::fieldclip::duplicate(doc, actions) {
+        } else if let Err(refusal) = pdfcer_gui_objectclip::fieldclip::duplicate(doc, actions) {
             pdfcer_gui_base::editdisclosure::record_note(
                 epoch,
                 pdfcer_gui_base::text::fieldclip::refusal(&refusal),
@@ -120,10 +120,10 @@ fn duplicate(status: &mut Status, caps: Capabilities, id: &str, actions: &mut Ve
         pdfcer_gui_decline::record_mode_refusal(why);
         return;
     }
-    let outcome = pdfcer_gui_canvas::duplicate::duplicate(doc, actions);
+    let outcome = pdfcer_gui_objectclip::duplicate::duplicate(doc, actions);
     report_take(
         doc,
-        pdfcer_gui_base::text::clipboard::Took::Duplicated,
+        pdfcer_gui_clipboard::text::clipboard::Took::Duplicated,
         outcome,
     );
 }
@@ -147,7 +147,7 @@ fn copy_or_cut(
     let cutting = id == "edit.cut";
     // Cut is declined over swept text too: page text cannot be cut, and
     // cutting the object under it instead would be the wrong object.
-    if pdfcer_gui_canvas::clipboard::text_owns_the_chord(ctx, doc) {
+    if pdfcer_gui_objectclip::clipboard::text_owns_the_chord(ctx, doc) {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
             format!("command-declined id={id} reason=text-owns-the-clipboard")
@@ -163,16 +163,16 @@ fn copy_or_cut(
         return;
     }
     // Parts of a placed drawing go through the engine's form-scoped copy.
-    let outcome = if let Some((page, leaves)) = pdfcer_gui_canvas::formclip::leaves_only(doc) {
+    let outcome = if let Some((page, leaves)) = pdfcer_gui_objectclip::formclip::leaves_only(doc) {
         if cutting {
-            pdfcer_gui_canvas::formclip::cut(ctx, doc, page, leaves, actions)
+            pdfcer_gui_objectclip::formclip::cut(ctx, doc, page, leaves, actions)
         } else {
-            pdfcer_gui_canvas::formclip::copy(ctx, doc, page, &leaves)
+            pdfcer_gui_objectclip::formclip::copy(ctx, doc, page, &leaves)
         }
     } else if cutting {
-        pdfcer_gui_canvas::clipboard::cut(ctx, doc, actions)
+        pdfcer_gui_objectclip::clipboard::cut(ctx, doc, actions)
     } else {
-        pdfcer_gui_canvas::clipboard::copy(ctx, doc)
+        pdfcer_gui_objectclip::clipboard::copy(ctx, doc)
     };
     report_copy(doc, outcome);
 }
@@ -196,9 +196,9 @@ fn copy_or_cut_field(
         return;
     }
     let outcome = if cutting {
-        pdfcer_gui_canvas::fieldclip::cut(ctx, doc, actions).map(|_| ())
+        pdfcer_gui_objectclip::fieldclip::cut(ctx, doc, actions).map(|_| ())
     } else {
-        pdfcer_gui_canvas::fieldclip::copy(ctx, doc).map(|_| ())
+        pdfcer_gui_objectclip::fieldclip::copy(ctx, doc).map(|_| ())
     };
     if let Err(refusal) = outcome {
         pdfcer_gui_base::editdisclosure::record_note(
@@ -242,21 +242,25 @@ pub fn report_copy(
     doc: &OpenDoc,
     outcome: Result<Clipped, pdfcer_gui_base::refusals::clipboard::Refusal>,
 ) -> bool {
-    report_take(doc, pdfcer_gui_base::text::clipboard::Took::Copied, outcome)
+    report_take(
+        doc,
+        pdfcer_gui_clipboard::text::clipboard::Took::Copied,
+        outcome,
+    )
 }
 
 /// Say what a lift of the selection did not take, led by the gesture `took`,
 /// and whether it took anything.
 fn report_take(
     doc: &OpenDoc,
-    took: pdfcer_gui_base::text::clipboard::Took,
+    took: pdfcer_gui_clipboard::text::clipboard::Took,
     outcome: Result<Clipped, pdfcer_gui_base::refusals::clipboard::Refusal>,
 ) -> bool {
     match outcome {
         Err(refusal) => {
             pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
-                pdfcer_gui_base::text::clipboard::refusal(refusal),
+                pdfcer_gui_clipboard::text::clipboard::refusal(refusal),
             );
             false
         }
@@ -271,7 +275,12 @@ fn report_take(
         }) if !left_behind.is_empty() || thin > 0 || in_form_left > 0 => {
             pdfcer_gui_base::editdisclosure::record_note(
                 doc.edit_epoch,
-                pdfcer_gui_base::text::clipboard::partial(took, &left_behind, thin, in_form_left),
+                pdfcer_gui_clipboard::text::clipboard::partial(
+                    took,
+                    &left_behind,
+                    thin,
+                    in_form_left,
+                ),
             );
             true
         }
@@ -315,8 +324,8 @@ fn paste(
     let Status::Open(doc) = status else {
         return;
     };
-    let local = pdfcer_gui_canvas::clipboard::read(ctx);
-    let clipped = pdfcer_gui_canvas::clipshared::adopt(ctx, local.is_some()).or(local);
+    let local = pdfcer_gui_objectclip::clipboard::read(ctx);
+    let clipped = pdfcer_gui_objectclip::clipshared::adopt(ctx, local.is_some()).or(local);
     if let Some(incoming) = ospaste::newer(ctx, clipped.is_some()) {
         ospaste::paste(status, caps, ctx, id, incoming, actions);
         return;
@@ -350,10 +359,10 @@ fn paste(
         paste_field(doc, ctx, mode, target, actions);
         return;
     }
-    if let Err(refusal) = pdfcer_gui_canvas::clipboard::paste(ctx, page, target, actions) {
+    if let Err(refusal) = pdfcer_gui_objectclip::clipboard::paste(ctx, page, target, actions) {
         pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
-            pdfcer_gui_base::text::clipboard::refusal(refusal),
+            pdfcer_gui_clipboard::text::clipboard::refusal(refusal),
         );
     }
 }
@@ -383,14 +392,15 @@ fn paste_field(
     target: Option<pdfcer_gui_foundation::pagespace::PagePt>,
     actions: &mut Vec<Action>,
 ) {
-    if pdfcer_gui_canvas::fieldclip::carries_actions(ctx) == Some(true) {
+    if pdfcer_gui_objectclip::fieldclip::carries_actions(ctx) == Some(true) {
         pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
             pdfcer_gui_base::text::fieldclip::brings_a_script().to_owned(),
         );
     }
     let page = doc.view.page_index;
-    if let Err(refusal) = pdfcer_gui_canvas::fieldclip::paste(ctx, doc, page, mode, target, actions)
+    if let Err(refusal) =
+        pdfcer_gui_objectclip::fieldclip::paste(ctx, doc, page, mode, target, actions)
     {
         pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
@@ -408,7 +418,7 @@ fn copy_as_vector(status: &Status, cut: bool) -> bool {
         return false;
     };
     let epoch = doc.edit_epoch;
-    match pdfcer_gui_base::clipboard::place::copy_out(doc) {
+    match pdfcer_gui_clipboard::place::copy_out(doc) {
         Ok(placed) => {
             pdfcer_gui_base::diag::trace(|| {
                 // ui-text-exempt: diagnostic trace, never displayed. The FORMAT
@@ -422,9 +432,9 @@ fn copy_as_vector(status: &Status, cut: bool) -> bool {
                 )
             });
             let note = if cut && placed.selection {
-                pdfcer_gui_base::text::clipboard::cut_as_vector(placed.formats.len())
+                pdfcer_gui_clipboard::text::clipboard::cut_as_vector(placed.formats.len())
             } else {
-                pdfcer_gui_base::text::clipboard::copied_as_vector(
+                pdfcer_gui_clipboard::text::clipboard::copied_as_vector(
                     placed.selection,
                     placed.formats.len(),
                 )
@@ -439,7 +449,7 @@ fn copy_as_vector(status: &Status, cut: bool) -> bool {
             });
             pdfcer_gui_base::editdisclosure::record_note(
                 epoch,
-                pdfcer_gui_base::text::clipboard::copy_out_refusal(&refusal),
+                pdfcer_gui_clipboard::text::clipboard::copy_out_refusal(&refusal),
             );
             false
         }
@@ -470,7 +480,7 @@ fn cut_as_vector(status: &Status, caps: Capabilities, id: &str, actions: &mut Ve
         });
         pdfcer_gui_base::editdisclosure::record_note(
             doc.edit_epoch,
-            pdfcer_gui_base::text::clipboard::cut_as_vector_needs_objects().to_owned(),
+            pdfcer_gui_clipboard::text::clipboard::cut_as_vector_needs_objects().to_owned(),
         );
         return;
     }

@@ -14,7 +14,7 @@
 # ribbon, no dock, no panels, no tools, no file dialog. Every stage of this
 # build produces a program that RUNS (PROJECT_PLAN.md §4); S0 is the
 # smallest such program that exercises the three salvaged subsystems
-# (`pdfcer-gui-base`'s `renderworker.rs`, `raster.rs`, `viewer/`) end to end against
+# (`pdfcer-gui-render`'s `renderworker.rs` and `raster.rs`, base's `viewer/`) end to end against
 # the live engine.
 #
 # `egui-shell` (the reusable shell crate, the other workspace member) is
@@ -199,14 +199,14 @@ paddle = ["pdfcer-core/paddle", "pdfcer-gui-base/paddle"]
 ocr-vl = ["pdfcer-core/ocr-vl", "pdfcer-gui-base/ocr-vl"]
 
 # `svg-import` — placing an SVG as vector content.
-svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import", "pdfcer-gui-objectverbs/svg-import", "pdfcer-print/svg-import"]
+svg-import = ["pdfcer-core/svg-import", "pdfcer-gui-base/svg-import", "pdfcer-gui-clipboard/svg-import", "pdfcer-gui-objectverbs/svg-import", "pdfcer-print/svg-import"]
 
 [dependencies]
 # native-window = the four `user32` calls that make a dialog OWNED by the
 # window it belongs to. Its own crate rather than a module here, because this
 # crate's `#![forbid(unsafe_code)]` is a claim worth keeping and `forbid`
 # cannot be relaxed from the inside. See that crate's manifest for the whole
-# argument, and `dialogs::host` for what the ownership fixes.
+# argument, and `pdfcer_gui_dialoghost` for what the ownership fixes.
 native-window = { path = "../native-window" }
 
 # native-clipboard = the eleven Win32 calls that place several formats on the
@@ -267,6 +267,9 @@ native-mesh = { path = "../native-mesh" }
 # above them, held below by an arrow cargo enforces. The crate root re-exports
 # all four, so call sites still spell them `crate::diag::…`.
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-render = { path = "../pdfcer-gui-render" }
+# pdfcer-gui-dialoghost: dialogs as OS windows, and the scripted pointer.
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 # pdfcer-gui-icons: the icon set and its painter.
 pdfcer-gui-icons = { path = "../pdfcer-gui-icons" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
@@ -343,6 +346,8 @@ pdfcer-gui-moves = { path = "../pdfcer-gui-moves" }
 pdfcer-gui-export = { path = "../pdfcer-gui-export" }
 # pdfcer-gui-annots: the annotation edit verbs, reached through `app::actions::annots`.
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }
+# pdfcer-gui-markuptools: the gestures that draw a markup, and the pen controls.
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools" }
 # pdfcer-gui-foundation: `dialogs::filename`.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 # The page on screen: presentation, selection, gestures, tools, overlays.
@@ -382,6 +387,11 @@ pdfcer-gui-protect = { path = "../pdfcer-gui-protect" }
 pdfcer-gui-privacy = { path = "../pdfcer-gui-privacy" }
 # pdfcer-gui-textprops: the Properties panel's text rows.
 pdfcer-gui-textprops = { path = "../pdfcer-gui-textprops" }
+# pdfcer-gui-clipboard: the system clipboard's formats, both ways. Not
+# `objectclip`, which holds page objects within pdfcer only.
+pdfcer-gui-clipboard = { path = "../pdfcer-gui-clipboard" }
+# pdfcer-gui-objectclip: what a copied selection holds, and its cut, paste and duplicate.
+pdfcer-gui-objectclip = { path = "../pdfcer-gui-objectclip" }
 # pdfcer-gui-filedialog: the file pickers, Android's answered on a later frame.
 pdfcer-gui-filedialog = { path = "../pdfcer-gui-filedialog" }
 
@@ -593,11 +603,11 @@ pdfcer-gui-forms = { path = "../pdfcer-gui-forms", features = ["test-hooks"] }
 # The measure tools' test hooks (`plant_*_for_test`), for the app's Escape-ladder tests.
 pdfcer-gui-measure = { path = "../pdfcer-gui-measure", features = ["test-hooks"] }
 # The markup test hooks (`plant_*_for_test`, `selection_for_test`).
-pdfcer-gui-annots = { path = "../pdfcer-gui-annots", features = ["test-hooks"] }
+pdfcer-gui-markuptools = { path = "../pdfcer-gui-markuptools", features = ["test-hooks"] }
 pdfcer-gui-find = { path = "../pdfcer-gui-find", features = ["test-fixtures"] }
 pdfcer-gui-statusbar = { path = "../pdfcer-gui-statusbar", features = ["test-fixtures"] }
 pdfcer-gui-decline = { path = "../pdfcer-gui-decline", features = ["test-fixtures"] }
-pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas", features = ["test-hooks"] }
+pdfcer-gui-objectclip = { path = "../pdfcer-gui-objectclip", features = ["test-hooks"] }
 # The stand-in machine clipboard.
 pdfcer-gui-clipverbs = { path = "../pdfcer-gui-clipverbs", features = ["test-hooks"] }
 # flate2 — used by ONE ignored test, `ocr::fixture::write_synthetic_image_only`,

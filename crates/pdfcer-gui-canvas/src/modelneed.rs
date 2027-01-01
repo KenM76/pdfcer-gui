@@ -7,8 +7,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/modelneed.md`.
 
 use crate::gesture::{GestureOutcome, MarqueeIntent};
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::{selectionidentity::SelectionLevel, selectionstate::SelectionState};
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// Everything about this frame that bears on whether the decomposition is
 /// wanted.

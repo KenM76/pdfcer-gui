@@ -314,7 +314,7 @@ fn a_paste_the_mode_refuses_reaches_the_bar_through_the_dispatcher() {
 }
 
 /// A tiny clipboard bitmap, decoded the way a real paste decodes one.
-fn os_picture() -> pdfcer_gui_base::clippaste::Incoming {
+fn os_picture() -> pdfcer_gui_clipboard::clippaste::Incoming {
     let mut b = Vec::new();
     for v in [40u32, 2, 2] {
         b.extend(v.to_le_bytes());
@@ -323,8 +323,8 @@ fn os_picture() -> pdfcer_gui_base::clippaste::Incoming {
     b.extend(32u16.to_le_bytes());
     b.extend([0u8; 24]);
     b.resize(40 + 2 * 2 * 4, 128);
-    let image = pdfcer_gui_base::clippaste::image_from_dib(&b).expect("a 2x2 bitmap decodes");
-    pdfcer_gui_base::clippaste::Incoming::Image {
+    let image = pdfcer_gui_clipboard::clippaste::image_from_dib(&b).expect("a 2x2 bitmap decodes");
+    pdfcer_gui_clipboard::clippaste::Incoming::Image {
         image: Box::new(image),
         format: "dib",
     }
@@ -342,7 +342,7 @@ fn a_drawing_pasted_in_read_reaches_the_bar() {
     let mut app = crate::app::tests::opened();
     app.dispatch_command(&ctx, "mode.read", &mut Vec::new());
     retire();
-    tests_fake::set(pdfcer_gui_base::clippaste::Incoming::Pdf {
+    tests_fake::set(pdfcer_gui_clipboard::clippaste::Incoming::Pdf {
         bytes: b"%PDF-1.7".to_vec(),
         size_pt: (72.0, 36.0),
     });
@@ -379,7 +379,7 @@ fn an_os_paste_the_app_cannot_place_reaches_the_bar() {
     );
 
     retire();
-    tests_fake::set(pdfcer_gui_base::clippaste::Incoming::Text("hi".into()));
+    tests_fake::set(pdfcer_gui_clipboard::clippaste::Incoming::Text("hi".into()));
     let mut actions = Vec::new();
     app.dispatch_command(&ctx, "edit.paste", &mut actions);
     let Status::Open(doc) = &app.status else {
@@ -393,7 +393,7 @@ fn an_os_paste_the_app_cannot_place_reaches_the_bar() {
 
     for (mode, content) in [("mode.edit", true), ("mode.review", false)] {
         app.dispatch_command(&ctx, mode, &mut Vec::new());
-        tests_fake::set(pdfcer_gui_base::clippaste::Incoming::Text(
+        tests_fake::set(pdfcer_gui_clipboard::clippaste::Incoming::Text(
             "a
 b"
             .into(),
@@ -435,9 +435,9 @@ fn a_page_paste_with_an_attached_file_held_names_the_panel() {
         .attachments()
         .copy_attachment(b"unique.txt")
         .expect("a unique key copies");
-    pdfcer_gui_canvas::clipboard::store(
+    pdfcer_gui_objectclip::clipboard::store(
         &ctx,
-        pdfcer_gui_canvas::clipboard::Clipped::Attachment(Box::new(clip)),
+        pdfcer_gui_objectclip::clipboard::Clipped::Attachment(Box::new(clip)),
     );
     let Status::Open(doc) = &app.status else {
         unreachable!("the fixture is open")

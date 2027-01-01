@@ -93,7 +93,7 @@ pub fn preview(ui: &Ui, ctx: &egui::Context, p: &Preview<'_>, free_text: FreeTex
     let screen = p.map.rect_to_screen(rect);
     super::ime::show(ui, ctx, screen);
     // An existing run is drawn in its own font, where it is, when the engine
-    // can lay it out (`shaped`). Otherwise, and for new text, an opaque
+    // can lay it out (`shaped`), and new text in the pen's. Otherwise an opaque
     // editor box in the shell's font: it covers the original glyphs, which
     // are baked into the page raster, and promises nothing about typeface or
     // metrics that the commit would then break.

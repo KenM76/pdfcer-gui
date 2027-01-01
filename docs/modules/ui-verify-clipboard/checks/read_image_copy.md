@@ -39,7 +39,7 @@ strongest claim available from inside the process.
 ⇒ And it carries the **size**, which is the part a wrong build gets wrong: a
 picture rendered at the wrong scale, or of the wrong thing, is still a
 picture. This asserts that the pixels are at least as many as the selection
-is points — the floor `canvas::clipimage::MIN_SCALE` exists to enforce,
+is points — the floor `pdfcer_gui_clipboard::clipimage::MIN_SCALE` exists to enforce,
 because a copy that pastes smaller than the thing on screen is one the
 operator cannot use.
 

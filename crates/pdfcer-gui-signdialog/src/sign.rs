@@ -325,7 +325,7 @@ impl SignDialog {
         // owed here for the replace branch, which writes over the operator's
         // file with no picker in between.
         let ready = self.ready_to_confirm();
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "sign", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(720.0, 660.0),

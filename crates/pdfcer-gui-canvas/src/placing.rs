@@ -122,7 +122,7 @@ pub fn click(ctx: &egui::Context, page: &pdfcer_model::page_tree::Page, point: P
     // Through `band::endpoints` rather than `viewer::canvas_to_pdf_space`
     // directly, so the click and the drag share ONE conversion. Two call sites
     // of the same helper can drift; one helper called twice cannot.
-    let Some((at, _)) = pdfcer_gui_annots::markup::band::endpoints(point, point, page) else {
+    let Some((at, _)) = pdfcer_gui_markuptools::markup::band::endpoints(point, point, page) else {
         return;
     };
     // A degenerate rect, deliberately. The dialog reads the corner and keeps
@@ -152,9 +152,9 @@ pub fn completed(ctx: &egui::Context, from: PagePt, to: PagePt) {
 
 /// **The rubber band a placement drags out**, for `canvas::interact` to paint.
 #[must_use]
-pub fn band(from: PagePt, to: PagePt) -> pdfcer_gui_annots::markup::band::Preview {
-    pdfcer_gui_annots::markup::band::Preview {
-        kind: pdfcer_gui_annots::markup::MarkupKind::Rectangle,
+pub fn band(from: PagePt, to: PagePt) -> pdfcer_gui_markuptools::markup::band::Preview {
+    pdfcer_gui_markuptools::markup::band::Preview {
+        kind: pdfcer_gui_prefs::markupkind::MarkupKind::Rectangle,
         from,
         to,
     }
@@ -167,15 +167,15 @@ pub fn band_released(
     doc: &pdfcer_gui_base::opendoc::OpenDoc,
     from: PagePt,
     to: PagePt,
-    phase: pdfcer_gui_annots::markup::Phase,
+    phase: pdfcer_gui_markuptools::markup::Phase,
 ) {
-    if phase != pdfcer_gui_annots::markup::Phase::Complete {
+    if phase != pdfcer_gui_markuptools::markup::Phase::Complete {
         return;
     }
     let Some(page) = doc.current_page() else {
         return;
     };
-    let Some((start, end)) = pdfcer_gui_annots::markup::band::endpoints(from, to, page) else {
+    let Some((start, end)) = pdfcer_gui_markuptools::markup::band::endpoints(from, to, page) else {
         return;
     };
     completed(ctx, start.into(), end.into());

@@ -391,7 +391,7 @@ impl ModelView {
             self.show_immersive(ctx);
             false
         } else {
-            let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+            let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
                 VIEWPORT_KEY,
                 &self.title,
                 self.nav

@@ -20,7 +20,7 @@ elsewhere and named here so a reader can find them:
 |---|---|
 | two scrollbars that never go away | **here** |
 | the window is not its own OS window | `dialog_windows`, which now lists Print |
-| the button touches the window edge | `dialogs::host::Host::BODY_MARGIN_PTS`, and the margin is visible in any capture |
+| the button touches the window edge | `pdfcer_gui_dialoghost::Host::BODY_MARGIN_PTS`, and the margin is visible in any capture |
 | the button looks disabled | `egui_shell::Theme::accent_pair` and its unit tests |
 
 # Why this is a check and not a unit test

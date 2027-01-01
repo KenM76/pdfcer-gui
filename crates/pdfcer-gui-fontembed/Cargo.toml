@@ -11,6 +11,7 @@ license.workspace = true
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 egui.workspace = true
 # The same git/branch spec as every other GUI crate, so cargo unifies them.

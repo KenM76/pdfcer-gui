@@ -125,7 +125,7 @@ impl StampCollectionDialog {
     /// Draw it. Returns `false` when it should close.
     pub fn show(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) -> bool {
         let height = HEADER_PTS + ROW_PTS * ROWS_SHOWN.min(self.rows.max(1)) as f32 + FOOTER_PTS;
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "stamp-collection", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(480.0, height),
@@ -199,7 +199,7 @@ impl StampCollectionDialog {
     fn category_group(&mut self, ui: &mut Ui) {
         ui.label(t::category_label());
         let response = ui
-            // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+            // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
             // every field in this window: the first press leaves the box, the second
             // cancels.
             .add(egui::TextEdit::singleline(&mut self.plan.category).desired_width(f32::INFINITY));
@@ -223,7 +223,7 @@ impl StampCollectionDialog {
                 tick.on_hover_text(t::include_hint());
                 ui.label(t::page_label(page_number));
                 ui.add(
-                    // escape-disposition: dialog-cancels — `dialogs::host` owns the key for
+                    // escape-disposition: dialog-cancels — `pdfcer_gui_dialoghost` owns the key for
                     // every field in this window: the first press leaves the box, the second
                     // cancels.
                     egui::TextEdit::singleline(&mut self.plan.stamps[index].display)

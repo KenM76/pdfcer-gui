@@ -774,7 +774,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             "DOCUMENT: the commit line carries epoch={epoch:?}. `vector_edit` bumps \
              `doc.edit_epoch` immediately before writing this line, so a zero or absent epoch \
              means the bump did not happen — and the epoch is what `canvas::interact` \
-             re-resolves the selection against and what `render::worker`'s key rebuilds the \
+             re-resolves the selection against and what `pdfcer_gui_render::renderworker`'s key rebuilds the \
              raster on, so a dimension added without it is a dimension nothing will redraw. \
              Line: `{}`.",
             commit.raw

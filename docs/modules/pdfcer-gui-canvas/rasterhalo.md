@@ -38,7 +38,7 @@ own suite has never exercised a region outside the page.
 
 [`region`] returns the **crop box unioned with the drawn content's bounding
 box** — in PDF user space, which is the space `render_page_region` and
-[`pdfcer_gui_base::rasterregion::PageFrame`] both already speak, so `/Rotate` needs
+[`pdfcer_gui_render::rasterregion::PageFrame`] both already speak, so `/Rotate` needs
 no special case here at all.
 
 It is **not the visible rectangle**. That is the *other* region tier —
@@ -50,7 +50,7 @@ same key machinery, the operator scrolls out into the grey, and the picture
 is already there.
 
 It is **not overscanned or quantised**.
-[`pdfcer_gui_base::rasterstrategy::region_for`] grows and snaps the visible rect
+[`pdfcer_gui_render::rasterstrategy::region_for`] grows and snaps the visible rect
 because the visible rect moves continuously; this box moves only when the
 document is edited, and growing it would make the raster bigger than it has
 to be for no cache benefit at all.
@@ -72,7 +72,7 @@ no zoom at which off-page content disappears, which matters because the zoom
 an operator uses to *edit* an off-page object is exactly the deep one.
 
 A clamp would have been the wrong answer for the reason
-[`pdfcer_gui_base::rasterregion::region_on_screen`]'s header already gives about a
+[`pdfcer_gui_base::canvasmapping::region::region_on_screen`]'s header already gives about a
 different rectangle: shrinking the box without telling the destination is
 how the right pixels end up in the wrong place.
 
@@ -154,7 +154,7 @@ every zoom below it.
   `place` was laid out from this, so the two scales come from the pair and
   not from the crop box — a page whose extent rounded is still placed
   exactly on itself, which is
-  [`pdfcer_gui_base::rasterregion::region_on_screen`]'s rule and must stay one rule.
+  [`pdfcer_gui_base::canvasmapping::region::region_on_screen`]'s rule and must stay one rule.
 * `frame` — the page's crop box and `/Rotate`.
 * `content` — the drawn content's bounding box in PDF user space, or
   [`None`] when nobody has looked.
@@ -196,7 +196,7 @@ the content was put.
 
 So this states the same fact one step earlier in the frame, in canvas points
 rather than screen pixels, and the caller multiplies by the zoom. Both
-functions take the box from [`pdfcer_gui_base::rasterregion::PageFrame::canvas_box_of`],
+functions take the box from [`pdfcer_gui_render::rasterregion::PageFrame::canvas_box_of`],
 which is the single place `/Rotate` is resolved — O174's rule, and the
 reason neither of them maps corners by hand.
 

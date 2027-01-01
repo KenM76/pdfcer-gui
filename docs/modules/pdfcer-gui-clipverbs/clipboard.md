@@ -20,8 +20,8 @@ it is `Done`.
 |---|---|---|---|
 | 0 | **a laid snapshot box** (Copy only) | `snapshotclip` | the box was laid to say which area is wanted |
 | 1 | **swept text or a live text draft** | `canvas::textsel` / the widget | the operator made the narrower statement more recently, and every program in the class resolves it this way |
-| 2 | **a selected form field** | [`pdfcer_gui_canvas::fieldclip`] | a `/Widget` is deliberately not an annotation selection here, so nothing below can see one |
-| 3 | **an annotation, or page content** | [`pdfcer_gui_canvas::clipboard`], or `formclip` for parts of a placed drawing | the general case |
+| 2 | **a selected form field** | [`pdfcer_gui_objectclip::fieldclip`] | a `/Widget` is deliberately not an annotation selection here, so nothing below can see one |
+| 3 | **an annotation, or page content** | [`pdfcer_gui_objectclip::clipboard`], or `formclip` for parts of a placed drawing | the general case |
 
 Rung 1 is `text_owns_the_chord`, and its full argument — including why a
 focused Find box counts even with no selection in it — lives on that
@@ -30,7 +30,7 @@ function beside the claim it enforces.
 Cut is declined at rung 1 as well: page text cannot be cut, and cutting the
 object underneath it instead would remove the wrong thing.
 
-Rung 2 exists because `canvas::clipboard::copy` reads `doc.selection` and a
+Rung 2 exists because `objectclip::clipboard::copy` reads `doc.selection` and a
 selected form field lives on `doc.selected_field`: without the rung, `Ctrl+C`
 over a field with visible grips would answer *"nothing is selected"*.
 
@@ -77,7 +77,7 @@ draws in the `⊗` slot that means *this did not happen*.
 
 `editdisclosure::record_note` is the wrong slot for these and must not be used: it draws under `⚑ About your last edit:`, which claims an edit
 happened. `pdfcer_gui_decline::clipboard`'s header carries the argument.
-The clipboard's **other** refusals — `canvas::clipboard::Refusal`, which are
+The clipboard's **other** refusals — `objectclip::clipboard::Refusal`, which are
 about the operand rather than about the stance — still go through
 `record_note`, and that is named there as unfinished rather than principled.
 
@@ -96,7 +96,7 @@ falls back to its offset rule.
 A copy that took three of four selected things looks identical to one that took
 all four, so `report_take` says what was left behind. The clip carries the facts
 (`left_behind`, `thin`, `in_form_left`); this layer words them because
-`canvas::clipboard` changes no document and words no decline. It goes on the
+`objectclip::clipboard` changes no document and words no decline. It goes on the
 status row and never on the canvas: a pasted mark must render exactly as a saved
 one will.
 
@@ -153,7 +153,7 @@ would report a press where nothing happened as an edit.
 
 Nothing selected, an annotation the engine will not carry, a selection that
 has outlived its annotation — those are
-[`pdfcer_gui_canvas::clipboard::Refusal`]s about the *operand* rather than the
+[`pdfcer_gui_objectclip::clipboard::Refusal`]s about the *operand* rather than the
 stance, and they take the same route the other clipboard verbs' operand
 refusals take, worded by the same `text::clipboard::refusal`. That routing
 is named as unfinished rather than principled in this module's header, and

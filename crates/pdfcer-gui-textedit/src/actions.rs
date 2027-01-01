@@ -14,7 +14,7 @@ use pdfcer_gui_base::opendoc::OpenDoc;
 use pdfcer_gui_funnel::Funnel;
 use pdfcer_gui_objectverbs::actions::DrawLayer;
 
-mod addtext;
+pub(crate) mod addtext;
 mod blocktext;
 mod reface;
 mod replace;

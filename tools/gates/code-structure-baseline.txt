@@ -29,12 +29,10 @@ file crates/egui-shell/src/ribbon/band.rs
 file crates/egui-shell/src/theme/mod.rs
 file crates/pdfcer-gui-base/src/appaction.rs
 file crates/pdfcer-gui-base/src/declined.rs
-file crates/pdfcer-gui-base/src/dialoghost.rs
 file crates/pdfcer-gui-base/src/editactions.rs
 file crates/pdfcer-gui-icons/src/assets.rs
 file crates/pdfcer-gui-icons/src/catalog/mod.rs
 file crates/pdfcer-gui-base/src/opendoc.rs
-file crates/pdfcer-gui-base/src/renderworker.rs
 file crates/pdfcer-gui-base/src/selectionstate.rs
 file crates/pdfcer-gui-base/src/subactions.rs
 file crates/pdfcer-gui-base/src/subactions/vector.rs
@@ -93,8 +91,6 @@ fn crates/pdfcer-gui-canvas/src/anchormarks.rs::draw_anchors
 fn crates/pdfcer-gui-chrome/src/cursor.rs::render_ibeam
 fn crates/pdfcer-gui-base/src/declined/fresh.rs::still_true
 fn crates/pdfcer-gui-base/src/declined/line.rs::line
-fn crates/pdfcer-gui-base/src/dialoghost.rs::footer
-fn crates/pdfcer-gui-base/src/dialoghost.rs::show
 fn crates/pdfcer-gui-properties/src/dimensionoverrides.rs::show
 fn crates/pdfcer-gui-icons/src/accent.rs::accent
 fn crates/pdfcer-gui-icons/src/catalog/mapping.rs::name
@@ -103,17 +99,13 @@ fn crates/pdfcer-gui-icons/src/svg/mod.rs::parse_paint
 fn crates/pdfcer-gui-icons/src/svg/mod.rs::rasterize_with
 fn crates/pdfcer-gui-icons/src/svg/path.rs::arc_to_cubics
 fn crates/pdfcer-gui-icons/src/svg/path.rs::parse_path_data
-fn crates/pdfcer-gui-annots/src/markupswatch.rs::show
 fn crates/pdfcer-gui-measure/src/measure/pick.rs::dimension_preview_segments
 fn crates/pdfcer-gui-base/src/notepopupmodel.rs::notes_on
 fn crates/pdfcer-gui-base/src/objectsummary.rs::describe_object
 fn crates/pdfcer-gui-base/src/opendoc.rs::assemble
-fn crates/pdfcer-gui-base/src/pointerscripted.rs::expand
 fn crates/pdfcer-gui-chrome/src/rail.rs::entry
 fn crates/pdfcer-gui-chrome/src/rail.rs::show
 fn crates/pdfcer-gui-chrome/src/railmanifest.rs::groups
-fn crates/pdfcer-gui-base/src/renderworker.rs::render_on_worker
-fn crates/pdfcer-gui-base/src/renderworker.rs::spawn
 fn crates/pdfcer-gui-chrome/src/ribbontabs/edit.rs::tab
 fn crates/pdfcer-gui-chrome/src/ribbontabs/file.rs::tab
 fn crates/pdfcer-gui-chrome/src/ribbontabs/format.rs::tab
@@ -125,7 +117,6 @@ fn crates/pdfcer-gui-base/src/snapmark.rs::snap_marker_shapes
 fn crates/pdfcer-gui-base/src/swatch.rs::show_mk
 fn crates/pdfcer-gui-forms/src/panel/tab_order/model.rs::collect
 fn crates/pdfcer-gui-chrome/src/text/about.rs::attributions
-fn crates/pdfcer-gui-base/src/text/clipboard.rs::refusal
 fn crates/pdfcer-gui-base/src/text/editrefusal.rs::line
 fn crates/pdfcer-gui-base/src/text/panels/objects.rs::object_note
 fn crates/pdfcer-gui-base/src/text/status/selection.rs::line
@@ -169,7 +160,6 @@ fn crates/pdfcer-gui/src/app/surfaces.rs::ribbon_band
 fn crates/pdfcer-gui-canvas/src/annotnodes.rs::resolved
 fn crates/pdfcer-gui-canvas/src/backdrop.rs::publish_coverage
 fn crates/pdfcer-gui-canvas/src/clicking.rs::click
-fn crates/pdfcer-gui-canvas/src/clipboard.rs::cut
 fn crates/pdfcer-gui-canvas/src/destination.rs::arrive
 fn crates/pdfcer-gui-measure/src/dimdrag.rs::count_edit
 fn crates/pdfcer-gui-measure/src/dimdrag.rs::inner

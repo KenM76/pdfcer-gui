@@ -60,7 +60,7 @@ Three callers need the same answer and they must never disagree:
 * [`Self::fill_strip`] uses it to **not place an order** it knows cannot
   be filled — the fix for the operator's
   `requested raster size 50411508x32619210` (see
-  [`pdfcer_gui_base::rasterstrategy::whole_page_raster_fits`] for the full
+  [`pdfcer_gui_render::rasterstrategy::whole_page_raster_fits`] for the full
   measurement, including why the failing sheet was never the one he was
   looking at);
 * [`Self::strip_page_state`] uses it to say the **true** thing about the

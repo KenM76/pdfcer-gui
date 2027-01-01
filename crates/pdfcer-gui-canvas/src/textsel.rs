@@ -89,7 +89,7 @@ pub fn sweep(
     page_index: usize,
     from: PagePt,
     to: PagePt,
-    phase: pdfcer_gui_annots::markup::Phase,
+    phase: pdfcer_gui_markuptools::markup::Phase,
 ) -> Option<TextSelection> {
     let selection =
         if let (Some(page_text), Some(page)) = (doc.page_text(), doc.pages.get(page_index)) {
@@ -106,7 +106,7 @@ pub fn sweep(
     crate::trace::text_selection(
         page_index,
         selection.as_ref(),
-        if matches!(phase, pdfcer_gui_annots::markup::Phase::Complete) {
+        if matches!(phase, pdfcer_gui_markuptools::markup::Phase::Complete) {
             "drag" // ui-text-exempt: trace token, never displayed
         } else {
             "sweep" // ui-text-exempt: trace token, never displayed

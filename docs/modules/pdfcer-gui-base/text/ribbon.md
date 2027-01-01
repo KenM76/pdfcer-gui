@@ -235,7 +235,7 @@ band that changes it.
 
 # Why this is a named state and not an absent control
 
-`canvas::markup::spec` authors every shape with `interior: None`, and its
+`pdfcer_gui_markuptools::markup::spec` authors every shape with `interior: None`, and its
 reason is quoted in `pdfcer_gui_properties::markup`'s header: *"a filled
 comment shape hides the drawing it is a comment about, which on a CAD sheet
 is the whole content under it."* Acrobat's default is the same. So **no

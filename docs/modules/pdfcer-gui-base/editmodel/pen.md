@@ -28,13 +28,13 @@ like*, which is the definition `crate::panels::tool` gives of its own
 subject — *this panel is about the NEXT gesture; Properties and Format are
 about the placed thing.*
 
-It is the same split `canvas::markup::pen` already makes, in the same words:
+It is the same split `pdfcer_gui_base::markuppen` already makes, in the same words:
 the Markup ▸ Style group sets the pen for the next markup, and changing a
 placed one is Format's job.
 
 ## Why it lives in `egui::Memory` and the markup pen does not
 
-`canvas::markup::pen::Pen` is a field on `PdfcerApp`, and `panels::tool`'s
+`pdfcer_gui_base::markuppen::Pen` is a field on `PdfcerApp`, and `panels::tool`'s
 header records the consequence: a panel body is handed `&OpenDoc` and
 `&mut PanelsState` and **nothing else**, so it cannot reach that pen — which
 is why the markup swatch is still absent from the Tool panel and why the

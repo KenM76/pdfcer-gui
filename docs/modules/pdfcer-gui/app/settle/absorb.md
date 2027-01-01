@@ -21,7 +21,7 @@ a failure mode.
   drift. Routing is by the render's **own** page, never by which slot asked.
 - `learn_raster_ceiling` — where a raster refusal becomes a zoom ceiling
   instead of an error banner (O186). The number can only come from a refusal
-  that has already happened; see [`pdfcer_gui_base::rasterceiling`].
+  that has already happened; see [`pdfcer_gui_render::rasterceiling`].
 
 ## Why `rasterize` is here and not with the scheduling
 
@@ -68,7 +68,7 @@ showing an error — the canvas will just stop zooming in and can still
 function."* This function is the one place in the shell a render refusal
 is absorbed, so it is necessarily the place that clause is executed: see
 the `Err` arm's own commentary for the learn-and-pull-back, and
-[`pdfcer_gui_base::rasterceiling`] for why the number can only come from a
+[`pdfcer_gui_render::rasterceiling`] for why the number can only come from a
 refusal that has already happened.
 
 ### `fn learn_raster_ceiling`
@@ -91,7 +91,7 @@ that is already correct — and the caller answers a failure by blanking
 the canvas and painting a sentence telling him to do the thing he has
 just done.
 
-The ceiling is read back from [`pdfcer_gui_base::rasterceiling::RasterCeiling`]
+The ceiling is read back from [`pdfcer_gui_render::rasterceiling::RasterCeiling`]
 rather than taken from `learn`'s return, for the same reason. `learn`
 declines a repeat, and a repeat is the commonest shape of a stale
 refusal; what the caller needs is the ceiling **in force**, which

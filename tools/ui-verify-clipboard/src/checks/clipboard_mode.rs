@@ -186,7 +186,7 @@ fn paste_in_review(
              can copy a comment and has nowhere to put it. This is the state the driven sweep \
              of 2026-09-05 recorded as finding A1. Look at \
              `app::modes::capability::offers_command` and its escape list, NOT at \
-             `canvas::clipboard`: the dispatcher already gates the effect correctly on what is \
+             `objectclip::clipboard`: the dispatcher already gates the effect correctly on what is \
              on the clipboard and is never reached. Trace: {}.",
             PASTE_MODE.to_uppercase(),
             refused.raw,

@@ -45,7 +45,7 @@ It also asserts the half that must NOT happen — a page the renderer
 ### `fn the_limit_cannot_be_set_outside_what_is_useful`
 
 A control narrower than what the value may legally hold silently
-rewrites it — the argument `canvas::markup::swatch` makes for taking
+rewrites it — the argument `pdfcer_gui_markuptools::markupswatch` makes for taking
 the pen's own range. Here the risk runs the other way: a future caller
 that is not the `DragValue` could set a budget of a millisecond, which
 is a build where every page is abandoned while the checkbox reads

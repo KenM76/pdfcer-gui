@@ -225,30 +225,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_picture_page_is_the_pictures_natural_size() {
-        let mut b = Vec::new();
-        for v in [40u32, 64, 32] {
-            b.extend(v.to_le_bytes());
-        }
-        b.extend(1u16.to_le_bytes());
-        b.extend(32u16.to_le_bytes());
-        for v in [0u32, 0, 3780, 3780, 0, 0] {
-            b.extend(v.to_le_bytes());
-        }
-        b.resize(40 + 64 * 32 * 4, 200);
-        let image = crate::clippaste::image_from_dib(&b).unwrap();
-        let doc = Document::from_bytes(picture_page(&image).unwrap()).unwrap();
-        let pages = pdfcer_model::page_tree::pages(&doc).unwrap();
-        assert_eq!(pages.len(), 1);
-        let m = pages[0].media_box;
-        assert!((m.width() - 48.0).abs() < 0.1 && (m.height() - 24.0).abs() < 0.1);
-    }
-
-    #[test]
     fn text_becomes_only_its_own_pages() {
         let (bytes, report) =
             text_pages("one\u{c}two", &pdfcer_core::text_edit::PageTemplate::new()).unwrap();
-        let (_doc, pages) = crate::clippaste::page::opened(bytes).unwrap();
+        let doc = Document::from_bytes(bytes).unwrap();
+        let pages = pdfcer_model::page_tree::pages(&doc).unwrap();
         assert_eq!(report.pages_created, 2);
         assert_eq!(pages.len(), 2);
     }

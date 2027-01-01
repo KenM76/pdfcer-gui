@@ -50,7 +50,7 @@ const SAVED: &str = "save-copy"; // ui-text-exempt: a trace event name
 const ON_SQUARE: (f64, f64) = (220.0, 630.0);
 /// One arrow-key step, page points.
 const STEP: f64 = 1.0;
-/// `canvas::clipboard::PASTE_OFFSET_PT`: a duplicate lands this far right
+/// `objectclip::clipboard::PASTE_OFFSET_PT`: a duplicate lands this far right
 /// and this far down.
 const DUPLICATE_OFFSET: f64 = 10.0;
 /// The width typed for the duplicate, page points.

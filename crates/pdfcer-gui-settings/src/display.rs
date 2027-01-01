@@ -63,8 +63,8 @@ pub fn graphics_card(ui: &mut Ui, prefs: &mut Prefs, open_switches: &mut bool) {
         Some(t::card_note()),
     );
     let button = ui
-        .button(pdfcer_gui_base::text::cardstatus::open_button())
-        .on_hover_text(pdfcer_gui_base::text::cardstatus::open_tooltip());
+        .button(pdfcer_gui_render::text::cardstatus::open_button())
+        .on_hover_text(pdfcer_gui_render::text::cardstatus::open_tooltip());
     pdfcer_gui_base::diag::ui_rect_visible(CARD_SWITCHES_REGION, button.rect, ui.clip_rect());
     if button.clicked() {
         *open_switches = true;
@@ -211,7 +211,7 @@ pub fn ocr_colour(ui: &mut Ui, prefs: &mut Prefs) {
     );
     ui.horizontal(|ui| {
         // The swatch edits the draft's bytes in place. `egui`'s own picker,
-        // and not `canvas::markup::swatch`'s preset grid: that one exists
+        // and not `pdfcer_gui_markuptools::markupswatch`'s preset grid: that one exists
         // because a markup colour is chosen against a convention other people
         // will read, and this one is chosen against whatever is on THIS scan,
         // where a named palette would be an obstacle.

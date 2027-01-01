@@ -23,7 +23,7 @@
 use std::sync::Arc;
 
 use super::OpenDoc;
-use crate::renderworker::{RenderKey, RenderRequest};
+use pdfcer_gui_render::renderworker::{RenderKey, RenderRequest};
 
 impl OpenDoc {
     /// What a render of the current view would be *of*.
@@ -123,7 +123,7 @@ impl OpenDoc {
             image_magnify: self.prefs.pictures.magnify(),
             layers: self.layer_visibility(),
             layers_generation: self.layers.generation,
-            card: crate::rendercard::ask(self.prefs.card.draw_pages),
+            card: pdfcer_gui_render::rendercard::ask(self.prefs.card.draw_pages),
             // The SNAPSHOT, not a live read — see the field's own docs.
             //
             // The worker runs on another thread and may finish after the
@@ -139,6 +139,7 @@ impl OpenDoc {
             // `String`, paid once per render request, against a rasterization
             // measured in tens of milliseconds.
             settings: self.settings.clone(),
+            render_options: crate::settings::SettingsExt::render_options,
         })
     }
 }

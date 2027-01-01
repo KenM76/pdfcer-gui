@@ -14,10 +14,10 @@
 //! delta from one filter. A second copy of that rule here is how two drags come
 //! to disagree about what Shift means.
 
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::{annotkind::AnnotKind, selectionstate::SelectionState};
 use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
+use pdfcer_gui_markuptools::markup::Phase;
 use pdfcer_model::page_tree::Page;
 
 /// The trace line a committed move writes.

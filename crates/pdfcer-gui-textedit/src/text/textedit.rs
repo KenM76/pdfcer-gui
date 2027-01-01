@@ -63,6 +63,23 @@ pub const fn align_single_line() -> &'static str {
     "This paragraph is one line, so it has no width of its own to align within. Nothing moved."
 }
 
+/// A line spacing applied to a paragraph of one line, which has no distance
+/// between lines to change.
+#[must_use]
+pub const fn spacing_single_line() -> &'static str {
+    "This paragraph is one line, so there is no space between lines to change. Nothing moved."
+}
+
+/// A line spacing that also moved words between lines: the engine fills every
+/// line to the paragraph's width as it re-lays it.
+#[must_use]
+pub fn spacing_rewrapped(before: usize, after: usize) -> String {
+    format!(
+        "The line spacing changed, and the words were also re-wrapped to the paragraph's width: \
+         {before} lines became {after}. Undo takes both back."
+    )
+}
+
 /// The disclosure owed when a **clicked** text draft turns out to be
 /// multi-line.
 #[must_use]

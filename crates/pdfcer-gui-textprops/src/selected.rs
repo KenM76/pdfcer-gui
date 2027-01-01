@@ -421,6 +421,7 @@ pub fn section(
     render_row(ui, page, &runs, actions);
     pdfcer_gui_properties::textspacing::fold(ui, page, &runs, actions);
     align_row(ui, actions);
+    crate::spacing::rows(ui, doc, page, &runs, actions);
     if owns_colour {
         colour_row(ui, doc, draft, page, &runs, actions, host);
     }

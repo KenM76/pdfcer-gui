@@ -18,10 +18,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-canvas/gesture/outcome.md`.
 
 use super::{DragKind, Grip, MarqueeIntent};
-use pdfcer_gui_annots::markup::MarkupKind;
 use pdfcer_gui_foundation::pagespace::{PagePt, PageRect, PageVec};
+use pdfcer_gui_prefs::markupkind::MarkupKind;
 
-use pdfcer_gui_annots::markup::Phase;
+use pdfcer_gui_markuptools::markup::Phase;
 
 /// What the canvas should do about the pointer this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -298,7 +298,7 @@ pub enum GestureOutcome {
     /// lands is a perfectly valid arrow.
     ///
     /// So the pair travels raw and the normalisation happens at the one place
-    /// that needs a rectangle: [`pdfcer_gui_annots::markup::spec`], per kind. This
+    /// that needs a rectangle: [`pdfcer_gui_markuptools::markup::spec`], per kind. This
     /// is the same shape of decision as `Marquee` carrying its `MarqueeIntent`
     /// — the release must not have to re-derive something the press knew.
     Markup {

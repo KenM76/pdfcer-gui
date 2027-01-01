@@ -51,7 +51,7 @@ command.
 
 ## What the fill tooltip has to say, and why it is the longest
 
-`canvas::markup::spec` authors every shape with `interior: None` — no fill —
+`pdfcer_gui_markuptools::markup::spec` authors every shape with `interior: None` — no fill —
 and its reason is quoted in `pdfcer_gui_properties::markup`'s header: *"a
 filled comment shape hides the drawing it is a comment about, which on a CAD
 sheet is the whole content under it."* Acrobat's default is the same.
@@ -63,7 +63,7 @@ that state is the one the mark started in and the one an operator will want
 to return to after trying a fill on a drawing.
 
 This does **not** change what new markup is authored with. The pen is
-`canvas::markup::pen`'s and it is untouched; this restyles one existing
+`pdfcer_gui_base::markuppen`'s and it is untouched; this restyles one existing
 annotation, which is a different act with a different verb.
 
 ## Item notes

@@ -196,7 +196,7 @@ fn escape_ascends_a_rung_and_raises_no_action() {
 #[test]
 fn escape_retires_the_markup_tool_before_the_region_zoom() {
     use crate::tool;
-    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -252,7 +252,7 @@ fn escape_retires_the_markup_tool_before_the_region_zoom() {
 #[test]
 fn an_escape_spent_on_a_markup_drag_leaves_the_tool_armed() {
     use crate::tool;
-    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -512,7 +512,7 @@ fn escape_commits_a_circle_fit_before_it_puts_the_measure_tool_down() {
 fn escape_finishes_a_vertex_run_before_it_puts_the_markup_tool_down() {
     use crate::markup::vertex;
     use crate::tool;
-    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let ctx = Context::default();
     let mut selection = part_entered();
@@ -520,7 +520,7 @@ fn escape_finishes_a_vertex_run_before_it_puts_the_markup_tool_down() {
     let mut text_selection = None;
     zoom::arm_region_zoom(&ctx);
     tool::arm_markup(&ctx, MarkupKind::Polygon);
-    pdfcer_gui_annots::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_markuptools::markup::vertex::plant_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(
         vertex::finishable(&ctx),
         "the fixture must be a real, finishable run"
@@ -649,12 +649,12 @@ fn press_escape(ctx: &Context, actions: &mut Vec<Action>) {
 fn escape_abandons_a_vertex_run_too_short_to_finish() {
     use crate::markup::vertex;
     use crate::tool;
-    use pdfcer_gui_annots::markup::MarkupKind;
+    use pdfcer_gui_prefs::markupkind::MarkupKind;
 
     let ctx = Context::default();
     let mut actions = Vec::new();
     tool::arm_markup(&ctx, MarkupKind::Polygon);
-    pdfcer_gui_annots::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
+    pdfcer_gui_markuptools::markup::vertex::plant_short_run_for_test(&ctx, 0, MarkupKind::Polygon);
     assert!(!vertex::finishable(&ctx), "the fixture must be too short");
 
     press_escape(&ctx, &mut actions);

@@ -29,7 +29,7 @@ The hit test is `handles::grip_at` with `GripSet::scale_only()` against the
 box's **screen** rect, so the grips have the same grab size as every other
 object's. Move and resize work in **canvas** space — whose axes are the
 screen's on every page rotation — and convert back to PDF user space through
-`canvas::markup::band::endpoints`, so a box on a turned page resizes along the
+`pdfcer_gui_markuptools::markup::band::endpoints`, so a box on a turned page resizes along the
 edge the operator sees. A box follows the pointer live; a resize past the
 opposite edge flips the box. A box narrower than `SnapshotBox::MIN_SIDE_PT`
 on either side is not kept: the last one stays.

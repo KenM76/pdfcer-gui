@@ -252,7 +252,7 @@ pub(super) fn band() -> Vec<Command> {
         //
         // Because these three do not arm a tool: they act **at once**, on the
         // text selection the operator has already made
-        // (`canvas::markup::text` §1, which records that this is Acrobat's
+        // (`pdfcer_gui_markuptools::markup::text` §1, which records that this is Acrobat's
         // model and why it was chosen over arm-then-sweep). A control gated on
         // `doc.pages` would therefore be live on every open document and would
         // do nothing on almost every press — which is what `RIBBON_IA.md` P3
@@ -272,7 +272,7 @@ pub(super) fn band() -> Vec<Command> {
         // marquee — `canvas::textsel::takes_the_press`), so in Edit these three
         // are drawn and permanently greyed. That is an inversion, it is
         // recorded rather than smoothed over, and it closes the day
-        // `CanvasTool::Text` lands. See `canvas::markup::text` §2.
+        // `CanvasTool::Text` lands. See `pdfcer_gui_markuptools::markup::text` §2.
         //
         // # The icons
         //

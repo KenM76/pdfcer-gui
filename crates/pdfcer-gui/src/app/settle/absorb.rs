@@ -9,10 +9,10 @@
 //! Design and rationale: `docs/modules/pdfcer-gui/app/settle/absorb.md`.
 
 use crate::app::state::OpenDoc;
-use pdfcer_gui_base::pressure::Surface;
-use pdfcer_gui_base::raster;
-use pdfcer_gui_base::renderstrip::PageRaster;
-use pdfcer_gui_base::renderworker::{RefusalKind, RenderKey, RenderOutcome};
+use pdfcer_gui_render::renderworker::{RefusalKind, RenderKey, RenderOutcome};
+use pdfcer_gui_render::stripcache::PageRaster;
+use pdfcer_gui_render::text::render_refusal;
+use pdfcer_gui_render::{pressure::Surface, raster};
 
 /// Ordering a page raster from the worker and taking its result in.
 pub(crate) trait Absorb {
@@ -231,7 +231,7 @@ impl Absorb for OpenDoc {
                             // as a picture, so an edit to that page gets it a
                             // second attempt and an edit elsewhere does not.
                             self.page_epochs.get(key.page()),
-                            PageRaster::Failed(crate::text::render_refusal(&refusal.reason)),
+                            PageRaster::Failed(render_refusal(&refusal.reason)),
                         );
                     }
                     slot => {
@@ -328,7 +328,7 @@ impl Absorb for OpenDoc {
                         self.render_refused =
                             slot.map(|key| (key, self.page_epochs.get(self.view.page_index)));
                         self.page_texture = None;
-                        self.render_error = Some(crate::text::render_refusal(&refusal.reason));
+                        self.render_error = Some(render_refusal(&refusal.reason));
                     }
                 }
             }

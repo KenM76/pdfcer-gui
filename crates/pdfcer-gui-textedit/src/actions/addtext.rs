@@ -101,14 +101,15 @@ fn select_what_was_authored(doc: &mut OpenDoc, page: usize) {
 }
 
 /// **Build the engine request, and say whether this arm chose the rectangle.**
-pub(super) fn request(
+pub(crate) fn request(
     placed: &Placed,
     crop: Option<pdfcer_model::page_tree::Rect>,
 ) -> (pdfcer_core::text_edit::AddTextRequest, bool) {
     // The fields `AddTextRequest` carries beyond the text itself. The pen
     // is `canvas::textedit::pen`, edited from the Tool panel and sampled at the
     // commit, so this computes nothing — it routes the values it was handed.
-    // Dropping any one of them authors text in the engine's default face, size,
+    // Alignment and leading act on boxed text only: one line from a click has
+    // neither. Dropping any one of them authors text in the engine's default face, size,
     // colour or opacity, which is a plausible-looking wrong answer.
     let req = pdfcer_core::text_edit::AddTextRequest::new(
         placed.page,
@@ -118,7 +119,9 @@ pub(super) fn request(
     .with_font(placed.pen.face)
     .with_size(placed.pen.size())
     .with_color(placed.pen.engine_colour())
-    .with_render_mode(placed.pen.render_mode());
+    .with_render_mode(placed.pen.render_mode())
+    .with_alignment(placed.pen.alignment)
+    .with_leading(Some(placed.pen.spacing.points(placed.pen.size())));
     let req = match placed.pen.fill_alpha() {
         Some(alpha) => req.with_fill_alpha(alpha),
         None => req,

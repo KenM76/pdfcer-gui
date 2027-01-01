@@ -2,7 +2,7 @@
 //!
 //! One window listing each path that can draw on the graphics card, its
 //! switch where it has one, and its latest outcome on this machine from
-//! [`pdfcer_gui_base::cardstatus`]. It is a second home for switches that
+//! [`pdfcer_gui_render::cardstatus`]. It is a second home for switches that
 //! keep their first ones, and it edits the same values:
 //!
 //! - *Pages in the page view* is `Prefs::card::draw_pages`, saved at once.
@@ -19,15 +19,15 @@
 //! opening, and `card-switch path= on=` per change.
 
 use egui::Ui;
-use pdfcer_gui_base::cardstatus::{self, Outcome, Path};
+use pdfcer_gui_render::cardstatus::{self, Outcome, Path};
 
 #[cfg(feature = "3d")]
 use pdfcer_gui_3d::model3d::{self, CardParts};
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::text::cardstatus as t;
 #[cfg(feature = "3d")]
 use pdfcer_gui_base::text::model3dlook as k;
 use pdfcer_gui_prefs::prefs::Prefs;
+use pdfcer_gui_render::text::cardstatus as t;
 
 /// The open 3D viewer the 3D rows also apply to.
 #[cfg(feature = "3d")]
@@ -80,7 +80,7 @@ impl CardSwitchesDialog {
             forced: model3d::card_forced_by_environment(),
             status: cardstatus::snapshot(),
         };
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "card-switches", // ui-text-exempt: a viewport key, never displayed.
             t::title(),
             egui::vec2(620.0, 480.0),

@@ -196,7 +196,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let Some(copy) = copy else {
         return Ok(Some(format!(
             "★ CTRL+C OVER A STICKY NOTE COPIED NOTHING — no `{COPY_EVENT}` line at all.\n\
-             Before 2026-09-05 this was the shipped behaviour: `canvas::clipboard::copy` read a \
+             Before 2026-09-05 this was the shipped behaviour: `objectclip::clipboard::copy` read a \
              MarkupSpec out of the dictionary, `annot_author::spec_from_dict` has no reader for \
              a /Text annotation, and the copy refused with `Refusal::Unreadable`. If the line is \
              absent, either that route is back or the chord never reached the canvas — check \
@@ -221,7 +221,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              note — so either the engine learned to model /Text and \
              the engine's `MarkupCarry` has not been taught its keys, or the click \
              landed on the /Square at /Annots 0 instead. The first is a silent data loss; the \
-             second is an aim problem. `canvas::annotclip`'s \
+             second is an aim problem. `objectclip::annotclip`'s \
              `the_engine_models_a_square_and_carries_a_sticky_note_whole` distinguishes them \
              without driving. Trace: {}.",
             copy.raw,
@@ -234,7 +234,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
              `EditSession::copy_selection` returns Ok with an EMPTY annotation payload when the \
              index list never reached it, so a clip that carried nothing is not an error and \
              looks exactly like a clip that carried something. `annots=0` here means \
-             `canvas::annotclip::selected` resolved no /Annots position for the selected ObjId. \
+             `objectclip::annotclip::selected` resolved no /Annots position for the selected ObjId. \
              Trace: {}.",
             copy.raw,
             session.trace_path().display()
@@ -304,7 +304,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
                  is, so an operator in the mode whose entire purpose is marking up somebody \
                  else's drawing can copy a comment and has nowhere to put it. This is an \
                  APPLICATION finding, not a clipboard one: look at the command's \
-                 `visible_when`/capability gate for the mode, not at `canvas::clipboard`. \
+                 `visible_when`/capability gate for the mode, not at `objectclip::clipboard`. \
                  Trace: {}.",
                 refusal.raw,
                 copy.raw,

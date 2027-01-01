@@ -145,7 +145,7 @@ impl BatesBatchDialog {
             run::spawn_probe(ctx, self.settings.clone(), paths, self.tx.clone());
         }
         self.drain();
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "bates_batch", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(620.0, 640.0),

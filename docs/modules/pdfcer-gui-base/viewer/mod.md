@@ -258,7 +258,7 @@ site
 There are two call sites and they must not be able to disagree: the
 **render key** ([`crate::app::state::OpenDoc::render_key_for`]) says
 *what picture I want*, and the **render request** (built next to it, read
-by `pdfcer_gui_base::renderworker::render_on_worker`) says *what picture this
+by `pdfcer_gui_render::renderworker::render_on_worker`) says *what picture this
 is*. Two hand-written `if`s is exactly how a cache comes to serve a
 raster drawn under the opposite answer — the failure mode that makes a
 toggle look inert, which is the defect O137 reports about the button
@@ -320,7 +320,7 @@ Four places divide or multiply by the display density — [`raster_scale`],
 [`ceiling::zoom_ceiling`]'s learned clause, `app::settle`'s
 `learn_raster_ceiling`, and `pdfcer_gui_statusbar::rasterstop` — and they are not free
 to guard it differently, because they are three readings of *one* number
-(`pdfcer_gui_base::rasterceiling::RasterCeiling`'s stored raster scale) and a
+(`pdfcer_gui_render::rasterceiling::RasterCeiling`'s stored raster scale) and a
 disagreement between them is a shell that clamps at one zoom and explains
 itself at another.
 
@@ -388,7 +388,7 @@ closed enum whose three values are 0.75, 1.0 and 1.5.
 
 ### `fn zoom_for_raster_scale`
 
-[`pdfcer_gui_base::rasterceiling::RasterCeiling`] stores what the engine refused as a
+[`pdfcer_gui_render::rasterceiling::RasterCeiling`] stores what the engine refused as a
 **raster scale**, deliberately: a ceiling kept as a zoom would be wrong by the
 density ratio on a window dragged between two monitors, silently, and only on
 the machine it was not measured on. Every reader therefore has to convert,
@@ -399,7 +399,7 @@ density alone.
 
 # One definition of how big a page is
 
-Delegates to [`pdfcer_gui_base::rasterregion::PageFrame::extent_pts`] rather than
+Delegates to [`pdfcer_gui_render::rasterregion::PageFrame::extent_pts`] rather than
 reading `page.crop_box` directly. That is the point, and it has not
 changed: a fit-page computed from an un-rotated `CropBox` against a rotated
 raster is the classic version of this bug, so the rotation table lives in
@@ -425,4 +425,4 @@ rect recomputed independently from the page.
 The full argument, including why the pixmap still being a fraction of a
 pixel larger than the page is harmless and why the ceiled extent's version
 of the same error was not, is on
-[`pdfcer_gui_base::rasterregion::PageFrame::extent_pts`].
+[`pdfcer_gui_render::rasterregion::PageFrame::extent_pts`].

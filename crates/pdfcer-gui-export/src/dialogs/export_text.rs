@@ -201,7 +201,7 @@ impl ExportTextDialog {
         actions: &mut Vec<Action>,
         prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
     ) -> bool {
-        let (frame, ()) = pdfcer_gui_base::dialoghost::Host::new(
+        let (frame, ()) = pdfcer_gui_dialoghost::Host::new(
             "export-text", // ui-text-exempt: a viewport key, never displayed.
             t::window_title(),
             egui::vec2(460.0, 600.0),
@@ -209,7 +209,7 @@ impl ExportTextDialog {
         )
         .show(ctx, |ui| {
             pdfcer_gui_base::diag::ui_rect(REGION_BODY, ui.max_rect());
-            pdfcer_gui_base::dialoghost::Host::scrolled(
+            pdfcer_gui_dialoghost::Host::scrolled(
                 ui,
                 self,
                 |ui, me| me.body(ui),

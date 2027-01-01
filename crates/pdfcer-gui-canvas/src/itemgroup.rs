@@ -15,10 +15,10 @@ use pdfcer_gui_foundation::pagespace::{PageRect, PageVec};
 use pdfcer_model::page_tree::Page;
 
 use crate::itembounds;
-use pdfcer_gui_annots::markup::Phase;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::{OpenDoc, SelectedField};
 use pdfcer_gui_base::{annotselection::AnnotTarget, selectionstate::SelectionState};
+use pdfcer_gui_markuptools::markup::Phase;
 use pdfcer_gui_moves::move_items;
 
 // ui-text-exempt: diagnostic gesture name, never displayed
