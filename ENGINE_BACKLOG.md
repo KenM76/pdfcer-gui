@@ -1096,8 +1096,8 @@ channel. They join a verdict section when the engine answers.
 
 What the shell meets at v0.210.0 now that line spacing, the alignment of added text and a typed width are built (O492). They join a verdict section when the engine answers.
 
-- **G364** — filed, open. A line-spacing-only reflow can change alignment and line breaks; an unusable leading is ignored without a word; point-anchored added text ignores leading and alignment.
-- **G363** — shipped in the engine (Pass 1042.0), not yet in a tagged pin; consumed at the next pin move: the *Image edges*, *Fake-bold text outline* and *A fill smaller than a pixel* rows under *Fonts & rendering*.
+- **G364** — answered in the engine's reply (open channel note), not yet consumed; the pin move to v0.212.0 is in progress. Reply: `LineBreaks::Keep` on a spacing-only reflow, an unusable leading refused, point text reports what was not applied. Asked: A line-spacing-only reflow can change alignment and line breaks; an unusable leading is ignored without a word; point-anchored added text ignores leading and alignment.
+- **G363** — shipped in the engine (Pass 1042.0), in tags v0.211.0 and v0.212.0, not yet consumed (the pin move is in progress); saved keys `image_edges`, `text_stroke_width`, `sub_pixel_fill`, `glyph_raster`; consumed at the pin move: the *Image edges*, *Fake-bold text outline* and *A fill smaller than a pixel* rows under *Fonts & rendering*.
 - A reflow guesses alignment for lines of near-equal width: a right-aligned or centred paragraph whose lines are nearly as wide as each other comes back `AmbiguousDefault`, which the shell takes as left.
 - A reflow re-fills the paragraph's lines every time and does not move the content below it, so a paragraph that grows can run into the next block.
 - Added text has no glyph preview: `AddTextReport` carries no line positions, so the Add text preview is drawn from the shell's own wrap.
