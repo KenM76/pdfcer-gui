@@ -267,16 +267,6 @@ evidence that `EditSession::format_text` performs the standard-14 resource
 write itself, and why the fourteen are offered without being
 coverage-tested first.
 
-### `mod mkcolour`
-
-Its header carries the reason it is hand-built rather than
-`ui.color_edit_button_srgb`: `egui`'s own colour button marks itself changed
-on **every frame of a drag inside the picker**, so a caller acting on
-`.changed()` authors one undo entry per frame.
-One `/MK` colour key as a labelled swatch, shared by the properties pane
-and the placement dialog. `O202` asks for colour before AND after
-placement, and its header carries why one module answers both.
-
 ### `mod tool`
 
 `OPERATOR_REQUESTS.md` O123: *"I never understood why there is a tool dock

@@ -106,7 +106,7 @@ contents. `ENGINE_BACKLOG.md`'s argument for the whole feature is why:
 
 A copy has no way to say how old it is that anybody will ever read. A live
 read has one that costs nothing — the file's modification time — so
-[`crate::text::trust::store_line`] prints the count and the date as one
+[`pdfcer_gui_trust::text::trust::store_line`] prints the count and the date as one
 sentence, and there is no function in the catalog that produces one without
 the other.
 

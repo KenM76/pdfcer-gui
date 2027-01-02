@@ -36,3 +36,6 @@ pub mod screenannot;
 
 /// This crate's `soundannot` wording, over the shared catalog's.
 pub mod soundannot;
+
+/// What restyling a stamp or text note discloses afterwards.
+pub mod textannotstyle;

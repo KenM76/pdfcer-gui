@@ -44,6 +44,7 @@ pub mod selection_drop;
 pub mod settings_headings;
 pub mod settings_minify;
 pub mod settings_nav;
+pub mod settings_raster_choices;
 pub mod settings_render_limits;
 pub mod settings_sun_disc;
 pub mod settings_text_size;

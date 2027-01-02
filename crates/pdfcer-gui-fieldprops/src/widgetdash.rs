@@ -13,7 +13,7 @@
 use egui::Ui;
 use pdfcer_forms::verbs::widget_edit_types::{ForeignAppearance, WidgetEdit};
 
-use crate::text::panels::formfield as t;
+use crate::text::panels::fieldbox as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::linestyle::{DashReading, LineStyle};

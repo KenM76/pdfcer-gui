@@ -1,0 +1,20 @@
+# pdfcer-gui-colourpick: the controls that choose a document colour, and the
+# form-box rows over them.
+#
+# The colour type itself (`ink::Ink`) is in base, so the markup pen needs no
+# picker.
+[package]
+name = "pdfcer-gui-colourpick"
+description = "The pdfcer-gui crate for the document colour picker and the form-box colour row."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+egui-shell.workspace = true
+pdfcer-core = { git = "file:///D:/Dev/pdfcer", branch = "main", default-features = false }
+pdfcer-forms.workspace = true

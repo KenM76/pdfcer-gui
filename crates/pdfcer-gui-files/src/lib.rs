@@ -546,9 +546,9 @@ pub fn pick_folder_traced(env: &'static str, title: &str, event: &str) -> Picked
 }
 
 /// **Ask which program is Acrobat** — `OPERATOR_REQUESTS.md` O122's Browse
-/// button.
+/// button. `title` heads the dialog and `programs` names its `.exe` filter.
 #[must_use]
-pub fn pick_acrobat() -> Picked {
+pub fn pick_acrobat(title: &str, programs: &str) -> Picked {
     if let Some(answer) = seeded(DIAG_ACROBAT_PATH) {
         pdfcer_gui_base::diag::trace(|| {
             // ui-text-exempt: diagnostic trace, never displayed.
@@ -557,8 +557,8 @@ pub fn pick_acrobat() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::acrobat::path_dialog_title())
-        .add_filter(pdfcer_gui_base::text::acrobat::path_filter_name(), &["exe"])
+        .set_title(title)
+        .add_filter(programs, &["exe"])
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])
         .pick_file()
         .map_or(Picked::Cancelled, Picked::Path);
@@ -581,9 +581,9 @@ pub fn pick_trust_store() -> Picked {
         return answer;
     }
     let answer = pdfcer_gui_filedialog::FileDialog::new()
-        .set_title(pdfcer_gui_base::text::trust::store_path_browse())
+        .set_title(pdfcer_gui_trust::text::trust::store_path_browse())
         .add_filter(
-            pdfcer_gui_base::text::trust::store_path_filter(),
+            pdfcer_gui_trust::text::trust::store_path_filter(),
             &["acrodata"],
         )
         .add_filter(pdfcer_gui_base::text::files::filter_all(), &["*"])

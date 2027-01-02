@@ -16,7 +16,7 @@ and any engine guard the query does not forecast.
 
 
 # Why the wording is not
-[`crate::text::panels::formfield::delete_refused`]'s, when the fact is the
+[`pdfcer_gui_fieldprops::text::panels::formfield::delete_refused`]'s, when the fact is the
 same
 
 That one is a **standing description** drawn in a panel from the moment the

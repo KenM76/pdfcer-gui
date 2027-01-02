@@ -48,11 +48,12 @@ pub mod nav;
 mod ocr;
 pub mod pages;
 mod printpresets;
+/// How much work one page may take before pdfcer stops drawing it.
+pub mod rasterchoices;
 pub mod redaction;
 /// Redrawing the open pages when a Save changed the settings.
 pub mod redraw;
 mod remote;
-/// How much work one page may take before pdfcer stops drawing it.
 pub mod renderlimits;
 pub mod saving;
 /// May pdfcer read the trust list Acrobat has downloaded, and where is it.
@@ -111,7 +112,7 @@ pub fn show(
     draft: &mut Draft,
     store: &StoreLocation,
     open: &mut bool,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) -> Outcome {
     // Taken, not read: it selects the page once, and the operator can move on.
     let focus = draft.focus.take();
@@ -236,7 +237,7 @@ fn page_body(
     ui: &mut egui::Ui,
     key: &str,
     draft: &mut Draft,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) {
     // Within a page the order is an argument: what the operator adjusts while
     // looking comes before what applies to the next document, and a setting
@@ -267,6 +268,7 @@ fn page_body(
             fonts::style_policy(ui, draft);
         }
         "images" => images_page(ui, draft),
+        "drawing" => rasterchoices::group(ui, draft),
         "limits" => renderlimits::group(ui, draft),
         "text" => text_page(ui, draft),
         "ocr" => ocr::folders(ui, &mut draft.working_prefs),
@@ -279,13 +281,7 @@ fn page_body(
             ui.add_space(10.0);
             comments::free_text_c(ui, draft);
         }
-        "forms" => {
-            forms::tab_tail(ui, draft);
-            ui.add_space(10.0);
-            forms::row_tolerance(ui, draft);
-            ui.add_space(10.0);
-            forms::rich_style(ui, draft);
-        }
+        "forms" => forms_page(ui, draft),
         "pages" => {
             pages::separations(ui, draft);
             ui.add_space(10.0);
@@ -311,6 +307,15 @@ fn page_body(
         "remote" => remote::remote_control(ui, &mut draft.working_prefs),
         _ => {}
     }
+}
+
+/// The *Forms* page: where a tab goes next, what counts as one row, styled text.
+fn forms_page(ui: &mut egui::Ui, draft: &mut Draft) {
+    forms::tab_tail(ui, draft);
+    ui.add_space(10.0);
+    forms::row_tolerance(ui, draft);
+    ui.add_space(10.0);
+    forms::rich_style(ui, draft);
 }
 
 /// The Colour page.
@@ -459,6 +464,7 @@ mod tests {
         // field — and is listed for `defaultapp`'s reason above.
         ("redaction", include_str!("redaction.rs")),
         ("remote", include_str!("remote.rs")),
+        ("rasterchoices", include_str!("rasterchoices.rs")),
         ("renderlimits", include_str!("renderlimits.rs")),
         ("redraw", include_str!("redraw.rs")),
         ("saving", include_str!("saving.rs")),
@@ -547,11 +553,14 @@ mod tests {
         let missing: Vec<&str> = keys
             .into_iter()
             .filter(|key| {
-                // The render limits are one field holding a table, so a limit
-                // is bound where that field is edited AND its own key is
-                // named; `renderlimits::tests` clicks each row to prove it.
+                // The render limits are one field holding a table, and so are
+                // the drawing choices, so a key is bound where that field is
+                // edited AND the key is named; `renderlimits::tests` and
+                // `rasterchoices::tests` click each one to prove it.
                 let (needle, quoted) = if pdfcer_settings::RENDER_LIMIT_KEYS.contains(key) {
                     ("working.render_limits".to_owned(), format!("\"{key}\""))
+                } else if pdfcer_settings::RASTER_CHOICE_KEYS.contains(key) {
+                    ("working.raster_choices".to_owned(), format!("\"{key}\""))
                 } else {
                     (format!("working.{key}"), String::new())
                 };

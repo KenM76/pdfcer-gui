@@ -90,13 +90,13 @@ separated from the clause about trust, which will not.
 **THAT DAY CAME — 2026-09-05 — and this sentence was false for it.**
 The paragraph above said *"when `signature::verify` lands, the first two
 clauses change"*. It landed: `pdfcer-core` v0.38.0 (`b01964f`) carries
-`signature::verify_all_with_trust`, `crate::trust::examine` calls it, and
+`signature::verify_all_with_trust`, `pdfcer_gui_trust::examine` calls it, and
 `pdfcer_gui_signdialog::signatures` draws integrity, coverage and trust as three
 separate labelled lines. The clause *"It does not yet check the signature
 itself"* was untrue from that moment.
 
 ⚠ **And nothing went red, because this function has ZERO call sites.** The
-panel was built against [`crate::text::trust`] and [`crate::text::panels`]
+panel was built against [`pdfcer_gui_trust::text::trust`] and [`crate::text::panels`]
 instead, which orphaned this whole signature group — `signatures_heading`,
 `not_signed`, `signature_count` and `coverage_line` are likewise
 unreferenced. A dead string cannot mislead an operator, but it can and did
@@ -105,7 +105,7 @@ mislead a reader auditing what this build claims, which is what
 
 The wording below is **not guessed**: it is scoped down to the two facts
 this catalog's own surviving callers deal in, and everything about
-verdicts is deferred to [`crate::text::trust`], which is the catalog the
+verdicts is deferred to [`pdfcer_gui_trust::text::trust`], which is the catalog the
 engine's reply was actually spent on. ⇒ *An absence claim is a claim about
 every route; when the absence ends, grep for the sentence, not just for
 the caller.*

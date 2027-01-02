@@ -56,7 +56,7 @@ pub struct Draft {
     /// button's dot are drawn in, or `None` for the engine's black.
     ///
     /// No empty-array state is offered here, for the reason
-    /// [`crate::panels::properties::mkcolour::Row::no_colour_entry`]
+    /// `pdfcer_gui_colourpick::mkcolour::Row::no_colour_entry`
     /// gives: the engine resolves an empty `/BC` and an absent `/BC` to
     /// the same black.
     pub border_color: Option<MkColor>,

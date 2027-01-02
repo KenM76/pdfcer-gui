@@ -294,7 +294,7 @@ fn colour(
         }
         return false;
     };
-    let picked = pdfcer_gui_base::colourpick::edit_text_fill(
+    let picked = pdfcer_gui_colourpick::colourpick::edit_text_fill(
         ui,
         "ribbon-font-colour", // ui-text-exempt: an egui id salt, never displayed
         current,

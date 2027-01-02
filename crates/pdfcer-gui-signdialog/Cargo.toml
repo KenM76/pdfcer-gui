@@ -20,6 +20,7 @@ pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-trust = { path = "../pdfcer-gui-trust" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }
 egui.workspace = true
 egui-shell.workspace = true

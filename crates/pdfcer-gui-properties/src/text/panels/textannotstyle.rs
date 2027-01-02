@@ -1,8 +1,6 @@
-//! # `text::panels::textannotstyle` — this crate's part of it.
+//! # `text::panels::textannotstyle` — the sticky-note and stamp style rows.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-properties/text/panels/textannotstyle.md`.
-
-pub use pdfcer_gui_base::text::panels::textannotstyle::*;
 
 /// The sentence under the sticky-note and stamp style rows.
 #[must_use]

@@ -124,7 +124,7 @@ fn part_rows(ui: &mut Ui, rows: &Rows<'_>, part: &Part, stroke: &mut PartStroke)
         (StyleDefaults::FACTORY.color, Some(&colour_set)),
         rows.reach(part.picks[2]),
         |ui, value| {
-            pdfcer_gui_base::colourpick::edit_color(ui, &colour, value, &colour);
+            pdfcer_gui_colourpick::colourpick::edit_color(ui, &colour, value, &colour);
         },
         |_| dt::part_follows().to_owned(),
     );

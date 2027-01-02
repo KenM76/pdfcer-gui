@@ -7,9 +7,6 @@
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-base/text/panels/mod.md`.
 
-/// **The annotation half of the Properties panel's geometry section** —
-/// X/Y/W/H, typeable over a selected markup.
-pub mod annotgeometry;
 /// The Attachments panel — the whole files a document carries inside itself
 /// (§7.11.4.1), and the four verbs opposite them.
 pub mod attachments;
@@ -44,14 +41,6 @@ pub mod layeredit;
 pub mod formfield;
 /// The Properties panel.
 pub mod properties;
-/// The Properties panel's **text-annotation style** section — a sticky
-/// note's icon and colour and a stamp's colour, which reach
-/// `EditSession::set_text_annot_style` rather than `set_markup_style`.
-pub mod textannotstyle;
-/// The Properties panel's **clicked-text** colour section — O89's object
-/// route.
-pub mod textobject;
-
 // ---------------------------------------------------------------------------
 // Shared
 // ---------------------------------------------------------------------------
@@ -115,23 +104,6 @@ pub fn bookmarks_truncated() -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// **The three "cannot tell you" openers are genuinely different
-    /// sentences.**
-    #[test]
-    fn each_structure_panel_leads_with_its_own_limitation() {
-        let openers = [
-            crate::text::trust::panel_intro(),
-            layers_session_only_note(),
-            bookmarks_truncated(),
-        ];
-        for (i, a) in openers.iter().enumerate() {
-            for b in openers.iter().skip(i + 1) {
-                assert_ne!(a, b);
-            }
-            assert!(a.len() > 40, "an opener too short to be specific: {a}");
-        }
-    }
 
     /// **The Layers note says a toggle changes the VIEW, and not the
     /// document.**

@@ -30,7 +30,7 @@ const PANEL_DOCK_BODY: &str = "dock.body.view.panel_signatures";
 const PANEL_BODY: &str = "panel:signatures";
 /// The per-signature trace line the panel writes.
 const ROW: &str = "signature-row";
-/// The whole-report line `crate::trust::cached_report` writes.
+/// The whole-report line `pdfcer_gui_trust::cached_report` writes.
 const REPORT: &str = "trust-report";
 
 /// See the module documentation.
@@ -131,7 +131,7 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
     let report_line = trace.first(REPORT);
     if report_line.is_none() {
         return Ok(Some(format!(
-            "★★★ NO `{REPORT}` LINE: the panel drew and `crate::trust::cached_report` never \
+            "★★★ NO `{REPORT}` LINE: the panel drew and `pdfcer_gui_trust::cached_report` never \
              produced a verdict, so the three-facts report was not computed at all. The likely \
              causes, in order: the document reports `Origin::Created` so `stored_under()` gave \
              `None` and there was nothing to verify; the file could not be read from disk; or \

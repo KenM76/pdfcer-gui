@@ -257,7 +257,8 @@ pub(super) fn placeholder(ui: &mut Ui, kind: &str) {
 /// the colour picked, on the frame the picker closes changed, so a drag
 /// across it is one edit.
 fn swatch(ui: &mut Ui, salt: &str, shown: Color, region: &str) -> Option<Color> {
-    use pdfcer_gui_base::colourpick::{Ink, Pick, Shown, Spaces, show};
+    use pdfcer_gui_base::ink::Ink;
+    use pdfcer_gui_colourpick::colourpick::{Pick, Shown, Spaces, show};
     let pick = Pick {
         ink: Ink::from(shown),
         opacity: None,

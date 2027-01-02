@@ -58,15 +58,3 @@ Re-exported from `pdfcer-gui-sign`, with its wording under `text`. See
 
 Re-exported from `pdfcer-gui-ocr`, with its wording under `text` (all but
 `text::ocrmanage`, which leans on base's `text::compact`).
-
-### `mod trust`
-
-The shell half of `pdfcer-core`'s `Pass 10.2`–`10.5`: locating the trust
-list an installed Acrobat/Reader has downloaded, reading it (read-only, no
-network, opt-in and off by default), and threading it into
-`signature::verify_all_with_trust`.
-
-Its header carries the rule that governs the whole subject — **this is the
-one place in the product where a wrong answer is worse than no answer** —
-and the consequence: integrity, coverage and trust are reported separately,
-never folded into one badge, and `NotChecked` renders as itself.

@@ -144,7 +144,7 @@ fn shape_rows(ui: &mut Ui, rows: &Rows<'_>, next: &mut GroupStyle) {
         (StyleDefaults::FACTORY.color, None),
         rows.reach(|p| p.color),
         |ui, value| {
-            pdfcer_gui_base::colourpick::edit_color(
+            pdfcer_gui_colourpick::colourpick::edit_color(
                 ui,
                 "dimension-group-colour",
                 value,

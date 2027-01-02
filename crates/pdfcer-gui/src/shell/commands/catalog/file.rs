@@ -652,7 +652,7 @@ pub(super) fn band() -> Vec<Command> {
         // carries nothing of its mark.
         command(
             "file.open_in_acrobat",
-            crate::text::acrobat::file_open_in_acrobat(),
+            pdfcer_gui_acrobat::text::file_open_in_acrobat(),
             161,
         )
         .with_icon("open-in-acrobat")

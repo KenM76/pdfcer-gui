@@ -22,7 +22,7 @@ pub(super) fn parse_keys_2(
         // Trimmed for its neighbour's reason exactly: a path with a
         // trailing space is a path that does not exist, and the failure
         // presents as "the trust setting does nothing" rather than as
-        // "that file is not there". `crate::trust::locate` trims again,
+        // "that file is not there". `pdfcer_gui_trust::locate` trims again,
         // because this file is not the only way the value arrives.
         "acrobat_trust_store_path" => {
             prefs.acrobat_trust_store_path = value.trim().to_owned();

@@ -5,6 +5,7 @@
 
 use egui::Ui;
 use pdfcer_gui_base::entry;
+use pdfcer_gui_colourpick::colourpick;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -209,15 +210,13 @@ fn text_pen(ui: &mut Ui, ctx: &egui::Context) {
     });
     ui.horizontal_wrapped(|ui| {
         ui.label(t::text_pen_colour_label());
-        let shown = pdfcer_gui_base::colourpick::Shown::Agreed(pdfcer_gui_base::colourpick::Pick {
+        let shown = colourpick::Shown::Agreed(colourpick::Pick {
             ink: current.colour,
             opacity: Some(current.opacity),
         });
         let salt = "properties-text-pen-colour"; // ui-text-exempt: an egui id salt, never displayed
-        let spaces = pdfcer_gui_base::colourpick::Spaces::ALL;
-        if let Some(pick) =
-            pdfcer_gui_base::colourpick::show(ui, salt, shown, spaces, REGION_TEXT_PEN_COLOUR, "")
-        {
+        let spaces = colourpick::Spaces::ALL;
+        if let Some(pick) = colourpick::show(ui, salt, shown, spaces, REGION_TEXT_PEN_COLOUR, "") {
             current.colour = pick.ink;
             current.opacity = pick.opacity.unwrap_or(1.0);
         }

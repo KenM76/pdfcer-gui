@@ -107,7 +107,7 @@ is the object; a partial apply would need the operator to have asked for a
 partial thing.
 
 Grey, RGB and CMYK are each read in their own space and the shared picker
-(`pdfcer_gui_base::colourpick`) opens on that space; the pick is written as
+(`pdfcer_gui_colourpick::colourpick`) opens on that space; the pick is written as
 `NewFill` in the space whose tab was open, so CMYK text stays CMYK. The same
 colour in two spaces reads as **mixed**: one pick writes one space to every
 run.

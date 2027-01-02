@@ -611,7 +611,7 @@ pub struct PdfcerApp {
     /// `OPERATOR_REQUESTS.md` **O122**.
     ///
     /// `None` means the button beside the mode selector is not drawn at all.
-    /// See [`crate::acrobat`] for how it is found, and
+    /// See [`pdfcer_gui_acrobat::viewer`] for how it is found, and
     /// [`pdfcer_gui_chrome::ribbontabs::ACROBAT_AVAILABLE`] for why absence is a
     /// `visible_when` rather than a greying.
     ///
@@ -635,7 +635,7 @@ pub struct PdfcerApp {
     /// *available* and the launch path said something else would draw a button
     /// that starts the wrong program, and the two would be edited in different
     /// files by different people.
-    pub acrobat: Option<crate::acrobat::Viewer>,
+    pub acrobat: Option<pdfcer_gui_acrobat::viewer::Viewer>,
 
     /// The draft the Settings window is editing, if it is open.
     ///
@@ -694,19 +694,7 @@ pub fn window_handle(source: &impl raw_window_handle::HasWindowHandle) -> Option
 impl PdfcerApp {
     /// **Ask the machine about Acrobat again.**
     pub fn refresh_acrobat(&mut self) {
-        self.acrobat = crate::acrobat::resolve(
-            &crate::acrobat::windows::Windows,
-            Some(&self.prefs.acrobat_path),
-        );
-        crate::diag::trace(|| match &self.acrobat {
-            // ui-text-exempt: diagnostic trace, never displayed.
-            Some(viewer) => format!(
-                "acrobat-resolved edition={:?} source={:?} path={:?}",
-                viewer.edition, viewer.source, viewer.path
-            ),
-            // ui-text-exempt: diagnostic trace, never displayed.
-            None => "acrobat-resolved none".to_owned(),
-        });
+        self.acrobat = pdfcer_gui_acrobat::viewer::look_again(&self.prefs.acrobat_path);
     }
 }
 

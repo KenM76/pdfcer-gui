@@ -112,7 +112,7 @@ pub(super) fn facts_row(ui: &mut Ui, doc: &OpenDoc, target: &AnnotTarget) {
             Some(c) => {
                 let (rect, _) =
                     ui.allocate_exact_size(egui::vec2(18.0, 12.0), egui::Sense::hover());
-                let fill = pdfcer_gui_base::colourpick::Ink::from(c).screen();
+                let fill = pdfcer_gui_base::ink::Ink::from(c).screen();
                 ui.painter().rect_filled(rect, 2.0, fill);
             }
             None => {

@@ -199,6 +199,7 @@ pub fn refusal_for(error: &PlaceTextError) -> String {
             listing,
             ..
         } => t::unmappable_refused(base_font, *total, listing),
+        PlaceTextError::InvalidLeading(_) => t::no_line_distance(),
         other => t::refused(&other.to_string()),
     }
 }

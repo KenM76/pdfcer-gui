@@ -21,6 +21,7 @@ test-hooks = []
 
 [dependencies]
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-colourpick = { path = "../pdfcer-gui-colourpick" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 # foundation: the page fractions the Tab ring scrolls by.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }

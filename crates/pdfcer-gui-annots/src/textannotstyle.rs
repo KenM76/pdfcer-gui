@@ -18,7 +18,7 @@ use pdfcer_gui_foundation::text::opacitynote::{self, Faded};
 use pdfcer_model::object::ObjId;
 
 use crate::host::{AnnotDoc, vector_edit};
-use crate::text::panels::textannotstyle as ts;
+use crate::text::textannotstyle as ts;
 
 /// **Restyle a text-bearing annotation.** `EditSession::set_text_annot_style`.
 pub fn set_text_annot_style(doc: &mut AnnotDoc<'_>, id: ObjId, style: &TextAnnotStyle) {

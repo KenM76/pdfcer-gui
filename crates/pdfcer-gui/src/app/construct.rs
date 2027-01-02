@@ -448,7 +448,7 @@ fn find_state(prefs: &prefs::Prefs) -> pdfcer_gui_find::FindState {
 }
 
 /// The Acrobat install on this machine; `None` under `cfg(test)`.
-fn startup_acrobat(prefs: &prefs::Prefs) -> Option<crate::acrobat::Viewer> {
+fn startup_acrobat(prefs: &prefs::Prefs) -> Option<pdfcer_gui_acrobat::viewer::Viewer> {
     // Loaded for real EXCEPT under `cfg(test)`, for exactly the
     // reason the settings and the recent list above are: a suite that
     // read the developer's own preferences would pass on this machine
@@ -460,12 +460,12 @@ fn startup_acrobat(prefs: &prefs::Prefs) -> Option<crate::acrobat::Viewer> {
     // constructed application and (b) produce a DIFFERENT verdict on
     // every machine, passing here where Acrobat Pro is installed and
     // failing on a build server where it is not. Everything about the
-    // decision is asserted over values in `crate::acrobat::tests`,
+    // decision is asserted over values in `pdfcer_gui_acrobat::viewer::tests`,
     // where a fake machine can be described instead of found.
     if cfg!(test) {
         None
     } else {
-        crate::acrobat::resolve(&crate::acrobat::windows::Windows, Some(&prefs.acrobat_path))
+        pdfcer_gui_acrobat::viewer::installed(&prefs.acrobat_path)
     }
 }
 

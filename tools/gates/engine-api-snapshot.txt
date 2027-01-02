@@ -41,9 +41,9 @@
 #       a re-baseline wearing a disguise.
 #
 # ---------------------------------------------------------------------------
-# baseline: f84f849f1f65d1b97c5ee82114057b698f287c38
+# baseline: 86a6c69999c37b99db4f7f7029b4aefb013571e1
 # crates: pdfcer-3d-annot pdfcer-annot pdfcer-attach pdfcer-color pdfcer-dimension pdfcer-edit-error pdfcer-encrypt pdfcer-fonts pdfcer-fontsub pdfcer-forms pdfcer-image-codec pdfcer-import pdfcer-metadata pdfcer-model pdfcer-ocr pdfcer-optimize pdfcer-pagemarks pdfcer-pageops pdfcer-password-history pdfcer-pkix pdfcer-preflight pdfcer-redact pdfcer-region pdfcer-session pdfcer-settings pdfcer-sign pdfcer-structure pdfcer-text pdfcer-text-edit pdfcer-threed pdfcer-vector pdfcer-xfa pdfcer-core pdfcer-render pdfcer-emf pdfcer-print pdfcer-3d pdfcer-3d-nav pdfcer-ocr-host pdfcer-host pdfcer-fetch
-# items: 17791
+# items: 17818
 # ---------------------------------------------------------------------------
 
 exempt pdfcer-3d const pdfcer_3d::model::MAX_PLACED_ATTRIBUTES -- the reader's or assembler's refusal of a file past an engine ceiling; `pdfcer_gui_modelfile::assembly::assemble_as` passes every AssembleError it does not map to `Unassembled::Unreadable(other.to_string())`, so the operator reads the engine's own sentence naming the limit, and the viewer has nothing else to do with it.
@@ -12290,6 +12290,7 @@ pdfcer-render method pdfcer_render::profile::Counters::clip_repeat_pct
 pdfcer-render method pdfcer_render::profile::Counters::cullable_pct
 pdfcer-render method pdfcer_render::profile::Counters::mean_clip_accum_pct
 pdfcer-render method pdfcer_render::profile::Counters::mean_clip_indiv_pct
+pdfcer-render method pdfcer_render::raster_choices::RenderOptions::with_raster_choices
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::get
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::is_default
 pdfcer-render method pdfcer_render::render_limits::RenderLimits::is_off
@@ -13173,6 +13174,7 @@ pdfcer-settings const pdfcer_settings::MIN_TAB_ROW_TOLERANCE
 pdfcer-settings const pdfcer_settings::MIN_WORD_GAP_RATIO
 pdfcer-settings const pdfcer_settings::SETTINGS_FILE
 pdfcer-settings const pdfcer_settings::USER_STATE_DIR
+pdfcer-settings const pdfcer_settings::raster_choices::RASTER_CHOICE_KEYS
 pdfcer-settings const pdfcer_settings::render_limits::RENDER_LIMIT_KEYS
 pdfcer-settings enum pdfcer_settings::AcrobatTrustStore
 pdfcer-settings enum pdfcer_settings::StylePolicy
@@ -13182,6 +13184,7 @@ pdfcer-settings enum pdfcer_settings::presets::Evidence
 pdfcer-settings enum pdfcer_settings::presets::PresetAction
 pdfcer-settings enum pdfcer_settings::presets::PresetKey
 pdfcer-settings enum pdfcer_settings::presets::RenderStandard
+pdfcer-settings enum pdfcer_settings::raster_choices::RasterChoiceError
 pdfcer-settings enum pdfcer_settings::render_limits::LimitSetting
 pdfcer-settings enum pdfcer_settings::separation::SeparationPolicy
 pdfcer-settings field pdfcer_settings::Settings::acrobat_trust_store
@@ -13203,6 +13206,7 @@ pdfcer-settings field pdfcer_settings::Settings::page_blend_space_source
 pdfcer-settings field pdfcer_settings::Settings::parallel_epsilon_degrees
 pdfcer-settings field pdfcer_settings::Settings::preserve_calibrated_cmyk
 pdfcer-settings field pdfcer_settings::Settings::quad_point_order
+pdfcer-settings field pdfcer_settings::Settings::raster_choices
 pdfcer-settings field pdfcer_settings::Settings::render_limits
 pdfcer-settings field pdfcer_settings::Settings::rich_style_precedence
 pdfcer-settings field pdfcer_settings::Settings::separations
@@ -13229,6 +13233,8 @@ pdfcer-settings fn pdfcer_settings::image_limits::format_image_memory
 pdfcer-settings fn pdfcer_settings::image_limits::format_pixel_cap
 pdfcer-settings fn pdfcer_settings::image_limits::parse_image_memory
 pdfcer-settings fn pdfcer_settings::image_limits::parse_pixel_cap
+pdfcer-settings fn pdfcer_settings::raster_choices::parse_raster_choice
+pdfcer-settings fn pdfcer_settings::raster_choices::raster_choice_values
 pdfcer-settings fn pdfcer_settings::render_limits::format_limit_setting
 pdfcer-settings fn pdfcer_settings::render_limits::parse_limit_setting
 pdfcer-settings method pdfcer_settings::presets::Evidence::is_a_claim_about_the_standard
@@ -13249,6 +13255,10 @@ pdfcer-settings method pdfcer_settings::presets::RenderStandard::is_pdf_x
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::output_intent_is_colorimetric
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::parse
 pdfcer-settings method pdfcer_settings::presets::RenderStandard::title
+pdfcer-settings method pdfcer_settings::raster_choices::RasterChoiceSettings::get
+pdfcer-settings method pdfcer_settings::raster_choices::RasterChoiceSettings::is_default
+pdfcer-settings method pdfcer_settings::raster_choices::RasterChoiceSettings::iter
+pdfcer-settings method pdfcer_settings::raster_choices::RasterChoiceSettings::set
 pdfcer-settings method pdfcer_settings::render_limits::RenderLimitSettings::get
 pdfcer-settings method pdfcer_settings::render_limits::RenderLimitSettings::iter
 pdfcer-settings method pdfcer_settings::render_limits::RenderLimitSettings::set
@@ -13256,6 +13266,7 @@ pdfcer-settings struct pdfcer_settings::Settings
 pdfcer-settings struct pdfcer_settings::image_limits::PixelCapError
 pdfcer-settings struct pdfcer_settings::presets::PresetEntry
 pdfcer-settings struct pdfcer_settings::presets::RenderPreset
+pdfcer-settings struct pdfcer_settings::raster_choices::RasterChoiceSettings
 pdfcer-settings struct pdfcer_settings::render_limits::LimitSettingError
 pdfcer-settings struct pdfcer_settings::render_limits::RenderLimitSettings
 pdfcer-settings variant pdfcer_settings::AcrobatTrustStore::AtOwnRisk
@@ -13295,6 +13306,8 @@ pdfcer-settings variant pdfcer_settings::presets::RenderStandard::PdfX3
 pdfcer-settings variant pdfcer_settings::presets::RenderStandard::PdfX4
 pdfcer-settings variant pdfcer_settings::presets::RenderStandard::PdfX5g
 pdfcer-settings variant pdfcer_settings::presets::RenderStandard::PdfX6
+pdfcer-settings variant pdfcer_settings::raster_choices::RasterChoiceError::UnknownKey
+pdfcer-settings variant pdfcer_settings::raster_choices::RasterChoiceError::UnknownValue
 pdfcer-settings variant pdfcer_settings::render_limits::LimitSetting::At
 pdfcer-settings variant pdfcer_settings::render_limits::LimitSetting::Default
 pdfcer-settings variant pdfcer_settings::render_limits::LimitSetting::Unlimited
@@ -14578,6 +14591,7 @@ pdfcer-text-edit enum pdfcer_text_edit::reflow::BlockAlignment
 pdfcer-text-edit enum pdfcer_text_edit::reflow::ReflowError
 pdfcer-text-edit enum pdfcer_text_edit::reflow_apply::ReflowApplyError
 pdfcer-text-edit enum pdfcer_text_edit::reflow_apply::ReflowDecline
+pdfcer-text-edit enum pdfcer_text_edit::reflow_request::LineBreaks
 pdfcer-text-edit enum pdfcer_text_edit::refusal_kind::RefusalKind
 pdfcer-text-edit enum pdfcer_text_edit::same_program::CidFontProgram
 pdfcer-text-edit enum pdfcer_text_edit::same_program::CidProgramUse
@@ -15094,6 +15108,7 @@ pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::alignment
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::cell_overflow
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::diagnostics
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::leading
+pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::line_breaks
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::lines
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::lines_after
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::lines_before
@@ -15101,10 +15116,6 @@ pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::new_bbox
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::old_bbox
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::overflow
 pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowPreview::wrap_width
-pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowRequest::alignment
-pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowRequest::leading
-pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowRequest::page_cropbox
-pdfcer-text-edit field pdfcer_text_edit::reflow::ReflowRequest::wrap_width
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::alignment
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::base_font
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::block_index
@@ -15115,6 +15126,7 @@ pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::extra_
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::glyph_source
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::height_delta
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::justified_lines
+pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::line_breaks
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::lines_after
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::lines_before
 pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowApplyReport::overflow
@@ -15126,6 +15138,11 @@ pdfcer-text-edit field pdfcer_text_edit::reflow_apply::ReflowPlan::report
 pdfcer-text-edit field pdfcer_text_edit::reflow_fit::CellOverflow::lines_outside
 pdfcer-text-edit field pdfcer_text_edit::reflow_fit::CellOverflow::past_bottom_pt
 pdfcer-text-edit field pdfcer_text_edit::reflow_fit::CellOverflow::past_right_pt
+pdfcer-text-edit field pdfcer_text_edit::reflow_request::ReflowRequest::alignment
+pdfcer-text-edit field pdfcer_text_edit::reflow_request::ReflowRequest::leading
+pdfcer-text-edit field pdfcer_text_edit::reflow_request::ReflowRequest::line_breaks
+pdfcer-text-edit field pdfcer_text_edit::reflow_request::ReflowRequest::page_cropbox
+pdfcer-text-edit field pdfcer_text_edit::reflow_request::ReflowRequest::wrap_width
 pdfcer-text-edit field pdfcer_text_edit::search::RedactionMarking::created
 pdfcer-text-edit field pdfcer_text_edit::search::RedactionMarking::diagnostics
 pdfcer-text-edit field pdfcer_text_edit::search::TextMatch::page_index
@@ -15456,16 +15473,18 @@ pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowEngine::detect_alignment
 pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowEngine::new
 pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowEngine::preview
 pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowPreview::height_delta
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::new
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_alignment
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_alignment_opt
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_leading
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_leading_opt
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_page_cropbox
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_wrap_width
-pdfcer-text-edit method pdfcer_text_edit::reflow::ReflowRequest::with_wrap_width_opt
 pdfcer-text-edit method pdfcer_text_edit::reflow_apply::ReflowApplyError::decline
 pdfcer-text-edit method pdfcer_text_edit::reflow_apply::ReflowApplyError::is_recoverable
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::LineBreaks::as_str
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::new
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_alignment
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_alignment_opt
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_leading
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_leading_opt
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_line_breaks
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_page_cropbox
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_wrap_width
+pdfcer-text-edit method pdfcer_text_edit::reflow_request::ReflowRequest::with_wrap_width_opt
 pdfcer-text-edit method pdfcer_text_edit::refusal_kind::RefusalClass::refusal_kind
 pdfcer-text-edit method pdfcer_text_edit::search::TextSearchOptions::boundary_rule
 pdfcer-text-edit method pdfcer_text_edit::search::TextSearchOptions::with_case_insensitive
@@ -15646,11 +15665,11 @@ pdfcer-text-edit struct pdfcer_text_edit::reflow::ReflowDiagnostics
 pdfcer-text-edit struct pdfcer_text_edit::reflow::ReflowEngine
 pdfcer-text-edit struct pdfcer_text_edit::reflow::ReflowLine
 pdfcer-text-edit struct pdfcer_text_edit::reflow::ReflowPreview
-pdfcer-text-edit struct pdfcer_text_edit::reflow::ReflowRequest
 pdfcer-text-edit struct pdfcer_text_edit::reflow_apply::ReflowApplyReport
 pdfcer-text-edit struct pdfcer_text_edit::reflow_apply::ReflowOutcome
 pdfcer-text-edit struct pdfcer_text_edit::reflow_apply::ReflowPlan
 pdfcer-text-edit struct pdfcer_text_edit::reflow_fit::CellOverflow
+pdfcer-text-edit struct pdfcer_text_edit::reflow_request::ReflowRequest
 pdfcer-text-edit struct pdfcer_text_edit::search::RedactionMarking
 pdfcer-text-edit struct pdfcer_text_edit::search::TextMatch
 pdfcer-text-edit struct pdfcer_text_edit::search::TextSearch
@@ -15682,6 +15701,7 @@ pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::HandSignature
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::HandSignatureNeedsSession
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::HiddenObjects
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::InvalidBox
+pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::InvalidLeading
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::InvalidOpacity
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::InvalidRenderMode
 pdfcer-text-edit variant pdfcer_text_edit::addtext::AddTextError::InvalidSize
@@ -15878,6 +15898,7 @@ pdfcer-text-edit variant pdfcer_text_edit::model::line_ends::LineEndSource::Mark
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::Add
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::EmptyText
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::Insert
+pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::InvalidLeading
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::InvalidSize
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::NoColumn
 pdfcer-text-edit variant pdfcer_text_edit::placetext::PlaceTextError::NoPageToInsertBeside
@@ -15889,15 +15910,19 @@ pdfcer-text-edit variant pdfcer_text_edit::placetext::Unmappable::Drop
 pdfcer-text-edit variant pdfcer_text_edit::placetext::Unmappable::Refuse
 pdfcer-text-edit variant pdfcer_text_edit::reflow::AlignmentSource::AmbiguousDefault
 pdfcer-text-edit variant pdfcer_text_edit::reflow::AlignmentSource::Detected
+pdfcer-text-edit variant pdfcer_text_edit::reflow::AlignmentSource::NotApplied
 pdfcer-text-edit variant pdfcer_text_edit::reflow::AlignmentSource::Overridden
 pdfcer-text-edit variant pdfcer_text_edit::reflow::AlignmentSource::SingleLineDefault
 pdfcer-text-edit variant pdfcer_text_edit::reflow::BlockAlignment::Center
 pdfcer-text-edit variant pdfcer_text_edit::reflow::BlockAlignment::Justified
 pdfcer-text-edit variant pdfcer_text_edit::reflow::BlockAlignment::Left
 pdfcer-text-edit variant pdfcer_text_edit::reflow::BlockAlignment::Right
+pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::BadLeading
 pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::BadWidth
 pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::BlockIndexOutOfRange
 pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::EmptyBlock
+pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::KeepWithAlignment
+pdfcer-text-edit variant pdfcer_text_edit::reflow::ReflowError::KeepWithWrapWidth
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowApplyError::Content
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowApplyError::Encrypted
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowApplyError::Extract
@@ -15913,6 +15938,8 @@ pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowDecline::NotFound
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowDecline::NotReflowable
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowDecline::RetryAfterSaveAndReopen
 pdfcer-text-edit variant pdfcer_text_edit::reflow_apply::ReflowDecline::StructureForbids
+pdfcer-text-edit variant pdfcer_text_edit::reflow_request::LineBreaks::Keep
+pdfcer-text-edit variant pdfcer_text_edit::reflow_request::LineBreaks::Refill
 pdfcer-text-edit variant pdfcer_text_edit::refusal_kind::RefusalKind::NotFound
 pdfcer-text-edit variant pdfcer_text_edit::refusal_kind::RefusalKind::Other
 pdfcer-text-edit variant pdfcer_text_edit::refusal_kind::RefusalKind::StructureFrozen

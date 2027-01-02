@@ -6,7 +6,8 @@
 
 use egui::Ui;
 use pdfcer_forms::annot_author::Color;
-use pdfcer_gui_base::colourpick::{self, Ink, Pick, Shown, Spaces};
+use pdfcer_gui_base::ink::Ink;
+use pdfcer_gui_colourpick::colourpick::{self, Pick, Shown, Spaces};
 use pdfcer_vector::{DevicePaintSpace, PathPaint};
 
 use crate::text::paint as t;
@@ -174,7 +175,7 @@ fn trace(leaves: bool, paths: usize, fill: &Channel, stroke: &Channel) {
         None => "ink".to_owned(),                        // ui-text-exempt: trace token
     };
     let space = |c: &Channel| match c.value {
-        Some(Shown::Agreed(pick)) => colourpick::key(pick.ink.space()),
+        Some(Shown::Agreed(pick)) => pdfcer_gui_base::ink::key(pick.ink.space()),
         _ => "-",
     };
     crate::diag::trace_changed(REGION_PAINT, || {

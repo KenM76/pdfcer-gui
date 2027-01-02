@@ -289,6 +289,13 @@ pub enum ReflowRefusal {
     /// that drew them (`ReflowApplyError::NoProvenance`, or an extraction that
     /// failed), so it will not re-wrap what it cannot address.
     CannotTrace,
+    /// The distance asked for between lines is not a positive number
+    /// (`ReflowError::BadLeading`).
+    BadSpacing,
+    /// A change of line spacing that keeps the lines was asked for together
+    /// with an alignment or a width, which re-wrap them
+    /// (`ReflowError::KeepWithAlignment`, `ReflowError::KeepWithWrapWidth`).
+    SpacingWithLayout,
     /// Anything else the engine returned. Named rather than merged into
     /// [`Self::CannotTrace`], because *"pdfcer could not"* and *"pdfcer would
     /// not"* are different admissions and only one of them has a remedy.
@@ -343,6 +350,15 @@ impl ReflowRefusal {
             Self::CannotTrace => {
                 "pdfcer cannot tell which parts of the page drew these lines, so it will not \
                  re-wrap them — re-wrapping text it cannot address would move the wrong words."
+            }
+            Self::BadSpacing => {
+                "The space between lines must be more than zero. Choose a larger line spacing; \
+                 your document has not been changed."
+            }
+            Self::SpacingWithLayout => {
+                "Line spacing keeps every line as it is, and an alignment or a width re-wraps \
+                 them, so the two cannot be one change. Set them one after the other; your \
+                 document has not been changed."
             }
             Self::Other => {
                 "pdfcer could not re-wrap this paragraph, and your document has not been changed."
@@ -403,6 +419,8 @@ mod tests {
             ReflowRefusal::PageAlreadyEdited,
             ReflowRefusal::PageSetChanged,
             ReflowRefusal::CannotTrace,
+            ReflowRefusal::BadSpacing,
+            ReflowRefusal::SpacingWithLayout,
             ReflowRefusal::Other,
         ];
         for why in all {

@@ -73,7 +73,7 @@ nobody checked is the one way this string can lie.
 
 ⚠ **This sentence is only reached where NEITHER style verb reaches.**
 `set_text_annot_style` restyles subtypes `set_markup_style` refuses, and
-[`crate::text::panels::textannotstyle`]'s header has that account. A claim
+[`pdfcer_gui_annots::text::textannotstyle`]'s header has that account. A claim
 here that the mark cannot be restyled at all would be false for those.
 
 - **move** — `move_annotation` refuses a ce dimension and a form widget by

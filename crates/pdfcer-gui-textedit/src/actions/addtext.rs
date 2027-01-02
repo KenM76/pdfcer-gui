@@ -45,6 +45,7 @@ pub fn commit(host: Host, doc: &mut OpenDoc, placed: Placed) {
         None => req,
     };
     let lines = req.text.split('\n').count();
+    let unused = leaves_lines_out(&req, placed.pen);
     // The epoch is read BEFORE the verb, because it is how this arm learns
     // whether the verb SUCCEEDED.
     //
@@ -60,6 +61,9 @@ pub fn commit(host: Host, doc: &mut OpenDoc, placed: Placed) {
             let mut notes = report.disclosures;
             if promoted {
                 notes.push(crate::text::textedit::point_text_became_a_block().to_owned());
+            }
+            if unused {
+                notes.push(crate::text::textedit::point_text_has_no_lines().to_owned());
             }
             notes.extend(layer.map(|l| l.receipt));
             notes
@@ -108,8 +112,7 @@ pub(crate) fn request(
     // The fields `AddTextRequest` carries beyond the text itself. The pen
     // is `canvas::textedit::pen`, edited from the Tool panel and sampled at the
     // commit, so this computes nothing — it routes the values it was handed.
-    // Alignment and leading act on boxed text only: one line from a click has
-    // neither. Dropping any one of them authors text in the engine's default face, size,
+    // Dropping any one of them authors text in the engine's default face, size,
     // colour or opacity, which is a plausible-looking wrong answer.
     let req = pdfcer_core::text_edit::AddTextRequest::new(
         placed.page,
@@ -119,9 +122,7 @@ pub(crate) fn request(
     .with_font(placed.pen.face)
     .with_size(placed.pen.size())
     .with_color(placed.pen.engine_colour())
-    .with_render_mode(placed.pen.render_mode())
-    .with_alignment(placed.pen.alignment)
-    .with_leading(Some(placed.pen.spacing.points(placed.pen.size())));
+    .with_render_mode(placed.pen.render_mode());
     let req = match placed.pen.fill_alpha() {
         Some(alpha) => req.with_fill_alpha(alpha),
         None => req,
@@ -138,6 +139,7 @@ pub(crate) fn request(
     if let Some((llx, lly, urx, ury)) = placed.wrap {
         // The operator drew this rectangle. Nothing to decide and nothing to
         // disclose: they can see the box they dragged.
+        let req = with_lines(req, placed.pen);
         return (req.with_box(llx, lly, urx - llx, ury - lly), false);
     }
     if !placed.text.contains('\n') {
@@ -157,7 +159,25 @@ pub(crate) fn request(
     // the click so that the box's TOP is exactly the click: `with_box` anchors
     // the first line from `y + h`, so the operator's first line begins where
     // they pressed, which is the one property they can check by looking.
+    let req = with_lines(req, placed.pen);
     (req.with_box(x, y - height, width, height), true)
+}
+
+/// `req` with the pen's alignment and line spacing. Boxed text only: text at a
+/// point is one line, and the engine applies neither to it.
+fn with_lines(
+    req: pdfcer_core::text_edit::AddTextRequest,
+    pen: TextPen,
+) -> pdfcer_core::text_edit::AddTextRequest {
+    req.with_alignment(pen.alignment)
+        .with_leading(Some(pen.spacing.points(pen.size())))
+}
+
+/// Whether `req` leaves out an alignment or line spacing the operator set on
+/// `pen`, which they are told.
+fn leaves_lines_out(req: &pdfcer_core::text_edit::AddTextRequest, pen: TextPen) -> bool {
+    let usual = TextPen::default();
+    req.wrap_box.is_none() && (pen.alignment != usual.alignment || pen.spacing != usual.spacing)
 }
 
 #[cfg(test)]
@@ -283,6 +303,50 @@ mod tests {
                     "the pen's size was dropped for wrap={wrap:?} text={text:?}"
                 );
             }
+        }
+    }
+
+    /// Boxed text carries the pen's alignment and spacing. A point carries
+    /// neither, and the operator is told only when they had set one.
+    #[test]
+    fn only_boxed_text_carries_alignment_and_spacing() {
+        use pdfcer_core::text_edit::BlockAlignment;
+        use pdfcer_gui_foundation::linespacing::LineSpacing;
+        let set = TextPen {
+            alignment: BlockAlignment::Right,
+            spacing: LineSpacing::Exact(30.0),
+            ..TextPen::default()
+        };
+        let with = |text: &str, wrap| {
+            let p = Placed {
+                pen: set,
+                ..placed(text, wrap)
+            };
+            request(&p, Some(crop())).0
+        };
+        for req in [
+            with("two\nlines", None),
+            with("one line", Some((10.0, 10.0, 200.0, 60.0))),
+        ] {
+            assert_eq!(req.alignment, BlockAlignment::Right);
+            assert_eq!(req.leading, Some(30.0));
+            assert!(!leaves_lines_out(&req, set));
+        }
+        let point = with("one line", None);
+        assert_eq!(point.alignment, BlockAlignment::Left);
+        assert_eq!(point.leading, None);
+        assert!(leaves_lines_out(&point, set));
+        assert!(!leaves_lines_out(&point, TextPen::default()));
+        for (alignment, spacing) in [
+            (BlockAlignment::Center, LineSpacing::default()),
+            (BlockAlignment::Left, LineSpacing::Multiple(2.0)),
+        ] {
+            let pen = TextPen {
+                alignment,
+                spacing,
+                ..TextPen::default()
+            };
+            assert!(leaves_lines_out(&point, pen), "{pen:?}");
         }
     }
 

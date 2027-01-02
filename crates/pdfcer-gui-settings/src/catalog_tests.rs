@@ -41,7 +41,7 @@ mod tests {
     // people can change it."* The second SHELL preference in this count and the
     // first setting in the window about **another program on this machine**, so
     // neither the engine-store coverage test nor anything else could have
-    // demanded it. Its copy lives in `pdfcer_gui_base::text::acrobat` rather than here,
+    // demanded it. Its copy lives in `pdfcer_gui_acrobat::text` rather than here,
     // because O122's four surfaces are one conversation and were filed
     // together; this list reaches across for it, which is what keeps the count
     // honest about a group whose words live elsewhere.
@@ -87,7 +87,9 @@ mod tests {
     // The render limits are one header over the master choice and nine rows,
     // because every row answers the same question: why a page is slow or
     // incomplete.
-    const SETTINGS_COUNT: usize = 62;
+    // The drawing choices are four headers: each answers a different question
+    // about how a page looks.
+    const SETTINGS_COUNT: usize = 66;
 
     /// The `(title, silence, radius)` triple for every setting in the window.
     fn triples() -> Vec<(&'static str, &'static str, &'static str)> {
@@ -98,12 +100,12 @@ mod tests {
                 remote_control_silence(),
                 remote_control_radius(),
             ),
-            // O122's triple, reached across into `pdfcer_gui_base::text::acrobat`. See
+            // O122's triple, reached across into `pdfcer_gui_acrobat::text`. See
             // `SETTINGS_COUNT` on why that module holds it.
             (
-                pdfcer_gui_base::text::acrobat::path_title(),
-                pdfcer_gui_base::text::acrobat::path_silence(),
-                pdfcer_gui_base::text::acrobat::path_radius(),
+                pdfcer_gui_acrobat::text::path_title(),
+                pdfcer_gui_acrobat::text::path_silence(),
+                pdfcer_gui_acrobat::text::path_radius(),
             ),
             (
                 cmyk_intent_title(),
@@ -285,7 +287,7 @@ mod tests {
             (auto_hide_title(), auto_hide_silence(), auto_hide_radius()),
             (tab_face_title(), tab_face_silence(), tab_face_radius()),
             // The two trust-store settings, reached across into
-            // `pdfcer_gui_base::text::trust` for the reason `pdfcer_gui_base::text::acrobat`'s
+            // `pdfcer_gui_trust::text::trust` for the reason `pdfcer_gui_acrobat::text`'s
             // triple is reached across for: the subject's copy is one
             // conversation and lives in one module, and this list reaching for
             // it is what keeps the count honest about a group whose words are
@@ -297,14 +299,14 @@ mod tests {
             // value happens to be stored in — the same rule the four *Drawing
             // the page* entries above are here under.
             (
-                pdfcer_gui_base::text::trust::use_store_title(),
-                pdfcer_gui_base::text::trust::use_store_silence(),
-                pdfcer_gui_base::text::trust::use_store_radius(),
+                pdfcer_gui_trust::text::trust::use_store_title(),
+                pdfcer_gui_trust::text::trust::use_store_silence(),
+                pdfcer_gui_trust::text::trust::use_store_radius(),
             ),
             (
-                pdfcer_gui_base::text::trust::store_path_title(),
-                pdfcer_gui_base::text::trust::store_path_silence(),
-                pdfcer_gui_base::text::trust::store_path_radius(),
+                pdfcer_gui_trust::text::trust::store_path_title(),
+                pdfcer_gui_trust::text::trust::store_path_silence(),
+                pdfcer_gui_trust::text::trust::store_path_radius(),
             ),
             // The theme's twin in the Appearance group — the second setting
             // that changes the program rather than the document.
@@ -351,6 +353,22 @@ mod tests {
                 render_limits_silence(),
                 render_limits_radius(),
             ),
+            (
+                picture_edges_title(),
+                picture_edges_silence(),
+                raster_radius(),
+            ),
+            (
+                thin_letters_title(),
+                thin_letters_silence(),
+                raster_radius(),
+            ),
+            (tiny_shapes_title(), tiny_shapes_silence(), raster_radius()),
+            (
+                letter_shapes_title(),
+                letter_shapes_silence(),
+                raster_radius(),
+            ),
         ]
     }
 
@@ -379,6 +397,7 @@ mod tests {
         ("comments", include_str!("comments.rs")),
         ("display", include_str!("display.rs")),
         ("remote", include_str!("remote.rs")),
+        ("rasterchoices", include_str!("rasterchoices.rs")),
         ("renderlimits", include_str!("renderlimits.rs")),
         ("forms", include_str!("forms.rs")),
         ("fonts", include_str!("fonts.rs")),

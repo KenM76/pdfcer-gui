@@ -414,7 +414,7 @@ mod tests {
         }
     }
 
-    /// **A changed render limit makes every page's picture stale, and no
+    /// **A changed render limit or drawing choice makes every page's picture stale, and no
     /// render of the old settings survives it.**
     #[test]
     fn adopting_settings_redraws_every_page_under_the_new_limits() {
@@ -434,6 +434,11 @@ mod tests {
         app.settings
             .render_limits
             .set("max_coverage", pdfcer_settings::LimitSetting::At(0));
+        let choice = app
+            .settings
+            .raster_choices
+            .set("image_edges", "antialiased");
+        choice.expect("a known choice");
         app.adopt_settings();
 
         let Status::Open(doc) = &app.status else {
@@ -455,9 +460,8 @@ mod tests {
             !doc.render_worker.is_rendering(),
             "a render of the old settings would be shown as the new page"
         );
-        assert_eq!(
-            doc.settings.render_options().render_limits.max_coverage,
-            Some(0)
-        );
+        let options = doc.settings.render_options();
+        assert_eq!(options.render_limits.max_coverage, Some(0));
+        assert_eq!(options.image_edges, pdfcer_render::ImageEdges::Antialiased);
     }
 }

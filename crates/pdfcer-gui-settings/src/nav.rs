@@ -51,6 +51,7 @@ const PAGES: &[(Section, &str)] = &[
     (Section::Document, "colour"),
     (Section::Document, "fonts"),
     (Section::Document, "images"),
+    (Section::Document, "drawing"),
     (Section::Document, "limits"),
     (Section::Document, "text"),
     (Section::Document, "ocr"),
@@ -90,19 +91,20 @@ fn heading(key: &str) -> String {
         "appearance" => t::group_appearance().to_owned(),
         "display" => t::group_display().to_owned(),
         "shortcuts" => t::keys::title().to_owned(),
-        "acrobat" => pdfcer_gui_base::text::acrobat::group_acrobat(),
+        "acrobat" => pdfcer_gui_acrobat::text::group_acrobat(),
         "remote" => t::group_remote().to_owned(),
         #[cfg(feature = "3d")]
         "model3d" => pdfcer_gui_3d::text::model3dshot::PAGE_TITLE.to_owned(),
         "colour" => t::group_colour().to_owned(),
         "fonts" => t::group_fonts().to_owned(),
         "images" => t::group_images().to_owned(),
+        "drawing" => t::group_raster().to_owned(),
         "limits" => t::group_limits().to_owned(),
         "text" => t::group_text().to_owned(),
         "ocr" => t::ocrmodels::group().to_owned(),
         "printing" => t::printpresets::group().to_owned(),
         "pages" => t::group_pages().to_owned(),
-        "signatures" => pdfcer_gui_base::text::trust::group_signatures().to_owned(),
+        "signatures" => pdfcer_gui_trust::text::trust::group_signatures().to_owned(),
         "measuring" => t::group_measuring().to_owned(),
         "comments" => t::group_comments().to_owned(),
         "forms" => t::group_forms().to_owned(),
@@ -140,7 +142,7 @@ pub fn show(
     height: f32,
     draft: &mut Draft,
     focus: Option<&'static str>,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) {
     let query_id = egui::Id::new("settings.search-query");
     let page_id = egui::Id::new("settings.page-key");
@@ -192,7 +194,7 @@ fn matching(
     ui: &mut Ui,
     query: &str,
     draft: &mut Draft,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) -> Vec<(Section, &'static str)> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
@@ -220,7 +222,7 @@ fn panes(
     selected: &mut &'static str,
     query: &str,
     draft: &mut Draft,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) {
     ui.horizontal_top(|ui| {
         // The vertical separator below spans the row's AVAILABLE height, which
@@ -302,7 +304,7 @@ fn list(ui: &mut Ui, shown: &[(Section, &'static str)], selected: &mut &'static 
 fn index(
     ui: &mut Ui,
     draft: &mut Draft,
-    acrobat_viewer: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    acrobat_viewer: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) -> Index {
     let id = egui::Id::new("settings.search-index");
     if let Some(index) = ui.data(|d| d.get_temp::<Index>(id)) {

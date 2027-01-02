@@ -20,6 +20,7 @@ test-hooks = []
 [dependencies]
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-colourpick = { path = "../pdfcer-gui-colourpick" }
 pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
 pdfcer-gui-funnel = { path = "../pdfcer-gui-funnel" }

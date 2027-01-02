@@ -7,7 +7,7 @@ use pdfcer_core::text_edit::NewTextColor;
 use pdfcer_core::text_edit::addtext::NewTextFace;
 use pdfcer_fonts::fontdata::Std14;
 
-use crate::colourpick::Ink;
+use crate::ink::Ink;
 
 /// The `egui::Memory` key the text pen is parked under.
 const KEY: &str = "pdfcer.textedit.pen"; // ui-text-exempt: memory key, never displayed

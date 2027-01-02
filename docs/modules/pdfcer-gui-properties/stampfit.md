@@ -57,7 +57,7 @@ stamp, and the inference discloses itself by being visible. The other two
 change what is drawn *without changing what is seen to have been asked
 for* — a smaller label, or a shorter one — and each therefore owes an
 off-canvas sentence, which is why
-`text::panels::textannotstyle::stamp_label_shrunk` and `…_clipped` exist.
+`pdfcer_gui_annots::text::textannotstyle::stamp_label_shrunk` and `…_clipped` exist.
 
 ## Item notes
 

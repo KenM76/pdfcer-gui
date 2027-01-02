@@ -48,7 +48,7 @@ author one `/DA` rewrite per pixel, each one separately undoable.
 
 ### `fn text_colour_row`
 
-The shared picker (`pdfcer_gui_base::colourpick::show`), opened in the
+The shared picker (`pdfcer_gui_colourpick::colourpick::show`), opened in the
 `/DA`'s own space: grey, RGB or CMYK, with the file's numbers on that space's
 tab. Nothing is converted unless the operator switches tab, and the tab open
 at close is the space written (O321, which supersedes O202 decision 4's

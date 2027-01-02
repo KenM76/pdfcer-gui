@@ -187,7 +187,7 @@ pub fn show(
     )
     .published(ui, REGION_COLOUR_SET)
     .edit(ui, |ui, value| {
-        pdfcer_gui_base::colourpick::edit_color(
+        pdfcer_gui_colourpick::colourpick::edit_color(
             ui,
             "dimension-override-colour",
             value,

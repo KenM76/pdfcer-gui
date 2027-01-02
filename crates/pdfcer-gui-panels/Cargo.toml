@@ -19,6 +19,7 @@ license.workspace = true
 pdfcer-gui-commandtext = { path = "../pdfcer-gui-commandtext" }
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-colourpick = { path = "../pdfcer-gui-colourpick" }
 pdfcer-gui-canvas = { path = "../pdfcer-gui-canvas" }
 pdfcer-gui-align = { path = "../pdfcer-gui-align" }
 pdfcer-gui-annots = { path = "../pdfcer-gui-annots" }

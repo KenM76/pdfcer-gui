@@ -213,10 +213,12 @@ fn window_size(kind: FormFieldKind, screen: egui::Rect) -> egui::Vec2 {
 }
 
 /// What a swatch's answer means to a draft that has no file behind it yet.
-const fn resolve(pick: pdfcer_gui_base::mkcolour::Pick) -> Option<pdfcer_forms::forms::MkColor> {
+const fn resolve(
+    pick: pdfcer_gui_colourpick::mkcolour::Pick,
+) -> Option<pdfcer_forms::forms::MkColor> {
     match pick {
-        pdfcer_gui_base::mkcolour::Pick::Set(colour) => Some(colour),
-        pdfcer_gui_base::mkcolour::Pick::Remove => None,
+        pdfcer_gui_colourpick::mkcolour::Pick::Set(colour) => Some(colour),
+        pdfcer_gui_colourpick::mkcolour::Pick::Remove => None,
     }
 }
 
@@ -637,7 +639,7 @@ impl FormFieldDialog {
 
     /// The `/MK` `/BG` and `/BC` swatches. See [`Self::common_flags`].
     fn chrome_rows(&mut self, ui: &mut Ui) {
-        use pdfcer_gui_base::mkcolour;
+        use pdfcer_gui_colourpick::mkcolour;
 
         // The disc is a fact about the ENGINE's radio builder, which fills a
         // circle and says so. A rectangular preview over a control that comes

@@ -64,6 +64,33 @@ fn read(doc: &OpenDoc, block: usize) -> (Vec<f64>, BlockAlignment, f64) {
     (gaps, kept.alignment.alignment, kept.wrap_width)
 }
 
+/// Every line of `block` as the page reads: its words and where it starts.
+fn lines(doc: &OpenDoc, block: usize) -> Vec<(String, f64)> {
+    let text = doc.provenance_page_text(0).expect("text");
+    let model = engine_model::recognise(&text, &doc.session.view(), 0).expect("model");
+    model.blocks()[block]
+        .line_indices
+        .iter()
+        .map(|&line| {
+            let line = &model.lines()[line];
+            let first = line.glyphs.first().and_then(|&g| model.glyph(g));
+            (
+                model.line_text(line),
+                first.map_or(f64::NAN, |g| f64::from(g.x)),
+            )
+        })
+        .collect()
+}
+
+/// `after` has the lines of `before`: the same words, starting at the same x.
+fn assert_same_lines(before: &[(String, f64)], after: &[(String, f64)]) {
+    assert_eq!(before.len(), after.len(), "{before:?} became {after:?}");
+    for ((words, x), (kept, kept_x)) in before.iter().zip(after) {
+        assert_eq!(words.trim_end(), kept.trim_end());
+        assert!((x - kept_x).abs() < 0.05, "{words:?} moved {x} -> {kept_x}");
+    }
+}
+
 fn assert_gaps(gaps: &[f64], wanted: f64) {
     assert!(!gaps.is_empty(), "the paragraph kept more than one line");
     for gap in gaps {
@@ -95,6 +122,48 @@ fn each_spacing_reads_back_from_the_saved_file() {
             spacing,
             "the control shows what was chosen"
         );
+    }
+}
+
+/// The lines are the operator's: a spacing moves none of their words to another
+/// line and no line sideways, for left-set lines and for lines set right.
+#[test]
+fn a_spacing_keeps_every_lines_words_and_its_place() {
+    let mut doc = fixture("paragraph.pdf");
+    for right in [false, true] {
+        if right {
+            let wanted = Some(BlockAlignment::Right);
+            let mut verb = StyleDoc::new(&mut doc, HOST);
+            assert!(crate::textstyle::reflow(&mut verb, 0, 0, wanted, None));
+        }
+        let before = lines(&doc, 0);
+        assert!(before.len() > 2, "a paragraph of several lines: {before:?}");
+        for spacing in [
+            LineSpacing::Multiple(1.5),
+            LineSpacing::Multiple(1.0),
+            LineSpacing::Exact(33.0),
+        ] {
+            set(&mut doc, &[0], spacing);
+            assert_same_lines(&before, &lines(&reopened(&doc), 0));
+        }
+    }
+}
+
+/// The engine's refusals of a spacing reach the operator as their own
+/// sentences, not as a fault of the page.
+#[test]
+fn a_refused_spacing_says_which_choice_was_wrong() {
+    use pdfcer_core::text_edit::ReflowError;
+    let said = |error| reflow_refusal(&ReflowApplyError::Preview(error));
+    assert_eq!(
+        said(ReflowError::BadLeading(0.0)),
+        ReflowRefusal::BadSpacing
+    );
+    for error in [
+        ReflowError::KeepWithAlignment,
+        ReflowError::KeepWithWrapWidth,
+    ] {
+        assert_eq!(said(error), ReflowRefusal::SpacingWithLayout);
     }
 }
 

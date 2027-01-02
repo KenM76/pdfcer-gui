@@ -406,7 +406,7 @@ pub(super) fn trace_ink(d: &pdfcer_render::Diagnostics) {
 /// hidden on screen with the file's `Print` usage applied over them. The usage
 /// lasts for the print, so it goes on a copy of the hidden set. Letters are
 /// filled from their outlines (`GlyphRaster::Exact`), not placed to the
-/// screen's quarter pixel.
+/// screen's quarter pixel, unless the operator's settings choose another way.
 pub(super) fn render_options(
     scope: pdfcer_render::AnnotationScope,
     doc: &OpenDoc,
@@ -419,7 +419,8 @@ pub(super) fn render_options(
         .render_options()
         .with_annotation_scope(scope)
         .with_print_intent(true)
-        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact);
+        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
+        .with_raster_choices(&doc.settings.raster_choices);
     options.layers = Some(pdfcer_render::LayerVisibility::hiding(off));
     options
 }
@@ -448,6 +449,15 @@ mod tests {
         assert_eq!(doc.hidden_layers().len(), 1);
         // Paper takes letters filled from their outlines, not the screen's cache.
         assert_eq!(options.glyph_raster, pdfcer_render::GlyphRaster::Exact);
+
+        // A choice saved in Settings is the operator's, for paper too.
+        for (key, value) in [("glyph_raster", "fast"), ("image_edges", "antialiased")] {
+            let set = doc.settings.raster_choices.set(key, value);
+            set.expect("a known choice");
+        }
+        let options = render_options(pdfcer_render::AnnotationScope::Document, &doc);
+        assert_eq!(options.glyph_raster, pdfcer_render::GlyphRaster::Fast);
+        assert_eq!(options.image_edges, pdfcer_render::ImageEdges::Antialiased);
     }
 
     /// The square's left and top edges on the sheet, in device pixels, as the

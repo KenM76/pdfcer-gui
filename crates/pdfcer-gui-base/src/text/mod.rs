@@ -11,13 +11,6 @@
 /// Why the active mode refused a clipboard verb.
 pub mod clipboard;
 
-/// **Every word `OPERATOR_REQUESTS.md` O122 puts on screen** — the
-/// *Open in Acrobat* control beside the mode selector, the three things it can
-/// say before it acts, and the Settings field that says where Acrobat is. One
-/// module for four surfaces because they are one conversation; see its header.
-/// Consumed by `pdfcer_gui::shell::commands`, `pdfcer_gui::dialogs::open_in_acrobat` and
-/// `pdfcer_gui::dialogs::settings::acrobat`.
-pub mod acrobat;
 /// **Moving a mark that is already on the page** — the four refusals an
 /// arrow-key nudge can owe and the five disclosures a *Bring to front* can.
 /// Consumed by `pdfcer_gui_canvas::moving::nudge` and
@@ -35,8 +28,6 @@ pub mod arrange;
 pub mod assoc;
 /// What a page copy did with the ce dimensions on its pages.
 pub mod cedimcopy;
-/// Every word of the compact window's picture options and their report.
-pub mod colourpick;
 /// The words form-data export says — `file.export_form_data`, wired
 /// 2026-08-27. Its one load-bearing sentence is the CSV neutralisation
 /// disclosure; see the module header.
@@ -47,6 +38,7 @@ pub mod colourpick;
 /// a revision history, possibly every signature, and the original file's role
 /// as the canonical one.
 pub mod compact;
+/// Every word of the compact window's picture options and their report.
 pub mod compact_images;
 /// The compact window's *Make compatible with* list.
 pub mod compact_version;
@@ -182,9 +174,6 @@ pub mod replace;
 /// Every sentence the text-editing tool shows: the refusals a caret can meet,
 /// and the disclosure the engine does not write for a pinned tail.
 pub mod textedit;
-/// Whether a signature's signer can be trusted — and the four different
-/// sentences for the four ways trust can go unchecked.
-pub mod trust;
 /// Every sentence about edits the opening password does not permit.
 pub mod unlock;
 /// Every sentence *"give this page its own copy"* can say — seven refusals,

@@ -277,9 +277,7 @@ impl Swatch {
     #[cfg(test)]
     fn rgb(self) -> Option<[u8; 3]> {
         self.color.map(|c| {
-            let [r, g, b, _] = pdfcer_gui_base::colourpick::Ink::from(c)
-                .screen()
-                .to_array();
+            let [r, g, b, _] = pdfcer_gui_base::ink::Ink::from(c).screen().to_array();
             [r, g, b]
         })
     }
@@ -289,7 +287,8 @@ impl Swatch {
 /// none; `Some` once, on the frame its picker closed changed, so a drag across
 /// the picker is one edit.
 fn pick(ui: &mut Ui, salt: &str, shown: Swatch, absent: Color, region: &str) -> Option<Color> {
-    use pdfcer_gui_base::colourpick::{Ink, Pick, Shown, Spaces, show};
+    use pdfcer_gui_base::ink::Ink;
+    use pdfcer_gui_colourpick::colourpick::{Pick, Shown, Spaces, show};
     let ink = Ink::from(shown.color.unwrap_or(absent));
     // The hint is shown for a mixed value only, which one mark never has.
     show(

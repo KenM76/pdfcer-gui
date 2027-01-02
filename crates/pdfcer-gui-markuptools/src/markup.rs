@@ -388,7 +388,7 @@ pub fn pen_color(kind: MarkupKind, pen: pen::Pen) -> Color32 {
     // exact colour `spec` writes into `/C`, as pdfcer renders it. Deriving it
     // from one source rather than naming a second is what keeps the band the
     // colour of the thing it is previewing.
-    pdfcer_gui_base::colourpick::Ink::from(pen.colour_for(kind)).screen()
+    pdfcer_gui_base::ink::Ink::from(pen.colour_for(kind)).screen()
 }
 
 #[cfg(test)]

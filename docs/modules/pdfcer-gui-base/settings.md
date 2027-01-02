@@ -211,6 +211,12 @@ those four existed and nothing failed either time, which is why the
 guarantee lives in `tools/gates/check-settings-funnel.py` and not in
 this sentence.
 
+**The four drawing choices** (`Settings::raster_choices`) go through the
+engine's one conversion, `RenderOptions::with_raster_choices`, which leaves a
+choice nobody made as it found it. Image export and raster print set exact
+letter outlines and then apply the same conversion again, so a saved choice
+wins there too and an unsaved one stays exact. OCR puts all four back.
+
 **Annotation scope is NOT set here**, and that is the absence worth
 stating. Whether annotations are drawn is a property of *what is being
 rendered for* — the canvas draws them, a print job may not, an export

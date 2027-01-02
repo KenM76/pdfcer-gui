@@ -123,7 +123,7 @@ duplicate cannot make up the number.
 Because the engine's type has a `Black` variant *and* `Gray(0)` *and*
 `Rgb(0, 0, 0)`, three spellings of one ink. A control bound to it would have
 to decide which one a picker produces — a distinction with no meaning on the
-page. So the pen holds the shared picker's own value (`colourpick::Ink`: grey,
+page. So the pen holds the shared picker's own value (`ink::Ink`: grey,
 RGB or CMYK, in the space the operator picked), and `engine_colour` resolves
 it, **preferring `Black`** for grey or RGB black: `0 g` is one operator and one
 byte where `0 0 0 rg` is four. CMYK black stays CMYK, because `0 0 0 1 k` and

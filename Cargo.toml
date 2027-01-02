@@ -153,8 +153,10 @@ members = [
     "crates/pdfcer-gui-settings",
     # pdfcer-gui-shelldialogs — password, unsaved, diagnostics; above base.
     "crates/pdfcer-gui-shelldialogs",
-    # pdfcer-gui-outward — outward links and the Acrobat hand-over; above shelldialogs.
+    # pdfcer-gui-outward — outward links and their trust prompts; above bookmarks and the dialog host.
     "crates/pdfcer-gui-outward",
+    # pdfcer-gui-acrobat — finding Acrobat, and handing the document to it; above the dialog host, below settings.
+    "crates/pdfcer-gui-acrobat",
     # pdfcer-gui-siblings — the window-to-window transport; above base.
     "crates/pdfcer-gui-siblings",
     # pdfcer-gui-moves — the move of content, fields and annotations as one step; above funnel.
@@ -211,6 +213,10 @@ members = [
     "crates/pdfcer-gui-clipboard",
     # pdfcer-gui-objectclip — what a copied selection holds, and its cut, paste and duplicate; above clipboard, forms and textedit.
     "crates/pdfcer-gui-objectclip",
+    # pdfcer-gui-trust — signature trust anchors, the verdicts they allow, and their wording; above base, below settings and signdialog.
+    "crates/pdfcer-gui-trust",
+    # pdfcer-gui-colourpick — the document colour picker and the form-box colour row, with their wording; above base.
+    "crates/pdfcer-gui-colourpick",
     # pdfcer-android — the Android entry point; empty on every other target.
     "crates/pdfcer-android",
     "tools/ui-verify",

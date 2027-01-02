@@ -181,7 +181,7 @@ fn stroke_rows(ui: &mut Ui, stroke: &Stroke<'_>, part: &mut PartStroke) {
     .published(ui, &format!("dimension-properties.{key}.colour.set")) // ui-text-exempt: trace region name
     .edit(ui, |ui, value| {
         let region = format!("dimension-properties.{key}.colour"); // ui-text-exempt: trace region name
-        pdfcer_gui_base::colourpick::edit_color(ui, &region, value, &region);
+        pdfcer_gui_colourpick::colourpick::edit_color(ui, &region, value, &region);
     });
 }
 

@@ -43,7 +43,7 @@ write the reason into its doc comment.
 **Each leads with the shape of what it is about to tell you**, because a
 panel headed "Signatures" listing byte counts is the single likeliest
 place in this application for an operator to take away more than was said.
-The Signatures panel's opener is [`crate::text::trust::panel_intro`],
+The Signatures panel's opener is [`pdfcer_gui_trust::text::trust::panel_intro`],
 beside the rest of the trust copy. The Layers panel opens by saying that a
 toggle changes what you see and not the document, and that nothing it does
 is saved. The Bookmarks panel says when its own reader gave up.
@@ -97,17 +97,6 @@ guards* did not go away, it inverted. Two directions now:
 Asserted on clauses rather than on the whole string: a copy edit
 should be free, and a capability claim should not.
 
-### `mod annotgeometry`
-
-A module of its own rather than four more functions in [`properties`], and
-its header argues the seam: the heading, the units note, the four labels and
-the Apply button are **shared with the page-content half and stay in
-`properties`**, because the units note states the coordinate convention and
-a second copy of a convention is how one panel ends up measuring Y from the
-top in one half and from the bottom in the other. What is in the new module
-is only what the annotation subject adds — the file's own refusal — plus the
-argument for why the *other* refusal it could reach gets no string at all.
-
 ### `mod attachments`
 
 Its own header carries the three sentences that are **not optional** on this
@@ -150,23 +139,6 @@ document does **not** contain, pdfcer authors those without embedding
 anything, and the text is then drawn with the reader's own copy of the face
 — an inference the operator cannot see on this screen and can see on
 somebody else's, which is exactly the case rule 4 requires a sentence for.
-
-### `mod textannotstyle`
-
-Its own module rather than more of [`properties`], on exactly
-[`textobject`]'s precedent and the same measurement: that file stood at
-**1,487 of its 1,500-line R2 ceiling** when `Pass 253.2` landed. The seam is
-the one the code takes one directory over — `properties::markup` draws what
-one verb reaches, `properties::markup::textannot` draws what the other does
-— so the copy follows the code rather than the file it started in.
-
-### `mod textobject`
-
-Its own module rather than more of [`properties`], and the reason is
-measured rather than stylistic: that file stood at 1,446 of its 1,500-line
-R2 ceiling on the day this was written. Its header carries the seam as well
-as the measurement — [`properties`] says *what is selected*, this says
-*what a route the operator could not guess will and will not touch*.
 
 ### `fn byte_size`
 

@@ -1,0 +1,19 @@
+# pdfcer-gui-acrobat: finding the operator's Acrobat, asking before the
+# document is handed to it, and the hand-over itself, with their wording. The
+# app implements `handover::HandoverHost`.
+#
+# Depends on base and the dialog host, never on settings or a dialog crate:
+# settings draws the path this crate resolves.
+[package]
+name = "pdfcer-gui-acrobat"
+description = "The pdfcer-gui crate for finding Acrobat and handing the document to it."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true

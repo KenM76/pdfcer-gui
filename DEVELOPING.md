@@ -31,6 +31,8 @@ A replacement GUI for the `pdfcer` PDF engine, built as three crates:
 plus two small platform crates (`native-window`, `native-clipboard`) and the
 verification harness in `tools/ui-verify`.
 
+Between them sit the feature crates (`crates/pdfcer-gui-*`; `python tools/gates/check-crate-size.py` lists each with its production lines). Three of them hold what the base crate used to: `pdfcer-gui-trust` (where the trust anchors come from, and the facts they let the shell state about a signature), `pdfcer-gui-colourpick` (the document colour picker, the form-box swatch control and its labelled row; `Ink` stays in base as `pdfcer_gui_base::ink`) and `pdfcer-gui-acrobat` (finding the operator's Acrobat, asking before a document is handed to it, and the save, launch and close that follow, with their wording).
+
 `pdfcer-gui` depends on `pdfcer-core`, `pdfcer-render` and `pdfcer-print` as
 **git dependencies on the `main` branch** of `file:///D:/Dev/pdfcer`, and Rust
 links them statically. The release binary therefore already carries the engine;
@@ -46,7 +48,7 @@ the revision whenever the pin moves, and never cite the engine by line number
 **Moving the pin.** Always give the full hash of the engine tag:
 
 ```
-git -C D:/Dev/pdfcer rev-parse "v0.210.0^{commit}"
+git -C D:/Dev/pdfcer rev-parse "v0.212.0^{commit}"
 cargo update -p pdfcer-core --precise <full hash>
 ```
 

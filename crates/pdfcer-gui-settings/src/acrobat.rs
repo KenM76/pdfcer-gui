@@ -5,7 +5,7 @@
 
 use egui::Ui;
 
-use pdfcer_gui_base::text::acrobat as t;
+use pdfcer_gui_acrobat::text as t;
 
 /// The region the resolved-state line publishes.
 pub const REGION_RESOLVED: &str = "settings:acrobat.resolved"; // ui-text-exempt: trace region name, never displayed
@@ -18,7 +18,7 @@ pub const REGION_BROWSE: &str = "settings:acrobat.browse"; // ui-text-exempt: tr
 pub fn path(
     ui: &mut Ui,
     prefs: &mut pdfcer_gui_prefs::prefs::Prefs,
-    resolved: Option<&pdfcer_gui_base::acrobat::Viewer>,
+    resolved: Option<&pdfcer_gui_acrobat::viewer::Viewer>,
 ) {
     super::widgets::header(ui, t::path_title(), t::path_silence(), t::path_radius());
     super::widgets::text_value(
@@ -41,7 +41,8 @@ pub fn path(
         // program file and typing one from memory is how a letter goes
         // missing. `super::fonts`' Add-folder button is the same shape.
         if (browse.clicked() || pdfcer_gui_files::answered(pdfcer_gui_files::DIAG_ACROBAT_PATH))
-            && let pdfcer_gui_files::Picked::Path(picked) = pdfcer_gui_files::pick_acrobat()
+            && let pdfcer_gui_files::Picked::Path(picked) =
+                pdfcer_gui_files::pick_acrobat(&t::path_dialog_title(), &t::path_filter_name())
         {
             prefs.acrobat_path = picked.display().to_string();
         }

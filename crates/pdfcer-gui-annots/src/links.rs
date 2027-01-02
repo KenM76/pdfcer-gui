@@ -95,7 +95,7 @@ fn set_border(funnel: Funnel<Worded>, doc: &mut OpenDoc, id: ObjId, border: Opti
                         border.map_or(0.0, |b| b.width),
                         border.map_or_else(
                             || "none".to_owned(),
-                            |b| pdfcer_gui_base::colourpick::trace_key(b.color)
+                            |b| pdfcer_gui_base::ink::trace_key(b.color)
                         ),
                         change.appearance_replaced
                     )

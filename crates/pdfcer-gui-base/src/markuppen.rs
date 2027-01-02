@@ -388,7 +388,7 @@ impl Pen {
     /// One slot's colour as a screen colour, for the swatch that shows it.
     #[must_use]
     pub fn color32_of(self, slot: PenSlot) -> Color32 {
-        crate::colourpick::Ink::from(self.colour_of(slot)).screen()
+        crate::ink::Ink::from(self.colour_of(slot)).screen()
     }
 
     /// **The colour a sticky note, text box or stamp is authored in.**

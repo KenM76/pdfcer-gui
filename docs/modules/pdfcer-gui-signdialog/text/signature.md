@@ -340,7 +340,7 @@ looked at all.
 The sentence used to read *"pdfcer does not check any signature's
 certificate or its cryptography."* That was a claim about the **build**,
 and it became false the day `signature::verify_all_with_trust` was wired
-(`crate::trust::examine`, consumed by `pdfcer_gui_signdialog::signatures`, which
+(`pdfcer_gui_trust::examine`, consumed by `pdfcer_gui_signdialog::signatures`, which
 draws integrity, coverage and trust as three separate labelled lines).
 Engine `pdfcer-core` v0.38.0 at `b01964f`; measured against that lock, not
 recalled.

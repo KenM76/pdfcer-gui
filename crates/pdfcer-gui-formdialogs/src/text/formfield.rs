@@ -167,6 +167,30 @@ pub const fn border_colour_hover() -> &'static str {
     "The ink the outline will be drawn in — and the ink a check box's tick or a radio button's dot will be drawn in, because a box carries no separate colour for its mark. How thick the outline is comes from Border width above, not from here."
 }
 
+/// **The rotation landed** — the receipt.
+#[must_use]
+pub fn widget_rotated(now: i64, siblings: usize) -> String {
+    if siblings == 0 {
+        format!("Turned to {now}\u{00b0} anticlockwise.")
+    } else if siblings == 1 {
+        format!(
+            "Turned to {now}\u{00b0} anticlockwise. This field has one other box and it was left \
+             alone."
+        )
+    } else {
+        format!(
+            "Turned to {now}\u{00b0} anticlockwise. This field has {siblings} other boxes and they \
+             were left alone."
+        )
+    }
+}
+
+/// **The rotation was written and the drawing did not follow.**
+#[must_use]
+pub fn widget_rotation_stale(why: &str) -> String {
+    format!("The box will keep drawing the old way round until its appearance is rebuilt: {why}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

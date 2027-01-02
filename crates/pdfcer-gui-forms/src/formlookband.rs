@@ -16,7 +16,7 @@ use crate::text::formfield as dialog_text;
 use crate::text::formlook as t;
 use pdfcer_gui_base::entry;
 use pdfcer_gui_base::formdraft::Remembered;
-use pdfcer_gui_base::mkcolour::{self, Pick};
+use pdfcer_gui_colourpick::mkcolour::{self, Pick};
 use pdfcer_gui_prefs::fieldlook::{FieldLook, STYLES, TextLook};
 
 /// The fill swatch's trace region.
@@ -144,7 +144,7 @@ pub fn style_picker(ui: &mut Ui, style: &mut BorderStyle, region: &str) {
 pub fn text_controls(ui: &mut Ui, text: &mut TextLook, regions: &TextRegions) {
     use crate::text::panels::formfield::{text_font_name, text_size_auto};
     use pdfcer_fonts::fontdata::Std14;
-    use pdfcer_gui_base::colourpick::{self, Pick as Ink, Shown, Spaces};
+    use pdfcer_gui_colourpick::colourpick::{self, Pick as Ink, Shown, Spaces};
     let combo = egui::ComboBox::from_id_salt(regions.font)
         .selected_text(text_font_name(text.font))
         .show_ui(ui, |ui| {

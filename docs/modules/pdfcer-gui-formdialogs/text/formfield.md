@@ -57,3 +57,10 @@ pdfcer is not the one doing it.
 Not in pdfcer. The flag is a request to whatever software submits the form,
 and nothing stops a document being saved with the field empty — which is
 worth saying, because "required" reads as a guarantee.
+
+### `fn widget_rotation_stale`
+
+Not a failure: the file is correct and carries the new angle. The baked
+appearance could not be regenerated, so the box keeps drawing at its old
+orientation until something regenerates it — and an operator watching a box
+refuse to turn is owed the reason rather than a mystery.

@@ -31,6 +31,7 @@ pub mod properties;
 use pdfcer_gui_redact::panel as redact;
 use pdfcer_gui_signdialog::signatures;
 use pdfcer_gui_tags as tags;
+pub mod text;
 
 use pdfcer_gui_base::panelid::Panel;
 

@@ -12,7 +12,6 @@
 // to it. Everything that can only be true of a real machine — reading the
 // registry, starting a process — is behind a trait in there, so the decisions
 // are testable without either.
-pub mod acrobat;
 /// The blank-A4 template a new document is parsed from.
 pub mod blank;
 
@@ -85,10 +84,6 @@ pub use pdfcer_gui_sign as sign;
 /// boxes this session has signed.
 pub mod handsign;
 
-/// Where signature trust ANCHORS come from, and the three facts they let
-/// this shell state.
-pub mod trust;
-
 /// The one length-conversion table: `pdfcer-gui-foundation`'s, under its old path.
 pub use pdfcer_gui_foundation::units;
 
@@ -117,9 +112,8 @@ pub mod linkaction;
 /// The eight resize grips plus move, their hit test and their cursors.
 pub mod handles;
 
-/// One colour control with three honest states: set, mixed, and none.
-pub mod colourpick;
-pub mod swatch;
+/// A document colour in the device space the file stores it in.
+pub mod ink;
 
 /// A restyle refused for a look pdfcer did not draw, held for the redraw offer.
 pub mod redrawoffer;
@@ -245,9 +239,6 @@ pub mod preflightfix;
 /// A print-production verb, carried from its window to the edit funnel.
 pub mod prepress;
 pub mod tagtree;
-
-/// A form field's appearance colours, as a picker.
-pub mod mkcolour;
 
 /// The markup pen: colour, width, opacity and dash, per kind.
 pub mod markuppen;

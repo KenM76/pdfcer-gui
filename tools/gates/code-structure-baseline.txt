@@ -36,7 +36,6 @@ file crates/pdfcer-gui-base/src/opendoc.rs
 file crates/pdfcer-gui-base/src/selectionstate.rs
 file crates/pdfcer-gui-base/src/subactions.rs
 file crates/pdfcer-gui-base/src/subactions/vector.rs
-file crates/pdfcer-gui-base/src/text/panels/formfield.rs
 file crates/pdfcer-gui-sign/src/text/sign.rs
 file crates/pdfcer-gui/src/app/actions/apply.rs
 file crates/pdfcer-gui/src/app/dispatch.rs
@@ -114,7 +113,6 @@ fn crates/pdfcer-gui-chrome/src/ribbontabs/pages.rs::tab
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::detail
 fn crates/pdfcer-gui-base/src/settingspages/preset.rs::row
 fn crates/pdfcer-gui-base/src/snapmark.rs::snap_marker_shapes
-fn crates/pdfcer-gui-base/src/swatch.rs::show_mk
 fn crates/pdfcer-gui-forms/src/panel/tab_order/model.rs::collect
 fn crates/pdfcer-gui-chrome/src/text/about.rs::attributions
 fn crates/pdfcer-gui-base/src/text/editrefusal.rs::line

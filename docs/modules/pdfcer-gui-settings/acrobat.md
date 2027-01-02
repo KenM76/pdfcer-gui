@@ -24,7 +24,7 @@ hover, no menu entry to find, nothing to right-click.
 So this group is the only place they can be told. It is always drawn, it
 explains what the button would do, and it says out loud what state pdfcer
 is currently in — see [`path`] and
-[`crate::text::acrobat::resolved_note`].
+[`pdfcer_gui_acrobat::text::resolved_note`].
 
 Hiding the group when nothing was found would be the exact mistake R9
 prevents in the other direction: the remedy for an absent capability must be

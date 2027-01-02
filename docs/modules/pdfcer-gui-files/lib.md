@@ -595,7 +595,7 @@ The filter offers programs first and everything second. First, because a
 person browsing for Acrobat is looking for an `.exe` and a picker showing
 every file in `Program Files` is a picker they have to fight. Second,
 because pdfcer does not actually require an `.exe` — a launcher script or a
-shim is a legitimate answer, and `crate::acrobat::resolve` honours a
+shim is a legitimate answer, and `pdfcer_gui_acrobat::viewer::resolve` honours a
 configured path whatever its name — so a filter that could not be widened
 would be this shell overruling the operator about their own machine.
 

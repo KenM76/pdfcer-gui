@@ -1,15 +1,15 @@
 //! Changing whole paragraphs: the one entry for an alignment or a line
 //! spacing ([`paragraphs`]), and the line-spacing verb.
 //!
-//! Line spacing re-lays each paragraph with the engine's block reflow at the
-//! chosen distance between baselines, keeping the alignment and the width the
-//! paragraph has. Every paragraph of one press is one undo step. The paragraphs
-//! go last-first, so a reflow never renumbers one still to come.
+//! Line spacing moves each paragraph's baselines to the chosen distance and
+//! nothing else: every line keeps its words and where it starts across the page.
+//! Every paragraph of one press is one undo step. The paragraphs go last-first,
+//! so a change never renumbers one still to come.
 //!
 //! Design and rationale: `docs/modules/pdfcer-gui-textedit/textstyle/paragraphs.md`.
 
 use pdfcer_core::edit::EditSession;
-use pdfcer_core::text_edit::{ReflowApplyError, ReflowRequest};
+use pdfcer_core::text_edit::{LineBreaks, ReflowApplyError, ReflowRequest};
 use pdfcer_gui_foundation::linespacing::{LineSpacing, ParagraphChange};
 use pdfcer_session::kind::CommandKind;
 
@@ -73,12 +73,6 @@ fn space(doc: &mut StyleDoc<'_>, page: usize, blocks: &[usize], spacing: LineSpa
                     return Err(error);
                 }
             }
-            if out.lines_before != out.lines_after {
-                out.notes.insert(
-                    0,
-                    crate::text::textedit::spacing_rewrapped(out.lines_before, out.lines_after),
-                );
-            }
             if out.done > 1 {
                 let kind = CommandKind::ReflowBlock {
                     lines_before: out.lines_before,
@@ -132,7 +126,9 @@ fn relay(
     out: &mut Outcome,
 ) -> Option<ReflowApplyError> {
     for job in jobs {
-        let request = (*request).with_leading(job.leading);
+        let request = (*request)
+            .with_leading(job.leading)
+            .with_line_breaks(LineBreaks::Keep);
         let report = match session.text_mut().reflow_block(page, job.block, &request) {
             Ok(report) => report,
             Err(error) => return Some(error),

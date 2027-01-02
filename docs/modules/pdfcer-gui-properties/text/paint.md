@@ -69,7 +69,7 @@ what it means — there is no one colour to open on, and picking one sets all
 of them.
 
 It names **shapes**, where the clicked-text twin
-(`crate::text::panels::textobject::mixed_hint`) names **words**, and the two
+(`pdfcer_gui_textprops::text::textobject::mixed_hint`) names **words**, and the two
 exist separately for a defect that shipped for twenty minutes and could not
 have been caught by a test: `panels::properties::swatch` is shared by both
 rows, its first draft reached for the text sentence inline, and a selection

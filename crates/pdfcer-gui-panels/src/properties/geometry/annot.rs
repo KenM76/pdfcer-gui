@@ -6,11 +6,11 @@
 use egui::Ui;
 use pdfcer_model::object::ObjId;
 
+use crate::text::annotgeometry as at;
 use pdfcer_gui_base::annotaction::AnnotAction;
 use pdfcer_gui_base::annotkind::AnnotKind;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::panels::annotgeometry as at;
 use pdfcer_gui_base::text::panels::properties as t;
 
 use super::{

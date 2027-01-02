@@ -67,6 +67,13 @@ because an edit *did* happen and this is the part of it they cannot see.
 That is precisely what `⚑ About your last edit:` is for, and it is the
 distinction O127's other two defects are both on the wrong side of.
 
+## Alignment and line spacing need a box
+
+The pen's alignment and line spacing are sent only with boxed text. Text at a
+point is one line with no edges, and the engine would leave both out. When the
+pen has either set to something other than the default and the text goes in at a
+point, the commit says so: `text::textedit::point_text_has_no_lines`.
+
 ## Item notes
 
 ### `fn select_what_was_authored`

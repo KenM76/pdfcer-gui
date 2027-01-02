@@ -83,24 +83,30 @@ pub fn image(doc: &mut ExportDoc<'_>, plan: &ImagePlan) {
 /// canvas. The annotation stance and layer overrides come from the document:
 /// an operator who has hidden a layer asked for a picture of the drawing they
 /// see. Neither is a control of the export window; both are on the ribbon.
-/// Letters are filled from their outlines (`GlyphRaster::Exact`): a written
-/// picture is kept, so it does not take the screen's quarter-pixel placement.
 fn render_options(
     doc: &OpenDoc,
     settings: &Settings,
     plan: &ImagePlan,
 ) -> pdfcer_render::RenderOptions {
-    let mut options = settings
-        .render_options()
-        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
-        .with_backdrop(if plan.renders_transparent() {
-            pdfcer_render::PageBackdrop::Transparent
-        } else {
-            pdfcer_render::PageBackdrop::White
-        });
+    let mut options = drawing_options(settings).with_backdrop(if plan.renders_transparent() {
+        pdfcer_render::PageBackdrop::Transparent
+    } else {
+        pdfcer_render::PageBackdrop::White
+    });
     options.annotations = doc.annotations_visible();
     options.layers = doc.layer_visibility();
     options
+}
+
+/// The settings' options with letters filled from their outlines
+/// (`GlyphRaster::Exact`) unless the operator chose another way: a written
+/// picture is kept, so it does not take the screen's quarter-pixel placement by
+/// default.
+fn drawing_options(settings: &Settings) -> pdfcer_render::RenderOptions {
+    settings
+        .render_options()
+        .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
+        .with_raster_choices(&settings.raster_choices)
 }
 
 /// Write every page of `plan`, stopping at the first failure.
@@ -325,4 +331,32 @@ fn standard_settings(settings: &Settings, standard: RenderStandard) -> (Settings
         )
     });
     (copy, changed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Settings, drawing_options};
+    use pdfcer_render::GlyphRaster;
+    use pdfcer_settings::{RASTER_CHOICE_KEYS, raster_choice_values};
+
+    /// A written picture has exact letters by default, and a saved choice of
+    /// how letters are drawn wins over that default.
+    #[test]
+    fn a_picture_has_exact_letters_unless_the_settings_choose() {
+        let mut settings = Settings::default();
+        assert_eq!(drawing_options(&settings).glyph_raster, GlyphRaster::Exact);
+        let key = RASTER_CHOICE_KEYS
+            .iter()
+            .find(|key| key.contains("glyph"))
+            .expect("a letters choice");
+        let mut seen = Vec::new();
+        for value in raster_choice_values(key).expect("a known key") {
+            settings
+                .raster_choices
+                .set(key, value)
+                .expect("its own value");
+            seen.push(drawing_options(&settings).glyph_raster);
+        }
+        assert!(seen.iter().any(|raster| *raster != GlyphRaster::Exact));
+    }
 }

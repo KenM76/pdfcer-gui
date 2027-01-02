@@ -539,6 +539,7 @@ pub fn refusal_of(error: &FormatError) -> t::TextStyleRefusal {
 pub fn reflow_refusal(error: &pdfcer_core::text_edit::ReflowApplyError) -> ReflowRefusal {
     use pdfcer_core::text_edit::ReflowApplyError as E;
     use pdfcer_core::text_edit::ReflowDecline as D;
+    use pdfcer_core::text_edit::ReflowError as R;
     match error {
         // Named by **trigger**, not by variant, and the distinction is the
         // whole safety of this arm. `ReflowApplyError::Refused` is documented
@@ -562,6 +563,8 @@ pub fn reflow_refusal(error: &pdfcer_core::text_edit::ReflowApplyError) -> Reflo
         {
             ReflowRefusal::FontIsComposite
         }
+        E::Preview(R::BadLeading(_)) => ReflowRefusal::BadSpacing,
+        E::Preview(R::KeepWithAlignment | R::KeepWithWrapWidth) => ReflowRefusal::SpacingWithLayout,
         // **No wildcard.** See the header: a wildcard here swallows any
         // refusal the engine carves out of a broader one, on the day it ships.
         other => match other.decline() {

@@ -10,9 +10,10 @@ pub mod digital_id;
 /// Security ▸ Add validation evidence….
 pub mod evidence;
 /// Every operator-facing string on the control that SIGNS a document — the
-/// write side of a subject whose read side is `text::security` (what a document
-/// says about its protection) and `text::trust` (what pdfcer could and could
-/// not check about a signature that already exists), both in `pdfcer-gui-base`.
+/// write side of a subject whose read side is `text::security` in `pdfcer-gui-base`
+/// (what a document says about its protection) and `pdfcer-gui-trust`'s
+/// `text::trust` (what pdfcer could and could not check about a signature that
+/// already exists).
 pub mod sign;
 /// The Sign window's picture in a visible signature.
 pub mod sign_picture;

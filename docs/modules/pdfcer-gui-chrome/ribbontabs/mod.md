@@ -77,7 +77,7 @@ in one click, and IS explained on hover.
 
 # Published by `PdfcerApp::conditions` from ONE resolved viewer
 
-Not from a fresh registry read per frame — see `pdfcer_gui_base::acrobat`. The
+Not from a fresh registry read per frame — see `pdfcer_gui_acrobat::viewer`. The
 resolution is cached on the application and recomputed when the setting
 changes, so this condition and the path the button will actually launch are
 the same fact rather than two reads that could disagree.

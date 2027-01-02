@@ -8,7 +8,7 @@ pub use pdfcer_gui_base::text::panels::*;
 // SENTENCE HERE, AND ONE MUST NOT BE ADDED BACK.
 //
 // `signature::verify_all_with_trust` is wired into `pdfcer_gui_signdialog::signatures`
-// (`crate::trust::examine`), so any such sentence is false. ⚠ **A denial of an
+// (`pdfcer_gui_trust::examine`), so any such sentence is false. ⚠ **A denial of an
 // engine capability is the most expensive shape of prose this project has: it
 // is true when written, it has a shelf life measured in hours, and it sits
 // inside surrounding prose that stays true — so nothing about the paragraph
@@ -16,7 +16,7 @@ pub use pdfcer_gui_base::text::panels::*;
 //
 // The panel's opening line describes the SHAPE of the three facts it reports
 // rather than denying one of them, and it lives in
-// `crate::text::trust::panel_intro` beside the rest of the trust copy, because
+// `pdfcer_gui_trust::text::trust::panel_intro` beside the rest of the trust copy, because
 // the four rules governing it are that module's. The opener test in
 // `pdfcer_gui_base::text::panels` aims at that function, so "each structure panel leads with its own limitation" is
 // measured against the sentence actually on screen.

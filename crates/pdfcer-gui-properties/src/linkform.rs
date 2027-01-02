@@ -13,7 +13,7 @@ use pdfcer_forms::annot_author::{BorderDash, Color};
 use pdfcer_model::graph::ObjectGraph;
 
 use crate::text::linkedit as t;
-use pdfcer_gui_base::colourpick;
+use pdfcer_gui_colourpick::colourpick;
 
 /// The narrowest border offered, in points.
 pub const MIN_WIDTH_PT: f64 = 0.25;
@@ -311,7 +311,7 @@ impl LinkForm {
                 ui.label(t::border_colour());
                 // No opacity: `/C` carries none.
                 let shown = colourpick::Shown::Agreed(colourpick::Pick {
-                    ink: colourpick::Ink::from(self.colour),
+                    ink: pdfcer_gui_base::ink::Ink::from(self.colour),
                     opacity: None,
                 });
                 if let Some(pick) =

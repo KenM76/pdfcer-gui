@@ -21,7 +21,7 @@ And [`pdfcer_sign::signature::Trust::NotChecked`] renders **as itself**.
 Not as a soft "no", not as a grey tick, not omitted. Hiding it would make
 this panel indistinguishable, on screen, from one that had checked and found
 nothing wrong — which is the inversion the whole feature exists to prevent.
-[`crate::text::trust`] holds four separate sentences for the four reasons
+[`pdfcer_gui_trust::text::trust`] holds four separate sentences for the four reasons
 trust can go unchecked, because *"you turned it off"* and *"your Acrobat
 store is corrupt"* are opposite calls to action.
 
@@ -37,7 +37,7 @@ store is corrupt"* are opposite calls to action.
 That last row is this project's most expensive recorded failure shape —
 a claim that was true when written and false within hours, with the prose
 around it still true. The replacement
-([`crate::text::trust::panel_intro`]) names the three facts instead of
+([`pdfcer_gui_trust::text::trust::panel_intro`]) names the three facts instead of
 denying one of them, so it cannot go stale the same way: it describes the
 SHAPE of the report rather than the limits of a build.
 
@@ -65,7 +65,7 @@ a button would leave the panel's resting state showing coverage numbers with
 no integrity beside them — which is precisely the state this work exists to
 end.
 
-What makes that affordable is [`pdfcer_gui_base::trust::cached_report`], whose key
+What makes that affordable is [`pdfcer_gui_trust::cached_report`], whose key
 carries the file's identity, its length, its modification time and **both**
 halves of the trust configuration. A cache that missed any of those would be
 worse than none: the panel would show a verdict about a file, a setting or
@@ -135,7 +135,7 @@ and a check cannot tell the two apart.
 
 Not operator copy and not in the catalog: a driven check matches on it,
 and a check that matched translated prose would break the day the prose
-improved. Same argument as `pdfcer_gui_base::trust`'s anchor token.
+improved. Same argument as `pdfcer_gui_trust`'s anchor token.
 
 ### `fn an_unreadable_file_is_not_reported_as_an_unsigned_one`
 

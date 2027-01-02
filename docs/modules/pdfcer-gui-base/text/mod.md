@@ -242,14 +242,6 @@ somewhere authoritative — the tool's NAME in the command registry, its
 SENTENCE in [`tool`], its verb in [`tool::put_down_button`] — and its
 header tabulates which is which and why none of them was copied.
 
-### `mod trust`
-
-Kept apart from [`signature`], which is about a save that would INVALIDATE a
-signature, because the two answer opposite questions and share only a noun.
-Its header carries the four rules that govern it, and the one worth reading
-first is that `NotChecked` renders as itself: never as a soft "no", never as
-a grey tick, never omitted.
-
 ### `mod unsaved`
 
 Its own header carries the two rules the copy follows and both are unusual:

@@ -9,10 +9,10 @@ use pdfcer_sign::signature_verify::{
 };
 
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::trust::Anchors;
+use pdfcer_gui_trust::Anchors;
 
 use crate::text::panels as t;
-use crate::text::trust as tt;
+use pdfcer_gui_trust::text::trust as tt;
 
 /// The region the panel body publishes, so a driven check can read it.
 pub const REGION_BODY: &str = "panel:signatures"; // ui-text-exempt: trace region name, never displayed
@@ -56,7 +56,7 @@ pub fn body(ui: &mut egui::Ui, doc: &OpenDoc) {
     // coverage half above already reports that case honestly through the
     // metadata failure.
     let report = doc.stored_under().map(|path| {
-        pdfcer_gui_base::trust::cached_report(
+        pdfcer_gui_trust::cached_report(
             ui.ctx(),
             &doc.session.view(),
             path,
@@ -86,7 +86,7 @@ fn signature_row(
     ui: &mut egui::Ui,
     index: usize,
     c: &ByteRangeCoverage,
-    report: Option<&Result<std::sync::Arc<pdfcer_gui_base::trust::Report>, String>>,
+    report: Option<&Result<std::sync::Arc<pdfcer_gui_trust::Report>, String>>,
 ) {
     let name = c
         .field_name
@@ -379,7 +379,7 @@ fn coverage_line(ui: &mut egui::Ui, c: &ByteRangeCoverage) {
 fn trust_line(
     ui: &mut egui::Ui,
     verdict: Option<&SignatureVerdict>,
-    report: Option<&std::sync::Arc<pdfcer_gui_base::trust::Report>>,
+    report: Option<&std::sync::Arc<pdfcer_gui_trust::Report>>,
 ) {
     let said = match verdict.map(|v| &v.trust) {
         Some(Trust::Trusted {
@@ -429,7 +429,7 @@ fn anchor_provenance(ui: &mut egui::Ui, anchors: &Anchors) {
     else {
         return;
     };
-    let date = modified.and_then(pdfcer_gui_base::trust::modified_date);
+    let date = modified.and_then(pdfcer_gui_trust::modified_date);
     let mut said = tt::store_line(&path.display().to_string(), date.as_deref(), counts);
     if *undecodable > 0 {
         said.push(' ');

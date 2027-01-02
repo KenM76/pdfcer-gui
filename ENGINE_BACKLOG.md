@@ -58,7 +58,7 @@ engine answers requests within hours, so the shelf life is short.
 
 ---
 
-## `wanted` — a real gap — **45 of 749** <!-- counted by tools/walk-engine-backlog.py, 2027-01-01; do not retype -->
+## `wanted` — a real gap — **42 of 752** <!-- counted by tools/walk-engine-backlog.py, 2027-01-02; do not retype -->
 
 A real gap. The engine has it, an operator would use it, and nobody has scheduled it. **These are the rows to read if you are choosing what to build next.**
 
@@ -135,9 +135,6 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 |---|---|
 | Reusable parsed page handle (display list) — record a page … | **wanted — the largest single felt improvement available to a CAD sheet, and the engine has already paid for it.** No display list exists anywhere in this crate, so every frame re-interprets the page and a pan at fixed zoom pays full interpretation over and over. A recorded page replays in a small fraction of a first interpretation on the engine's own benchmark; re-measure there rather than quoting a figure. The key is `(page, epoch, scale)`, and this shell already tracks all three. |
 | **Render several pages at once** — Cargo feature `parallel` … | **wanted — not wired.** The feature is off in this build and nothing calls `pdfcer_render::parallel` or `with_threads` (`VisualDiffOptions`, `VisualCompareOptions`). Its natural homes are image export, visual compare and remove-white-margins. Each worker holds its own page raster, so memory grows with the thread count; that needs measuring on the benchmark site plan before it is turned on. |
-| **Image edges: snapped by default, antialiased as an option** — the module `pdfcer_render::font::image_edges` (`ImageEdges::Snapped`, `ImageEdges::Antialiased`), `RenderOptions::image_edges` | **wanted — not wired.** Every render takes the engine's default, `Snapped`: an upright picture's edges are rounded to whole pixels, so abutting strips show no seams. A Settings choice beside the stroke display would offer the smoothed edge; whether print and image export follow it is undecided. The engine has no settings key for it. |
-| **Fake-bold text outline at its true width** — `TextStrokeWidth::TrueWidth`, `TextStrokeWidth::OnePixelFloor`, `RenderOptions::text_stroke_width` | **wanted — not wired.** Every render takes the engine's default, `TrueWidth`, so an outline thinner than a pixel is drawn fainter than at v0.208.0. The one-pixel floor brings the heavier look back and belongs in the same Settings group as the row above. The engine has no settings key for it. |
-| **A fill smaller than a pixel paints every pixel it touches** — `SubPixelFill { Touched, Coverage }`, `RenderOptions::sub_pixel_fill`, `RenderOptions::with_sub_pixel_fill` | **wanted — not wired.** Every render takes the engine's default, `Touched`: a fill thinner than a pixel paints every pixel it touches, as the standard's scan conversion asks, so tiny dots and hairline fills are solid where they used to fade. `Coverage` brings the fainter look back and belongs in the same Settings group as the two rows above. The engine has no settings key for any of the three; asked as `request_raster_choices_have_no_settings_keys.md` (drafted, not filed). |
 | **Page pictures reuse their memory** — the module `pdfcer_render::page_pool` (`recycle_page_image`) | **wanted — not wired.** The engine's pool belongs to the thread that renders. The canvas starts a thread per render (`RenderWorker::spawn`) and the picture is consumed on the UI thread, so a recycled picture would never be found again; on the UI thread, where print and export render, the pool would hold up to 256 MiB until exit. It needs a render thread that stays alive and a way to send pictures back to it. |
 | **Content nesting is bounded by the thread's stack and memory, not a count** — the module `pdfcer_render::stack_room` (`declare_thread_stack`, `thread_stack`, `ASSUMED_THREAD_STACK`) | **wanted — the safe half is wired, the generous half is not.** <!--namesake:declare_thread_stack--> <!--namesake:ASSUMED_THREAD_STACK--> `pdfcer_gui::declare_ui_thread_stack` tells the engine the UI thread's real stack, so a copy of a deeply nested page on that thread stops short with a note instead of ending the program. The render workers keep the 2 MiB default, so a page nested deeper than that is drawn incomplete. Wanted: workers given a larger stack and declaring it, once the memory cost is measured. |
 
@@ -171,7 +168,7 @@ A real gap. The engine has it, an operator would use it, and nobody has schedule
 ---
 
 
-## `blocked` — waiting on something named — **1 of 749** <!-- counted by tools/walk-engine-backlog.py, 2027-01-01; do not retype -->
+## `blocked` — waiting on something named — **1 of 752** <!-- counted by tools/walk-engine-backlog.py, 2027-01-02; do not retype -->
 
 Wanted, and waiting on something named. Every row here says **what** it waits on — an operator ruling, or another surface that has to exist first. A `blocked` row with no named blocker is a `wanted` row wearing a better coat.
 
@@ -193,7 +190,7 @@ Wanted, and waiting on something named. Every row here says **what** it waits on
 | Row (`FEATURES.md`, blocked) | Why |
 |---|---|
 
-## `unknown` — no opinion formed yet — **0 of 749** <!-- counted by tools/walk-engine-backlog.py, 2027-01-01; do not retype -->
+## `unknown` — no opinion formed yet — **0 of 752** <!-- counted by tools/walk-engine-backlog.py, 2027-01-02; do not retype -->
 
 Could not be settled from the documents and the source, and saying so is worth more than a guess.
 
@@ -204,7 +201,7 @@ Could not be settled from the documents and the source, and saying so is worth m
 
 ---
 
-## `declined` — deliberately no surface — **23 of 749** <!-- counted by tools/walk-engine-backlog.py, 2027-01-01; do not retype -->
+## `declined` — deliberately no surface — **23 of 752** <!-- counted by tools/walk-engine-backlog.py, 2027-01-02; do not retype -->
 
 Deliberately not a surface here, with the argument. A `declined` row is the one that costs most when it is wrong — it tells the next reader the question has been settled — so each one carries the reasoning rather than a verdict.
 
@@ -253,7 +250,7 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 
 ---
 
-## `shipped` — the engine's `[ ]` is stale — **680 of 749** <!-- counted by tools/walk-engine-backlog.py, 2027-01-01; do not retype -->
+## `shipped` — the engine's `[ ]` is stale — **686 of 752** <!-- counted by tools/walk-engine-backlog.py, 2027-01-02; do not retype -->
 
 **The engine's row is stale: an operator can reach this today.** Each row names the surface or the call site, and says so where the evidence is a driven check rather than a call site. These rows are kept, never deleted; the argument is the valuable part.
 
@@ -788,6 +785,12 @@ Deliberately not a surface here, with the argument. A `declined` row is the one 
 | **Faster single-core rendering of pages with large images** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. Not measured in the GUI. |
 | **FlateDecode inflates faster, and falls back automatically on a damaged stream** … | **shipped — `pdfcer-model` feature `fast-inflate` is on in this build (`cargo tree -e features -i pdfcer-model`), no shell call.** `flate::decode_miniz_only` is the engine's fallback; the shell never calls a filter directly. Not measured in the GUI. |
 | **A non-embedded font is drawn at the file's own widths, disclosed** … | **shipped — the renderer, no shell call.** Reached at the v0.207.0 pin through the one render funnel (`pdfcer_gui_base::settings::render_options`); not driven in the GUI. The substitution is already counted by the `glyphs_substituted` line; the per-font width scale is not worded. |
+| **Image edges: snapped by default, antialiased as an option** — the module `pdfcer_render::font::image_edges` (`ImageEdges::Snapped`, `ImageEdges::Antialiased`), `RenderOptions::image_edges` | **consumed — G363.** Settings > *How pages are drawn* offers the choice; it is saved as the engine's `image_edges` key and reaches every render, image export and raster print through `RenderOptions::with_raster_choices`. |
+| **Fake-bold text outline at its true width** — `TextStrokeWidth::TrueWidth`, `TextStrokeWidth::OnePixelFloor`, `RenderOptions::text_stroke_width` | **consumed — G363.** The *thin outlines on letters* choice, saved as `text_stroke_width`; same route as the row above. |
+| **A fill smaller than a pixel paints every pixel it touches** — `SubPixelFill { Touched, Coverage }`, `RenderOptions::sub_pixel_fill`, `RenderOptions::with_sub_pixel_fill` | **consumed — G363.** The *shapes smaller than a pixel* choice, saved as `sub_pixel_fill`; same route as the rows above. |
+| **Saved raster choices** — settings keys `image_edges`, `text_stroke_width`, `sub_pixel_fill`, `glyph_raster`; the modules `pdfcer_render::raster_choices` (`RenderOptions::with_raster_choices`) and `pdfcer_settings::raster_choices` (`RasterChoiceSettings`, `RASTER_CHOICE_KEYS`, `raster_choice_values`), the field `Settings::raster_choices` | **consumed — G363.** `pdfcer_gui_settings::rasterchoices` edits the four saved keys (`image_edges`, `text_stroke_width`, `sub_pixel_fill`, `glyph_raster`) in the Settings section *How pages are drawn*; render, image export and raster print pass the store to `with_raster_choices`. Declined: `parse_raster_choice`, `RasterChoiceError`, `iter`, `is_default`: the controls offer only valid values and the engine reads the file. A value the engine's CLI wrote is shown and kept. |
+| **Reflow that changes only the line spacing** — `LineBreaks::Keep` in the module `pdfcer_text_edit::reflow_request` ( `ReflowRequest::with_line_breaks`) | **consumed — G364.** `pdfcer_gui_textedit` `textstyle/paragraphs.rs` sends `LineBreaks::Keep` for a line-spacing change, so no alignment is detected and nothing is re-wrapped (O492). Declined: `LineBreaks::as_str` (a trace and CLI label) and the `*_opt` builders (not needed). |
+| **An unusable leading is refused, and point text reports what it did not apply** — `ReflowError::BadLeading`, `ReflowError::KeepWithAlignment`, `ReflowError::KeepWithWrapWidth`, `PlaceTextError::InvalidLeading` | **consumed — G364.** The reflow and place-text refusals are worded through `textstyle.rs` (`ReflowRefusal::BadSpacing`) and `importtext.rs`. Declined: `pdfcer_text_edit::reflow::ReflowPreview::line_breaks` and `pdfcer_text_edit::reflow_apply::ReflowApplyReport::line_breaks` (the caller chose the value), `pdfcer_text_edit::addtext::AddTextError::InvalidLeading` (the controls cannot produce it; the engine's own sentence shows), `pdfcer_text_edit::reflow::AlignmentSource::NotApplied` (the shell never reports an alignment source for a spacing change). |
 
 ### Preflight & prepress (O458)
 
@@ -1094,10 +1097,10 @@ channel. They join a verdict section when the engine answers.
 
 ## Filed requests for paragraph options on page text — not verdict rows
 
-What the shell meets at v0.210.0 now that line spacing, the alignment of added text and a typed width are built (O492). They join a verdict section when the engine answers.
+What the shell meets at v0.212.0 now that line spacing, the alignment of added text and a typed width are built (O492). They join a verdict section when the engine answers.
 
-- **G364** — answered in the engine's reply (open channel note), not yet consumed; the pin move to v0.212.0 is in progress. Reply: `LineBreaks::Keep` on a spacing-only reflow, an unusable leading refused, point text reports what was not applied. Asked: A line-spacing-only reflow can change alignment and line breaks; an unusable leading is ignored without a word; point-anchored added text ignores leading and alignment.
-- **G363** — shipped in the engine (Pass 1042.0), in tags v0.211.0 and v0.212.0, not yet consumed (the pin move is in progress); saved keys `image_edges`, `text_stroke_width`, `sub_pixel_fill`, `glyph_raster`; consumed at the pin move: the *Image edges*, *Fake-bold text outline* and *A fill smaller than a pixel* rows under *Fonts & rendering*.
+- **G364** — consumed at v0.212.0 (`done_G364_*_CONSUMED.md`): `LineBreaks::Keep` on a spacing-only reflow, an unusable leading refused, point text reports what was not applied. Row under *Fonts & rendering* (shipped). Asked: A line-spacing-only reflow can change alignment and line breaks; an unusable leading is ignored without a word; point-anchored added text ignores leading and alignment.
+- **G363** — consumed at v0.212.0 (`done_G363_*_CONSUMED.md`): saved keys `image_edges`, `text_stroke_width`, `sub_pixel_fill`, `glyph_raster`; the *Image edges*, *Fake-bold text outline*, *A fill smaller than a pixel* and *Saved raster choices* rows under *Fonts & rendering* (shipped).
 - A reflow guesses alignment for lines of near-equal width: a right-aligned or centred paragraph whose lines are nearly as wide as each other comes back `AmbiguousDefault`, which the shell takes as left.
 - A reflow re-fills the paragraph's lines every time and does not move the content below it, so a paragraph that grows can run into the next block.
 - Added text has no glyph preview: `AddTextReport` carries no line positions, so the Add text preview is drawn from the shell's own wrap.
@@ -1156,6 +1159,15 @@ authoring is not among them: `EditSession::add_text_annotation` with
 - **G258** — no ambient occlusion: the ambient term is constant, and glTF `occlusionTexture` is not read. Asked for SSAO or baked per-vertex occlusion, and a switch beside G257's.
 - **G259** — shadows move as the eye moves (O368). In `LightFrame::Camera` the caster is a camera-frame light, so a shadow keeps its place on the screen and swings round the model. In `LightFrame::World` Table 310's directions are model axes, so a Z-up model casts no floor shadow, and `Caster::choose` still prefers the light on the viewer's side. Asked for a shadow light fixed in model space, chosen from the model's up axis, apart from `light_frame`. Answered at v0.118.0 by `ShadowLight::Sun` and consumed by `pdfcer_gui_3d::model3d::effects`. Its `UpAxis` is unsigned, so a negative Up puts the sun beneath the model: G260.
 - **G268** — SHIPPED in v0.129.0: `Projection::Fisheye { fov, mapping }` with `FisheyeMapping::Equidistant` and `::Stereographic`, drawn on the CPU and through `FrameLens` on the GPU (O391). The blend asked for Auto (item 6) did not come: Auto switches at an angle. Verdict on its modules: `pdfcer_3d::lens` and `pdfcer_3d::gpu_lens` are **consumed** — the GPU picture draws a fisheye as `FrameLens` faces resampled through the lens shaders (`gpu_lens`); `pdfcer_3d::projection` and `pdfcer_3d::render_error` are where `Projection` and `RenderError` now live, re-exported at the crate root the shell already names, so nothing new to wire.
+
+## Engine arrivals at v0.212.0 — not verdict rows
+
+Consumed, each with a `done_*_CONSUMED.md`:
+
+- **G363** — `pdfcer_render::raster_choices` and `pdfcer_settings::raster_choices`: the Settings section *How pages are drawn* (`pdfcer-gui-settings` `rasterchoices`).
+- **G364** — `pdfcer_text_edit::reflow_request`: line spacing keeps every line's words and left edge.
+
+Also here: `pdfcer_text_edit::reflow::ReflowPreview::line_breaks`, `pdfcer_text_edit::reflow_apply::ReflowApplyReport::line_breaks`, `pdfcer_text_edit::addtext::AddTextError::InvalidLeading` and `pdfcer_text_edit::reflow::AlignmentSource::NotApplied` are declined, each with its reason in the shipped row *An unusable leading is refused, and point text reports what it did not apply*.
 
 ## Engine arrivals at v0.210.0 — not verdict rows
 

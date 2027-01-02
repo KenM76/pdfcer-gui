@@ -18,8 +18,7 @@ after it.
 
 **2. R2, measured rather than anticipated.** `text/panels/properties.rs`
 stood at **1,469 lines against the 1,500-line ceiling** on the day of the
-move — its own `textobject` module records having been split off at 1,446 for
-the same reason. So the move is also the split that gate was going to force
+move. So the move is also the split that gate was going to force
 within a couple of sentences, and it is a split along a subject boundary
 rather than an arithmetic one: what remains in `properties` describes **what
 is selected**; what is here describes **the file**.

@@ -68,7 +68,7 @@ alongside the other licences harvested from `Cargo.lock`.
 ## Licence overview
 
 - **Apache License 2.0** — used by 225 crate(s)
-- **MIT License** — used by 98 crate(s)
+- **MIT License** — used by 101 crate(s)
 - **Unicode License v3** — used by 19 crate(s)
 - **BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License** — used by 7 crate(s)
 - **ISC License** — used by 4 crate(s)
@@ -7077,6 +7077,7 @@ Used by:
 - [pdfcer-align 0.1.0](https://crates.io/crates/pdfcer-align)
 - [pdfcer-gui 0.1.0](https://crates.io/crates/pdfcer-gui)
 - [pdfcer-gui-3d 0.1.0](https://crates.io/crates/pdfcer-gui-3d)
+- [pdfcer-gui-acrobat 0.1.0](https://crates.io/crates/pdfcer-gui-acrobat)
 - [pdfcer-gui-align 0.1.0](https://crates.io/crates/pdfcer-gui-align)
 - [pdfcer-gui-annots 0.1.0](https://crates.io/crates/pdfcer-gui-annots)
 - [pdfcer-gui-attachments 0.1.0](https://crates.io/crates/pdfcer-gui-attachments)
@@ -7087,6 +7088,7 @@ Used by:
 - [pdfcer-gui-chrome 0.1.0](https://crates.io/crates/pdfcer-gui-chrome)
 - [pdfcer-gui-clipboard 0.1.0](https://crates.io/crates/pdfcer-gui-clipboard)
 - [pdfcer-gui-clipverbs 0.1.0](https://crates.io/crates/pdfcer-gui-clipverbs)
+- [pdfcer-gui-colourpick 0.1.0](https://crates.io/crates/pdfcer-gui-colourpick)
 - [pdfcer-gui-commandtext 0.1.0](https://crates.io/crates/pdfcer-gui-commandtext)
 - [pdfcer-gui-compare 0.1.0](https://crates.io/crates/pdfcer-gui-compare)
 - [pdfcer-gui-decline 0.1.0](https://crates.io/crates/pdfcer-gui-decline)
@@ -7144,6 +7146,7 @@ Used by:
 - [pdfcer-gui-textprops 0.1.0](https://crates.io/crates/pdfcer-gui-textprops)
 - [pdfcer-gui-touch 0.1.0](https://crates.io/crates/pdfcer-gui-touch)
 - [pdfcer-gui-treedrop 0.1.0](https://crates.io/crates/pdfcer-gui-treedrop)
+- [pdfcer-gui-trust 0.1.0](https://crates.io/crates/pdfcer-gui-trust)
 - [pdfcer-gui-xcut 0.1.0](https://crates.io/crates/pdfcer-gui-xcut)
 - [dpi 0.1.2](https://github.com/rust-windowing/winit)
 - [harfrust 0.7.0](https://github.com/harfbuzz/harfrust)

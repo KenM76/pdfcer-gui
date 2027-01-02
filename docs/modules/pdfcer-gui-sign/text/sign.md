@@ -3,13 +3,13 @@ operator's own signature into a document
 
 The write side of a subject whose read side already has two modules:
 [`crate::text::security`] reports what a document says about its
-protection, [`crate::text::trust`] reports what pdfcer could and could not
+protection, [`pdfcer_gui_trust::text::trust`] reports what pdfcer could and could not
 check about a signature that already exists, and this one describes
 something pdfcer is **about to do with a private key**.
 
 ## THE STANDARD THIS MODULE IS HELD TO, AND IT IS NOT THE USUAL ONE
 
-[`crate::text::trust`]'s subject is a **verdict**, and its failure mode is
+[`pdfcer_gui_trust::text::trust`]'s subject is a **verdict**, and its failure mode is
 claiming more than the engine checked. This module's subject is an **act**,
 and its failure mode is different and worse: a sentence here can persuade an
 operator to attach their legal identity to a document. So two rules bind

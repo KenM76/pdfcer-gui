@@ -7,7 +7,7 @@ use egui::Ui;
 
 use pdfcer_settings::AcrobatTrustStore;
 
-use pdfcer_gui_base::text::trust as t;
+use pdfcer_gui_trust::text::trust as t;
 
 /// The region the resolved-state line publishes.
 pub const REGION_RESOLVED: &str = "settings:signatures.resolved"; // ui-text-exempt: trace region name, never displayed
@@ -98,7 +98,7 @@ pub fn store_path(ui: &mut Ui, draft: &mut super::Draft) {
     // until they pressed a button. This is the one place in this window where
     // "the draft is what you are looking at" has to be true of a *derived*
     // reading as well as of a control.
-    let located = pdfcer_gui_base::trust::locate(&draft.working_prefs.acrobat_trust_store_path);
+    let located = pdfcer_gui_trust::locate(&draft.working_prefs.acrobat_trust_store_path);
     let line = ui.label(
         egui::RichText::new(resolved_note(&located))
             .color(egui_shell::theme::Theme::of(ui.ctx()).palette.notice),
@@ -111,21 +111,21 @@ pub fn store_path(ui: &mut Ui, draft: &mut super::Draft) {
     }
 }
 
-/// The live resolved-state sentence for a [`pdfcer_gui_base::trust::Located`].
-fn resolved_note(located: &pdfcer_gui_base::trust::Located) -> String {
+/// The live resolved-state sentence for a [`pdfcer_gui_trust::Located`].
+fn resolved_note(located: &pdfcer_gui_trust::Located) -> String {
     match located {
-        pdfcer_gui_base::trust::Located::Configured(path)
-        | pdfcer_gui_base::trust::Located::Discovered(path) => {
+        pdfcer_gui_trust::Located::Configured(path)
+        | pdfcer_gui_trust::Located::Discovered(path) => {
             let date = std::fs::metadata(path)
                 .ok()
                 .and_then(|m| m.modified().ok())
-                .and_then(pdfcer_gui_base::trust::modified_date);
+                .and_then(pdfcer_gui_trust::modified_date);
             t::resolved_found(&path.display().to_string(), date.as_deref())
         }
-        pdfcer_gui_base::trust::Located::ConfiguredMissing(path) => {
+        pdfcer_gui_trust::Located::ConfiguredMissing(path) => {
             t::resolved_configured_missing(&path.display().to_string())
         }
-        pdfcer_gui_base::trust::Located::None { looked_in } => t::resolved_none(looked_in.len()),
+        pdfcer_gui_trust::Located::None { looked_in } => t::resolved_none(looked_in.len()),
     }
 }
 
@@ -136,11 +136,9 @@ fn inspect(ui: &mut Ui, path: &std::path::Path) {
     let button = ui.button(t::inspect_button());
     pdfcer_gui_base::diag::ui_rect_visible(REGION_INSPECT, button.rect, ui.clip_rect());
     if button.on_hover_text(t::inspect_hover()).clicked() {
-        let answer = match pdfcer_gui_base::trust::load(path) {
+        let answer = match pdfcer_gui_trust::load(path) {
             Ok(store) => {
-                let date = store
-                    .modified
-                    .and_then(pdfcer_gui_base::trust::modified_date);
+                let date = store.modified.and_then(pdfcer_gui_trust::modified_date);
                 let mut said = t::store_line(
                     &store.path.display().to_string(),
                     date.as_deref(),
@@ -186,7 +184,7 @@ fn inspect(ui: &mut Ui, path: &std::path::Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pdfcer_gui_base::trust::Located;
+    use pdfcer_gui_trust::Located;
     use std::path::PathBuf;
 
     /// **The four resolved states produce four different sentences.**

@@ -86,7 +86,8 @@ impl SettingsExt for Settings {
                 &self.render_limits,
                 false,
                 &[None; 9],
-            ));
+            ))
+            .with_raster_choices(&self.raster_choices);
         machine::lend(options, self.max_image_memory, self.max_image_pixels)
     }
 
@@ -135,6 +136,8 @@ impl SettingsExt for Settings {
     }
 }
 
+#[cfg(test)]
+mod raster_choices_tests;
 #[cfg(test)]
 mod render_limits_tests;
 

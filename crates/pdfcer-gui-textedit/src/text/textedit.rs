@@ -70,14 +70,13 @@ pub const fn spacing_single_line() -> &'static str {
     "This paragraph is one line, so there is no space between lines to change. Nothing moved."
 }
 
-/// A line spacing that also moved words between lines: the engine fills every
-/// line to the paragraph's width as it re-lays it.
+/// New text placed by a click is one line, so the pen's alignment and line
+/// spacing have nothing to act on and were not sent.
 #[must_use]
-pub fn spacing_rewrapped(before: usize, after: usize) -> String {
-    format!(
-        "The line spacing changed, and the words were also re-wrapped to the paragraph's width: \
-         {before} lines became {after}. Undo takes both back."
-    )
+pub const fn point_text_has_no_lines() -> &'static str {
+    "The alignment and line spacing set for new text were not used: a single line placed by a \
+     click has no width to align within and no lines to space. Drag a box with Add text to use \
+     them."
 }
 
 /// The disclosure owed when a **clicked** text draft turns out to be

@@ -48,9 +48,8 @@ pub fn properties_nothing_focused() -> &'static str {
 // there was exactly one caller of each, so the move cost one import line.
 //
 // It also bought R2 headroom that was about to be needed anyway: this file
-// stood at **1,469 lines against the 1,500 ceiling** on the day of the move,
-// and `super::textobject` records having been split off at 1,446 for the same
-// gate. The seam is a subject boundary rather than an arithmetic one — what is
+// stood at **1,469 lines against the 1,500 ceiling** on the day of the move.
+// The seam is a subject boundary rather than an arithmetic one — what is
 // left here describes **what is selected**; what left describes **the file**.
 
 /// The line stating that this panel reports and does not change.

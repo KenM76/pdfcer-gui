@@ -35,9 +35,8 @@ const SPACED: &str = "text-spacing-applied"; // ui-text-exempt: a trace event na
 const WIDTH_TYPED: &str = "text-width-typed"; // ui-text-exempt: a trace event name, never displayed
 /// The narrower width typed over the fixture's paragraph, in points.
 const NARROW: f64 = 180.0;
-/// The lines [`FIXTURE`]'s six ragged ones fill at the paragraph's own width:
-/// the engine re-wraps whenever it re-spaces.
-const REFILLED_LINES: usize = 4;
+/// What the trace says of a paragraph re-spaced with its six lines kept.
+const LINES_KEPT: &str = "6->6"; // ui-text-exempt: a trace field value, never displayed
 /// A box on `paragraph.pdf` below its text: top left and bottom right.
 const NEW_BOX: [(f64, f64); 2] = [(100.0, 500.0), (260.0, 320.0)];
 /// Blank paper where the committing click lands.
@@ -80,7 +79,8 @@ macro_rules! check {
 check!(
     TheRibbonSpacesTheParagraphAtTheCaret,
     "the_ribbon_spaces_the_paragraph_at_the_caret",
-    "the Format tab has no line spacing, or choosing one leaves the saved lines where they were",
+    "the Format tab has no line spacing, or choosing one leaves the saved lines where they were \
+     or moves words from one line to another",
     drive_ribbon
 );
 check!(
@@ -98,7 +98,7 @@ check!(
 );
 
 /// Format tab, Line spacing, 1.5: the paragraph's saved baselines are 21.6
-/// points apart.
+/// points apart, and each line has the words and the left edge it had.
 fn drive_ribbon(ctx: &CheckContext, report: &mut CheckReport) -> Found {
     let invoke = "mode.edit,edit.text"; // ui-text-exempt: command ids, never displayed
     let (d, pdf) = launch_invoking(ctx, report, "line-spacing-ribbon", FIXTURE, invoke)?;
@@ -116,18 +116,15 @@ fn drive_ribbon(ctx: &CheckContext, report: &mut CheckReport) -> Found {
         return Ok(Err(why));
     }
     save(&d)?;
-    let source = std::fs::read(repo_fixture(FIXTURE, "It is checked in.")?)
-        .map_err(|e| Error::new(format!("reading the fixture: {e}")))?;
-    let saved = std::fs::read(&pdf).map_err(|e| Error::new(format!("reading the save: {e}")))?;
-    let (before, after) = (words_of_last_stream(&source), words_of_last_stream(&saved));
-    if before.is_empty() || before != after {
-        return Ok(Err(format!(
-            "spacing the paragraph changed its words: {before:?} became {after:?}"
-        )));
+    let source = repo_fixture(FIXTURE, "It is checked in.")?;
+    let (before, after) = (last_text_lines(&source)?, last_text_lines(&pdf)?);
+    if let Err(why) = same_lines(&before, &after) {
+        return Ok(Err(why));
     }
-    let lines = baselines_of_last_stream(&pdf)?;
-    Ok(even(&lines, 21.6, REFILLED_LINES).map(|()| {
-        "1.5 on the Format tab set the caret's paragraph 21.6 pt between baselines, every word kept"
+    let lines: Vec<f64> = after.iter().map(|l| l.y).collect();
+    Ok(even(&lines, 21.6, before.len()).map(|()| {
+        "1.5 on the Format tab set the caret's paragraph 21.6 pt between baselines, every line \
+         keeping its words"
             .to_owned()
     }))
 }
@@ -260,7 +257,7 @@ fn type_number(d: &Driven, region: &str, number: &str) -> Result<()> {
     Ok(())
 }
 
-/// The last spacing applied was `token`, to one paragraph.
+/// The last spacing applied was `token`, to one paragraph, which kept its lines.
 fn spaced(
     d: &Driven,
     report: &mut CheckReport,
@@ -271,7 +268,10 @@ fn spaced(
     if let Some(line) = last {
         report.note(&line.raw);
         if line.get("spacing") == Some(token) && line.get("blocks") == Some("1/1") {
-            return Ok(Ok(()));
+            let lines = line.get("lines");
+            return Ok((lines == Some(LINES_KEPT)).then_some(()).ok_or_else(|| {
+                format!("setting only the spacing re-wrapped the paragraph: lines {lines:?}")
+            }));
         }
     }
     let declined = trace.last("reflow-declined").map(|l| l.raw.clone());
@@ -306,23 +306,58 @@ fn baselines_of_last_stream(pdf: &Path) -> Result<Vec<f64>> {
         .collect())
 }
 
-/// The words the last text stream of `pdf` shows, in order, whatever its lines.
-fn words_of_last_stream(pdf: &[u8]) -> Vec<String> {
-    streams(pdf)
+/// One line of text as a content stream places it.
+#[derive(Debug, PartialEq)]
+struct TextLine {
+    x: f64,
+    y: f64,
+    words: Vec<String>,
+}
+
+/// The lines of the last text stream of `pdf`, in order.
+fn last_text_lines(pdf: &Path) -> Result<Vec<TextLine>> {
+    let bytes =
+        std::fs::read(pdf).map_err(|e| Error::new(format!("reading {}: {e}", pdf.display())))?;
+    Ok(streams(&bytes)
         .into_iter()
         .map(|body| String::from_utf8_lossy(&body).into_owned())
         .rfind(|body| body.contains(" Tf"))
-        .map(|body| shown_words(&body))
-        .unwrap_or_default()
+        .map(|body| text_lines(&body))
+        .unwrap_or_default())
 }
 
-/// The words of every `(...) Tj` in `body`, which has no escaped brackets.
-fn shown_words(body: &str) -> Vec<String> {
-    body.split('(')
-        .skip(1)
-        .filter_map(|rest| rest.split_once(") Tj"))
-        .flat_map(|(shown, _)| shown.split_whitespace().map(str::to_owned))
-        .collect()
+/// The lines of `body`: every `(...) Tj`, which has no escaped brackets, under
+/// the `Tm` before it.
+fn text_lines(body: &str) -> Vec<TextLine> {
+    let mut lines: Vec<TextLine> = Vec::new();
+    for shown in body.split_inclusive(") Tj") {
+        let Some((placing, text)) = shown.split_once('(') else {
+            continue;
+        };
+        if let Some(&(x, y)) = line_origins(placing).last()
+            && lines.last().is_none_or(|l| (l.y - y).abs() > 0.5)
+        {
+            let words = Vec::new();
+            lines.push(TextLine { x, y, words });
+        }
+        if let (Some(line), Some(text)) = (lines.last_mut(), text.strip_suffix(") Tj")) {
+            let words = text.split_whitespace().map(str::to_owned);
+            line.words.extend(words);
+        }
+    }
+    lines
+}
+
+/// Every line has the words and the left edge it had; only its height moved.
+fn same_lines(before: &[TextLine], after: &[TextLine]) -> std::result::Result<(), String> {
+    let same = before.len() == after.len()
+        && before
+            .iter()
+            .zip(after)
+            .all(|(b, a)| b.words == a.words && (b.x - a.x).abs() < 0.1);
+    (same && !before.is_empty()).then_some(()).ok_or_else(|| {
+        format!("spacing the paragraph changed its lines: {before:?} became {after:?}")
+    })
 }
 
 /// Where each line of the last stream `wanted` accepts is placed.
@@ -380,9 +415,33 @@ mod tests {
     }
 
     #[test]
-    fn a_rewrapped_paragraph_keeps_its_words_and_a_short_one_does_not() {
-        let source = shown_words("(one two) Tj 1 0 0 1 72 684 Tm (three four) Tj");
-        assert_eq!(source, shown_words("(one two three) Tj (four) Tj"));
-        assert_ne!(source, shown_words("(one two three) Tj"));
+    fn lines_moved_apart_are_the_same_and_rewrapped_or_lost_ones_are_not() {
+        let at = |y: [u32; 2], a: &str, b: &str| {
+            text_lines(&format!(
+                "BT /F1 12 Tf 1 0 0 1 72 {} Tm ({a}) Tj 1 0 0 1 72 {} Tm ({b}) Tj ET",
+                y[0], y[1]
+            ))
+        };
+        let source = at([700, 684], "one two", "three four");
+        assert_eq!(source.len(), 2);
+        assert!(same_lines(&source, &at([700, 678], "one two", "three four")).is_ok());
+        assert!(same_lines(&source, &at([700, 678], "one two three", "four")).is_err());
+        assert!(same_lines(&source, &source[..1]).is_err());
+        assert!(same_lines(&[], &[]).is_err());
+    }
+
+    /// The fixture the ribbon drive compares against is read as its six lines.
+    #[test]
+    fn the_fixture_reads_as_six_lines_of_words() {
+        let path = crate::fixture::workspace_root()
+            .join("fixtures")
+            .join(FIXTURE);
+        let lines = last_text_lines(&path).expect("the fixture is checked in");
+        assert_eq!(lines.len(), 6, "{lines:?}");
+        assert!(
+            lines
+                .iter()
+                .all(|l| !l.words.is_empty() && (l.x - 72.0).abs() < 0.1)
+        );
     }
 }

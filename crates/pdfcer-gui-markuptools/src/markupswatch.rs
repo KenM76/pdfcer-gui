@@ -258,7 +258,8 @@ fn popup(ui: &mut Ui, pen: &mut Pen, slot: PenSlot, region: &str) {
         .id_salt(REGION_MORE_COLOURS)
         .default_open(false)
         .show(ui, |ui| {
-            use pdfcer_gui_base::colourpick::{Ink, Pick, Spaces, body};
+            use pdfcer_gui_base::ink::Ink;
+            use pdfcer_gui_colourpick::colourpick::{Pick, Spaces, body};
             // No opacity row: the pen's opacity is the Style group's own
             // control, and `/C` carries none.
             let mut pick = Pick {
@@ -337,8 +338,8 @@ fn trace(pen: Pen) {
             // ui-text-exempt: diagnostic trace, never displayed in the UI
             "markup-pen ink={} highlighter={} width_pts={} opacity={} ca={:?} \
              dash={:?} d={:?} on_page={} detail={} tolerance_pts={} ends={:?},{:?}",
-            pdfcer_gui_base::colourpick::trace_key(pen.ink),
-            pdfcer_gui_base::colourpick::trace_key(pen.highlighter),
+            pdfcer_gui_base::ink::trace_key(pen.ink),
+            pdfcer_gui_base::ink::trace_key(pen.highlighter),
             pen.width_pts,
             pen.opacity,
             // BOTH, because they answer different questions and only the

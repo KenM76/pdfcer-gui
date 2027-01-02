@@ -4,8 +4,9 @@
 //! Recognition reads the raster rather than showing it, so images drawn larger
 //! than their own pixels are smoothed (`MagnifyFilter::Smooth`, the engine
 //! CLI's OCR default) where the display keeps point sampling; PaddleOCR-VL
-//! excepted (see [`magnify`]). Every other render option comes from the
-//! operator's settings through the funnel.
+//! excepted (see [`magnify`]). How edges, outlines, tiny shapes and letters are
+//! drawn is fixed here; every other render option comes from the operator's
+//! settings through the funnel.
 
 use pdfcer_model::page_tree::Page;
 use pdfcer_ocr::upscale::Upscale;
@@ -29,8 +30,9 @@ pub fn magnify(model: &pdfcer_ocr::addons::OcrModel) -> MagnifyFilter {
 }
 
 /// `configured` (the settings funnel's options) as `model`'s raster draws them.
-/// Letters are filled from their outlines (`GlyphRaster::Exact`), so what a
-/// model reads does not depend on the screen's glyph cache.
+/// Letters are filled from their outlines (`GlyphRaster::Exact`) and the other
+/// drawing choices are the renderer's own, so what a model reads does not depend
+/// on how the operator likes pages to look.
 #[must_use]
 pub fn raster_options(
     configured: RenderOptions,
@@ -38,6 +40,9 @@ pub fn raster_options(
 ) -> RenderOptions {
     configured
         .with_image_magnify(magnify(model))
+        .with_image_edges(pdfcer_render::ImageEdges::default())
+        .with_text_stroke_width(pdfcer_render::TextStrokeWidth::default())
+        .with_sub_pixel_fill(pdfcer_render::SubPixelFill::default())
         .with_glyph_raster(pdfcer_render::GlyphRaster::Exact)
 }
 
@@ -116,6 +121,22 @@ mod tests {
             root: std::path::PathBuf::new(),
             manifest: None,
         }
+    }
+
+    /// How the operator likes pages drawn does not change what a model reads.
+    #[test]
+    fn the_drawing_choices_do_not_reach_recognition() {
+        use pdfcer_render::{GlyphRaster, ImageEdges, SubPixelFill, TextStrokeWidth};
+        let looks = RenderOptions::default()
+            .with_image_edges(ImageEdges::Antialiased)
+            .with_text_stroke_width(TextStrokeWidth::OnePixelFloor)
+            .with_sub_pixel_fill(SubPixelFill::Coverage)
+            .with_glyph_raster(GlyphRaster::Fast);
+        let read = raster_options(looks, &model("ocrs"));
+        assert_eq!(read.image_edges, ImageEdges::default());
+        assert_eq!(read.text_stroke_width, TextStrokeWidth::default());
+        assert_eq!(read.sub_pixel_fill, SubPixelFill::default());
+        assert_eq!(read.glyph_raster, GlyphRaster::Exact);
     }
 
     #[test]

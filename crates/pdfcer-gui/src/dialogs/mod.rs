@@ -71,14 +71,6 @@ mod open_pages;
 mod open_region;
 /// File ▸ Remove OCR text: which pages, and which recogniser's text.
 pub use pdfcer_gui_ocrdialog::dialogs::remove_ocr;
-/// **The question that comes before pdfcer lets go of the file** —
-/// `OPERATOR_REQUESTS.md` O122. Three shapes of one window: save-then-hand-over,
-/// confirm-and-hand-over, and the refusal for a document that has never been
-/// written anywhere.
-///
-/// Its header carries why there is no third *"open without saving"* button,
-/// which is the one place it deliberately departs from [`unsaved`]'s shape.
-pub use pdfcer_gui_outward::acrobatprompt as open_in_acrobat;
 pub use pdfcer_gui_outward::trust_sites;
 pub use pdfcer_gui_outward::weblink;
 /// The question asked before a document with an open 3D viewer closes.
@@ -144,6 +136,7 @@ pub use pdfcer_gui_chrome::shortcutsdialog as shortcuts;
 pub use pdfcer_gui_settings as settings;
 
 use crate::app::state::{OpenDoc, Status};
+use pdfcer_gui_acrobat as acrobat;
 use pdfcer_gui_pagedialogs::dialogs::{
     bates, bates_batch, drop_pdf, extract_pages, import_text, insert_blank, insert_pages, labels,
     new_document, page_crop, page_size, running, split_pages,
@@ -537,7 +530,7 @@ pub struct DialogsState {
     /// cleared by its own drain, like [`Self::unsaved`] and
     /// [`Self::signature`], which is the correct owner of a window whose
     /// outcome outlives the document it was asked about.
-    open_in_acrobat: Option<open_in_acrobat::OpenInAcrobatDialog>,
+    open_in_acrobat: Option<acrobat::prompt::OpenInAcrobatDialog>,
 
     /// Set when the Open-in-Acrobat question was answered with Cancel.
     ///
@@ -1147,7 +1140,7 @@ impl DialogsState {
             if self
                 .open_in_acrobat
                 .as_ref()
-                .is_some_and(open_in_acrobat::OpenInAcrobatDialog::was_cancelled)
+                .is_some_and(acrobat::prompt::OpenInAcrobatDialog::was_cancelled)
             {
                 self.open_in_acrobat_cancelled = true;
             }
@@ -1232,8 +1225,8 @@ impl DialogsState {
     /// **Ask before handing the open document to Acrobat** — O122.
     pub fn ask_open_in_acrobat(
         &mut self,
-        prompt: crate::acrobat::Prompt,
-        viewer: crate::acrobat::Viewer,
+        prompt: acrobat::viewer::Prompt,
+        viewer: acrobat::viewer::Viewer,
         edits: u64,
         file: String,
     ) -> bool {
@@ -1257,7 +1250,7 @@ impl DialogsState {
                 viewer.source, viewer.path
             )
         });
-        self.open_in_acrobat = Some(open_in_acrobat::OpenInAcrobatDialog::new(
+        self.open_in_acrobat = Some(acrobat::prompt::OpenInAcrobatDialog::new(
             prompt, viewer, edits, file,
         ));
         true
@@ -1266,7 +1259,7 @@ impl DialogsState {
     /// Take the operator's answer to the Open-in-Acrobat question.
     pub fn take_open_in_acrobat_answer(
         &mut self,
-    ) -> Option<(open_in_acrobat::Outcome, crate::acrobat::Viewer)> {
+    ) -> Option<(acrobat::prompt::Outcome, acrobat::viewer::Viewer)> {
         let answer = self.open_in_acrobat.as_mut()?.take_outcome()?;
         self.open_in_acrobat = None;
         Some(answer)

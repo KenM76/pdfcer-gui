@@ -12,7 +12,11 @@ for every engine but PaddleOCR-VL. An image drawn larger than its own pixels is
 smoothed rather than drawn as square blocks; the recogniser reads edges, and
 a block edge is a false one. The display keeps `MagnifyFilter::PointSample`,
 so a scan looks exactly as it is on screen. This matches the engine CLI's own
-OCR default. Every other option comes from the funnel; a run that drew with
+OCR default. The operator's choices of how pages look (picture edges, thin
+letter outlines, tiny shapes, letter shapes) do not reach recognition: the
+first three are the renderer's own and letters are drawn from their outlines,
+so the same page reads the same whatever is chosen in Settings. Every other
+option comes from the funnel; a run that drew with
 `RenderOptions::default()` would ignore the operator's settings, which
 `no_call_site_builds_its_own_options` forbids.
 

@@ -24,7 +24,7 @@ is the six links between a signed file on disk and three lines on screen:
 2. its dock tab is selected, so its body actually executes — a docked pane
    that is not in front publishes nothing, which is indistinguishable from a
    panel with nothing to say (`RESUME.md` records that exact misdiagnosis);
-3. `crate::trust::cached_report` reads the file **from disk** and gets a
+3. `pdfcer_gui_trust::cached_report` reads the file **from disk** and gets a
    verdict list back, rather than failing silently and leaving the panel
    showing coverage alone;
 4. the row loop pairs coverage `i` with verdict `i`;

@@ -6,8 +6,8 @@
 //! Design and rationale: `docs/modules/pdfcer-gui-textprops/selected.md`.
 
 use egui::Ui;
-use pdfcer_gui_base::colourpick::Ink;
 use pdfcer_gui_base::entry;
+use pdfcer_gui_base::ink::Ink;
 
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::opendoc::OpenDoc;
@@ -689,7 +689,7 @@ fn colour_row(
         };
         let salt = "properties-text-colour"; // ui-text-exempt: an egui id salt, never displayed
         if let Some(fill) =
-            pdfcer_gui_base::colourpick::edit_text_fill(ui, salt, current, COLOUR_REGION)
+            pdfcer_gui_colourpick::colourpick::edit_text_fill(ui, salt, current, COLOUR_REGION)
         {
             (host.restyle_or_runs)(ui.ctx(), doc, page, runs, StyleChange::Fill(fill), actions);
         }

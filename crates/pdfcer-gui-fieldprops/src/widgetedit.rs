@@ -10,11 +10,11 @@ use pdfcer_gui_base::entry;
 use pdfcer_model::page_tree::Rect;
 
 use crate::drafts::FieldDrafts;
-use crate::text::panels::formfield as t;
+use crate::text::panels::fieldbox as t;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 use pdfcer_gui_base::linestyle::DashReading;
-use pdfcer_gui_base::mkcolour;
+use pdfcer_gui_colourpick::mkcolour;
 
 /// Every number in this section is a length in points: shows `pt`, reads any unit.
 const POINTS: entry::Kind = entry::Kind::Length(entry::LengthUnit::Point);

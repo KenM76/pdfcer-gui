@@ -20,6 +20,8 @@ license.workspace = true
 [dependencies]
 # foundation — the renderer's built-in value for each render limit.
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+pdfcer-gui-acrobat = { path = "../pdfcer-gui-acrobat" }
+pdfcer-gui-trust = { path = "../pdfcer-gui-trust" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
 pdfcer-gui-render = { path = "../pdfcer-gui-render" }
 pdfcer-gui-dialoghost = { path = "../pdfcer-gui-dialoghost" }

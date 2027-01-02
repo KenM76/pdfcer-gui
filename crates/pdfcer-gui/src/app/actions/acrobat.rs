@@ -1,12 +1,13 @@
 //! The app's side of handing the document to Acrobat (O122): [`HandoverHost`]
 //! over the resolved viewer, the question's slot, the save verb and close.
 
-use pdfcer_gui_outward::handover::{self, HandoverHost};
+use pdfcer_gui_acrobat::handover::{self, HandoverHost};
+use pdfcer_gui_acrobat::prompt::Outcome;
+use pdfcer_gui_acrobat::viewer::{Prompt, Viewer};
+use pdfcer_gui_shelldialogs::dirty;
 
-use crate::acrobat::{Prompt, Viewer};
 use crate::app::PdfcerApp;
 use crate::app::state::{OpenDoc, Status};
-use crate::dialogs::open_in_acrobat::Outcome;
 
 impl PdfcerApp {
     /// `Action::OpenInAcrobat` — ask, and do nothing else.
@@ -36,6 +37,15 @@ impl HandoverHost for PdfcerApp {
     }
     fn take_answer(&mut self) -> Option<(Outcome, Viewer)> {
         self.dialogs.take_open_in_acrobat_answer()
+    }
+    fn has_a_file(&self, doc: &OpenDoc) -> bool {
+        dirty::has_a_file(doc)
+    }
+    fn has_unsaved_edits(&self, doc: &OpenDoc) -> bool {
+        dirty::has_unsaved_edits(doc)
+    }
+    fn unsaved_edit_count(&self, doc: &OpenDoc) -> u64 {
+        dirty::unsaved_edit_count(doc)
     }
     fn save_in_place(&self, doc: &OpenDoc) -> bool {
         crate::app::save::save_in_place(doc)

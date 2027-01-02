@@ -15,7 +15,7 @@ use crate::launch::Session;
 use crate::report::CheckReport;
 use crate::trace::{Trace, TraceLine};
 
-const PLAIN: Fixture = Fixture {
+pub(super) const PLAIN: Fixture = Fixture {
     file: "checker-image.pdf",
     method: "Rebuild it with `python fixtures/checker-image.PROVENANCE.py`.",
     page: PageGeometry {
@@ -24,14 +24,14 @@ const PLAIN: Fixture = Fixture {
     },
 };
 const KEY: &str = "max_page_content"; // ui-text-exempt: a settings-file key
-const OPEN_SETTINGS: &str = "file.settings";
-const DIALOG: &str = "dialog:settings";
+pub(super) const OPEN_SETTINGS: &str = "file.settings";
+pub(super) const DIALOG: &str = "dialog:settings";
 const HEADING: &str = "settings.heading.limits";
-const PAGE_BODY: &str = "settings.page"; // ui-text-exempt: a trace region name
+pub(super) const PAGE_BODY: &str = "settings.page"; // ui-text-exempt: a trace region name
 const OWN: &str = "settings.limits.max_page_content.own";
 const FIELD: &str = "settings.limits.max_page_content.field";
-const SAVE: &str = "dialog:settings.save";
-const SAVED: &str = "settings-saved"; // ui-text-exempt: a trace event name
+pub(super) const SAVE: &str = "dialog:settings.save";
+pub(super) const SAVED: &str = "settings-saved"; // ui-text-exempt: a trace event name
 /// A finished render, on the worker or fast enough to finish within a frame.
 const RENDERED: [&str; 2] = ["render-async-done", "render-inline"]; // ui-text-exempt: trace event names
 /// Distinct tones in a render of a page with nothing drawn on it.
@@ -125,7 +125,7 @@ fn set_limit(
 
 /// Tones in the newest completed render after trace line `mark`, waiting for
 /// one to finish and for no newer one to replace it.
-fn tones_after(session: &Session, mark: usize) -> Result<Option<usize>> {
+pub(super) fn tones_after(session: &Session, mark: usize) -> Result<Option<usize>> {
     let mut last = None;
     for _ in 0..WAITS {
         session.settle(WAIT_FRAMES);

@@ -62,7 +62,7 @@ project's standing rule is that the convergence of the product class **is**
 the specification and an invented interaction is a defect even when it
 works, so the mixed state is not one option among several; it is the answer.
 
-`pdfcer_gui_base::colourpick` is that control. It opens on nothing in particular (PDF
+`pdfcer_gui_colourpick::colourpick` is that control. It opens on nothing in particular (PDF
 §8.6.8's default, never applied unless the operator moves the picker), it
 reads as *no single value* using the marker this shell already writes for
 one, and picking a colour applies it to the whole selection.

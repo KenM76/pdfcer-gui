@@ -53,7 +53,7 @@ directory is a feature nobody can uninstall.
 Windows-shaped by construction, via `%APPDATA%`. On a platform without it
 every function here returns `None` and the caller falls back to the
 document's own directory — the same graceful nothing
-`crate::acrobat::resolve` produces when Acrobat is not installed, and for
+`pdfcer_gui_acrobat::viewer::resolve` produces when Acrobat is not installed, and for
 the same reason: **R9**, an unavailable capability renders nothing rather
 than a broken suggestion.
 

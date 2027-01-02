@@ -334,8 +334,10 @@ pdfcer-gui-tags = { path = "../pdfcer-gui-tags" }
 pdfcer-gui-chrome = { path = "../pdfcer-gui-chrome" }
 # pdfcer-gui-settings: the Settings window, re-exported at `dialogs::settings`.
 pdfcer-gui-settings = { path = "../pdfcer-gui-settings" }
-# pdfcer-gui-outward: links leaving the document, their prompts and the Acrobat hand-over.
+# pdfcer-gui-outward: links leaving the document, and their prompts.
 pdfcer-gui-outward = { path = "../pdfcer-gui-outward" }
+# pdfcer-gui-acrobat: finding Acrobat, and handing the document to it.
+pdfcer-gui-acrobat = { path = "../pdfcer-gui-acrobat" }
 # pdfcer-gui-shelldialogs: password, unsaved changes, diagnostics, render notes.
 pdfcer-gui-shelldialogs = { path = "../pdfcer-gui-shelldialogs" }
 # pdfcer-gui-siblings: the window-to-window transport behind `app::siblings`.

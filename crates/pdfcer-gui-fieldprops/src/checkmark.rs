@@ -14,7 +14,7 @@ use pdfcer_forms::forms::{ButtonKind, Field, FieldType, Widget};
 use pdfcer_forms::verbs::widget_edit_types::{ForeignAppearance, WidgetEdit};
 
 use crate::text::formfield as t;
-use crate::text::panels::formfield as tp;
+use crate::text::panels::fieldbox as tp;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;
 

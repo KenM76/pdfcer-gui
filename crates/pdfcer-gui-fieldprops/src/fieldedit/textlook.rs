@@ -156,7 +156,7 @@ fn text_colour_row(
     fqn: &str,
     actions: &mut Vec<Action>,
 ) {
-    use pdfcer_gui_base::colourpick::{self, Pick, Shown, Spaces};
+    use pdfcer_gui_colourpick::colourpick::{self, Pick, Shown, Spaces};
     let picked = ui
         .horizontal(|ui| {
             ui.label(t::label_text_colour())

@@ -8617,6 +8617,8 @@ Expected behaviour (engineering reading, the dispatcher's, not Ken's words): he 
 
 **Follow-up status:** OPEN, building. The survey is in `DESIGNS.md` "Second-level survey" (plan in `D:\scratch\crate-survey\second-level-plan.md`): batches 0, 1 and 2 are built (17 new product crates), and batch 3 in part (`pdfcer-gui-markuptools`, `-render`, `-dialoghost`, `-clipboard`, `-objectclip`), published in `v0.5.0-dev.20270101.2`; left are B6 trust, B7 colourpick, B8 acrobat and M2, then batches 4 and 5. Batch 3's running surfaces are not yet driven. Only Ken closes this row.
 
+**Note, 2027-01-02:** second-level crating progress, built in the working tree and uncommitted: `pdfcer-gui-trust` (654 production lines), `pdfcer-gui-colourpick` (577; `Ink` stays in base as `pdfcer_gui_base::ink`) and `pdfcer-gui-acrobat` (618). Wording that served one crate moved to it: `textannotstyle` to annots, `textobject` to textprops, `annotgeometry` to panels, `formfield` split between base, formdialogs and fieldprops. `pdfcer-gui-base` measures 27,475 production lines (`measure()` in `tools/gates/check-crate-size.py`). Left: batch 4 (M1, A11, A10 comments half, B3, A12, `serial` in canvas) and batch 5 (B10). Not driven on a build: the trust and Acrobat surfaces and the form-box colour swatch popup. The row stays OPEN.
+
 ---
 
 ## O483 — **BUILT, published in v0.5.0-dev.20261210.2, awaiting Ken** — A setting for how long a flick glides before it stops
@@ -8773,5 +8775,7 @@ His words (2027-01-01): *"Have you implemented all of the text editing options a
 **Status.** OPEN. BUILT, published in `v0.5.0-dev.20270101.2` and driven off-screen on a release build; the packaged exe passed the ribbon line-spacing and new-text alignment and spacing checks. Set a paragraph's line spacing to single, 1.15, 1.5, double or an exact number of points from the Format tab or Properties; Properties takes the paragraph's width as a number; Add text takes alignment and spacing before typing and previews the lines as they will be saved. The checks `the_ribbon_spaces_the_paragraph_at_the_caret`, `properties_takes_an_exact_spacing_and_a_width` and `new_text_takes_the_pens_alignment_and_spacing` (`tools/ui-verify-text`) pass off-screen on a release build. Engine-side gaps found on the way are in `ENGINE_BACKLOG.md` (G364, open).
 
 **Verify:** select a paragraph on a page, choose *Double* in the Format tab, and the lines move apart as one undo step; type an exact spacing and a width in Properties; arm Add text, choose alignment and spacing, and the preview shows them.
+
+**Note, 2027-01-02:** line spacing now keeps every line's words and left edge and does not re-wrap or re-align (engine `LineBreaks::Keep`, G364, consumed at the v0.212.0 pin move). BUILT, unreleased, not yet driven on a build: `the_ribbon_spaces_the_paragraph_at_the_caret` is the check. To verify, space a right-aligned paragraph of near-equal lines and see the words per line and their left edges stay put while the baselines move. The row stays OPEN.
 
 **Awaiting:** Ken's judgement. Only Ken closes this row.

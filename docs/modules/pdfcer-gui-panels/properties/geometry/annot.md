@@ -84,7 +84,7 @@ order as the content arm's `doc.page_objects()`, which is also per frame.
 |---|---|---|
 | a **ce dimension** | draws nothing, returns `false` | it is not this section's subject at all — [`super::dimension`] owns it, and both engine verbs refuse it **by name** |
 | the annotation is **gone** or has no `/Rect` | draws nothing, returns `false` | there is no number to show; four spinners over `0.0` would be an invitation to place a mark at the sheet's corner |
-| `/F` bit 8 — **locked** | draws the fields and Apply, **greyed**, with [`crate::text::panels::annotgeometry::locked`] on hover | R9's reserved case exactly: the capability is present and this annotation is out of bounds, so selecting a different one restores it |
+| `/F` bit 8 — **locked** | draws the fields and Apply, **greyed**, with [`crate::text::annotgeometry::locked`] on hover | R9's reserved case exactly: the capability is present and this annotation is out of bounds, so selecting a different one restores it |
 
 **The ce-dimension guard is an [`AnnotKind`] match, never a `/Subtype`
 string comparison**, and that is rule 15 made mechanical. A ce dimension IS
@@ -113,4 +113,4 @@ the action raised here is the same [`AnnotAction::Resize`] the eight grips
 raise and `pdfcer_gui_annots::resize` already catches that error and
 records `decline::record_resize_not_rebuildable`. A typed Width that the
 engine declines therefore says exactly what a dragged one says.
-`crate::text::panels::annotgeometry`'s header carries the whole argument.
+`crate::text::annotgeometry`'s header carries the whole argument.

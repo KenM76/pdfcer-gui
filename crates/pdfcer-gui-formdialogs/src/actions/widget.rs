@@ -29,12 +29,12 @@ pub fn rotate(doc: &mut FieldDoc<'_>, fqn: &str, index: usize, degrees: i64) {
                     report.siblings_untouched
                 )
             });
-            let mut notes = vec![crate::text::panels::formfield::widget_rotated(
+            let mut notes = vec![crate::text::formfield::widget_rotated(
                 report.now.unwrap_or(0),
                 report.siblings_untouched,
             )];
             if let Some(why) = report.appearance_stale.as_deref() {
-                notes.push(crate::text::panels::formfield::widget_rotation_stale(why));
+                notes.push(crate::text::formfield::widget_rotation_stale(why));
             }
             notes.extend(crate::text::forms::redraw_notes(
                 crate::text::forms::RedrawSubject::Field(fqn),

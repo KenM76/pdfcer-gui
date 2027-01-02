@@ -282,8 +282,8 @@ pub const fn format_line_spacing() -> CommandText {
     CommandText::new(
         "Line Spacing",
         "Set how far apart the paragraph's lines are: single, 1.15, 1.5, double, or an exact \
-         distance. Applies to the paragraph the caret is in, or to every paragraph the \
-         selection touches.",
+         distance. Every line keeps its words. Applies to the paragraph the caret is in, or to \
+         every paragraph the selection touches.",
     )
 }
 

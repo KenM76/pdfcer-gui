@@ -385,7 +385,7 @@ this is a safe thing to do to someone else's file.
 
 **CORRECTED 2026-09-05.** The second sentence read *"pdfcer does not
 check whether they are valid."* It became false when
-`signature::verify_all_with_trust` was wired (`crate::trust::examine`,
+`signature::verify_all_with_trust` was wired (`pdfcer_gui_trust::examine`,
 engine `pdfcer-core` v0.38.0 at `b01964f`), and it was **missed by the
 sweep that corrected the panel's own explainer** — `crate::text::panels`
 deleted the near-identical sentence the same day and left this one

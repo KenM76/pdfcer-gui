@@ -172,7 +172,7 @@ both colours across placements, so the question is asked once.
 
 The reading of the two keys — which states a swatch can draw, what each
 undrawable one shows instead — belongs to
-[`pdfcer_gui_base::mkcolour`] and is not restated here. Only
+[`pdfcer_gui_colourpick::mkcolour`] and is not restated here. Only
 the destination differs: this writes a [`Draft`] field, the properties
 pane writes a `WidgetEdit` and an undo entry.
 

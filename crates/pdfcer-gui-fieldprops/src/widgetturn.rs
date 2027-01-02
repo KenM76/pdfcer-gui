@@ -14,7 +14,7 @@ use pdfcer_forms::verbs::widget_edit_types::WidgetEdit;
 use pdfcer_gui_base::entry;
 
 use super::widgetedit::{ROTATE_LEFT_REGION, ROTATE_RIGHT_REGION, ROTATION_REGION};
-use crate::text::panels::formfield as t;
+use crate::text::panels::fieldbox as t;
 use crate::text::panels::widgetturn as tt;
 use pdfcer_gui_base::appaction::Action;
 use pdfcer_gui_base::fieldaction::FieldAction;

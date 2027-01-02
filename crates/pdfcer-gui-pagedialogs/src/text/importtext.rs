@@ -146,6 +146,12 @@ pub fn page_too_short() -> String {
         .to_owned()
 }
 
+/// The distance between lines is not one that can be used.
+#[must_use]
+pub fn no_line_distance() -> String {
+    "The distance between lines has to be a number above zero, so nothing was imported.".to_owned()
+}
+
 /// The font cannot write some of the text.
 #[must_use]
 pub fn unmappable_refused(base_font: &str, total: usize, listing: &str) -> String {

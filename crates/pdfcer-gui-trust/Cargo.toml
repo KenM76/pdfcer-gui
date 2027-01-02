@@ -1,0 +1,20 @@
+# pdfcer-gui-trust: where signature trust anchors come from, and what they let
+# the program say about a signature.
+#
+# Depends on base for `clock`, never on a window that shows the answer.
+[package]
+name = "pdfcer-gui-trust"
+description = "The pdfcer-gui crate for signature trust anchors and the verdicts they allow."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
+egui.workspace = true
+pdfcer-model.workspace = true
+pdfcer-pkix.workspace = true
+pdfcer-settings.workspace = true
+pdfcer-sign.workspace = true

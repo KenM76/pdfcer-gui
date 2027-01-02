@@ -617,7 +617,7 @@ pub struct Prefs {
     ///
     /// # Empty is the normal value, and it means "find it yourself"
     ///
-    /// Not "there is no Acrobat". `crate::acrobat::resolve` reads an empty or
+    /// Not "there is no Acrobat". `pdfcer_gui_acrobat::viewer::resolve` reads an empty or
     /// whitespace-only value as *unset* and goes and asks Windows — the
     /// `App Paths` registrations first, the registered `.pdf` handler second.
     /// Nearly every machine will never write anything here.
@@ -640,7 +640,7 @@ pub struct Prefs {
     /// which is O122's decision and is the load-bearing half: somebody in that
     /// position arrives having seen no button at all, so the only place they
     /// can be told the feature exists is the field that fixes it. See
-    /// `crate::dialogs::settings::acrobat`.
+    /// `pdfcer_gui_settings::acrobat`.
     ///
     /// # A path, held as a `String` rather than a `PathBuf`
     ///
@@ -681,7 +681,7 @@ pub struct Prefs {
     /// # Held as a `String`, like its neighbour
     ///
     /// Because it is a value the operator TYPES, and a half-typed path is not a
-    /// path. `crate::trust::locate` converts at the point of use, which is
+    /// path. `pdfcer_gui_trust::locate` converts at the point of use, which is
     /// where the existence check happens and where the answer is knowable.
     ///
     /// ⚠ **This is a location, not a permission.** Whether pdfcer may read the

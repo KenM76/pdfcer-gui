@@ -92,8 +92,11 @@ request's in the channel `INDEX.md`.
        spacing for a paragraph on the page (`ReflowRequest::with_leading`),
        alignment and line spacing for added text (`AddTextRequest::with_alignment`
        and `with_leading`), and a typed paragraph width beside the drag grip.
-       What the engine still lacks for them is the *Filed requests for
-       paragraph options on page text* section of `ENGINE_BACKLOG.md` (G364).
+       Line spacing keeps every line's words and left edge (engine
+       `LineBreaks::Keep`, G364, consumed at v0.212.0; built and unreleased,
+       not yet driven on a build). What the engine still lacks for them is the
+       *Filed requests for paragraph options on page text* section of
+       `ENGINE_BACKLOG.md`.
    17. Vector paths and images on the Format tab.
    18. Form-field layout and creation completeness.
    19. Link and bookmark destinations.
@@ -425,7 +428,7 @@ multi-megabyte pixmap across a pipe per render.
 
 ---
 
-## Reached at engine v0.210.0 and not wired
+## Reached and not wired (engine v0.210.0 and after)
 
 None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order of reach:
 
@@ -433,9 +436,8 @@ None is an operator request; each is a row in `ENGINE_BACKLOG.md`, in this order
 2. **Multi-page render** (Cargo feature `parallel`) — natural homes are image export, visual compare and remove-white-margins; memory grows with threads.
 3. **Tolerant page-tree reading** — the loader half is reached; the page-tree half is not.
 
-4. **How a picture's edges, a thin text outline and a mark smaller than a pixel are drawn** — three choices in one Settings group beside the stroke display. Needs engine settings keys: request G363, shipped in engine v0.211.0 to v0.212.0; it arrives with the pin move to v0.212.0, which is in progress and not yet committed.
-5. **A larger stack for the render workers** — so a page nested deeper than 2 MiB allows is drawn whole; measure the memory first.
-6. **Page pictures reuse their memory** — the engine's picture pool belongs to the thread that renders; it needs a render thread that stays alive and a way to send pictures back to it (`pdfcer-gui-render`'s worker starts a thread per render).
+4. **A larger stack for the render workers** — so a page nested deeper than 2 MiB allows is drawn whole; measure the memory first.
+5. **Page pictures reuse their memory** — the engine's picture pool belongs to the thread that renders; it needs a render thread that stays alive and a way to send pictures back to it (`pdfcer-gui-render`'s worker starts a thread per render).
 
 ## Reached at engine v0.209.0
 

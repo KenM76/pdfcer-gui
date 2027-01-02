@@ -6,10 +6,11 @@
 
 use egui::Ui;
 
+use crate::text::textobject as t;
 use pdfcer_gui_base::appaction::Action;
-use pdfcer_gui_base::colourpick::{Ink, Pick, Shown, Spaces};
+use pdfcer_gui_base::ink::Ink;
 use pdfcer_gui_base::opendoc::OpenDoc;
-use pdfcer_gui_base::text::panels::textobject as t;
+use pdfcer_gui_colourpick::colourpick::{Pick, Shown, Spaces};
 use pdfcer_gui_properties::opacityrow::{self, Alpha};
 use pdfcer_gui_textedit::pin::{ObjectText, RunFill};
 use pdfcer_gui_textedit::textstyle::StyleChange;
@@ -195,7 +196,7 @@ fn colour_row(ui: &mut Ui, page: usize, read: &Reading, actions: &mut Vec<Action
                 with_opacity: false,
             },
         };
-        chosen = pdfcer_gui_base::colourpick::show(
+        chosen = pdfcer_gui_colourpick::colourpick::show(
             ui,
             // ui-text-exempt: an egui id salt, never displayed
             "properties-textobject-colour",

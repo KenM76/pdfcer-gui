@@ -132,6 +132,17 @@ fn the_chooser_refusals_name_the_controls_rather_than_the_geometry() {
     }
 }
 
+/// A distance between lines the engine will not use is said in the shell's own
+/// words, not the engine's.
+#[test]
+fn an_unusable_line_distance_has_its_own_sentence() {
+    for leading in [0.0, -4.0, f64::NAN] {
+        let said = refusal_for(&PlaceTextError::InvalidLeading(leading));
+        assert_eq!(said, t::no_line_distance());
+        assert!(said.contains("nothing was imported"), "{said}");
+    }
+}
+
 /// **The unmappable refusal carries the engine's LISTING verbatim.**
 #[test]
 fn the_unmappable_refusal_carries_the_listing_and_offers_no_button_that_does_not_exist() {

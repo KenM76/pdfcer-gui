@@ -48,7 +48,7 @@ pub fn trace_applied(session: &EditSession, id: ObjId) {
 
 /// `none`, or the channels joined by commas to three places.
 fn colour(c: Option<Color>) -> String {
-    c.map_or_else(|| "none".to_owned(), pdfcer_gui_base::colourpick::trace_key)
+    c.map_or_else(|| "none".to_owned(), pdfcer_gui_base::ink::trace_key)
 }
 
 /// The `/LE` name, spelled as the file spells it.

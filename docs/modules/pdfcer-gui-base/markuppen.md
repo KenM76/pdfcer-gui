@@ -192,7 +192,7 @@ written as `0.996` and round-trip to a slightly different swatch.
 ### `fn color32_of`
 
 The slot's colour as the swatch draws it, **opaque**: an annotation has no
-alpha in `/C`. Goes through `colourpick::Ink::screen`, the same conversion
+alpha in `/C`. Goes through `ink::Ink::screen`, the same conversion
 pdfcer renders a grey or CMYK `/C` with, so a CMYK pen's chip is the colour
 the mark will be.
 
@@ -507,7 +507,7 @@ transparency carried by `/CA` instead). Feeding the picker's alpha into
 
 Opacity is therefore a **separate control**, and it is one that **now
 exists** — [`Self::opacity`], drawn beside the swatches in
-[`super::swatch::show`] since 2026-08-28. This paragraph used to end
+`pdfcer_gui_markuptools::markupswatch` since 2026-08-28. This paragraph used to end
 *"it is not built yet: `/CA` support was filed against `pdfcer-core` and
 is accepted-and-scheduled rather than shipped"*, which was true when
 written and stopped being true when `Pass 81.1` landed

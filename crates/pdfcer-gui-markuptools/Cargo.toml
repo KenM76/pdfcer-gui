@@ -18,6 +18,7 @@ test-hooks = []
 [dependencies]
 pdfcer-gui-foundation = { path = "../pdfcer-gui-foundation" }
 pdfcer-gui-base = { path = "../pdfcer-gui-base", default-features = false }
+pdfcer-gui-colourpick = { path = "../pdfcer-gui-colourpick" }
 pdfcer-gui-prefs = { path = "../pdfcer-gui-prefs", default-features = false }
 # properties: the cloud intensity the Properties row edits, authored by the vertex gesture.
 pdfcer-gui-properties = { path = "../pdfcer-gui-properties" }
