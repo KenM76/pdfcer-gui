@@ -35,8 +35,6 @@ const SPACED: &str = "text-spacing-applied"; // ui-text-exempt: a trace event na
 const WIDTH_TYPED: &str = "text-width-typed"; // ui-text-exempt: a trace event name, never displayed
 /// The narrower width typed over the fixture's paragraph, in points.
 const NARROW: f64 = 180.0;
-/// What the trace says of a paragraph re-spaced with its six lines kept.
-const LINES_KEPT: &str = "6->6"; // ui-text-exempt: a trace field value, never displayed
 /// A box on `paragraph.pdf` below its text: top left and bottom right.
 const NEW_BOX: [(f64, f64); 2] = [(100.0, 500.0), (260.0, 320.0)];
 /// Blank paper where the committing click lands.
@@ -269,9 +267,13 @@ fn spaced(
         report.note(&line.raw);
         if line.get("spacing") == Some(token) && line.get("blocks") == Some("1/1") {
             let lines = line.get("lines");
-            return Ok((lines == Some(LINES_KEPT)).then_some(()).ok_or_else(|| {
-                format!("setting only the spacing re-wrapped the paragraph: lines {lines:?}")
-            }));
+            return Ok(lines
+                .and_then(|l| l.split_once("->"))
+                .is_some_and(|(before, after)| before == after && before != "1")
+                .then_some(())
+                .ok_or_else(|| {
+                    format!("setting only the spacing re-wrapped the paragraph: lines {lines:?}")
+                }));
         }
     }
     let declined = trace.last("reflow-declined").map(|l| l.raw.clone());

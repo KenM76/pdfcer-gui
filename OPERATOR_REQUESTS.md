@@ -8776,6 +8776,6 @@ His words (2027-01-01): *"Have you implemented all of the text editing options a
 
 **Verify:** select a paragraph on a page, choose *Double* in the Format tab, and the lines move apart as one undo step; type an exact spacing and a width in Properties; arm Add text, choose alignment and spacing, and the preview shows them.
 
-**Note, 2027-01-02:** line spacing now keeps every line's words and left edge and does not re-wrap or re-align (engine `LineBreaks::Keep`, G364, consumed at the v0.212.0 pin move). BUILT, unreleased, not yet driven on a build: `the_ribbon_spaces_the_paragraph_at_the_caret` is the check. To verify, space a right-aligned paragraph of near-equal lines and see the words per line and their left edges stay put while the baselines move. The row stays OPEN.
+**Note, 2027-01-02:** line spacing now keeps every line's words and left edge and does not re-wrap or re-align (engine `LineBreaks::Keep`, G364, consumed at the v0.212.0 pin move). BUILT, unreleased; `the_ribbon_spaces_the_paragraph_at_the_caret` drove it off-screen on a release build (lines 6 to 6 at 1.5), and `new_text_takes_the_pens_alignment_and_spacing` passed too. `properties_takes_an_exact_spacing_and_a_width` expected exactly six lines and is corrected to before equals after, and passes (lines 7 to 7 at 20 pt, and a 180 pt width, both in the saved file). To verify, space a right-aligned paragraph of near-equal lines and see the words per line and their left edges stay put while the baselines move. The row stays OPEN.
 
 **Awaiting:** Ken's judgement. Only Ken closes this row.

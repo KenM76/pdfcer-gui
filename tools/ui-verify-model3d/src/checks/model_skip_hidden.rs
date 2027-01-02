@@ -8,7 +8,8 @@
 //!
 //! - Opened: `gpu-prepass=1`, drawn by the card with no `gpu-declined`.
 //! - Cleared: `gpu-prepass=0`, still on the card, and `covered` within
-//!   0.5% of the prepass picture's. A prepass whose depth texture is unbound,
+//!   0.5% of the prepass picture of the same size (the viewer resizes as its
+//!   notices come and go, and the model is drawn to fit). A prepass whose depth texture is unbound,
 //!   misindexed or never cleared reads as "an opaque surface in front" at
 //!   every pixel and drops the faces, so the prepass picture covers far
 //!   less. Exact equality is not asked: on a multisampled buffer the
@@ -22,7 +23,7 @@ use crate::checks::model_shadow_sun::{open, rendered};
 use crate::checks::model_view_window::{launch_with_model_file, ui_rect};
 use crate::checks::viewer_options;
 use crate::checks::{Check, CheckContext};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::Session;
 use crate::report::CheckReport;
@@ -60,7 +61,7 @@ impl Check for TheDepthPrepassHidesNothingVisible {
     }
 }
 
-const FIELDS: [&str; 4] = ["gpu-prepass", "gpu", "gpu-declined", "covered"];
+const FIELDS: [&str; 6] = ["gpu-prepass", "gpu", "gpu-declined", "covered", "w", "h"];
 
 fn drive(
     ctx: &CheckContext,
@@ -101,7 +102,23 @@ fn drive(
         )));
     }
     let count = |s: &str| s.parse::<i64>().unwrap_or(-1);
-    let (with, without) = (count(&on[3]), count(&off[3]));
+    let trace = session.trace()?;
+    let Some(with) = trace
+        .events("model-view-rendered")
+        .filter(|l| {
+            l.get("gpu-prepass") == Some("1")
+                && l.get("w") == Some(&off[4])
+                && l.get("h") == Some(&off[5])
+        })
+        .last()
+        .and_then(|l| l.get("covered").map(count))
+    else {
+        return Err(Error::new(format!(
+            "no prepass picture of {}x{} to compare with the one drawn without it.",
+            off[4], off[5]
+        )));
+    };
+    let without = count(&off[3]);
     if without <= 0 || (with - without).abs() * 200 > without {
         return Ok(Some(format!(
             "the prepass picture covers {with} pixels and the picture without it {without}: \

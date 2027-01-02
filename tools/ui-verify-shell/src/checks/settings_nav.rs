@@ -26,7 +26,7 @@ const HEADING: &str = "settings.heading.";
 /// The trace event naming the page on show.
 const PAGE_EVENT: &str = "settings-page"; // ui-text-exempt: a trace event name, never displayed
 /// Every page, in the order the list must show them.
-const PAGES: [&str; 22] = [
+const PAGES: [&str; 23] = [
     "general",
     "presets",
     "appearance",
@@ -38,6 +38,7 @@ const PAGES: [&str; 22] = [
     "colour",
     "fonts",
     "images",
+    "drawing",
     "limits",
     "text",
     "ocr",
