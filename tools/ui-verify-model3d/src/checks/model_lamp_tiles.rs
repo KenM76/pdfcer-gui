@@ -10,8 +10,10 @@
 //! drawn on the card with `lamp-tiles` above 0 and no tile listing every
 //! lamp (`lamp-tile-most` below 64), so tiles are in use and do cut the
 //! work; the forced picture has `lamp-tiles=0`; both light something
-//! (`luma` above 0); and the two `hash`es are equal, the engine's
-//! byte-for-byte contract. A tile table bound to the wrong unit, read from
+//! (`luma` above 0); and the `hash`es are equal, the engine's byte-for-byte
+//! contract, wherever the two launches drew the same thing. The view redraws as
+//! its window settles and as the bounced light arrives, and a launch can stop at
+//! any of those stages, so pictures are paired by size and bounce state. A tile table bound to the wrong unit, read from
 //! the wrong scale or carrying the wrong count drops lamps from some tiles
 //! and changes the picture.
 //!
@@ -21,23 +23,29 @@
 //! size, an unbound table or a wrong count does.
 
 use crate::checks::driving::repo_fixture;
-use crate::checks::model_shadow_sun::{open, rendered};
+use crate::checks::model_shadow_sun::open;
 use crate::checks::model_view_window::launch_with_model_env;
 use crate::checks::{Check, CheckContext};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::report::CheckReport;
 
 const MODEL: &str = "floor-lamp-grid.prc";
 const METHOD: &str = "Rebuild it with `python fixtures/floor-box.PROVENANCE.py <pdfcer.exe> grid`.";
 const LAMPS: usize = 64;
-const FIELDS: [&str; 6] = [
+const FIELDS: [&str; 9] = [
     "gpu",
     "gpu-declined",
     "lamp-tiles",
     "lamp-tile-most",
     "luma",
     "hash",
+    "w",
+    "h",
+    "gpu-bounce",
 ];
+
+/// One picture line's [`FIELDS`]; an absent one reads `-`.
+type Picture = [String; FIELDS.len()];
 
 /// See the module documentation.
 pub struct LampTilesDrawEveryLamp;
@@ -58,10 +66,11 @@ impl Check for LampTilesDrawEveryLamp {
 }
 
 fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
-    let tiled = match picture(ctx, report, "lamp-tiles", &[])? {
+    let shipped = match pictures(ctx, report, "lamp-tiles", &[])? {
         Err(failure) => return Ok(Some(failure)),
-        Ok(fields) => fields,
+        Ok(pictures) => pictures,
     };
+    let tiled = &shipped[shipped.len() - 1];
     report.note(format!("as shipped {FIELDS:?}: {tiled:?}"));
     let count = |s: &str| s.parse::<usize>().unwrap_or(0);
     if tiled[..2] != ["1", "-"] {
@@ -78,10 +87,11 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
         )));
     }
     let forced = [("PDFCER_3D_LAMP_TILES", "0".to_owned())];
-    let every = match picture(ctx, report, "lamp-tiles-off", &forced)? {
+    let unlisted = match pictures(ctx, report, "lamp-tiles-off", &forced)? {
         Err(failure) => return Ok(Some(failure)),
-        Ok(fields) => fields,
+        Ok(pictures) => pictures,
     };
+    let every = &unlisted[unlisted.len() - 1];
     report.note(format!("tiles off {FIELDS:?}: {every:?}"));
     if every[..3] != ["1", "-", "0"] {
         return Ok(Some(format!(
@@ -97,30 +107,89 @@ fn assess(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>
             tiled[4], every[4]
         )));
     }
-    Ok((tiled[5] != every[5]).then(|| {
+    let (compared, differing) = compare(&shipped, &unlisted);
+    report.note(format!("{compared} matching stage(s) compared"));
+    if compared == 0 {
+        return Err(Error::new(
+            "the two launches never drew the same stage, so there is no pair of pictures to \
+             compare.",
+        ));
+    }
+    Ok(differing.map(|(a, b)| {
         format!(
-            "★★★ the tiled picture (hash {}, luma {}) is not the picture every lamp draws \
-             (hash {}, luma {}).",
-            tiled[5], tiled[4], every[5], every[4]
+            "★★★ at {}x{} the tiled picture (hash {}, luma {}) is not the picture every lamp \
+             draws (hash {}, luma {}).",
+            a[6], a[7], a[5], a[4], b[5], b[4]
         )
     }))
 }
 
-/// One launch's picture fields, or why there is none.
-fn picture(
+/// How many of `a`'s pictures have a twin in `b` of the same size and bounce
+/// state, and the first pair whose hashes differ.
+fn compare<'a>(a: &'a [Picture], b: &'a [Picture]) -> (usize, Option<(&'a Picture, &'a Picture)>) {
+    let pairs: Vec<_> = a
+        .iter()
+        .filter_map(|x| b.iter().find(|y| x[6..] == y[6..]).map(|y| (x, y)))
+        .collect();
+    let differing = pairs.iter().copied().find(|(x, y)| x[5] != y[5]);
+    (pairs.len(), differing)
+}
+
+/// Every picture one launch drew, in order and never empty, or why there is none.
+fn pictures(
     ctx: &CheckContext,
     report: &mut CheckReport,
     stem: &str,
     env: &[(&str, String)],
-) -> Result<std::result::Result<Vec<String>, String>> {
+) -> Result<std::result::Result<Vec<Picture>, String>> {
     let model = repo_fixture(MODEL, METHOD)?;
     let (session, pointer) =
         launch_with_model_env(ctx, report, stem, &model.to_string_lossy(), env)?;
     if let Some(failure) = open(ctx, &session, &pointer)? {
         return Ok(Err(failure));
     }
-    Ok(match rendered(&session, FIELDS)? {
-        Some(fields) => Ok(fields.to_vec()),
-        None => Err("the viewer drew no picture line.".to_owned()),
+    let drawn: Vec<Picture> = session
+        .trace()?
+        .events("model-view-rendered")
+        .map(|l| FIELDS.map(|k| l.get(k).unwrap_or("-").to_owned()))
+        .collect();
+    Ok(if drawn.is_empty() {
+        Err("the viewer drew no picture line.".to_owned())
+    } else {
+        Ok(drawn)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Picture, compare};
+
+    fn drew(hash: &str, h: &str, bounce: &str) -> Picture {
+        ["1", "-", "0", "20", "1.9", hash, "502", h, bounce].map(str::to_owned)
+    }
+
+    #[test]
+    fn launches_that_stop_at_different_stages_still_compare() {
+        let a = [drew("aa", "331", "waiting"), drew("bb", "301", "waiting")];
+        let b = [
+            drew("aa", "331", "waiting"),
+            drew("bb", "301", "waiting"),
+            drew("cc", "301", "3388"),
+        ];
+        assert_eq!(compare(&a, &b), (2, None));
+    }
+
+    #[test]
+    fn a_changed_picture_at_one_stage_is_found() {
+        let a = [drew("aa", "331", "waiting"), drew("bb", "301", "3388")];
+        let b = [drew("aa", "331", "waiting"), drew("xx", "301", "3388")];
+        assert_eq!(compare(&a, &b), (2, Some((&a[1], &b[1]))));
+    }
+
+    #[test]
+    fn no_shared_stage_compares_nothing() {
+        let a = [drew("aa", "331", "waiting")];
+        let b = [drew("bb", "301", "3388")];
+        assert_eq!(compare(&a, &b), (0, None));
+    }
 }

@@ -88,7 +88,7 @@ request's in the channel `INDEX.md`.
    13. Comment surfaces: popup reply and status, flags, a comment summary.
    14. Ink tools: whole-stroke eraser, simplify, move a stroke.
    15. Stamps: a Fit row, a stamp from a page region, aspect lock.
-   16. Page-text paragraph controls: built, awaiting a drive (O492). Line
+   16. Page-text paragraph controls: built and driven off-screen (O492, OPEN). Line
        spacing for a paragraph on the page (`ReflowRequest::with_leading`),
        alignment and line spacing for added text (`AddTextRequest::with_alignment`
        and `with_leading`), and a typed paragraph width beside the drag grip.

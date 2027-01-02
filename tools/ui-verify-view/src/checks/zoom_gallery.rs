@@ -7,8 +7,10 @@ use crate::checks::driving;
 use crate::checks::raster_wall::panic_was_converted;
 use crate::checks::scripteddrive::{at_fraction, offscreen, shot};
 use crate::checks::{Check, CheckContext, CheckReport};
-use crate::coords::{CanvasMapping, DocPoint, PageGeometry};
+use crate::coords::{CanvasMapping, DocPoint, PageGeometry, WindowPoint};
 use crate::error::{Error, Result};
+use crate::geom::LRect;
+use crate::image::{Image, Rgb};
 use crate::input::scripted::ScriptedPointer;
 use crate::launch::{LaunchSpec, Session};
 
@@ -20,6 +22,25 @@ const CANVAS_EVENT: &str = "canvas";
 
 /// The worker's completion line.
 const RENDER_EVENT: &str = "render-async-done";
+
+/// The completion line of a raster cheap enough to draw on the frame.
+const RENDER_INLINE_EVENT: &str = "render-inline";
+
+/// A document with detail at every decade of zoom. Ordinary drawings are
+/// blank paper or one solid fill over most of the range.
+const FIXTURE: &str = "banana-at-scale.pdf";
+const METHOD: &str = "This check photographs page content at every decade of zoom, so it needs \
+                      a document drawn to carry some at each one.";
+
+/// A mitochondrion in [`FIXTURE`]'s pulp cell, in page points.
+const TARGET: (f64, f64) = (539.9717, 560.3515);
+
+/// From this zoom up the climb follows an edge it can see instead of
+/// [`TARGET`], whose four decimals no longer name a place on screen.
+const FOLLOW_EDGE_FROM: f32 = 3_000_000.0;
+
+/// The summed channel difference between neighbours that counts as an edge.
+const EDGE_STEP: i32 = 40;
 
 /// The `f64` position line — the only one that can aim a pointer at the top of
 /// the range. See [`on_screen_now`].
@@ -161,11 +182,14 @@ fn drawn_now(session: &Session) -> Result<u32> {
 fn last_ink(session: &Session) -> Result<Option<i64>> {
     Ok(session
         .trace()?
-        .events(RENDER_EVENT)
-        .filter(|l| l.get("outcome").is_some_and(|o| o == "done"))
+        .lines
+        .iter()
+        .filter(|l| {
+            l.event == RENDER_INLINE_EVENT
+                || (l.event == RENDER_EVENT && l.get("outcome").is_some_and(|o| o == "done"))
+        })
         .filter_map(|l| l.get("ink").and_then(|v| v.trim().parse::<i64>().ok()))
-        .filter(|n| *n >= 0)
-        .last())
+        .rfind(|n| *n >= 0))
 }
 
 /// Capture the window and assert it shows a drawn page.
@@ -309,39 +333,80 @@ fn photograph(
     Ok(None)
 }
 
+/// Where the pointer goes to stay on `target`, or `None` when the climb should
+/// leave it: past [`FOLLOW_EDGE_FROM`], or with the target off the canvas,
+/// where Ctrl+wheel is not a zoom.
+///
+/// Zoom-to-cursor holds a point to about half a per-notch tolerance, which
+/// accumulates over a climb of a hundred notches.
+fn on_target(session: &Session, canvas: LRect, target: DocPoint) -> Result<Option<WindowPoint>> {
+    if zoom_now(session)? >= FOLLOW_EDGE_FROM {
+        return Ok(None);
+    }
+    let Some((x, y)) = on_screen_now(session, canvas, target)? else {
+        return Ok(None);
+    };
+    let fx = (x as f32 - canvas.min.x) / (canvas.max.x - canvas.min.x);
+    let fy = (y as f32 - canvas.min.y) / (canvas.max.y - canvas.min.y);
+    let inside = |f: f32| f > 0.01 && f < 0.99;
+    Ok((inside(fx) && inside(fy)).then(|| at_fraction(canvas, fx, fy)))
+}
+
+/// The point of the photograph `label` nearest `at` where two neighbouring
+/// pixels differ by [`EDGE_STEP`]: a drawn edge, which stays under the pointer
+/// however far the climb goes on.
+fn on_edge(
+    ctx: &CheckContext,
+    frame: &crate::coords::WindowFrame,
+    canvas: LRect,
+    at: WindowPoint,
+    label: &str,
+) -> Result<Option<WindowPoint>> {
+    let image = Image::load_png(&ctx.out(&format!("zoom-gallery-{label}.png")))?;
+    let shown = image.crop(frame.logical_to_capture_pixels(canvas));
+    let (w, h) = (shown.width() as f32, shown.height() as f32);
+    let fx = (at.x() - canvas.min.x) / (canvas.max.x - canvas.min.x);
+    let fy = (at.y() - canvas.min.y) / (canvas.max.y - canvas.min.y);
+    Ok(nearest_edge(&shown, fx * w, fy * h)
+        .map(|(x, y)| at_fraction(canvas, (x as f32 + 0.5) / w, (y as f32 + 0.5) / h)))
+}
+
+/// The pixel nearest `(x, y)` that differs from its right or lower neighbour
+/// by [`EDGE_STEP`], looking no closer than a tenth of `img` to its border.
+fn nearest_edge(img: &Image, x: f32, y: f32) -> Option<(u32, u32)> {
+    let step = |a: Rgb, b: Rgb| {
+        let d = |p: u8, q: u8| (i32::from(p) - i32::from(q)).abs();
+        d(a.r, b.r) + d(a.g, b.g) + d(a.b, b.b)
+    };
+    let far = |&(px, py): &(u32, u32)| (px as f32 - x).powi(2) + (py as f32 - y).powi(2);
+    let (mx, my) = (img.width() / 10, img.height() / 10);
+    (my..img.height() - my)
+        .flat_map(|py| (mx..img.width() - mx).map(move |px| (px, py)))
+        .filter(|&(px, py)| {
+            let Some(here) = img.pixel(px, py) else {
+                return false;
+            };
+            [img.pixel(px + 1, py), img.pixel(px, py + 1)]
+                .into_iter()
+                .flatten()
+                .any(|next| step(here, next) >= EDGE_STEP)
+        })
+        .min_by(|a, b| far(a).total_cmp(&far(b)))
+}
+
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
     let exe = crate::checks::shared::resolve_exe(ctx)?;
-    let pdf = ctx
-        .pdf
-        .clone()
-        .ok_or_else(|| Error::new("no --pdf. There is nothing to photograph."))?;
-    let target = ctx.target.ok_or_else(|| {
-        Error::new(
-            "no --doc-point. This check needs the page coordinate to magnify toward — on \
-             `banana.pdf` a mitochondrion in the pulp cell is at 0,539.9717,560.3515. Without it \
-             the climb would centre on whatever happens to be in the middle of the sheet, which \
-             on that fixture is blank paper.",
-        )
-    })?;
+    let pdf = driving::repo_fixture(FIXTURE, METHOD)?;
+    let target = DocPoint::new(0, TARGET.0, TARGET.1);
     let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
         Error::new(format!(
             "the `{}` profile declares no ui-rect trace event.",
             ctx.profile.name
         ))
     })?;
-    let page: PageGeometry = match ctx.page_size {
-        Some((w, h)) => PageGeometry {
-            width_pt: w,
-            height_pt: h,
-        },
-        None => crate::fixture::page_geometry(&pdf).ok_or_else(|| {
-            Error::new(format!(
-                "cannot read a page size from {}. Pass --page-size WxH.",
-                pdf.display()
-            ))
-        })?,
-    };
+    let page: PageGeometry = crate::fixture::page_geometry(&pdf)
+        .ok_or_else(|| Error::new(format!("cannot read a page size from {}.", pdf.display())))?;
 
     let mut spec = LaunchSpec::new(&exe, ctx.out("zoom-gallery.trace.txt"));
     spec.pdf = Some(pdf);
@@ -421,32 +486,9 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
             )));
         }
 
-        // RE-AIM. Zoom-to-cursor holds the point to about half a per-notch
-        // tolerance, which accumulates over the hundred-odd notches this climb
-        // takes; without this the run wanders off a 3 µm mitochondrion and
-        // photographs blank cytoplasm. See `on_screen_now`.
-        if let Some((sx, sy)) = on_screen_now(&session, canvas, target)?
-            && sx.is_finite()
-            && sy.is_finite()
-        {
-            let (wx, wy) = (sx as f32, sy as f32);
-            // Only if the target is still ON the canvas. Off it, the pointer
-            // would leave the page — and Ctrl+wheel outside the canvas is not a
-            // zoom at all, so the climb would stop dead rather than merely
-            // drift. A margin, so it is never on the very edge.
-            let m = 8.0;
-            if wx > canvas.min.x + m
-                && wx < canvas.max.x - m
-                && wy > canvas.min.y + m
-                && wy < canvas.max.y - m
-            {
-                // Expressed as fractions of the canvas: `at_fraction` is the
-                // sanctioned way to a `WindowPoint` inside a declared rect.
-                let fx = (wx - canvas.min.x) / (canvas.max.x - canvas.min.x);
-                let fy = (wy - canvas.min.y) / (canvas.max.y - canvas.min.y);
-                at = at_fraction(canvas, fx, fy);
-                pointer.hover(&session, at)?;
-            }
+        if let Some(p) = on_target(&session, canvas, target)? {
+            at = p;
+            pointer.hover(&session, at)?;
         }
 
         // Let the raster for this depth actually arrive. Generous, and the
@@ -461,6 +503,12 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         if let Some(bad) = photograph(ctx, &session, &pointer, &frame, canvas, report, &label)? {
             return Ok(Some(bad));
         }
+        if now >= FOLLOW_EDGE_FROM
+            && let Some(p) = on_edge(ctx, &frame, canvas, at, &label)?
+        {
+            at = p;
+            pointer.hover(&session, at)?;
+        }
         if now < tier {
             // Saturated; every remaining tier is above the ceiling.
             break;
@@ -472,4 +520,28 @@ fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>>
         return Ok(Some(bad));
     }
     Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::nearest_edge;
+    use crate::image::Image;
+
+    /// A 40-pixel square, dark from column `split` on.
+    fn halves(split: u32) -> Image {
+        let bgra = (0..40 * 40u32)
+            .flat_map(|i| [if i % 40 < split { 220 } else { 90 }; 4])
+            .collect();
+        Image::from_bgra(40, 40, bgra).expect("a 40 x 40 image")
+    }
+
+    #[test]
+    fn the_nearest_edge_is_on_the_row_asked_for() {
+        assert_eq!(nearest_edge(&halves(30), 10.0, 20.0), Some((29, 20)));
+    }
+
+    #[test]
+    fn one_tone_has_no_edge() {
+        assert_eq!(nearest_edge(&halves(40), 10.0, 20.0), None);
+    }
 }

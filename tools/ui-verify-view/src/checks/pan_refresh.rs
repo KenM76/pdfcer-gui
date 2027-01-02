@@ -24,6 +24,13 @@ const RENDER_EVENT: &str = "render-async-done";
 /// The worker's **inline** completion line — the other half of the same fact.
 const RENDER_INLINE_EVENT: &str = "render-inline";
 
+/// A document with content at the canvas centre's depth both after the pan and
+/// after the zoom out, so a single-tone canvas there is a missing raster and not
+/// blank paper.
+const FIXTURE: &str = "banana-at-scale.pdf";
+const METHOD: &str = "This check judges the picture a pan exposes, so the ground it exposes has \
+                      to have something drawn on it.";
+
 /// How far to zoom before panning, in Ctrl+wheel notches.
 const ZOOM_NOTCHES: usize = 20;
 
@@ -81,10 +88,7 @@ fn wanted_region(session: &Session) -> Result<Option<String>> {
 fn drive(ctx: &CheckContext, report: &mut CheckReport) -> Result<Option<String>> {
     let vocab = &ctx.profile.vocab;
     let exe = crate::checks::shared::resolve_exe(ctx)?;
-    let pdf = ctx
-        .pdf
-        .clone()
-        .ok_or_else(|| Error::new("no --pdf. There is nothing to pan."))?;
+    let pdf = driving::repo_fixture(FIXTURE, METHOD)?;
     let ui_rect = vocab.ui_rect_event.ok_or_else(|| {
         Error::new(format!(
             "the `{}` profile declares no ui-rect trace event.",
